@@ -989,6 +989,8 @@ patching the central string table asset.
 
 ## Pak Load Order Gotcha
 
+> **Superseded (2026-09-10):** the patch index decides first, then the filename. Subfolders of `Paks/` mount too. See "DEFINITIVE: Vehicle Slots, Winches and Utility Mounts" below.
+
 UE loads `_P.pak` files in alphabetical order; later names shadow
 earlier ones for any file path they both contain. `MapChangeTest_P`
 sorts before `Racetrack_P`, so if both modify
@@ -1543,6 +1545,8 @@ one-liner to invoke `ue.py`. One-time setup unless the repo is moved.
 
 ## Pak Load Order Workaround
 
+> **Superseded (2026-09-10):** the patch index decides first, then the filename. Subfolders of `Paks/` mount too. See "DEFINITIVE: Vehicle Slots, Winches and Utility Mounts" below.
+
 The mod deploys as `zzzz_MapChangeTest_P.pak` (lowercase prefix) so
 it sorts after every other Cargos-overriding pak in the user's load
 order — `ZZZ_qxZap_*_A.pak`, `zzProxysOversize*_A.pak`, etc.
@@ -1780,3 +1784,246 @@ in game. Unresolved.
 volumetric fog IS running in the shipped game. `merge_config.py` can ship any
 console variable mod-aware, and `dump-schema` reads any engine class layout
 from the mappings. Both came out of this and are useful independently.
+
+## DEFINITIVE: Vehicle Slots, Winches and Utility Mounts (2026-09-10)
+
+Established in game one change per launch, with a single lab pak mounted on
+top of everything else. Verified on Golima Semi, Titan, FL1, Longhorn, Ranch
+and Dory Wrecker. Most of these rules contradict the obvious approach, and each
+wrong guess cost a game launch.
+
+### Where a slot comes from
+
+- **Utility slots**: an `MTVehicleUtilitySlotComponent` on the vehicle
+  BLUEPRINT with `PartSlot=UtilityN`. Mesh sockets don't create them, and
+  neither do `SlotSupportedPartsQueries`, `NotOptionalPartSlots`, or a part
+  that names the slot.
+  - The component's OuterIndex must be the CLASS export. With the CDO as its
+    outer, the game crashes at t=0 with "Missing Dependency Default__X_C".
+  - Build it with `MTBPInjector vehicle-utility-slot`.
+- **Winch slots**: `EMTVehiclePartSlot` has one `Winch0` plus `Crane0..Crane2`.
+  A `CraneN` winch appears when both of these hold:
+  - a StaticMeshComponent under `Mesh` carries a mesh with a socket named
+    `CraneN`;
+  - the vehicle row fits a winch part in `CraneN`. Any winch fits, because
+    MoreTuning empties every winch's `Slots`.
+
+  No `MTCraneComponent` is needed: GolimaRotator has none and shows 1 + 3.
+
+### Rules
+
+| Rule | Evidence |
+|---|---|
+| Sockets ADDED by the injector are ignored | Ordered first, listed in CBSD, byte-identical to cooked sockets: still ignored |
+| Mesh copies at a NEW package path are ignored | Renamed carrier copies gave no winch |
+| EDITS to EXISTING cooked sockets are honoured | Renaming Dory's `Crane0` to `Crane9` removed its winches |
+| A carrier needs a physics body | Without one, the spawned `MTWinchComponent` doesn't weld and pushes the truck. Fix: `--weld-ghost` (PhysicsOnly, profile Custom, all channels Ignore, 10 kg) + `--hidden` |
+| A carrier must be small and at the rear | A whole truck body as the carrier removed the front winch |
+| Moving the socket out instead of welding is wrong | The push stops, but the winch floats |
+| Never clone parts or ship `VehicleParts0`/`UtilityParts` | It overwrote 278 MoreTuning rows. Add PLACES; reuse existing parts |
+| Generic utility boxes (empty `Slots`) fill only `Utility0`/`Utility1` | Open problem |
+
+### The recipe: one holder per winch
+
+**Every `CraneN` socket on a vehicle shows a winch, fitted or not.** Test 9 used one Dory
+mesh with three sockets, and it gave three rear winches even with only `Crane0` fitted. So
+each winch needs its OWN small holder mesh carrying exactly one `CraneN` socket.
+
+Each holder gets:
+
+    vehicle-mesh-component --name WinchMountN --mesh /Game/<holder> --parent Mesh
+        --loc <point - socket location> --rot 0,0,0
+        --sample UnHookLever_GEN_VARIABLE --weld-ghost --hidden
+
+Blueprints without that template (Hana, Ranch) add `--sample-from <vanilla Golima_Semi>`.
+The vehicle row then fits a winch part in `CraneN`.
+
+The game has exactly four winch slots, `Winch0` plus `Crane0..Crane2`, and the
+interaction types exist only for those (`Crane0_In` ... `Crane2_Out`). No pak can add a slot.
+`Winch0` is the front winch on these trucks, so a vehicle takes at most three rear winches.
+
+| Slot | Holder | Cooked socket | Side effect |
+|---|---|---|---|
+| `Crane0` | `Cars/Models/Brutus/Wrecker_CraneArm` (147x19x19) | `Crane0` at (-341.6, 0, 209.6) | none: used unchanged |
+| `Crane1` | `Vehicles/Drones/Sparrow1/FullSet` (20x22x7) | `Prop_01` at (8.14, -9.45, 2.14), renamed | none (see below) |
+| `Crane2` | `Vehicles/Drones/Falcon1/FullSet` (29x32x11) | `Prop_01` at (9.83, -15.09, 8.37), renamed | none (see below) |
+
+Why the drone meshes are safe: no vehicle blueprint references them; only the item
+tables do (`Items`, `Items_Drones`). The only assets that mention `Prop_01` are the
+drone vehicle blueprints, which spin their propellers on the drones' `Body` meshes.
+
+How the holders were found: 431 vanilla meshes carry sockets. Candidates had to be
+small, have collision, and carry a socket that nothing references.
+
+Ruled out:
+
+- **`Brutus/Wrecker_HookArm`:** its `Crane0000` socket is referenced by nothing, but
+  renaming it gives Brutus Wrecker an extra, empty winch slot.
+- **`Dory/Wrecker_Crane`:** Dory Wrecker's control panels drive `Crane0_In/Out`.
+- **`GolimaRotator/Crane3`:** it carries GolimaRotator's own `Crane0`/`Crane1`.
+- **Small props** (coffee cup, donut, gas can, thermometer, extinguisher, tire kit):
+  their only sockets are `HoldingCargo` or `Hand_R_Hold`, which carrying and holding
+  the item depend on.
+- **`Goliath/Body_4`, `Body_6`, `Trailer_Cotra/20_3`, `40_3`:** referenced by nothing
+  at all, but whole bodies; a whole body as the holder killed the front winch.
+
+Majas Trailerworks adds a `Winch0` socket to the Longhorn, Longhorn 4x2, Golima Semi, FL1,
+Titan and Atlas bodies. That socket is where their front winch comes from.
+
+### Tooling: `vehicle_mod/`
+
+Users edit coordinates only: `mounts.json`, then `build.py`. See
+`vehicle_mod/README.md`.
+
+- `catalog.py` lists every vehicle row with its blueprint, body mesh and
+  collision bounds.
+- `lab.py` is the engine. It edits each asset from one of four sources:
+  - `loaded`: whatever currently wins in the game;
+  - `third-party`: the same, ignoring Arini paks, which still carry an old
+    non-working mount attempt;
+  - `ship`: Majas Trailerworks, else vanilla;
+  - `vanilla`.
+- UAssetAPI parses a blueprint properly only BESIDE its vanilla neighbours.
+  From a bare folder the same bytes come out as RawExports, and edits to them
+  silently do nothing. `lab.py` refuses in that case.
+- Git Bash rewrites `/Game/...` arguments into Windows paths. Use
+  `MSYS_NO_PATHCONV=1`.
+
+### Pak facts learned along the way
+
+- **Patch index wins, then filename.** The digits before `_P` decide
+  (`Foo_2_P` = 2, plain `Foo_P` = 0), so no z-prefix beats a `_1_P`. This
+  supersedes "Pak Load Order Gotcha" and "Pak Load Order Workaround" above.
+- **Paks in subfolders of `Paks/` mount too.** That's how `LogicMods/` and
+  `~mods/` work. `Paks/_disabled_redundant_compats/` kept four redundant
+  island compats loaded, which is consistent with the intermittent RF_NeedLoad
+  startup crash. To disable a pak, move it OUT of `Paks/`; it now lives in
+  `Content/_disabled_paks/`.
+- **Parallel MTBPInjector runs used to fail silently.** UAssetAPI opened the
+  `.usmap`, `.uasset` and `.uexp` files exclusively, so concurrent runs died
+  with an IOException and produced empty output. Fixed in the UAssetAPI
+  submodule (`FileShare.Read`) on 2026-09-10.
+
+### Crany: reopened with a new idea
+
+`vehicles.json` records two dead ends:
+
+- `_crany_finding`: physics constraints crash on vehicle exit.
+- `_crany_dropped`: `crane_winch` was dropped because `MTCraneComponent` has
+  no `Net_` fields.
+
+Neither knew the rules above. What is new:
+
+- **The slot already exists.** Crany's row is in `Vehicles_Deprecated`, which
+  is reachable because the island's `Vehicles` composite adds that table, and
+  it already fits `Crane0 = Winch_Tow_01`.
+- **The socket already exists.** `Crany/Boom4` has a cooked `Crane0` socket at
+  the boom tip (573.8, 0, 316.6), the kind of socket the game honours.
+- **The replication argument is unverified.** `Boom1..4` are
+  `bReplicates=True`, and a scene component replicates its relative transform,
+  so the boom pose may replicate even though `MTCraneComponent` replicates
+  nothing. Needs a two-client test.
+- **The booms are kinematic** (driven by `MTCrane`, with no simulated body).
+  That is the same failure family as a carrier without a weld body.
+- **GolimaRotator's winch control is a control-panel seat.**
+  `CraneControlPanelSeat_L` (SeatType ControlPanel, 16 controls) is entered
+  through `CraneInteraction_L` (`EnterVehicleChildSeat`). It is not a bare
+  `Crane0_In/Out` interactable.
+
+**Baseline (reported on 1 Sep 2026, untouched Crany).** The winch spawns
+and hangs from `Boom4`'s tip, but it is inert:
+
+- remote in/out does nothing;
+- there is no motor sound;
+- the rope gains no tension when the boom lifts;
+- swapping the winch part changes nothing.
+
+Later reports that day came from builds that also carried an authored
+`MTWinch` (the dropped `crane_winch`), so they don't count as baseline. The
+slot and the spawn work; the winch itself does not.
+
+Probe ladder: one launch per step, stop at the first answer. Build probes
+with `lab.py --name Arini_CranyLab`, so the pak sits beside the mounts lab pak
+instead of replacing it.
+
+1. **Does the crane component make the winch inert?**
+   `vehicle_mod/crany/probe1_no_crane.json` drops `MTCrane`'s SCS node
+   (`remove-scs-node`) and changes nothing else. The booms won't move. Check
+   remote in/out, then pulling, then the crane seat.
+   - **RESULT (10 Sep 2026): the winch came alive** (reels in, rope tightens, motor
+     sound), and the crane seat moved nothing, as expected. That makes it this branch:
+     `MTCraneComponent` blocks or resets the winch.
+   - **Winch comes alive:** `MTCraneComponent` blocks or resets it; its
+     `Winch` pointer stays null. Next, build a crane WITHOUT that component:
+     simulated booms, `vehicle-constraint`, and winch controls on the existing
+     `CraneSeat`. That seat is an `MTSeatComponent`, the same class as
+     GolimaRotator's control-panel seat, so its `Controls` can hold
+     `Crane0_In/Out`. The old exit crash came from constraints and
+     `MTCraneComponent` together, a combination this route avoids.
+   - **Still inert:** the placement is the problem (a winch on a boom moved
+     directly by the crane component, five levels deep). Next, put the same
+     winch on a static carrier under `Mesh` (the mounts recipe) to prove
+     Crany can run a winch at all.
+2. **Can a joint swing the crane with the winch still alive?**
+   `vehicle_mod/crany/probe2_swing.json` keeps probe 1 and adds two things.
+   - **Swing joint `Constraint_Top`:** a copy of GolimaRotator's turn joint,
+     `Constraint_Crane1`, with `CraneTop` against `Mesh`. Pivot at
+     `CraneTopPivot` (-221.58, 0, 187.24), rot P90 so the twist axis is
+     vertical, limit ±180°. `bPTOHydraulic` is off and `AngularMaxForce` is
+     120000, because the top weighs 6000 kg.
+   - **`CraneSeat` becomes a `ControlPanel`** with Swing Left/Right, set as
+     `ControlType Constraint` on `Constraint_Top` with ±1, plus Winch In/Out
+     (`InteractionByActor Crane0_In/Out`), copied from GolimaRotator's panel.
+     Watch for GolimaRotator's labels: one is "Top Left Winch  In", with two
+     spaces.
+
+   Tools: `vehicle-crane-joint` copies a tuned `MTConstraintComponent` from a
+   donor blueprint and re-aims it: components, frame, dropped props,
+   `--bool`, and dotted `--float` paths. `vehicle-seat-controls` sets
+   `SeatType` and copies chosen `Controls`, with a component override and a
+   new label.
+
+   **Result (10 Sep 2026):** the crane seat shows the four controls, and getting
+   into the vehicle doesn't crash.
+
+   Probe 3 (`probe3_raise_extend.json`) builds the whole crane on top of probe 2.
+   - **Boom masses:** Boom1 1200 kg, Boom2 800, Boom4 600, set with
+     `set-component-props`. Crany's booms have no mass override, and a mass
+     computed from their collision volume would be too heavy for GolimaRotator's
+     hydraulics.
+   - **`Constraint_Boom1` (raise):** from `Constraint_Crane2`, `Boom1` against
+     `CraneTop`, pivot at `CraneBoomRaise` (-432.23, 0, 302.99), rot Y90 (the
+     boom points +X while GolimaRotator's points −X), ±40°, AngularMaxForce
+     150000. The donor's `SecAxis2` and `AngularRotationOffset` are dropped
+     (GolimaRotator's rest angle).
+   - **`Constraint_Boom2` / `Constraint_Boom4` (extend):** from
+     `Constraint_Crane3`, frame at the `CraneBoomSlide_*` sockets
+     (-239.31, 0, 323.23), rot P4.32 (the slide tilt), travel 500 and 400.
+     `DisableCollisionComponentNames` lists every boom piece and the top.
+   - **`Boom3` rides along inside `Boom2`:** its mesh has no collision
+     (`BodySetup` without `AggGeom`), so it cannot be a joint piece.
+   - **Seat:** 10 controls.
+
+   **Keys (10 Sep 2026, from the panel's own key hints in probe 4).**
+   - **Where panel keys come from.** An `MTControlPanelControl`'s key is its
+     `KeyMapping` number. The game's code turns that number into a physical key;
+     no config file, input asset or widget lists the pairing.
+   - **The pairing:** 1 = A, 2 = D, 3 = W, 4 = S. Numbers 5 and 6 show NO key
+     hint; vanilla uses them only for Brutus FireEngine's throttle. So a panel has
+     at most four keyed controls.
+   - **Not what Crany used before:** its native crane (`MTCraneComponent` with
+     the CraneOperator seat) had its own input actions in DefaultInput.ini:
+     `Crane_Top_Rotate` A/D, `Crane_Boom_Raise` W/S,
+     `Crane_Boom_Telescoping_Extend/Retract` F/V. A control panel does not use
+     those actions.
+   - **Probe 5** (`probe5_keys_asdw.json`): Swing 1/2 (A/D), Boom 3/4 (W/S),
+     Extend 5/6, to see whether 5/6 respond to any unhinted key.
+   - `vehicle-seat-controls` picks take a fourth field, the key number:
+     `donor>component>label>key`.
+
+   `vehicle-crane-joint` and `set-component-props` share `ApplyPathEdits`:
+   `--drop`, `--bool`, `--float`, `--vec2` and `--names`, each taking dotted
+   paths into structs.
+3. **Works locally:** test with two clients on the dedicated server before
+   shipping. `MTConstraintComponent` replicates (`Net_HydraulicControl`,
+   `Net_TargetPosition`).

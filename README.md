@@ -154,13 +154,20 @@ that carries any `.umap`. The delta lands because the generated class name is
 `sha1(delivery point key)`, identical in every layer, so the base map's actors
 already point at the class the layer overrides.
 
-**Filename order is the whole mechanism.** Unreal mounts paks in filename
-order and the last wins. `zzzz_Arini_CapEcon_P` would sort BEFORE
-`zzzz_Arini_P` -- `c` precedes `p` at character 11 -- and lose to the base it
-extends, hence the `z` infix. The MTNet variants carry five z's because
-`ZZZZMTNet_P` mounts after every four-z name. Check the order before renaming
-anything: a wrongly named pak still loads, still errors at nothing, and
-silently does nothing.
+**The patch index decides, then the filename.** Unreal mounts every pak under
+`Paks/`, subfolders included. When two paks ship the same file, the higher
+patch index wins: the digits before `_P`, so `Foo_2_P` is 2 and a plain `Foo_P`
+is 0. Filename order only breaks ties. Two consequences:
+
+- A z-prefix alone never beats a mod shipping `_1_P`.
+- A pak moved into a subfolder of `Paks/` is NOT disabled. Move it out of
+  `Paks/` entirely.
+
+Our paks carry both a long z-run and an explicit index
+(`zzzzzzz_Arini_Atlas_2_P`). Deploy exactly ONE island compat, the one matching
+your installed mods: they are alternates, and stacking them crashes the game at
+startup. `python vehicle_mod/lab.py where <asset>` shows which installed pak
+wins for a file.
 
 **Releases:** `python make_release.py` writes four zips to `Downloads/Arini`,
 one per audience, each with an install README. Variants that differ only by
@@ -169,6 +176,28 @@ config ship as folders inside one zip rather than separate downloads.
 **An ini-only variant is not a build.** `mtnet_variant.py <base> <mtnet>`
 copies the twin's staged tree, rewrites the one file that differs and repacks
 -- seconds, not twelve minutes.
+
+---
+
+## Vehicle mounts mod (`vehicle_mod/`)
+
+Extra rear winches and utility mounts ship as their own mod, separate from the
+island pak. You edit coordinates in `vehicle_mod/mounts.json`, nothing else.
+
+    python vehicle_mod/build.py              test pak on top of your install (~13 s)
+    python vehicle_mod/build.py --ship       writes Downloads/VehicleMounts/VehicleMounts.zip
+    python vehicle_mod/build.py --remove     takes the test pak out
+    python vehicle_mod/lab_unpack.py         after adding, removing or updating any mod
+    python vehicle_mod/lab_unpack.py --ours  after an island build
+    python vehicle_mod/catalog.py            after a game update
+
+- **Where things go:** `vehicle_mod/catalog.md` lists every vehicle row with its
+  blueprint, body mesh and rear/front coordinates.
+- **Usage details:** `vehicle_mod/README.md`.
+- **Why the recipe looks the way it does:** AGENTS.md, "DEFINITIVE: Vehicle
+  Slots, Winches and Utility Mounts".
+- **Compats still to build:** Arini, Atlas 8x8, Arini + Atlas, Proxy Duallys,
+  Arini + CapEcon.
 
 ---
 
@@ -695,11 +724,14 @@ The .bat file got LF line endings somehow. Run `unix2dos build.bat` (or
 re-checkout from git on Windows so autocrlf restores CRLF).
 
 **My mod's changes don't show up in-game.**
-Pak load order. Our pak deploys as `zzzz_MapChangeTest_P.pak` to load
-after the alphabetically-late mods that shadow `Cargos.uasset`
-(`zzProxysOversize*`, `ZZZ_qxZap_*`). If you've installed something even
-later in the alphabet, rename our pak's prefix in `modp.bat` to load
-after it.
+Another pak ships the same file with a higher patch index (the digits before
+`_P`). `python vehicle_mod/lab.py where <asset>` names the winner. Raise our
+index rather than adding z's.
+
+**The game crashes on the first start and loads on the second.**
+Look for paks inside subfolders of `Paks/`. They mount too, so a "disabled"
+folder still loads its compats, and redundant island compats crash with
+RF_NeedLoad. Move them out of `Paks/`.
 
 **Cargo display is blank.**
 You either omitted `display_source` (or set it to a name that has no
@@ -734,6 +766,11 @@ silently ignores them.
 - Done: `install_editor.py` persists `MTMI_REPO_ROOT` for the UE
   editor and prints the exact console one-liner to invoke `ue.py`.
 - Done: `_comment` tolerance in `map_work_changes.json` delivery list.
+- Done: Vehicle mounts mod (`vehicle_mod/`): extra rear winches and utility
+  mounts from coordinates, a test build in seconds, and a ship zip.
+- Pending: Vehicle mounts compats (5).
+- Pending: Crany's crane. Reopened with a probe ladder in AGENTS.md
+  ("Crany: reopened with a new idea").
 - Pending: Marker color and icon — propagated through the pipeline but not
   yet mutated into the game's marker actor (see AGENTS.md "Marker / Icon
   Mutation Pending").
