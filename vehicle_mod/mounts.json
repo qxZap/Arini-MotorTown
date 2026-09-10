@@ -1,0 +1,37 @@
+{
+  "_how": [
+    "1. Change coordinates below and save.",
+    "2. Close the game, then run:  python D:\\MTLiveMap\\vehicle_mod\\build.py",
+    "3. Open the game and look.",
+    "",
+    "Units: centimetres in the vehicle's own body space. X: + forward / - back.  Y: + right / - left.  Z: + up.",
+    "Where is the back of a truck? catalog.json -> that vehicle -> bounds.x[0] is the rear face of its body (collision box).",
+    "  Atlas: its body mesh is only the cab. Frame rear is X -138 (4x2), -233 (6x2, 6x4).",
+    "Vehicle keys: the table row (\"SemiTruck_01\") or the vehicle name from catalog.json (\"FL1\").",
+    "",
+    "rear_winches: ONE point = three winches, the middle one there and one each side at rear_winch_side_offset.",
+    "utility:      a list of points, one utility mount each.",
+    "Add \"off\": true to a vehicle to leave it out without deleting it."
+  ],
+  "mod_name": "VehicleMounts",
+  "winch_part": "Winch_01",
+  "rear_winch_side_offset": 60,
+  "vehicles": {
+    "Golima_Semi": {
+      "rear_winches": [-270, 0, 80.6],
+      "utility": [[300, 0, 370], [170, -65, 128], [170, 0, 128], [170, 65, 128], [95, -65, 128], [95, 0, 128], [95, 65, 128]]
+    },
+    "Atlas_4x2_Semi":    { "rear_winches": [-157, 0, 80] },
+    "Atlas_6x2_Semi":    { "rear_winches": [-252, 0, 80] },
+    "Atlas_6x4_Semi":    { "rear_winches": [-252, 0, 80] },
+    "FL1":               { "rear_winches": [-483, 0, 80] },
+    "Titan":             { "rear_winches": [-437, 0, 80] },
+    "Longhorn_Semi":     { 
+      "rear_winches": [-425, 0, 45],
+      "utility" : [[]]
+    },
+    "Longhorn_Semi_4x2": { "rear_winches": [-322, 0, 80] },
+    "Hana":              { "rear_winches": [-267, 0, 70] },
+    "Ranch":             { "rear_winches": [-284, 0, 60] }
+  }
+}

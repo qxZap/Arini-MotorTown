@@ -1,0 +1,32 @@
+{
+  "_": [
+    "Crany probe 1 -- is the crane component what keeps the winch dead?",
+    "",
+    "Baseline (1 Sep 2026, untouched Crany): the winch hangs from Boom4's tip but the rope is",
+    "static -- remote in/out does nothing, no motor sound, no tension when the boom lifts,",
+    "swapping the winch part changes nothing.",
+    "",
+    "Change: MTCrane's construction-script node is dropped, so MTCraneComponent is never",
+    "built. Nothing else. The booms will NOT move from the crane seat -- expected.",
+    "",
+    "Check, in this order:",
+    "  1. Remote winch in/out: motor sound? does the rope move?",
+    "  2. Hook something and reel in: does it pull?",
+    "  3. Sit in the crane seat: crash or not.",
+    "",
+    "Build:  python D:/MTLiveMap/vehicle_mod/lab.py build --config D:/MTLiveMap/vehicle_mod/crany/probe1_no_crane.json --name Arini_CranyLab",
+    "Remove: python D:/MTLiveMap/vehicle_mod/lab.py remove --name Arini_CranyLab",
+    "",
+    "Result (10 Sep 2026): the WINCH WORKS -- reels in, rope tightens and moves, motor sound plays.",
+    "The crane seat no longer moves the booms (expected). So MTCraneComponent is what kept the winch dead.",
+    "Next: a crane without it -- constraint-driven booms, GolimaRotator style."
+  ],
+  "assets": [
+    {
+      "asset": "Cars/Models/Crany/Crany",
+      "from": "third-party",
+      "blueprint": true,
+      "ops": [["remove-scs-node", "--name", "MTCrane"]]
+    }
+  ]
+}

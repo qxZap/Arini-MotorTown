@@ -1,0 +1,66 @@
+# Vehicle mounts
+
+Extra rear winches and utility mounts for Motor Town trucks. You only say **where**;
+the build works out slots, carriers and table rows.
+
+## Tweak and test (under a minute)
+
+1. Edit `mounts.json` — coordinates only.
+2. Close the game, then run `python D:\MTLiveMap\vehicle_mod\build.py`
+3. Open the game and look.
+
+`python build.py --remove` takes the test pak out again.
+
+## When your installed mods change
+
+The test build reads your installed mods from unpacked copies. After adding,
+removing or updating any pak (an island rebuild counts), run these first:
+
+    python D:\MTLiveMapehicle_mod\lab_unpack.py
+    python D:\MTLiveMapehicle_mod\lab_unpack.py --ours
+
+`build.py` refuses to run while any copy is out of date, so you can never test
+against a stale picture. To disable a mod, move it OUT of the Paks folder: a
+subfolder inside Paks still loads.
+
+## Coordinates
+
+Centimetres in the vehicle's own body space: **X** + forward / − back, **Y** + right / − left, **Z** + up.
+
+- `rear_winches: [x, y, z]` gives **one** winch. For two, give a list:
+  `[[x, y, z], [x, y, z]]`. Every point is exactly one winch; nothing you didn't write gets added.
+  The most is 3 per vehicle. That's the game's limit: it has four winch slots, and the
+  front winch uses one.
+- `utility: [[x, y, z], ...]` — one utility mount per point.
+
+To find a truck's rear: `catalog.json` → the vehicle → `bounds.x[0]` is the back face of its body (its collision box).
+A winch about 20 cm behind that sits just clear of the body.
+Exception: an Atlas's body mesh is only its cab, so its `bounds` stop at the cab. Its frame rear is
+X -138 (4x2) and -233 (6x2, 6x4).
+
+## Vehicle names
+
+`catalog.json` lists every vehicle: row key, table, class name, blueprint, body mesh, body bounds,
+utility slots it already has, parts fitted at the factory, and which installed mods override it.
+Use the row key or the class name as the key in `mounts.json`. Regenerate after a game update:
+`python D:\MTLiveMap\vehicle_mod\catalog.py`.
+
+## Ship
+
+`python build.py --ship` builds from vanilla + Majas Trailerworks and writes
+`Downloads\VehicleMounts\VehicleMounts.zip`. It does not deploy it.
+Compats planned: Arini, Atlas 8x8, Arini + Atlas, Proxy Duallys, Arini + CapEcon.
+
+## Known limits
+
+- **3 rear winches per vehicle at most.** The game has exactly four winch slots: `Winch0`
+  (the front winch) and `Crane0`–`Crane2`. No mod can add more, so a fourth rear point makes the
+  build stop with an error instead of silently dropping it.
+- **How each winch is held:** it hangs from a tiny hidden holder mesh with a single winch socket,
+  chosen so nothing else in the game changes.
+  - Winch 1: Brutus Wrecker's crane arm, unchanged.
+  - Winches 2 and 3: the Sparrow1 and Falcon1 drone items' display meshes, each with one
+    propeller socket renamed. No vehicle uses those meshes, and nothing looks those sockets up.
+- **Old key ignored:** `rear_winch_side_offset` no longer does anything and can be deleted.
+- **Utility slot limit:** utility mounts beyond `Utility0`/`Utility1` do not accept the existing
+  generic boxes.

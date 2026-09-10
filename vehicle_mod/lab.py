@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""lab.py -- build ONE pak of vehicle edits on top of everything installed.
+
+    python lab.py build [--config D:\\MTVehicleLab\\lab.json] [--name Arini_CranyLab]
+    python lab.py remove [--name Arini_CranyLab]
+    python lab.py where <asset>
+
+The engine under build.py (mounts.json). Also runs a raw lab.json of injector ops,
+which is how every test that found the winch recipe was run.
+
+WHERE AN ASSET IS EDITED FROM ("from")
+    loaded       the copy the game loads NOW: highest patch index, then last by name --
+                 Unreal's rule, not a filename sort. Keeps every lower mod's changes.
+    third-party  the same, ignoring Arini's own paks. The island paks still carry an
+                 older winch attempt on eight blueprints; tests must not build on it.
+    ship         Majas Trailerworks' copy if it ships the asset, else vanilla -- the
+                 base the shippable mod is built on. Compats layer on top of that.
+    vanilla      the untouched game asset.
+
+    "blueprint": true edits the asset from BESIDE its vanilla counterpart: UAssetAPI
+    resolves a blueprint's imports off neighbouring files, and identical bytes parse
+    as 8 RawExports from a bare folder -- an edit on a RawExport silently does nothing.
+    "source" builds a NEW asset from another one. "off": true leaves an asset out.
+
+OPS are raw injector command lines minus --uasset/--output/--mappings.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from mt_paths import MAPPINGS, REPAK  # noqa: E402
+
+DATA = Path(r"D:\MTVehicleLab")                      # unpacked reference copies + staging
+CONFIG = DATA / "lab.json"
+UNPACKED = DATA / "unpacked"
+STAGE = DATA / "stage"
+PAKS = Path(r"D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\Content\Paks")
+VANILLA = Path(r"D:\MTLiveMap\vanilla_extract\MotorTown\Content")
+INJECTOR = Path(r"D:\MTLiveMap\MTBPInjector\bin\Release\net8.0\MTBPInjector.exe")
+NAME = "Arini_VehicleLab"                             # default; --name gives a probe its own pak
+LAB_PAK = re.compile(r"_Arini_\w*Lab_\d+_P\.pak$", re.I)  # every lab pak, whoever built it
+SIDECARS = (".uasset", ".uexp", ".ubulk")
+SHIP_BASE = ("MajasMnTrailerworks",)
+OWN = ("arini",)
+
+
+def index_of(pak: Path) -> int:
+    m = re.search(r"_(\d+)_P$", pak.stem)
+    return int(m.group(1)) if m else 0
+
+
+def installed() -> list[Path]:
+    # rglob: Unreal mounts paks in subfolders too -- a "disabled" folder inside Paks still loads
+    return [p for p in PAKS.rglob("*.pak")
+            if not p.name.lower().startswith("motortown-windows") and not LAB_PAK.search(p.name)]
+
+
+def winner(rel: str, exclude: tuple[str, ...] = (), only: tuple[str, ...] = ()) -> tuple[Path, str]:
+    """The copy the game loads: highest patch index, then last by name."""
+    best = None
+    for pak in installed():
+        low = pak.name.lower()
+        if any(x in low for x in exclude) or (only and not any(x.lower() in low for x in only)):
+            continue
+        f = UNPACKED / pak.stem / "MotorTown" / "Content" / (rel + ".uasset")
+        if not f.is_file():
+            continue
+        key = (index_of(pak), low)
+        if best is None or key > best[0]:
+            best = (key, f, pak.name)
+    if best:
+        return best[1], best[2]
+    return VANILLA / (rel + ".uasset"), "vanilla"
+
+
+def source(rel: str, frm: str) -> tuple[Path, str]:
+    if frm == "vanilla":
+        return VANILLA / (rel + ".uasset"), "vanilla"
+    if frm == "ship":
+        return winner(rel, only=SHIP_BASE)
+    if frm == "third-party":
+        return winner(rel, exclude=OWN)
+    return winner(rel)
+
+
+def stale_unpacks() -> list[str]:
+    out = []
+    for pak in installed():
+        stamp = UNPACKED / pak.stem / ".unpacked_from"
+        sig = f"{pak.stat().st_size} {pak.stat().st_mtime_ns}"
+        if not stamp.is_file() or stamp.read_text() != sig:
+            out.append(pak.name)
+    return out
+
+
+def inject(args: list[str]) -> bool:
+    r = subprocess.run([str(INJECTOR), *args], capture_output=True, text=True)
+    for line in (r.stdout + r.stderr).splitlines():
+        if line.strip():
+            print("      " + line.rstrip())
+    return r.returncode == 0
+
+
+def copy_asset(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    for ext in SIDECARS:
+        s = src.with_suffix(ext)
+        if s.is_file():
+            shutil.copy2(s, dst.with_suffix(ext))
+
+
+def build_asset(a: dict, quiet: bool = False, stage: Path = STAGE) -> bool:
+    rel = a["asset"].strip("/")
+    srel = (a.get("source") or rel).strip("/")
+    src, origin = source(srel, a.get("from", "loaded"))
+    if srel != rel:
+        origin = f"{origin}:{srel}"
+    if not src.is_file():
+        print(f"    {rel}: source not found ({origin})")
+        return False
+    out = stage / "MotorTown" / "Content" / (rel + ".uasset")
+    ops = a.get("ops") or []
+    if not quiet:
+        print(f"  {rel}   <- {origin}")
+
+    if not a.get("blueprint"):
+        copy_asset(src, out)
+        return all(inject([op[0], "--uasset", str(out), "--mappings", str(MAPPINGS), *op[1:]]) for op in ops)
+
+    home = VANILLA / (srel + ".uasset")
+    if not home.is_file():
+        print(f"    {rel}: no vanilla counterpart to parse a blueprint beside")
+        return False
+    litter: list[Path] = []
+    try:
+        cur = home
+        if src.resolve() != home.resolve():
+            cur = home.with_name(f"{home.stem}__lab.uasset")
+            copy_asset(src, cur)
+            litter += [cur.with_suffix(e) for e in SIDECARS]
+        raw = subprocess.run([str(INJECTOR), "inspect-export", "--cell", str(cur), "--mappings",
+                              str(MAPPINGS), "--limit", "999"], capture_output=True, text=True).stdout.count("RawExport")
+        if raw:
+            print(f"    {rel}: {raw} RawExport(s) at the source -- refusing, edits would do nothing")
+            return False
+        if not ops:
+            copy_asset(cur, out)
+            return True
+        out.parent.mkdir(parents=True, exist_ok=True)
+        for i, op in enumerate(ops):
+            last = i == len(ops) - 1
+            dst = out if last else home.with_name(f"{home.stem}__lab{i}.uasset")
+            if not last:
+                litter += [dst.with_suffix(e) for e in SIDECARS]
+            if not inject([op[0], "--uasset", str(cur), "--output", str(dst), "--mappings", str(MAPPINGS), *op[1:]]):
+                return False
+            cur = dst
+        return True
+    finally:
+        for f in litter:
+            f.unlink(missing_ok=True)
+
+
+def deployed(name: str = NAME) -> list[Path]:
+    return list(PAKS.glob(f"*_{name}_*_P.pak"))
+
+
+def remove(name: str = NAME) -> int:
+    for p in deployed(name):
+        try:
+            p.unlink()
+            print(f"  removed {p.name}")
+        except PermissionError:
+            print(f"  {p.name} is locked -- close the game first")
+            return 1
+    return 0
+
+
+def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = None,
+          name: str = NAME) -> Path | None:
+    """Stage every enabled asset, pack one pak. deploy=True puts it in the game's Paks."""
+    cfg = cfg if cfg is not None else json.loads(CONFIG.read_text(encoding="utf-8"))
+    if stale := stale_unpacks():
+        print("  unpacked copies are out of date for: " + ", ".join(stale))
+        print("  run lab_unpack.py (and lab_unpack.py --ours) first -- builds must see what the game loads")
+        return None
+    stage = STAGE / name                             # per pak: parallel lab builds never share a stage
+    shutil.rmtree(stage, ignore_errors=True)
+    assets = [a for a in cfg.get("assets") or [] if not a.get("off")]
+    if not assets:
+        print("  nothing to build")
+        return None
+    if not all([build_asset(a, stage=stage) for a in assets]):
+        print("  build FAILED -- nothing deployed, the previous pak (if any) is untouched")
+        return None
+    if not pak_name:
+        idx = max([index_of(p) for p in installed()] + [0]) + 1
+        zrun = max([len(re.match(r"z*", p.stem, re.I).group(0)) for p in installed()] + [0]) + 1
+        pak_name = "z" * zrun + f"_{name}_{idx}_P.pak"
+    pak = DATA / pak_name
+    pak.unlink(missing_ok=True)
+    subprocess.run([str(REPAK), "pack", str(stage), str(pak)], capture_output=True, text=True)
+    if not pak.is_file():
+        print("  packing failed")
+        return None
+    if deploy:
+        if remove(name):
+            return None
+        shutil.copy2(pak, PAKS / pak.name)
+        print(f"\n  deployed {pak.name}  (patch index {index_of(pak)}, above every installed pak)")
+    return pak
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if "--config" in args:
+        global CONFIG
+        CONFIG = Path(args[args.index("--config") + 1])
+    name = args[args.index("--name") + 1] if "--name" in args else NAME
+    cmd = args[0] if args else ""
+    if cmd == "build":
+        return 0 if build(name=name) else 1
+    if cmd == "remove":
+        return remove(name)
+    if cmd == "where" and len(args) > 1:
+        src, origin = winner(args[1].strip("/").removesuffix(".uasset"))
+        print(f"  {origin}\n  {src}")
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

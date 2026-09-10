@@ -1,0 +1,41 @@
+{
+  "_": [
+    "Crany probe 2 -- can a joint swing the crane, with the winch still alive?",
+    "",
+    "Built on probe 1 (MTCrane removed: the winch works, the booms don't move).",
+    "Adds ONE joint and the controls for it:",
+    "  - Constraint_Top: a copy of GolimaRotator's turn joint (Constraint_Crane1), CraneTop against",
+    "    Mesh, pivot at Crany's CraneTopPivot socket, twist axis vertical. PTO not required.",
+    "  - CraneSeat becomes a control panel: Swing Left / Swing Right / Winch In / Winch Out.",
+    "Raise and extend are NOT in this probe -- the booms stay put.",
+    "",
+    "Check, in order:",
+    "  1. Sit in the crane seat: do the four controls show? Does Swing turn the top (engine on)?",
+    "  2. Winch In / Out from the panel, and from the remote.",
+    "  3. Get out of the seat, then out of the vehicle: crash? (the old joint attempt crashed on exit)",
+    "  4. Drive a little: does the top stay put or flop around?",
+    "",
+    "Result: (not run yet)"
+  ],
+  "assets": [
+    {
+      "asset": "Cars/Models/Crany/Crany",
+      "from": "third-party",
+      "blueprint": true,
+      "ops": [
+        ["remove-scs-node", "--name", "MTCrane"],
+        ["vehicle-crane-joint", "--donor", "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+         "--donor-component", "Constraint_Crane1", "--name", "Constraint_Top",
+         "--component1", "CraneTop", "--component2", "Mesh",
+         "--loc", "-221.5804,0,187.235", "--rot", "90,0,0",
+         "--drop", "CollisionLocks,DisableCollisionComponentNames",
+         "--bool", "bPTOHydraulic=0",
+         "--float", "AngularMaxForce=120000"],
+        ["vehicle-seat-controls", "--seat", "CraneSeat",
+         "--donor", "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+         "--donor-seat", "CraneControlPanelSeat_L",
+         "--pick", "Crane Turn Left>Constraint_Top>Swing Left;Crane Turn Right>Constraint_Top>Swing Right;Top Left Winch  In>>Winch In;Top Left Winch Out>>Winch Out"]
+      ]
+    }
+  ]
+}
