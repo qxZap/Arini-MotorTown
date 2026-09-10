@@ -11,6 +11,11 @@
     "",
     "rear_winches: ONE point = three winches, the middle one there and one each side at rear_winch_side_offset.",
     "utility:      a list of points, one utility mount each.",
+    "Point: [x, y, z] for position-only, or [x, y, z, pitch, yaw, roll] for position + rotation in degrees,",
+    "       or {\"pos\": [x, y, z], \"rot\": [pitch, yaw, roll]?} (rot may be omitted, defaults to 0,0,0).",
+    "  Vehicle body space: X + forward / - back, Y + right / - left, Z + up. Yaw turns the mount about Z.",
+    "  Most mounts are aligned to the body and stay at rot 0,0,0; rotation matters for side mounts,",
+    "  where yaw +/-90 aims the box's natural \"front\" outward instead of forward.",
     "Add \"off\": true to a vehicle to leave it out without deleting it."
   ],
   "mod_name": "VehicleMounts",
@@ -26,10 +31,7 @@
     "Atlas_6x4_Semi":    { "rear_winches": [-252, 0, 80] },
     "FL1":               { "rear_winches": [-483, 0, 80] },
     "Titan":             { "rear_winches": [-437, 0, 80] },
-    "Longhorn_Semi":     { 
-      "rear_winches": [-425, 0, 45],
-      "utility" : [[]]
-    },
+    "Longhorn_Semi":     { "rear_winches": [-425, 0, 45] },
     "Longhorn_Semi_4x2": { "rear_winches": [-322, 0, 80] },
     "Hana":              { "rear_winches": [-267, 0, 70] },
     "Ranch":             { "rear_winches": [-284, 0, 60] }

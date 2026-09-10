@@ -16,6 +16,15 @@ nothing gets added that the file does not list. This works out HOW:
   utility       one MTVehicleUtilitySlotComponent per point, on free Utility slots only:
                 slots the blueprint already declares, or the factory already fills, are skipped.
 
+Each point may also carry an optional rotation -- Euler degrees in the vehicle's body space
+as [pitch, yaw, roll], applied to the holder (winches) or the slot's RelativeRotation
+(utility). Three accepted shapes per point:
+
+    [x, y, z]                            position only
+    [x, y, z, pitch, yaw, roll]          position + rotation in one list
+    {"pos": [x, y, z], "rot": [pitch, yaw, roll]?}
+                                        named form, rot optional in the dict
+
 Why it is built this way -- measured in game, 10 Sep 2026:
   - every CraneN socket on a vehicle shows a winch, fitted or not, so a holder with three
     sockets always gives three winches -- hence one socket per holder
@@ -76,18 +85,44 @@ def find_vehicle(key: str, vehicles: list[dict]) -> dict:
     raise SystemExit(f"  '{key}' is not a vehicle row or name in catalog.json")
 
 
-def winch_points(key: str, w) -> list[list[float]]:
-    """rear_winches as a list of points: [x,y,z] is one winch, [[x,y,z], ...] several."""
+def parse_point(key: str, p) -> tuple[list[float], list[float]]:
+    """One mount point: returns ((x, y, z), (pitch, yaw, roll)). Rot is degrees in the
+       vehicle's body space, with (0,0,0) = identity.
+
+       Three accepted forms -- new positions stay backward compatible because plain
+       [x, y, z] is the original shape:
+         [x, y, z]                            position only, rot defaults to (0, 0, 0)
+         [x, y, z, pitch, yaw, roll]          position + rotation in one list
+         {"pos": [x, y, z], "rot": [pitch, yaw, roll]?}
+                                             named form, rot optional inside the dict
+    """
+    if isinstance(p, list):
+        if len(p) == 3 and all(isinstance(x, (int, float)) for x in p):
+            return [float(p[0]), float(p[1]), float(p[2])], [0.0, 0.0, 0.0]
+        if len(p) == 6 and all(isinstance(x, (int, float)) for x in p):
+            return [float(p[0]), float(p[1]), float(p[2])], [float(p[3]), float(p[4]), float(p[5])]
+        raise SystemExit(
+            f"  {key}: point {p} must be [x,y,z], [x,y,z, pitch,yaw,roll],"
+            " or {\"pos\":[x,y,z], \"rot\":[pitch,yaw,roll]}")
+    if isinstance(p, dict):
+        pos = p.get("pos")
+        rot = p.get("rot", [0, 0, 0])
+        if not isinstance(pos, list) or len(pos) != 3 \
+                or not all(isinstance(x, (int, float)) for x in pos):
+            raise SystemExit(f"  {key}: point {p} missing or malformed 'pos' [x, y, z]")
+        if not isinstance(rot, list) or len(rot) != 3 \
+                or not all(isinstance(x, (int, float)) for x in rot):
+            raise SystemExit(f"  {key}: point {p} 'rot' must be [pitch, yaw, roll]")
+        return [float(pos[0]), float(pos[1]), float(pos[2])], [float(rot[0]), float(rot[1]), float(rot[2])]
+    raise SystemExit(f"  {key}: point {p} must be a list or {{pos, rot}} dict")
+
+
+def parse_points(key: str, w) -> list[tuple[list[float], list[float]]]:
+    """rear_winches / utility as a list of (pos, rot). Single-point form [x,y,z] still works."""
     if not w:
         return []
-    points = [w] if not isinstance(w[0], list) else w
-    for p in points:
-        if len(p) != 3 or not all(isinstance(x, (int, float)) for x in p):
-            raise SystemExit(f"  {key}: rear_winches point {p} is not [x, y, z]")
-    if len(points) > len(CARRIERS):
-        raise SystemExit(f"  {key}: {len(points)} rear winches listed, but the game has only {len(CARRIERS)} "
-                         "rear winch slots (Crane0-Crane2; Winch0 is the front winch)")
-    return points
+    items = [w] if not isinstance(w[0], (list, dict)) else w
+    return [parse_point(key, p) for p in items]
 
 
 def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], list[str]]:
@@ -101,28 +136,34 @@ def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], li
         if not v["blueprint"]:
             raise SystemExit(f"  {key}: catalog has no blueprint for row {v['row']}")
         ops, lines, fits = [], [], []
-        for (slot, mesh, _, sock), p in zip(CARRIERS, winch_points(key, m.get("rear_winches"))):
+        winch_specs = parse_points(key, m.get("rear_winches"))
+        if len(winch_specs) > len(CARRIERS):
+            raise SystemExit(f"  {key}: {len(winch_specs)} rear winches listed, but the game has only {len(CARRIERS)} "
+                             "rear winch slots (Crane0-Crane2; Winch0 is the front winch)")
+        for (slot, mesh, _, sock), (pos, rot) in zip(CARRIERS, winch_specs):
             used.add(slot)
             op = ["vehicle-mesh-component", "--name", "WinchMount" + slot[-1], "--mesh", "/Game/" + mesh,
-                  "--parent", "Mesh", "--loc", fmt([p[i] - sock[i] for i in range(3)]), "--rot", "0,0,0",
+                  "--parent", "Mesh", "--loc", fmt([pos[i] - sock[i] for i in range(3)]),
+                  "--rot", fmt(rot),
                   "--sample", "UnHookLever_GEN_VARIABLE"]
             if not v["carrier_template"]:
                 op += ["--sample-from", DONOR_BP]
             ops.append(op + ["--weld-ghost", "--hidden"])
             fits.append(f"EMTVehiclePartSlot::{slot}={part}")
-            lines.append(f"winch         {slot} ({fmt(p)})")
+            lines.append(f"winch         {slot} ({fmt(pos)}) rot {fmt(rot)}")
         if fits:
             tables.setdefault(v["table"], []).append(
                 ["edit-row-map", "--row", v["row"], "--field", "Parts", "--set", ";".join(fits)])
-        util = m.get("utility") or []
-        if util:
+        util_specs = parse_points(key, m.get("utility"))
+        if util_specs:
             taken = set(v["utility_slots"]) | {s for s in v["fitted"] if s.startswith("Utility")}
             free = [f"Utility{i}" for i in range(10) if f"Utility{i}" not in taken]
-            if len(util) > len(free):
-                raise SystemExit(f"  {key}: {len(util)} utility points but only {len(free)} free slots {free}")
+            if len(util_specs) > len(free):
+                raise SystemExit(f"  {key}: {len(util_specs)} utility points but only {len(free)} free slots {free}")
             ops.append(["vehicle-utility-slot", "--parent", "Body", "--add",
-                        ";".join(f"{free[i]}:{fmt(p)}" for i, p in enumerate(util))])
-            lines.append("utility       " + "  ".join(f"{free[i]} ({fmt(p)})" for i, p in enumerate(util)))
+                        ";".join(f"{free[i]}:{fmt(p)}:{fmt(r)}" for i, (p, r) in enumerate(util_specs))])
+            lines.append("utility       " + "  ".join(
+                f"{free[i]} ({fmt(p)}) rot {fmt(r)}" for i, (p, r) in enumerate(util_specs)))
         if ops:
             assets.append({"asset": v["blueprint"], "from": bp_from, "blueprint": True, "ops": ops})
             report.append(f"  {key}  [row {v['row']}, {v['table']}]")
