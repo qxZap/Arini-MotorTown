@@ -2027,3 +2027,101 @@ instead of replacing it.
 3. **Works locally:** test with two clients on the dedicated server before
    shipping. `MTConstraintComponent` replicates (`Net_HydraulicControl`,
    `Net_TargetPosition`).
+
+
+## DEFINITIVE: Utility Slot Cap Is 10 — Three Probes, Same Answer (10 Sep 2026)
+
+`EMTVehiclePartSlot` declares exactly **Utility0..Utility9** (UInt16 205..214,
+plus a `UtilityMax=215` sentinel) in the cooked game binary. Longhorn_Semi
+in particular has `Utility0` and `Utility1` declared as physical
+`MTVehicleUtilitySlotComponent` exports inside its SimpleConstructionScript,
+which also acts as a per-vehicle cap. Reclaiming those BP slots lifts the
+local cap to 10 — past 10, no path exists from a pak.
+
+### What broke each probe
+
+| Probe | Setup | Game-side observation |
+|---|---|---|
+| 1. 100-mount disk write | Wrote Utility0..Utility99 (UInt16 205..328) into Longhorn_Semi's SCS | 10 slots visible; integers 239..328 invisible. No crash. |
+| 2. Reclaim + 11 mounts | `remove-scs-by-slot --slot Utility0/Utility1`, then write Utility0..Utility10 | 10 slots visible; Utility10 invisible. No crash. |
+| 3. Reclaim + 11 mounts + `add-slot-queries Utility10=NONE(VehiclePart.VehicleKeySpecific)` | Same as 2 plus a row map entry for Utility10 | 10 slots visible; query map entry ignored. |
+
+### Why the cap holds
+
+The engine's `StaticEnum<EMTVehiclePartSlot>()->GetNameByValue(slot_int)`
+is what renders the slot label in the parts UI. The reflection is built at
+cook time from the declared enum entries; integer 239 falls outside the
+declared range, so `GetNameByValue` returns `NAME_None` and the UI walks
+on. The `StaticEnum` reflection table lives in the cooked binary — not in
+any mod-shippable asset — so a pak cannot reach it.
+
+`EnsureEnumMember` (see tools below) registers Utility10+ in *UAssetAPI's*
+local EnumMap so writes succeed. That fixes the serializer's
+"usmap offers [...]" hard-throw but cannot reach the engine.
+
+### Probe-specific tooling
+
+**`EnsureEnumMember(UAsset, "enum::Member")`** — added to `MTBPInjector`,
+called from every `EMTVehiclePartSlot` write site
+(`vehicle-utility-slot`, `add-slot-queries`, `edit-row-map`,
+`set-row-array`). Writes through as UInt16/N, picks the next free integer
+in `UsmapEnum.Values`, no usmap file edit. Currently dormant past Utility9
+in-game; live for any future write that lands on an undeclared enum value.
+
+**`remove-scs-by-slot --slot UtilityN`** — sibling of `remove-scs-node`.
+Drops the SCS node whose template carries `PartSlot=<slot>` from
+`RootNodes`/`AllNodes`/`ChildNodes`; template exports stay in the package
+unreferenced (no index shifts). Slot-form lookup is needed because vanilla
+BP names don't follow a predictable convention: `Longhorn_Semi` stores
+Utility0 under `MTVehicleUtilitySlot` (no suffix) and Utility1 under
+`MTVehicleUtilitySlot1`.
+
+**`vehicle_mod/build.py:parse_point` / `parse_points`** — per-point
+rotation support, three accepted shapes per mount:
+
+```jsonc
+[x, y, z]                              // position only
+[x, y, z, pitch, yaw, roll]            // position + rotation (degrees, body space)
+{"pos": [x, y, z], "rot": [pitch, yaw, roll]?}
+                                       // named form, rot optional
+```
+
+`rear_winches` and `utility` both accept any of the three. Default
+rotation is `(0, 0, 0)`. Boolean sneaking-in (Python `bool` is an `int`
+subclass) is currently accepted as `0`/`1`; tightening that would
+surface, not silently swallow, future typos.
+
+**`vehicle_mod/build.py` reclaim** — when a vehicle's catalog reports
+`utility_slots: [Utility0, Utility1]` (BP-owned components), the build
+emits `remove-scs-by-slot --slot UtilityX` ops BEFORE the new
+`vehicle-utility-slot` op, and subtracts reclaimed slots from the `taken`
+filter so the user's mounts claim those slot IDs sequentially.
+`Longhorn_Semi` reclaim is currently hardcoded-on when utility mounts are
+specified; alternative: `Add "off": true` to leave the BP untouched.
+
+### Reflection vs queries-map (sidebar)
+
+AGENTS.md notes four vanilla vehicles (Trailer_Carry, Vulcan, Tavan,
+EVan) declare utility slots via the row's `SlotSupportedPartsQueries`
+map alone, with no `MTVehicleUtilitySlotComponent`. Probe 3 should have
+surfaced Utility10 via that path on Longhorn_Semi — it didn't. The
+mechanism that explains the discrepancy: the queries map drives slot
+rendering *only* when the BP has no SCS utility components. On an
+SCS-equipped vehicle, the SCS path is the source of truth and the
+queries map never gets a vote. The two paths co-exist; they don't stack.
+
+### What would actually lift the cap past 10
+
+- **ASI loader / DLL injection** that hooks `StaticEnum<EMTVehiclePartSlot>()`
+  at runtime, calling its `AddEnumValue("Utility10", next_int)` etc. at
+  `DLL_PROCESS_ATTACH` before reflection registers. Same effect that
+  `EnsureEnumMember` does in-memory within UAssetAPI, but extended
+  engine-side. Requires shipping a DLL alongside the pak; not a
+  pak-only mod.
+- **Native UE plugin** packaged as a `.uplugin`, mounted via the
+  game's plugin loader. Same effect, more legitimate surface area;
+  requires the same toolchain change.
+- **Vendor patches `EMTVehiclePartSlot`** in a future MT release.
+  Authoritative; out of our hands.
+
+Pak-only modifications have no further reach.
