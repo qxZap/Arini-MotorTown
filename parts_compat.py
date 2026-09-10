@@ -44,7 +44,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from mt_paths import GAME_PAKDIR, MAPPINGS, REPAK, WORK_DIR
+from mt_paths import GAME_CONTENT, GAME_PAKDIR, MAPPINGS, REPAK, WORK_DIR
 from composite_merge import extract, paks_shipping, parents, repak_exe
 
 COMPOSITE = "DataAsset/VehicleParts/VehicleParts.uasset"
@@ -78,6 +78,14 @@ def main() -> int:
     work = Path(WORK_DIR) / "parts_compat"
     shutil.rmtree(work, ignore_errors=True)
     union: set[str] = set()
+    # Vanilla counts too. A mod's composite is usually vanilla's plus its own
+    # tables, but not always: ProxyTechWheels' copy omits CargoBedAttachments
+    # and RoofRacks, so building only from the mods would quietly drop two
+    # stock part tables. composite_merge's report already showed vanilla; the
+    # builder has to agree with it.
+    van = Path(GAME_CONTENT) / COMPOSITE
+    if van.is_file():
+        union |= set(parents(van))
     for i, pak in enumerate(found):
         got = extract(pak, entry, work / str(i))
         if got:
@@ -125,7 +133,9 @@ def main() -> int:
     winner = found[-1]
     m = re.search(r"_(\d+)_P$", winner.stem)
     idx = int(m.group(1)) + 1 if m else 1
-    out = Path(args.out) if args.out else Path(f"ProxyWheels_{winner.stem.split("_")[1]}_Compat_{idx}_P.pak")
+    zrun = len(re.match(r"z*", winner.stem, re.I).group(0)) + 1
+    out = (Path(args.out) if args.out else
+           Path("z" * zrun + f"_ProxyWheels_Atlas_Compat_{idx}_P.pak"))
     print(f"  outranking {winner.name} (patch index {idx - 1}) with index {idx}")
     subprocess.run([repak_exe(), "pack", str(stage), str(out)],
                    capture_output=True, text=True)

@@ -54,11 +54,30 @@ def repak_exe() -> str:
     return os.environ.get("MTMI_REPAK_OODLE") or str(REPAK)
 
 
+def _own() -> list[str]:
+    """Filename fragments of paks WE produce, from mods.json's always_skip."""
+    import json
+    cfg = json.loads((Path(__file__).resolve().parent / "mods.json")
+                     .read_text(encoding="utf-8"))
+    out = []
+    for m in (cfg.get("mods") or {}).values():
+        if m.get("always_skip"):
+            out += [x.lower() for x in (m.get("match") or [])]
+    return out + ["proxywheels_"]      # this tool's own output
+
+
 def paks_shipping(entry: str) -> list[Path]:
-    """Every pak carrying this asset, in MOUNT ORDER (filename, case-fold)."""
+    """Every pak carrying this asset, in MOUNT ORDER (filename, case-fold).
+
+    OUR OWN output is excluded. Without this the tool sees last run's compat,
+    treats it as the mod to outrank, and emits a higher index every time --
+    index 2, then 3, then 4, with the z-run growing alongside it.
+    """
+    own = _own()
     out = []
     for pak in sorted(GAME_PAKDIR.glob("*.pak"), key=lambda p: p.name.lower()):
-        if pak.name.lower().startswith("motortown-window"):
+        low = pak.name.lower()
+        if low.startswith("motortown-window") or any(x in low for x in own):
             continue
         r = subprocess.run([repak_exe(), "list", str(pak)],
                            capture_output=True, text=True)

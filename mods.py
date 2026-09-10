@@ -149,7 +149,10 @@ def main() -> int:
                 expanded = _re.sub(_ENV_REF, _sub, str(v))
                 print(f"{k}={expanded}")
         elif "--pak-prefix" in sys.argv:
-            print(layers[key].get("pak_prefix", "zzzz_"))
+            # Trailing # so an EMPTY prefix still prints a line: build.bat
+            # reads this through `for /f`, which drops blank lines entirely
+            # and would leave its own default in place. build.bat strips it.
+            print(layers[key].get("pak_prefix", "zzzz_") + "#")
         elif "--delta" in sys.argv:
             print("1" if layers[key].get("delta") else "0")
         elif "--mod-name" in sys.argv:

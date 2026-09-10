@@ -96,6 +96,7 @@ internal static class Program
                 "set-server-streaming" => SetServerStreamingCmd(args.Skip(1).ToArray()),
                 "register-parent-tables" => RegisterParentTablesCmd(args.Skip(1).ToArray()),
                 "extend-stringtable" => ExtendStringTableCmd(args.Skip(1).ToArray()),
+                "add-mesh-sockets" => AddMeshSocketsCmd(args.Skip(1).ToArray()),
                 "verify-typenames" => VerifyTypeNames(args.Skip(1).ToArray()),
                 "clone-vehicle-row" => CloneVehicleRow(args.Skip(1).ToArray()),
                 "vehicle-awd" => VehicleAllWheelDrive(args.Skip(1).ToArray()),
@@ -106,11 +107,22 @@ internal static class Program
                 "dump-schema" => DumpSchema(args.Skip(1).ToArray()),
                 "dump-enum" => DumpEnum(args.Skip(1).ToArray()),
                 "set-props" => SetProps(args.Skip(1).ToArray()),
+                "add-slot-queries" => AddSlotQueries(args.Skip(1).ToArray()),
+                "set-row-array" => SetRowArray(args.Skip(1).ToArray()),
+                "edit-row-map" => EditRowMap(args.Skip(1).ToArray()),
+                "vehicle-utility-slot" => VehicleUtilitySlot(args.Skip(1).ToArray()),
+                "vehicle-mesh-component" => VehicleMeshComponent(args.Skip(1).ToArray()),
+                "rename-mesh-socket" => RenameMeshSocket(args.Skip(1).ToArray()),
+                "set-mesh-socket" => SetMeshSocket(args.Skip(1).ToArray()),
                 "set-row-slots" => SetRowSlots(args.Skip(1).ToArray()),
                 "vehicle-interactable" => VehicleInteractable(args.Skip(1).ToArray()),
                 "vehicle-crane-winch" => VehicleCraneWinch(args.Skip(1).ToArray()),
                 "dump-names" => DumpNames(args.Skip(1).ToArray()),
                 "dump-mesh-bounds" => DumpMeshBounds(args.Skip(1).ToArray()),
+                "remove-scs-node" => RemoveScsNode(args.Skip(1).ToArray()),
+                "vehicle-crane-joint" => VehicleCraneJoint(args.Skip(1).ToArray()),
+                "vehicle-seat-controls" => VehicleSeatControls(args.Skip(1).ToArray()),
+                "set-component-props" => SetComponentProps(args.Skip(1).ToArray()),
                 "set-export-prop" => SetExportProp(args.Skip(1).ToArray()),
                 _ => Fail($"Unknown command: {args[0]}"),
             };
@@ -365,6 +377,14 @@ internal static class Program
                 if (sp.Value != null)
                     foreach (var sub in sp.Value) DumpField(sub, indent + "  ", maxDepth - 1);
                 break;
+            // A tag container printed only its own type name, so a part's
+            // GameplayTags -- the thing a slot's SlotSupportedPartsQueries
+            // matches against -- read as "(GameplayTagContainerPropertyData)".
+            case UAssetAPI.PropertyTypes.Structs.GameplayTagContainerPropertyData gtc:
+                Console.WriteLine($"{indent}{field.Name}: tags[" +
+                    string.Join(", ", (gtc.Value ?? Array.Empty<FName>())
+                        .Select(t => t?.ToString() ?? "")) + "]");
+                break;
             case UAssetAPI.PropertyTypes.Objects.NamePropertyData np:
                 Console.WriteLine($"{indent}{field.Name}: \"{np.Value}\""); break;
             case UAssetAPI.PropertyTypes.Objects.IntPropertyData ip:
@@ -377,6 +397,12 @@ internal static class Program
                 Console.WriteLine($"{indent}{field.Name}: {dp.Value}"); break;
             case UAssetAPI.PropertyTypes.Objects.BoolPropertyData bp:
                 Console.WriteLine($"{indent}{field.Name}: {bp.Value}"); break;
+            // A byte array printed one blank line per element, which made a
+            // GameplayTagQuery's QueryTokenStream -- five bytes that decide
+            // whether a slot accepts ALL or NONE of a tag -- unreadable.
+            case UAssetAPI.PropertyTypes.Objects.BytePropertyData byp:
+                Console.WriteLine($"{indent}{field.Name}: {(byp.EnumValue != null ? byp.EnumValue.ToString() : byp.Value.ToString())}");
+                break;
             case UAssetAPI.PropertyTypes.Objects.ObjectPropertyData op:
                 Console.WriteLine($"{indent}{field.Name}: -> {op.Value?.Index}"); break;
             case UAssetAPI.PropertyTypes.Objects.SoftObjectPropertyData sop:
@@ -877,6 +903,338 @@ internal static class Program
         return 0;
     }
 
+    // Take a component out of a blueprint by dropping its SCS node from every
+    // node list (RootNodes, AllNodes, a parent's ChildNodes). The node and its
+    // template stay in the package unreferenced, so no export index shifts;
+    // the component is simply never constructed.
+    //
+    //     remove-scs-node --uasset Crany.uasset --output ... --name MTCrane
+    //
+    // Written for Crany: its winch spawns on Boom4 but never reels, and the one
+    // component no working winch vehicle carries is MTCraneComponent.
+    private static int RemoveScsNode(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string name = f["name"];
+        int nodeIdx = 0;
+        for (int i = 0; i < asset.Exports.Count; i++)
+        {
+            if (asset.Exports[i] is not NormalExport ne) continue;
+            if (!ne.ObjectName.ToString().StartsWith("SCS_Node", StringComparison.Ordinal)) continue;
+            if (ne.Data.Any(p => p.Name.ToString() == "InternalVariableName"
+                                 && p is NamePropertyData np && np.Value.ToString() == name))
+            { nodeIdx = i + 1; break; }
+        }
+        if (nodeIdx == 0) { Console.Error.WriteLine($"  no SCS node named '{name}'"); return 1; }
+
+        int removed = 0;
+        foreach (var ex in asset.Exports.OfType<NormalExport>())
+            foreach (var p in ex.Data)
+                if (p is ArrayPropertyData ap && p.Name.ToString() is "RootNodes" or "AllNodes" or "ChildNodes")
+                {
+                    var before = ap.Value ?? Array.Empty<PropertyData>();
+                    var keep = before.Where(x => !(x is ObjectPropertyData op && op.Value.Index == nodeIdx)).ToArray();
+                    removed += before.Length - keep.Length;
+                    ap.Value = keep;
+                }
+        if (removed == 0) { Console.Error.WriteLine($"  '{name}' is listed in no node array - nothing to remove"); return 1; }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {name}: SCS node {nodeIdx} dropped from {removed} node list(s)");
+        return 0;
+    }
+
+    // Copy a tuned MTConstraintComponent from another vehicle and aim it at this
+    // one's parts.
+    //
+    //     vehicle-crane-joint --uasset Crany.uasset --output ... --donor GolimaRotator.uasset
+    //         --donor-component Constraint_Crane1 --name Constraint_Top
+    //         --component1 CraneTop --component2 Mesh --loc -221.6,0,187.2 --rot 90,0,0
+    //         [--drop CollisionLocks,DisableCollisionComponentNames]
+    //         [--bool bPTOHydraulic=0] [--float AngularMaxForce=120000,ConstraintInstance.ProfileInstance.TwistLimit.TwistLimitDegrees=180]
+    //         [--vec2 LimitLinearRange=0:500] [--names DisableCollisionComponentNames=Boom1:Boom2]   (see ApplyPathEdits)
+    //
+    // --rot is pitch,yaw,roll. vehicle-constraint builds a joint from scratch and
+    // leaves out the frame, the limits and the hydraulic strengths -- everything
+    // that decides whether it holds a load. GolimaRotator's joints are tuned and
+    // work, so they are copied field for field and only re-aimed. The donor's own
+    // part names (CollisionLocks, DisableCollisionComponentNames) point at parts
+    // this vehicle does not have: drop them. --float takes dotted paths into
+    // structs; a leaf left at its default is simply absent, so it is added.
+    private static int VehicleCraneJoint(string[] args)
+    {
+        var f = ParseFlags(args);
+        var mappings = LoadMappings(f["mappings"]);
+        var asset = new UAsset(f["uasset"], EngineVer, mappings);
+        var donor = new UAsset(f["donor"], EngineVer, mappings);
+        string varName = f["name"], n1 = f["component1"], n2 = f["component2"];
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        if (asset.Exports.Any(e => e.ObjectName.ToString() == varName + "_GEN_VARIABLE"))
+        { Console.WriteLine($"  {varName} already present"); return 0; }
+        var src = donor.Exports.OfType<NormalExport>()
+            .FirstOrDefault(e => e.ObjectName.ToString() == f["donor-component"] + "_GEN_VARIABLE");
+        if (src == null) { Console.Error.WriteLine($"  donor has no {f["donor-component"]}_GEN_VARIABLE"); return 1; }
+
+        NormalExport? scs = null, sampleNode = null, shell = null;
+        foreach (var e in asset.Exports.OfType<NormalExport>())
+        {
+            string n = e.ObjectName.ToString();
+            if (n.StartsWith("SimpleConstructionScript", StringComparison.Ordinal)) scs = e;
+            else if (n.StartsWith("SCS_Node", StringComparison.Ordinal)) sampleNode ??= e;
+            else if (n.EndsWith("_GEN_VARIABLE", StringComparison.Ordinal)) shell ??= e;
+        }
+        if (scs == null || sampleNode == null || shell == null)
+        { Console.Error.WriteLine("  no SCS / node / template shell to model on"); return 1; }
+
+        int pkg = FindOrAddImport(asset, "/Script/MotorTown", 0, "/Script/CoreUObject", "Package");
+        int cls = FindOrAddImport(asset, "MTConstraintComponent", pkg, "/Script/CoreUObject", "Class");
+        int cdo = FindOrAddImport(asset, "Default__MTConstraintComponent", pkg, "/Script/MotorTown", "MTConstraintComponent");
+        foreach (var nm in new[] { varName, varName + "_GEN_VARIABLE", "SCS_Node_" + varName, n1, n2 })
+            EnsureName(asset, nm);
+
+        var data = src.Data.Select(p => { var c = DeepCloneProp(p); RebindNames(c, asset); return c; }).ToList();
+        data.RemoveAll(p => p.Name.ToString() is "RelativeLocation" or "RelativeRotation");
+
+        foreach (var (prop, comp) in new[] { ("ComponentName1", n1), ("ComponentName2", n2) })
+        {
+            var np = data.OfType<StructPropertyData>().FirstOrDefault(x => x.Name.ToString() == prop)
+                         ?.Value?.OfType<NamePropertyData>().FirstOrDefault();
+            if (np == null) { Console.Error.WriteLine($"  donor joint has no {prop}"); return 1; }
+            np.Value = FName.FromString(asset, comp);
+        }
+
+        if (ApplyPathEdits(asset, data, f) is string err) { Console.Error.WriteLine("  " + err); return 1; }
+
+        var tpl = (NormalExport)CloneExport(shell, asset);
+        tpl.ObjectName = FName.FromString(asset, varName + "_GEN_VARIABLE");
+        tpl.ClassIndex = new FPackageIndex(cls);
+        tpl.TemplateIndex = new FPackageIndex(cdo);
+        tpl.Data = data;
+        tpl.Extras = src.Extras != null ? (byte[])src.Extras.Clone() : new byte[4];
+        double[] V3(string key) => f[key].Split(',').Select(x => double.Parse(x, ic)).ToArray();
+        var loc = V3("loc");
+        var rot = V3("rot");
+        AddTransform(asset, tpl, loc[0], loc[1], loc[2], rot[0], rot[1], rot[2], 1, 1, 1);
+        asset.Exports.Add(tpl);
+        int tplIdx = asset.Exports.Count;
+
+        // A root node, like GolimaRotator's joints: no parent, so the frame is in
+        // vehicle space whatever the sample node happened to hang off.
+        var node = (NormalExport)CloneExport(sampleNode, asset);
+        node.ObjectName = FName.FromString(asset, "SCS_Node_" + varName);
+        node.Data = sampleNode.Data
+            .Where(p => p.Name.ToString() is not ("ParentComponentOrVariableName" or "bIsParentComponentNative"))
+            .Select(DeepCloneProp).ToList();
+        node.Extras = sampleNode.Extras != null ? (byte[])sampleNode.Extras.Clone() : null;
+        foreach (var p in node.Data)
+        {
+            switch (p.Name.ToString())
+            {
+                case "ComponentTemplate" when p is ObjectPropertyData op: op.Value = new FPackageIndex(tplIdx); break;
+                case "ComponentClass" when p is ObjectPropertyData cp: cp.Value = new FPackageIndex(cls); break;
+                case "InternalVariableName" when p is NamePropertyData np: np.Value = FName.FromString(asset, varName); break;
+                case "VariableGuid" when p is StructPropertyData gp && gp.Value != null:
+                    foreach (var gg in gp.Value) if (gg is GuidPropertyData gd) gd.Value = Guid.NewGuid();
+                    break;
+                case "ChildNodes" when p is ArrayPropertyData cn: cn.Value = Array.Empty<PropertyData>(); break;
+            }
+        }
+        asset.Exports.Add(node);
+        int nodeIdx = asset.Exports.Count;
+        int reg = 0;
+        foreach (var p in scs.Data)
+            if (p is ArrayPropertyData ap && p.Name.ToString() is "RootNodes" or "AllNodes")
+            {
+                ap.Value = (ap.Value ?? Array.Empty<PropertyData>())
+                    .Append(new ObjectPropertyData(ap.Name) { Value = new FPackageIndex(nodeIdx) }).ToArray();
+                reg++;
+            }
+        if (reg < 2) { Console.Error.WriteLine($"  registered in {reg} of 2 node arrays - refusing to write"); return 1; }
+
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  + {varName}: {n1} <-> {n2}, from {f["donor-component"]}, at ({f["loc"]}) rot ({f["rot"]})");
+        return 0;
+    }
+
+    // Turn a seat into a control panel and give it controls copied from another
+    // vehicle's panel.
+    //
+    //     vehicle-seat-controls --uasset Crany.uasset --output ... --seat CraneSeat
+    //         --donor GolimaRotator.uasset --donor-seat CraneControlPanelSeat_L
+    //         --pick "Crane Turn Left>Constraint_Top>Swing Left;Top Left Winch In>>Winch In"
+    //         [--seat-type ControlPanel]
+    //
+    // A pick is  donor control name > component override > new label > key number.
+    // KeyMapping is resolved in native code; vanilla uses 1-6 (GolimaRotator: 1 Crane In,
+    // 2 Crane Out, 3 Up, 4 Down -- in game 1 is V and 2 is F). Leave the
+    // middle empty to keep the donor's component (winch controls name none) and the
+    // end empty to keep its label. MTSeatComponent carries Controls whatever its
+    // SeatType, but a CraneOperator seat drives MTCraneComponent -- Crany's is gone.
+    private static int VehicleSeatControls(string[] args)
+    {
+        var f = ParseFlags(args);
+        var mappings = LoadMappings(f["mappings"]);
+        var asset = new UAsset(f["uasset"], EngineVer, mappings);
+        var donor = new UAsset(f["donor"], EngineVer, mappings);
+        var seat = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == f["seat"] + "_GEN_VARIABLE");
+        var dseat = donor.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == f["donor-seat"] + "_GEN_VARIABLE");
+        if (seat == null || dseat == null) { Console.Error.WriteLine("  seat or donor seat not found"); return 1; }
+        var dcontrols = dseat.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "Controls");
+        if (dcontrols?.Value == null) { Console.Error.WriteLine("  donor seat has no Controls"); return 1; }
+
+        string Label(StructPropertyData c) =>
+            c.Value?.OfType<TextPropertyData>().FirstOrDefault(t => t.Name.ToString() == "ControlName")?.CultureInvariantString?.Value ?? "";
+        var picked = new List<PropertyData>();
+        foreach (var pick in f["pick"].Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = pick.Split('>');
+            string from = parts[0].Trim();
+            string comp = parts.Length > 1 ? parts[1].Trim() : "";
+            string label = parts.Length > 2 ? parts[2].Trim() : "";
+            string key = parts.Length > 3 ? parts[3].Trim() : "";
+            var srcCtl = dcontrols.Value.OfType<StructPropertyData>().FirstOrDefault(c => Label(c) == from);
+            if (srcCtl == null)
+            {
+                Console.Error.WriteLine($"  donor seat has no control '{from}' (has: "
+                    + string.Join(", ", dcontrols.Value.OfType<StructPropertyData>().Select(Label)) + ")");
+                return 1;
+            }
+            var c = (StructPropertyData)DeepCloneProp(srcCtl);
+            RebindNames(c, asset);
+            if (comp.Length > 0)
+            {
+                var np = c.Value.OfType<NamePropertyData>().FirstOrDefault(x => x.Name.ToString() == "ComponentName");
+                if (np == null) { Console.Error.WriteLine($"  control '{from}' has no ComponentName"); return 1; }
+                EnsureName(asset, comp);
+                np.Value = FName.FromString(asset, comp);
+            }
+            if (label.Length > 0)
+                c.Value.OfType<TextPropertyData>().First(t => t.Name.ToString() == "ControlName").CultureInvariantString = new FString(label);
+            if (key.Length > 0)
+            {
+                int kv = int.Parse(key);
+                if (c.Value.OfType<IntPropertyData>().FirstOrDefault(x => x.Name.ToString() == "KeyMapping") is IntPropertyData ip) ip.Value = kv;
+                else { EnsureName(asset, "KeyMapping"); c.Value.Add(new IntPropertyData(FName.FromString(asset, "KeyMapping")) { Value = kv }); }
+            }
+            picked.Add(c);
+        }
+        var controls = (ArrayPropertyData)DeepCloneProp(dcontrols);
+        RebindNames(controls, asset);
+        controls.Value = picked.ToArray();
+        seat.Data.RemoveAll(p => p.Name.ToString() == "Controls");
+        seat.Data.Add(controls);
+
+        string want = f.GetValueOrDefault("seat-type", "ControlPanel") ?? "ControlPanel";
+        if (seat.Data.OfType<EnumPropertyData>().FirstOrDefault(p => p.Name.ToString() == "SeatType") is EnumPropertyData st)
+        {
+            string cur = st.Value?.ToString() ?? "";
+            string val = cur.Contains("::") ? cur[..(cur.IndexOf("::") + 2)] + want : want;
+            EnsureName(asset, val);
+            st.Value = FName.FromString(asset, val);
+        }
+        else { Console.Error.WriteLine("  seat has no SeatType to change"); return 1; }
+
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {f["seat"]}: SeatType {want}, {picked.Count} control(s): "
+                          + string.Join(", ", picked.OfType<StructPropertyData>().Select(Label)));
+        return 0;
+    }
+
+    // Edit properties on one component template of a blueprint, by dotted path.
+    //
+    //     set-component-props --uasset Crany.uasset --output ... --component Boom1
+    //         [--float BodyInstance.MassInKgOverride=1200] [--bool BodyInstance.bOverrideMass=1]
+    //         [--vec2 Path=x:y] [--names Path=a:b:c] [--drop Path]
+    //
+    // Written for Crany's booms, which carry no mass override: once a joint makes
+    // them simulate, their mass comes from their collision volume, and hydraulics
+    // borrowed from GolimaRotator (tuned for 1000-1500 kg pieces) cannot lift that.
+    private static int SetComponentProps(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        var comp = asset.Exports.OfType<NormalExport>()
+            .FirstOrDefault(e => e.ObjectName.ToString() == f["component"] + "_GEN_VARIABLE");
+        if (comp == null) { Console.Error.WriteLine($"  no {f["component"]}_GEN_VARIABLE"); return 1; }
+        if (ApplyPathEdits(asset, comp.Data, f) is string err) { Console.Error.WriteLine("  " + err); return 1; }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {f["component"]}: "
+            + string.Join(" ", new[] { "drop", "bool", "float", "vec2", "names" }
+                .Where(k => f.ContainsKey(k)).Select(k => $"{k} {f[k]}")));
+        return 0;
+    }
+
+    // --drop / --bool / --float / --vec2 / --names, each a comma-separated list of
+    // dotted paths into a property tree ("ConstraintInstance.ProfileInstance.
+    // TwistLimit.TwistLimitDegrees=180"). Structs are walked by name. A scalar leaf
+    // left at its default is simply absent from the asset, so it is added; a
+    // missing struct on the way is an error, never guessed. Returns null or why not.
+    private static string? ApplyPathEdits(UAsset asset, List<PropertyData> data, Dictionary<string, string> f)
+    {
+        foreach (var kind in new[] { "drop", "bool", "float", "vec2", "names" })
+            foreach (var entry in (f.GetValueOrDefault(kind, "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                int eq = entry.IndexOf('=');
+                string path = kind == "drop" ? entry.Trim() : entry[..eq].Trim();
+                string raw = kind == "drop" ? "" : entry[(eq + 1)..].Trim();
+                if (!PathSet(asset, data, path, kind, raw))
+                    return $"--{kind} {path}: path not found, or the property there is another type";
+            }
+        return null;
+    }
+
+    private static bool PathSet(UAsset asset, List<PropertyData> root, string path, string kind, string raw)
+    {
+        var parts = path.Split('.');
+        var list = root;
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            var sp = list.OfType<StructPropertyData>().FirstOrDefault(x => x.Name.ToString() == parts[i]);
+            if (sp?.Value == null) return false;
+            list = sp.Value;
+        }
+        string leaf = parts[^1];
+        var hit = list.FirstOrDefault(x => x.Name.ToString() == leaf);
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        EnsureName(asset, leaf);
+        var fn = FName.FromString(asset, leaf);
+        switch (kind)
+        {
+            case "drop":
+                return list.RemoveAll(x => x.Name.ToString() == leaf) > 0;
+            case "float":
+                float fv = float.Parse(raw, ic);
+                if (hit is FloatPropertyData fp) { fp.Value = fv; return true; }
+                if (hit != null) return false;
+                list.Add(new FloatPropertyData(fn) { Value = fv });
+                return true;
+            case "bool":
+                bool bv = raw == "1" || raw.Equals("true", StringComparison.OrdinalIgnoreCase);
+                if (hit is BoolPropertyData bp) { bp.Value = bv; return true; }
+                if (hit != null) return false;
+                list.Add(new BoolPropertyData(fn) { Value = bv });
+                return true;
+            case "vec2":
+                var xy = raw.Split(':').Select(x => double.Parse(x, ic)).ToArray();
+                if (hit is StructPropertyData vs
+                    && vs.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData v2)
+                { v2.Value = new FVector2D(xy[0], xy[1]); return true; }
+                return false;
+            case "names":
+                var tmpl = (hit as ArrayPropertyData)?.Value?.OfType<NamePropertyData>().FirstOrDefault();
+                if (tmpl == null) return false;
+                ((ArrayPropertyData)hit!).Value = raw.Split(':', StringSplitOptions.RemoveEmptyEntries).Select(n =>
+                {
+                    var c = (NamePropertyData)tmpl.Clone();
+                    EnsureName(asset, n);
+                    c.Value = FName.FromString(asset, n);
+                    return (PropertyData)c;
+                }).ToArray();
+                return true;
+        }
+        return false;
+    }
+
     // A StaticMesh's ExtendedBounds, which is where its pivot sits relative to
     // its geometry. A placeholder whose bounds origin is high above the pivot
     // places its actor that far below where the mesh appears to sit -- the
@@ -954,12 +1312,17 @@ internal static class Program
         _ => p.RawValue?.ToString() ?? "",
     };
 
+    // How many map/set entries a Brief dump prints. 12 hid the half of
+    // Golima's Parts map that mattered; MTMI_DUMP_CAP raises it on demand.
+    private static readonly int BriefCap =
+        int.TryParse(Environment.GetEnvironmentVariable("MTMI_DUMP_CAP"), out var _bc) && _bc > 0 ? _bc : 12;
+
     private static string DescribeSet(UAssetAPI.PropertyTypes.Objects.SetPropertyData sp)
     {
         var items = sp.Value ?? Array.Empty<PropertyData>();
         if (items.Length == 0) return "{}";
-        return "{" + string.Join(", ", items.Take(12).Select(Brief))
-             + (items.Length > 12 ? $", +{items.Length - 12}" : "") + "}";
+        return "{" + string.Join(", ", items.Take(BriefCap).Select(Brief))
+             + (items.Length > BriefCap ? $", +{items.Length - BriefCap}" : "") + "}";
     }
 
     private static string DescribeMap(UAssetAPI.PropertyTypes.Objects.MapPropertyData mp)
@@ -969,7 +1332,7 @@ internal static class Program
         int n = 0;
         foreach (var kv in mp.Value)
         {
-            if (n++ >= 12) { parts.Add($"+{mp.Value.Count - 12}"); break; }
+            if (n++ >= BriefCap) { parts.Add($"+{mp.Value.Count - BriefCap}"); break; }
             parts.Add($"{Brief(kv.Key)} -> {Brief(kv.Value)}");
         }
         return "{" + string.Join(", ", parts) + "}";
@@ -1151,6 +1514,860 @@ internal static class Program
     // Crany declares none, so there is nowhere for a winch to go. This writes
     // that field, which is data -- no Blueprint surgery, and nothing bolted
     // under an arm something else is already moving.
+
+    // Declare a vehicle's OPTIONAL slots by writing SlotSupportedPartsQueries.
+    //
+    //     add-slot-queries --uasset Vehicles_Truck.uasset --row Golima_Semi
+    //         --add "Utility2=all:VehiclePart.Utility.Small;Utility4=none:VehiclePart.VehicleKeySpecific"
+    //
+    // WHAT DECLARES A SLOT (measured across every vanilla vehicle, 9 Sep 2026).
+    // Not the mesh socket. Golima got eight correctly-shaped Utility sockets
+    // and the tuning menu still offered no Utility category at all. The socket
+    // only says WHERE a part hangs. Four vehicles settle it the other way:
+    // Trailer_Carry, Vulcan, Tavan and EVan have working utility slots with NO
+    // Utility socket on any mesh and NO MTVehicleUtilitySlotComponent -- their
+    // only utility declaration is this map on the vehicle row.
+    //
+    // The value is an FGameplayTagQuery matched against the PART's GameplayTags,
+    // so the query has to admit the parts you want. Every generic utility part
+    // (Inventory_01/02, FuelTank_01) carries NO tags at all, which means any
+    // ALL(...) query rejects them -- ALL( VehiclePart.Utility.Small ) admits
+    // exactly one row in the whole game. NONE( VehiclePart.VehicleKeySpecific )
+    // is the permissive form: untagged parts pass, and other vehicles' bespoke
+    // parts are already excluded by their VehicleKeys anyway.
+    //
+    // The query struct is CLONED from one already in the table rather than
+    // built from scratch: its QueryTokenStream is five raw bytes and the
+    // TagDictionary is a nested struct array, and getting either shape wrong
+    // is silent. Only three leaves are then rewritten -- the tag name, the
+    // expression byte, and the description.
+    private static int AddSlotQueries(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string wantRow = f["row"];
+        const string FIELD = "SlotSupportedPartsQueries";
+        var specs = f["add"].Split(';', StringSplitOptions.RemoveEmptyEntries)
+                     .Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+        if (specs.Count == 0) { Console.Error.WriteLine("  nothing to --add"); return 1; }
+
+        UAssetAPI.ExportTypes.DataTableExport? table = null;
+        foreach (var e in asset.Exports)
+            if (e is UAssetAPI.ExportTypes.DataTableExport dte) { table = dte; break; }
+        if (table == null) { Console.Error.WriteLine("  no DataTableExport"); return 1; }
+
+        // A donor: any row in this table that already carries a query.
+        PropertyData? donorKey = null, donorVal = null;
+        UAssetAPI.PropertyTypes.Objects.MapPropertyData? donorMap = null;
+        foreach (var row in table.Table.Data)
+        {
+            foreach (var p in row.Value)
+                if (p.Name.ToString() == FIELD &&
+                    p is UAssetAPI.PropertyTypes.Objects.MapPropertyData m && m.Value.Count > 0)
+                {
+                    donorMap = m;
+                    foreach (var kv in m.Value) { donorKey = kv.Key; donorVal = kv.Value; break; }
+                    break;
+                }
+            if (donorVal != null) break;
+        }
+        if (donorVal == null)
+        {
+            Console.Error.WriteLine("  no row in this table carries a " + FIELD + " to clone from");
+            return 1;
+        }
+
+        foreach (var row in table.Table.Data)
+        {
+            if (row.Name.ToString() != wantRow) continue;
+            var cur = row.Value.FirstOrDefault(p => p.Name.ToString() == FIELD)
+                      as UAssetAPI.PropertyTypes.Objects.MapPropertyData;
+            if (cur == null)
+            {
+                cur = new UAssetAPI.PropertyTypes.Objects.MapPropertyData(
+                        FName.FromString(asset, FIELD))
+                { KeyType = donorMap!.KeyType, ValueType = donorMap.ValueType };
+                var old = row.Value.FirstOrDefault(p => p.Name.ToString() == FIELD);
+                if (old != null) row.Value.Remove(old);
+                row.Value.Add(cur);
+            }
+
+            foreach (var spec in specs)
+            {
+                var eq = spec.Split('=', 2);
+                string slot = eq[0].Trim();
+                var rest = (eq.Length > 1 ? eq[1] : "none:VehiclePart.VehicleKeySpecific").Split(':', 2);
+                string expr = rest[0].Trim().ToLowerInvariant();
+                string tag = rest.Length > 1 ? rest[1].Trim() : "VehiclePart.VehicleKeySpecific";
+                byte code = expr switch { "any" => 1, "all" => 2, "none" => 3, _ => 3 };
+                if (!slot.Contains("::")) slot = "EMTVehiclePartSlot::" + slot;
+
+                EnsureName(asset, slot);
+                EnsureName(asset, "EMTVehiclePartSlot");
+                EnsureName(asset, tag);
+
+                var key = (UAssetAPI.PropertyTypes.Objects.EnumPropertyData)DeepCloneProp(donorKey!);
+                key.EnumType = FName.FromString(asset, "EMTVehiclePartSlot");
+                key.Value = FName.FromString(asset, slot);
+
+                var val = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)DeepCloneProp(donorVal);
+                RewriteTagQuery(asset, val, tag, code, expr.ToUpperInvariant());
+
+                bool replaced = false;
+                foreach (var kv in cur.Value.ToList())
+                    if (kv.Key is UAssetAPI.PropertyTypes.Objects.EnumPropertyData ek &&
+                        ek.Value.ToString() == slot)
+                    { cur.Value.Remove(kv.Key); replaced = true; }
+                cur.Value.Add(key, val);
+                Console.WriteLine("  " + wantRow + "." + FIELD + "[" + slot + "] = "
+                                  + expr.ToUpperInvariant() + "( " + tag + " )"
+                                  + (replaced ? "  (replaced)" : ""));
+            }
+            asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+            Console.WriteLine("  " + wantRow + ": " + cur.Value.Count + " slot quer(ies) total");
+            return 0;
+        }
+        Console.Error.WriteLine("  row '" + wantRow + "' not in this table");
+        return 1;
+    }
+
+    // Move a property tree cloned out of ANOTHER package into this one. Every
+    // FName is looked up in the owning asset's name map when written, so each
+    // one is re-created against the destination. An object reference cannot be
+    // carried across at all -- its index means something else here -- so it is
+    // cleared rather than left pointing at an unrelated import.
+    private static void RebindNames(PropertyData p, UAsset dst)
+    {
+        FName Re(FName? n) { string v = n?.ToString() ?? "None"; EnsureName(dst, v); return FName.FromString(dst, v); }
+        p.Name = Re(p.Name);
+        switch (p)
+        {
+            case StructPropertyData sp:
+                sp.StructType = Re(sp.StructType);
+                foreach (var c in sp.Value ?? new List<PropertyData>()) RebindNames(c, dst);
+                break;
+            case ArrayPropertyData ap:
+                ap.ArrayType = Re(ap.ArrayType);
+                foreach (var c in ap.Value ?? Array.Empty<PropertyData>()) RebindNames(c, dst);
+                break;
+            case EnumPropertyData ep:
+                ep.EnumType = Re(ep.EnumType);
+                ep.Value = Re(ep.Value);
+                break;
+            case NamePropertyData np:
+                np.Value = Re(np.Value);
+                break;
+            case ObjectPropertyData op:
+                op.Value = new FPackageIndex(0);
+                break;
+        }
+    }
+
+    // The three leaves of a cloned FGameplayTagQuery that actually vary.
+    // QueryTokenStream for a one-tag expression is five bytes and reads
+    //   [0] stream version   [1] 1 = has a root expression
+    //   [2] EGameplayTagQueryExprType   [3] tag count   [4] tag index
+    // Every query shipped in the game is ALL of one tag, i.e. 0,1,2,1,0, so
+    // byte 2 is the only one that has to change to flip ALL into NONE.
+    private static void RewriteTagQuery(UAsset asset,
+        UAssetAPI.PropertyTypes.Structs.StructPropertyData query,
+        string tag, byte exprCode, string exprName)
+    {
+        foreach (var field in query.Value)
+        {
+            switch (field.Name.ToString())
+            {
+                case "TagDictionary":
+                    if (field is ArrayPropertyData dict && dict.Value is { Length: > 0 } &&
+                        dict.Value[0] is UAssetAPI.PropertyTypes.Structs.StructPropertyData tagStruct)
+                        foreach (var tf in tagStruct.Value)
+                            if (tf is UAssetAPI.PropertyTypes.Objects.NamePropertyData np)
+                                np.Value = FName.FromString(asset, tag);
+                    break;
+                case "QueryTokenStream":
+                    if (field is ArrayPropertyData stream && stream.Value is { Length: >= 3 } &&
+                        stream.Value[2] is UAssetAPI.PropertyTypes.Objects.BytePropertyData b)
+                        b.Value = exprCode;
+                    break;
+                case "AutoDescription":
+                    if (field is UAssetAPI.PropertyTypes.Objects.StrPropertyData sd)
+                        sd.Value = new FString(" " + exprName + "( " + tag + " )");
+                    break;
+            }
+        }
+    }
+
+
+    // Overwrite an ARRAY field on a DataTable row.
+    //
+    //     set-row-array --uasset UtilityParts.uasset --row Golima_Semi_FuelTank
+    //         --field Slots --kind enum --enum-type EMTVehiclePartSlot
+    //         --values Utility2,Utility3,Utility4
+    //     set-row-array --uasset ... --field VehicleKeys --kind name
+    //         --values Golima_Semi
+    //
+    // set-row-slots writes a SET (NotOptionalPartSlots); this writes the two
+    // ARRAYS that decide where a part may be fitted and to what. A part's
+    // Slots is how the Atlas 8x8 mod puts utility mounts on a truck that had
+    // none: every one of its utility rows names Slots=[Utility4] and
+    // VehicleKeys=[its three truck rows], and nothing else on that vehicle
+    // declares the slot.
+    private static int SetRowArray(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string wantRow = f["row"], field = f["field"];
+        string kind = (f.GetValueOrDefault("kind", "name") ?? "name").ToLowerInvariant();
+        string enumType = f.GetValueOrDefault("enum-type", "") ?? "";
+        var values = (f.GetValueOrDefault("values", "") ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+
+        UAssetAPI.ExportTypes.DataTableExport? table = null;
+        foreach (var e in asset.Exports)
+            if (e is UAssetAPI.ExportTypes.DataTableExport dte) { table = dte; break; }
+        if (table == null) { Console.Error.WriteLine("  no DataTableExport"); return 1; }
+
+        EnsureName(asset, field);
+        EnsureName(asset, kind == "enum" ? "EnumProperty" : "NameProperty");
+        if (enumType.Length > 0) EnsureName(asset, enumType);
+        foreach (var v in values)
+        {
+            EnsureName(asset, v);
+            if (kind == "enum" && enumType.Length == 0 && v.Contains("::"))
+                EnsureName(asset, v.Split("::")[0]);
+        }
+
+        foreach (var row in table.Table.Data)
+        {
+            if (row.Name.ToString() != wantRow) continue;
+            var items = new List<PropertyData>();
+            foreach (var v in values)
+            {
+                if (kind == "enum")
+                {
+                    string full = v.Contains("::") || enumType.Length == 0 ? v : enumType + "::" + v;
+                    string et = enumType.Length > 0 ? enumType
+                              : (full.Contains("::") ? full.Split("::")[0] : "");
+                    EnsureName(asset, full);
+                    items.Add(new UAssetAPI.PropertyTypes.Objects.EnumPropertyData(
+                        FName.FromString(asset, field))
+                    { EnumType = FName.FromString(asset, et), Value = FName.FromString(asset, full) });
+                }
+                else
+                {
+                    items.Add(new UAssetAPI.PropertyTypes.Objects.NamePropertyData(
+                        FName.FromString(asset, field))
+                    { Value = FName.FromString(asset, v) });
+                }
+            }
+            var old = row.Value.FirstOrDefault(x => x.Name.ToString() == field);
+            if (old != null) row.Value.Remove(old);
+            row.Value.Add(new ArrayPropertyData(FName.FromString(asset, field))
+            {
+                ArrayType = FName.FromString(asset, kind == "enum" ? "EnumProperty" : "NameProperty"),
+                Value = items.ToArray(),
+            });
+            asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+            Console.WriteLine("  " + wantRow + "." + field + " = [" + string.Join(", ", values) + "]");
+            return 0;
+        }
+        Console.Error.WriteLine("  row '" + wantRow + "' not in this table");
+        return 1;
+    }
+
+
+    // Remove entries from a MAP field on a DataTable row.
+    //
+    //     edit-row-map --uasset Vehicles_Truck.uasset --row Golima_Semi
+    //         --field Parts --remove EMTVehiclePartSlot::Utility0,EMTVehiclePartSlot::Utility1
+    //
+    // The row's Parts map is the FACTORY BUILD -- which part is fitted to each
+    // slot when the vehicle is made. Golima arrives with Utility0 and Utility1
+    // already holding its two cab boxes, and it is the only truck tested that
+    // shows no Utility category at all. Every other lever has been tried and
+    // shipped: sockets named Utility2..9, sockets named Utility0/Utility1,
+    // SlotSupportedPartsQueries, cleared NotOptionalPartSlots, and unrestricted
+    // parts that name the slots. All of them verified present in the winning
+    // pak; none moved a number in the menu. A slot that is already filled by
+    // the factory is what is left.
+    private static int EditRowMap(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string wantRow = f["row"], field = f["field"];
+        var drop = (f.GetValueOrDefault("remove", "") ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => x.Trim()).Where(x => x.Length > 0).ToHashSet();
+        // --set "EMTVehiclePartSlot::Crane0=Winch_Tow_00": fit a part at the
+        // factory. This is how Dory_Wrecker declares its SECOND winch slot --
+        // Parts[Crane0] = Winch_Tow_00 with NotOptionalPartSlots left empty,
+        // so the slot exists and stays swappable. The entry is cloned from one
+        // already in the map so the key/value property shapes come out right.
+        var sets = (f.GetValueOrDefault("set", "") ?? "")
+            .Split(';', StringSplitOptions.RemoveEmptyEntries)
+            .Select(x => x.Trim()).Where(x => x.Contains('=')).ToList();
+        if (drop.Count == 0 && sets.Count == 0)
+        { Console.Error.WriteLine("  nothing to --remove or --set"); return 1; }
+
+        UAssetAPI.ExportTypes.DataTableExport? table = null;
+        foreach (var e in asset.Exports)
+            if (e is UAssetAPI.ExportTypes.DataTableExport dte) { table = dte; break; }
+        if (table == null) { Console.Error.WriteLine("  no DataTableExport"); return 1; }
+
+        foreach (var row in table.Table.Data)
+        {
+            if (row.Name.ToString() != wantRow) continue;
+            if (row.Value.FirstOrDefault(x => x.Name.ToString() == field)
+                is not UAssetAPI.PropertyTypes.Objects.MapPropertyData map)
+            {
+                Console.Error.WriteLine($"  {wantRow} has no map field '{field}'");
+                return 1;
+            }
+            int gone = 0;
+            foreach (var kv in map.Value.ToList())
+            {
+                string key = kv.Key switch
+                {
+                    UAssetAPI.PropertyTypes.Objects.EnumPropertyData ep => ep.Value.ToString(),
+                    UAssetAPI.PropertyTypes.Objects.NamePropertyData np => np.Value.ToString(),
+                    _ => kv.Key.RawValue?.ToString() ?? "",
+                };
+                if (!drop.Contains(key)) continue;
+                map.Value.Remove(kv.Key);
+                Console.WriteLine($"  {wantRow}.{field} -= {key}");
+                gone++;
+            }
+            foreach (var spec in sets)
+            {
+                var kvs = spec.Split('=', 2);
+                string k = kvs[0].Trim(), v = kvs[1].Trim();
+                PropertyData? dk = null, dv = null;
+                foreach (var kv in map.Value)
+                    if (kv.Key is UAssetAPI.PropertyTypes.Objects.EnumPropertyData
+                        && kv.Value is UAssetAPI.PropertyTypes.Objects.NamePropertyData)
+                    { dk = kv.Key; dv = kv.Value; break; }
+                if (dk == null)
+                { Console.Error.WriteLine($"  no enum->name entry in {field} to clone from"); return 1; }
+                EnsureName(asset, k); EnsureName(asset, v);
+                var nk = (UAssetAPI.PropertyTypes.Objects.EnumPropertyData)DeepCloneProp(dk);
+                nk.Value = FName.FromString(asset, k);
+                var nv = (UAssetAPI.PropertyTypes.Objects.NamePropertyData)DeepCloneProp(dv!);
+                nv.Value = FName.FromString(asset, v);
+                foreach (var kv in map.Value.ToList())
+                    if (kv.Key is UAssetAPI.PropertyTypes.Objects.EnumPropertyData ek
+                        && ek.Value.ToString() == k)
+                        map.Value.Remove(kv.Key);
+                map.Value.Add(nk, nv);
+                Console.WriteLine($"  {wantRow}.{field}[{k}] = {v}");
+            }
+            asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+            Console.WriteLine($"  {wantRow}.{field}: removed {gone}, {map.Value.Count} entries");
+            return 0;
+        }
+        Console.Error.WriteLine($"  row '{wantRow}' not in this table");
+        return 1;
+    }
+
+
+    // Give a vehicle blueprint MTVehicleUtilitySlotComponent slots.
+    //
+    //     vehicle-utility-slot --uasset Golima_Semi.uasset --parent Body
+    //         --add "Utility2:-270,0,80.6:0,180,0;Utility3:300,0,370"
+    //
+    // THE LAST MECHANISM. Everything a DataTable can say was shipped, verified
+    // in the pak that wins on patch index, and changed nothing on Golima:
+    // sockets named Utility2..9, sockets named Utility0/Utility1,
+    // SlotSupportedPartsQueries, an emptied NotOptionalPartSlots, unrestricted
+    // parts naming every slot, and finally emptying the two factory-filled
+    // Utility entries out of the row's Parts map. The same parts visibly added
+    // rows to the Dory-Wrecker and the Atlas 8x8, so the parts side works and
+    // Golima specifically has no utility slot to put them in.
+    //
+    // 26 vanilla vehicle blueprints declare their slots as COMPONENTS instead
+    // -- every Atlas, Jemusi, Kira, Kuda, Longhorn and Shobed. The component
+    // carries PartSlot plus a relative transform, and its SCS node attaches it
+    // to the native Body component. Atlas_6x4_Semi does this with no Utility
+    // socket on any of its meshes and no query on its row, which makes it the
+    // one worked example of a slot that exists because the BLUEPRINT says so.
+    private static int VehicleUtilitySlot(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string parent = f.GetValueOrDefault("parent", "Body") ?? "Body";
+        var specs = f["add"].Split(';', StringSplitOptions.RemoveEmptyEntries)
+                     .Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+        if (specs.Count == 0) { Console.Error.WriteLine("  nothing to --add"); return 1; }
+
+        NormalExport? scs = null, sampleNode = null, sampleTpl = null, cdoExp = null;
+        for (int i = 0; i < asset.Exports.Count; i++)
+        {
+            if (asset.Exports[i] is not NormalExport ne) continue;
+            string n = ne.ObjectName.ToString();
+            if (n.StartsWith("SimpleConstructionScript", StringComparison.Ordinal)) scs = ne;
+            else if (n.StartsWith("SCS_Node", StringComparison.Ordinal)) sampleNode ??= ne;
+            else if (n.StartsWith("Default__", StringComparison.Ordinal)) cdoExp = ne;
+            else if (n.EndsWith("_GEN_VARIABLE", StringComparison.Ordinal)) sampleTpl ??= ne;
+        }
+        if (scs == null || sampleNode == null || sampleTpl == null || cdoExp == null)
+        { Console.Error.WriteLine("  no SCS / node / template / CDO to model on"); return 1; }
+
+        int pkg = FindOrAddImport(asset, "/Script/MotorTown", 0, "/Script/CoreUObject", "Package");
+        int cls = FindOrAddImport(asset, "MTVehicleUtilitySlotComponent", pkg,
+                                  "/Script/CoreUObject", "Class");
+        int cdo = FindOrAddImport(asset, "Default__MTVehicleUtilitySlotComponent", pkg,
+                                  "/Script/MotorTown", "MTVehicleUtilitySlotComponent");
+        foreach (var nm in new[] { "MTVehicleUtilitySlot", "PartSlot", "EMTVehiclePartSlot",
+                                   "RelativeLocation", "RelativeRotation", "RelativeScale3D",
+                                   "Vector", "Rotator", "ParentComponentOrVariableName",
+                                   "bIsParentComponentNative", "InternalVariableName",
+                                   "ComponentClass", "ComponentTemplate", "ChildNodes", parent })
+            EnsureName(asset, nm);
+
+        int added = 0;
+        foreach (var spec in specs)
+        {
+            var bits = spec.Split(':');
+            string slot = bits[0].Trim();
+            if (!slot.Contains("::")) slot = "EMTVehiclePartSlot::" + slot;
+            string varName = "MTVehicleUtilitySlot_" + bits[0].Trim();
+            if (asset.Exports.Any(e => e.ObjectName.ToString() == varName + "_GEN_VARIABLE"))
+            { Console.WriteLine($"  {varName} already present"); continue; }
+            EnsureName(asset, slot);
+            EnsureName(asset, varName);
+            EnsureName(asset, varName + "_GEN_VARIABLE");
+            EnsureName(asset, "SCS_Node_" + varName);
+
+            var loc = (bits.Length > 1 ? bits[1] : "0,0,0").Split(',')
+                        .Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var rot = (bits.Length > 2 ? bits[2] : "0,0,0").Split(',')
+                        .Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+            var tpl = (NormalExport)CloneExport(sampleTpl, asset);
+            tpl.ObjectName = FName.FromString(asset, varName + "_GEN_VARIABLE");
+            tpl.ClassIndex = new FPackageIndex(cls);
+            tpl.TemplateIndex = new FPackageIndex(cdo);
+            // OuterIndex STAYS whatever the cloned sample had -- the CLASS
+            // export, not the CDO. Pointing it at the CDO produced
+            //   Missing Dependency, request for ...Default__Golima_Semi_C
+            //   but it was still waiting for creation
+            // on load: the CDO cannot be created until its outer children are,
+            // and the SCS the CDO serialises now reaches back into them. Atlas
+            // parents its utility component at export 6, Atlas_6x4_Semi_C,
+            // while its CDO is export 1.
+            tpl.ObjectFlags = EObjectFlags.RF_Public | EObjectFlags.RF_Transactional
+                            | EObjectFlags.RF_ArchetypeObject;
+            tpl.bNotForClient = false; tpl.bNotForServer = false;
+            tpl.Extras = new byte[4];
+            tpl.Data = new List<PropertyData>
+            {
+                new EnumPropertyData(FName.FromString(asset, "PartSlot"))
+                { EnumType = FName.FromString(asset, "EMTVehiclePartSlot"),
+                  Value = FName.FromString(asset, slot) },
+                new UAssetAPI.PropertyTypes.Structs.VectorPropertyData(
+                    FName.FromString(asset, "RelativeLocation"))
+                { Value = new FVector(loc[0], loc[1], loc[2]) },
+                new UAssetAPI.PropertyTypes.Structs.RotatorPropertyData(
+                    FName.FromString(asset, "RelativeRotation"))
+                { Value = new FRotator(rot[0], rot[1], rot[2]) },
+                new UAssetAPI.PropertyTypes.Structs.VectorPropertyData(
+                    FName.FromString(asset, "RelativeScale3D"))
+                { Value = new FVector(1, 1, 1) },
+            };
+            asset.Exports.Add(tpl);
+            int tplIdx = asset.Exports.Count;
+
+            var node = (NormalExport)CloneExport(sampleNode, asset);
+            node.ObjectName = FName.FromString(asset, "SCS_Node_" + varName);
+            node.Data = sampleNode.Data.Select(DeepCloneProp).ToList();
+            node.Extras = sampleNode.Extras != null ? (byte[])sampleNode.Extras.Clone() : null;
+            void Put(PropertyData pd)
+            {
+                var old = node.Data.FirstOrDefault(x => x.Name.ToString() == pd.Name.ToString());
+                if (old != null) node.Data.Remove(old);
+                node.Data.Add(pd);
+            }
+            foreach (var q in node.Data.ToList())
+            {
+                switch (q.Name.ToString())
+                {
+                    case "VariableGuid" when q is StructPropertyData qg && qg.Value != null:
+                        foreach (var g in qg.Value)
+                            if (g is GuidPropertyData gd) gd.Value = Guid.NewGuid();
+                        break;
+                    case "ChildNodes" when q is ArrayPropertyData qa:
+                        qa.Value = Array.Empty<PropertyData>(); break;
+                }
+            }
+            Put(new ObjectPropertyData(FName.FromString(asset, "ComponentClass"))
+            { Value = new FPackageIndex(cls) });
+            Put(new ObjectPropertyData(FName.FromString(asset, "ComponentTemplate"))
+            { Value = new FPackageIndex(tplIdx) });
+            Put(new NamePropertyData(FName.FromString(asset, "ParentComponentOrVariableName"))
+            { Value = FName.FromString(asset, parent) });
+            Put(new BoolPropertyData(FName.FromString(asset, "bIsParentComponentNative"))
+            { Value = true });
+            Put(new NamePropertyData(FName.FromString(asset, "InternalVariableName"))
+            { Value = FName.FromString(asset, varName) });
+            asset.Exports.Add(node);
+            int nodeIdx = asset.Exports.Count;
+
+            int reg = 0;
+            foreach (var q in scs.Data)
+                if (q is ArrayPropertyData qa2
+                    && (q.Name.ToString() == "RootNodes" || q.Name.ToString() == "AllNodes"))
+                {
+                    var list = (qa2.Value ?? Array.Empty<PropertyData>()).ToList();
+                    list.Add(new ObjectPropertyData(qa2.Name) { Value = new FPackageIndex(nodeIdx) });
+                    qa2.Value = list.ToArray();
+                    reg++;
+                }
+            if (reg < 2)
+            { Console.Error.WriteLine($"  {varName}: registered in {reg} of 2 arrays; refusing"); return 1; }
+            Console.WriteLine($"  {varName} -> {slot} at ({loc[0]},{loc[1]},{loc[2]}) on {parent}");
+            added++;
+        }
+
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {added} utility slot component(s) added");
+        return 0;
+    }
+
+
+    // Add a child StaticMeshComponent to a vehicle blueprint.
+    //
+    //     vehicle-mesh-component --uasset Golima_Semi.uasset --output ...
+    //         --name WinchMount --mesh /Game/Cars/Models/Dory/Wrecker_Crane
+    //         --parent Mesh --loc -270,0,80 --rot 0,180,0
+    //
+    // Dory_Wrecker's second winch slot, copied field for field on Golima,
+    // still did not appear: Parts[Crane0] = Winch_Tow_00, NotOptionalPartSlots
+    // empty, no query, and a Crane0 socket on the body mesh. Parent class is
+    // the same MTVehicleBaseBP_C on every vehicle checked. What is left is
+    // WHERE the socket lives -- Dory keeps Crane0 on a separate child component,
+    // Wrecker_Crane, a plain StaticMeshComponent attached to the native Mesh,
+    // never on the body mesh itself.
+    //
+    // The template is cloned from a StaticMeshComponent the blueprint already
+    // has, keeping its class, archetype and OUTER (the class export -- the CDO
+    // as outer crashed the game at t=0 last time). Collision and overlap
+    // settings ride along from that sample so a new mesh cannot start pushing
+    // the truck around.
+    private static int VehicleMeshComponent(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string name = f.GetValueOrDefault("name", "ExtraMesh") ?? "ExtraMesh";
+        string meshPath = f["mesh"];
+        // Git Bash rewrites a bare /Game/... argument into a Windows path
+        // ("C:/Program Files/Git/Game/..."), and an import written from that
+        // is a package nothing can load. Refuse anything not rooted in /.
+        if (!meshPath.StartsWith("/", StringComparison.Ordinal))
+        {
+            Console.Error.WriteLine($"  --mesh must be a /Game/... package path, got '{meshPath}'"
+                                    + " (from Git Bash, prefix the command with MSYS_NO_PATHCONV=1)");
+            return 2;
+        }
+        string parent = f.GetValueOrDefault("parent", "Mesh") ?? "Mesh";
+        double[] V3(string key, string def) => (f.GetValueOrDefault(key, def) ?? def).Split(',')
+            .Select(x => double.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var loc = V3("loc", "0,0,0");
+        var rot = V3("rot", "0,0,0");
+
+        if (asset.Exports.Any(e => e.ObjectName.ToString() == name + "_GEN_VARIABLE"))
+        { Console.WriteLine($"  {name} already present"); return 0; }
+
+        // --sample NAME picks the template to model on. Without it the first
+        // StaticMeshComponent wins, and on the Atlas semis that is the FRAME
+        // (6x4_Semi_GEN_VARIABLE), whose body carries the truck's own mass
+        // settings -- not something to copy onto an invisible socket carrier.
+        //
+        // --sample-from PATH takes that template from ANOTHER blueprint. Hana
+        // and Ranch have no StaticMeshComponent template at all, so there is
+        // nothing local to clone. The export SHELL still comes from this
+        // blueprint (flags, outer = the class export); only the property
+        // values are borrowed, and every name in them is re-bound to this
+        // asset's name map.
+        string wantSample = f.GetValueOrDefault("sample", "") ?? "";
+        UAsset donor = f.TryGetValue("sample-from", out var sfp) && !string.IsNullOrWhiteSpace(sfp)
+            ? new UAsset(sfp, EngineVer, LoadMappings(f["mappings"])) : asset;
+        bool borrowed = !ReferenceEquals(donor, asset);
+
+        NormalExport? scs = null, sampleNode = null, shell = null;
+        foreach (var e in asset.Exports)
+        {
+            if (e is not NormalExport ne) continue;
+            string n = ne.ObjectName.ToString();
+            if (n.StartsWith("SimpleConstructionScript", StringComparison.Ordinal)) scs = ne;
+            else if (n.StartsWith("SCS_Node", StringComparison.Ordinal)) sampleNode ??= ne;
+            else if (n.EndsWith("_GEN_VARIABLE", StringComparison.Ordinal)) shell ??= ne;
+        }
+        NormalExport? sampleTpl = null;
+        foreach (var e in donor.Exports)
+        {
+            if (e is not NormalExport ne) continue;
+            string n = ne.ObjectName.ToString();
+            if (wantSample.Length > 0) { if (n == wantSample) { sampleTpl = ne; break; } continue; }
+            if (n.EndsWith("_GEN_VARIABLE", StringComparison.Ordinal) && ne.ClassIndex.IsImport()
+                && ne.ClassIndex.ToImport(donor).ObjectName.ToString() == "StaticMeshComponent")
+            { sampleTpl = ne; break; }
+        }
+        if (scs == null || sampleNode == null || sampleTpl == null || (borrowed && shell == null))
+        { Console.Error.WriteLine("  no SCS / node / StaticMeshComponent template to model on"
+                                  + (wantSample.Length > 0 ? $" (--sample {wantSample} not found)" : "")); return 1; }
+
+        string leaf = meshPath[(meshPath.LastIndexOf('/') + 1)..];
+        int meshPkg = FindOrAddImport(asset, meshPath, 0, "/Script/CoreUObject", "Package");
+        int meshObj = FindOrAddImport(asset, leaf, meshPkg, "/Script/Engine", "StaticMesh");
+        foreach (var nm in new[] { name, name + "_GEN_VARIABLE", "SCS_Node_" + name, "StaticMesh",
+                                   "RelativeLocation", "RelativeRotation", "Vector", "Rotator",
+                                   "ParentComponentOrVariableName", "bIsParentComponentNative",
+                                   "InternalVariableName", "ComponentClass", "ComponentTemplate",
+                                   parent })
+            EnsureName(asset, nm);
+
+        var tpl = (NormalExport)CloneExport(borrowed ? shell! : sampleTpl, asset);
+        tpl.ObjectName = FName.FromString(asset, name + "_GEN_VARIABLE");
+        tpl.Extras = sampleTpl.Extras != null ? (byte[])sampleTpl.Extras.Clone() : new byte[4];
+        if (borrowed)
+        {
+            int eng = FindOrAddImport(asset, "/Script/Engine", 0, "/Script/CoreUObject", "Package");
+            tpl.ClassIndex = new FPackageIndex(
+                FindOrAddImport(asset, "StaticMeshComponent", eng, "/Script/CoreUObject", "Class"));
+            tpl.TemplateIndex = new FPackageIndex(
+                FindOrAddImport(asset, "Default__StaticMeshComponent", eng, "/Script/Engine", "StaticMeshComponent"));
+        }
+        var data = new List<PropertyData>
+        {
+            new ObjectPropertyData(FName.FromString(asset, "StaticMesh"))
+            { Value = new FPackageIndex(meshObj) },
+            new UAssetAPI.PropertyTypes.Structs.VectorPropertyData(FName.FromString(asset, "RelativeLocation"))
+            { Value = new FVector(loc[0], loc[1], loc[2]) },
+            new UAssetAPI.PropertyTypes.Structs.RotatorPropertyData(FName.FromString(asset, "RelativeRotation"))
+            { Value = new FRotator(rot[0], rot[1], rot[2]) },
+        };
+        foreach (var keep in new[] { "BodyInstance", "bGenerateOverlapEvents",
+                                     "bCanEverAffectNavigation", "ComponentTags" })
+        {
+            var src = sampleTpl.Data.FirstOrDefault(x => x.Name.ToString() == keep);
+            if (src == null) continue;
+            var copy = DeepCloneProp(src);
+            if (borrowed) RebindNames(copy, asset);
+            data.Add(copy);
+        }
+        // --no-collision: this component exists to CARRY A SOCKET and nothing
+        // else. Measured 9 Sep: Dory's crane mesh attached with the hook
+        // lever's QueryOnly/Interaction body gave Golima its second winch and
+        // also pushed the truck forward -- the mesh was sunk 132 cm into the
+        // underside to land its Crane0 on the rear point, right where the
+        // truck's own traces run.
+        if (f.ContainsKey("no-collision"))
+        {
+            EnsureName(asset, "NoCollision");
+            EnsureName(asset, "ECollisionEnabled::NoCollision");
+            bool hit = false;
+            foreach (var pd in data)
+                if (pd.Name.ToString() == "BodyInstance" && pd is StructPropertyData bi && bi.Value != null)
+                    foreach (var q in bi.Value)
+                    {
+                        if (q.Name.ToString() == "CollisionEnabled" && q is EnumPropertyData ce)
+                        {
+                            string cur = ce.Value?.ToString() ?? "";
+                            string nv = cur.Contains("::") ? cur[..(cur.LastIndexOf("::") + 2)] + "NoCollision"
+                                                           : "NoCollision";
+                            EnsureName(asset, nv);
+                            ce.Value = FName.FromString(asset, nv); hit = true;
+                        }
+                        else if (q.Name.ToString() == "CollisionProfileName" && q is NamePropertyData cp)
+                            cp.Value = FName.FromString(asset, "NoCollision");
+                    }
+            if (!hit) { Console.Error.WriteLine("  --no-collision: sample has no BodyInstance.CollisionEnabled to set"); return 1; }
+            Console.WriteLine("  collision: NoCollision");
+        }
+        // --weld-ghost: a body that exists ONLY so things weld through it.
+        //
+        // MTWinchComponent is itself a StaticMeshComponent, spawned onto the
+        // component that owns the slot's socket. On a component with a physics
+        // body (the truck's Mesh, Dory's Wrecker_Crane: ECC_Vehicle, 400 kg)
+        // the winch WELDS into the vehicle's rigid body and cannot collide
+        // with it. On a NoCollision or QueryOnly carrier there is no body to
+        // weld to, the winch becomes its own physics object inside the truck,
+        // and it pushes the truck -- measured 10 Sep, at X -270 and X -330,
+        // with a tow hook and with a plain winch alike.
+        //
+        // So: PhysicsOnly (a body exists, welding happens), every listed
+        // channel Ignore (the borrowed mesh, which may be sunk into the
+        // underside, touches nothing), and a 10 kg mass override so an
+        // invisible mesh cannot add its own volume's weight to the truck.
+        if (f.ContainsKey("weld-ghost"))
+        {
+            var biProp = data.FirstOrDefault(x => x.Name.ToString() == "BodyInstance") as StructPropertyData;
+            if (biProp?.Value == null) { Console.Error.WriteLine("  --weld-ghost: sample has no BodyInstance"); return 1; }
+            string Swap(string cur, string leaf) => cur.Contains("::") ? cur[..(cur.LastIndexOf("::") + 2)] + leaf : leaf;
+            int ignored = 0; bool enabledSet = false;
+            foreach (var q in biProp.Value)
+            {
+                if (q.Name.ToString() == "CollisionEnabled" && q is EnumPropertyData ce)
+                { var nv = Swap(ce.Value?.ToString() ?? "", "PhysicsOnly"); EnsureName(asset, nv); ce.Value = FName.FromString(asset, nv); enabledSet = true; }
+                else if (q.Name.ToString() == "CollisionProfileName" && q is NamePropertyData cp)
+                { EnsureName(asset, "Custom"); cp.Value = FName.FromString(asset, "Custom"); }
+                else if (q.Name.ToString() == "CollisionResponses" && q is StructPropertyData cr && cr.Value != null)
+                    foreach (var arr in cr.Value.OfType<ArrayPropertyData>())
+                        foreach (var ch in (arr.Value ?? Array.Empty<PropertyData>()).OfType<StructPropertyData>())
+                            foreach (var r in ch.Value ?? new List<PropertyData>())
+                                if (r.Name.ToString() == "Response" && r is EnumPropertyData re)
+                                { var nv = Swap(re.Value?.ToString() ?? "", "ECR_Ignore"); EnsureName(asset, nv); re.Value = FName.FromString(asset, nv); ignored++; }
+            }
+            if (!enabledSet) { Console.Error.WriteLine("  --weld-ghost: no CollisionEnabled in sample BodyInstance"); return 1; }
+            EnsureName(asset, "bOverrideMass"); EnsureName(asset, "MassInKgOverride");
+            biProp.Value.RemoveAll(x => x.Name.ToString() is "bOverrideMass" or "MassInKgOverride");
+            biProp.Value.Add(new FloatPropertyData(FName.FromString(asset, "MassInKgOverride")) { Value = 10f });
+            biProp.Value.Add(new BoolPropertyData(FName.FromString(asset, "bOverrideMass")) { Value = true });
+            Console.WriteLine($"  collision: PhysicsOnly weld-ghost, {ignored} channel(s) Ignore, 10 kg");
+        }
+        // --hidden: nobody should SEE the socket carrier either. It is a borrowed
+        // mesh positioned only so its socket lands on the right point, which
+        // can leave most of it sunk into the truck -- visible from outside,
+        // and exactly what gave the first working winch test away.
+        if (f.ContainsKey("hidden"))
+        {
+            foreach (var (pn, pv) in new[] { ("bVisible", false), ("bHiddenInGame", true), ("CastShadow", false) })
+            {
+                EnsureName(asset, pn);
+                data.RemoveAll(x => x.Name.ToString() == pn);
+                data.Add(new BoolPropertyData(FName.FromString(asset, pn)) { Value = pv });
+            }
+            Console.WriteLine("  visibility: hidden, no shadow");
+        }
+        tpl.Data = data;
+        asset.Exports.Add(tpl);
+        int tplIdx = asset.Exports.Count;
+
+        var node = (NormalExport)CloneExport(sampleNode, asset);
+        node.ObjectName = FName.FromString(asset, "SCS_Node_" + name);
+        node.Data = sampleNode.Data.Select(DeepCloneProp).ToList();
+        node.Extras = sampleNode.Extras != null ? (byte[])sampleNode.Extras.Clone() : null;
+        void Put(PropertyData pd)
+        {
+            var old = node.Data.FirstOrDefault(x => x.Name.ToString() == pd.Name.ToString());
+            if (old != null) node.Data.Remove(old);
+            node.Data.Add(pd);
+        }
+        foreach (var q in node.Data.ToList())
+        {
+            if (q.Name.ToString() == "VariableGuid" && q is StructPropertyData qg && qg.Value != null)
+                foreach (var g in qg.Value)
+                    if (g is GuidPropertyData gd) gd.Value = Guid.NewGuid();
+            if (q.Name.ToString() == "ChildNodes" && q is ArrayPropertyData qa)
+                qa.Value = Array.Empty<PropertyData>();
+        }
+        Put(new ObjectPropertyData(FName.FromString(asset, "ComponentClass")) { Value = tpl.ClassIndex });
+        Put(new ObjectPropertyData(FName.FromString(asset, "ComponentTemplate")) { Value = new FPackageIndex(tplIdx) });
+        Put(new NamePropertyData(FName.FromString(asset, "ParentComponentOrVariableName"))
+        { Value = FName.FromString(asset, parent) });
+        Put(new BoolPropertyData(FName.FromString(asset, "bIsParentComponentNative")) { Value = true });
+        Put(new NamePropertyData(FName.FromString(asset, "InternalVariableName"))
+        { Value = FName.FromString(asset, name) });
+        asset.Exports.Add(node);
+        int nodeIdx = asset.Exports.Count;
+
+        int reg = 0;
+        foreach (var q in scs.Data)
+            if (q is ArrayPropertyData qa2 && (q.Name.ToString() == "RootNodes" || q.Name.ToString() == "AllNodes"))
+            {
+                var list = (qa2.Value ?? Array.Empty<PropertyData>()).ToList();
+                list.Add(new ObjectPropertyData(qa2.Name) { Value = new FPackageIndex(nodeIdx) });
+                qa2.Value = list.ToArray();
+                reg++;
+            }
+        if (reg < 2) { Console.Error.WriteLine($"  registered in {reg} of 2 arrays; refusing"); return 1; }
+
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {name}: StaticMeshComponent {meshPath} on {parent} at ({loc[0]},{loc[1]},{loc[2]})"
+                          + $"  [cloned from {sampleTpl.ObjectName}]");
+        return 0;
+    }
+
+
+    // Rename a socket on a StaticMesh.
+    //
+    //     rename-mesh-socket --uasset SM_CraneCarrier_1.uasset --from Crane0 --to Crane1
+    //
+    // The rear winch carrier that works is Dory's Wrecker_Crane mesh, whose only
+    // crane socket is Crane0. A left and right winch need carriers answering to
+    // Crane1 and Crane2 -- the same proven mesh, collision and all, with nothing
+    // changed but the socket's name. Done through UAssetAPI rather than as a
+    // same-length byte patch, because the name map carries hashes a byte edit
+    // would leave stale.
+    private static int RenameMeshSocket(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string from = f["from"], to = f["to"];
+        EnsureName(asset, to);
+        int hit = 0;
+        foreach (var e in asset.Exports)
+            if (e is NormalExport ne)
+                foreach (var pd in ne.Data)
+                    if (pd.Name.ToString() == "SocketName" && pd is NamePropertyData np
+                        && np.Value.ToString() == from)
+                    { np.Value = FName.FromString(asset, to); hit++; }
+        if (hit == 0) { Console.Error.WriteLine($"  no socket named {from}"); return 1; }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  socket {from} -> {to} ({hit})");
+        return 0;
+    }
+
+
+    // Move or rotate a socket a StaticMesh ALREADY has.
+    //
+    //     set-mesh-socket --uasset Wrecker_Crane.uasset --name Crane1 --loc -271.8,-60,213.3
+    //
+    // Measured 10 Sep: the game reads edits to a mesh's EXISTING cooked sockets --
+    // renaming Dory's Crane0 to Crane9 removed the rear winch on every truck -- but
+    // ignores sockets ADDED to it, even ordered first, registered as a dependency and
+    // byte-identical in structure. So new winch points are made by repurposing the
+    // sockets a mesh already has: rename them, then move them here. Dory's Utility0 and
+    // Utility1 sit at the mesh origin with no stored location at all, so the property is
+    // added when the cook left it out as a default.
+    private static int SetMeshSocket(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string want = f["name"];
+        string locArg = f.GetValueOrDefault("loc", "") ?? "";
+        string rotArg = f.GetValueOrDefault("rot", "") ?? "";
+        double[] Triple(string v) => v.Split(',')
+            .Select(x => double.Parse(x.Trim(), System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        int hit = 0;
+        foreach (var e in asset.Exports)
+        {
+            if (e is not NormalExport ne) continue;
+            bool named = ne.Data.Any(pd => pd.Name.ToString() == "SocketName"
+                                           && pd is NamePropertyData sn && sn.Value.ToString() == want);
+            if (!named) continue;
+            void Put(string prop, string type, double[] v, int after)
+            {
+                ne.Data.RemoveAll(pd => pd.Name.ToString() == prop);
+                int i = Math.Min(after + 1, ne.Data.Count);
+                ne.Data.Insert(i, MathStruct(asset, prop, type, v[0], v[1], v[2]));
+            }
+            int nameAt = ne.Data.FindIndex(pd => pd.Name.ToString() == "SocketName");
+            if (locArg.Length > 0) Put("RelativeLocation", "Vector", Triple(locArg), nameAt);
+            if (rotArg.Length > 0)
+            {
+                int locAt = ne.Data.FindIndex(pd => pd.Name.ToString() == "RelativeLocation");
+                Put("RelativeRotation", "Rotator", Triple(rotArg), locAt >= 0 ? locAt : nameAt);
+            }
+            hit++;
+        }
+        if (hit == 0) { Console.Error.WriteLine("  no socket named " + want); return 1; }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine("  socket " + want + ":" + (locArg.Length > 0 ? " loc (" + locArg + ")" : "")
+                          + (rotArg.Length > 0 ? " rot (" + rotArg + ")" : ""));
+        return 0;
+    }
+
     private static int SetRowSlots(string[] args)
     {
         var f = ParseFlags(args);
@@ -1158,7 +2375,14 @@ internal static class Program
         string wantRow = f["row"], field = f["field"];
         var add = f.GetValueOrDefault("add", "").Split(',', StringSplitOptions.RemoveEmptyEntries)
                    .Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
-        if (add.Count == 0) { Console.Error.WriteLine("  nothing to --add"); return 1; }
+        // --clear writes the set EMPTY. Needed because the set is what marks a
+        // slot MANDATORY, and a mandatory slot is the one difference left
+        // between Golima (no Utility category) and the Atlas 8x8 (which has
+        // one): both carry the socket, the SlotSupportedPartsQueries entry and
+        // now parts naming the slot, but Golima also lists Utility0 and
+        // Utility1 in NotOptionalPartSlots and Atlas lists nothing.
+        bool clear = f.ContainsKey("clear");
+        if (add.Count == 0 && !clear) { Console.Error.WriteLine("  nothing to --add"); return 1; }
 
         UAssetAPI.ExportTypes.DataTableExport? table = null;
         foreach (var e in asset.Exports)
@@ -1174,9 +2398,11 @@ internal static class Program
             if (row.Name.ToString() != wantRow) continue;
             var cur = row.Value.FirstOrDefault(p => p.Name.ToString() == field);
             var have = new List<PropertyData>();
-            string enumType = add[0].Contains("::") ? add[0].Split("::")[0] : "";
+            string enumType = add.Count > 0 && add[0].Contains("::")
+                            ? add[0].Split("::")[0] : "EMTVehiclePartSlot";
             EnsureName(asset, enumType);
-            if (cur is UAssetAPI.PropertyTypes.Objects.SetPropertyData sp && sp.Value != null)
+            if (!clear && cur is UAssetAPI.PropertyTypes.Objects.SetPropertyData sp
+                && sp.Value != null)
                 have.AddRange(sp.Value);
             var already = have.OfType<UAssetAPI.PropertyTypes.Objects.EnumPropertyData>()
                               .Select(x => x.Value.ToString()).ToHashSet();
@@ -1538,9 +2764,16 @@ internal static class Program
                         break;
                     case "NotSupportedPartTypes":
                     case "NotOptionalPartTypes":
-                    case "NotOptionalPartSlots":
                         if (p is ArrayPropertyData ap) ap.Value = Array.Empty<PropertyData>();
                         break;
+                    // NotOptionalPartSlots is NOT cleared. Those two are lists of
+                    // part TYPES a vehicle refuses, so emptying them is purely
+                    // permissive. This one is a list of SLOTS, and on Golima it
+                    // holds Utility0 and Utility1 -- its cab inventory mounts.
+                    // Wiping it took those away on every vehicle in the game, and
+                    // it is why adding slots to Golima produced a set containing
+                    // only the new ones. Capitalist Economy's own script clears
+                    // the two type lists and deliberately leaves this alone.
                     case "CompanyAIConditionUsageMultiplier":
                         if (p is FloatPropertyData f1) f1.Value = aiMult;
                         break;
@@ -2474,8 +3707,17 @@ internal static class Program
             {
                 if (row.Name.ToString() != wantRow) continue;
                 Console.WriteLine($"=== row {row.Name} ({row.Value.Count} fields) ===");
+                // --deep expands nested structs. Without it a row printed
+                // "<struct MTVehiclePartAero>" and "<struct GameplayTagContainer>",
+                // which is exactly where a utility part says WHICH SLOT it
+                // claims and WHICH MESH it hangs -- the two things anyone
+                // reading a parts row is actually after.
+                bool deepRow = f.ContainsKey("deep");
+                ArrayDumpLimit = f.TryGetValue("array-limit", out var rals)
+                    ? int.Parse(rals) : 16;
                 foreach (var p in row.Value)
                 {
+                    if (deepRow) { DumpField(p, "  "); continue; }
                     string val = p switch
                     {
                         SoftObjectPropertyData so => so.Value.AssetPath.PackageName.ToString(),
@@ -2517,6 +3759,15 @@ internal static class Program
                     {
                         SoftObjectPropertyData so => so.Value.AssetPath.PackageName.ToString(),
                         BoolPropertyData bp => bp.Value ? "1" : "0",
+                        // Same dead arms the --row branch already grew: an
+                        // enum, a set and a map all fell through to RawValue
+                        // and printed nothing, so --fields could not be used
+                        // to sweep a whole table for SlotSupportedPartsQueries
+                        // -- one invocation per table instead of one per row.
+                        UAssetAPI.PropertyTypes.Objects.EnumPropertyData ep2 => ep2.Value.ToString(),
+                        UAssetAPI.PropertyTypes.Objects.SetPropertyData stp2 => DescribeSet(stp2),
+                        UAssetAPI.PropertyTypes.Objects.MapPropertyData mp2 => DescribeMap(mp2),
+                        ArrayPropertyData ap3 => DescribeArray(ap3),
                         _ => p.RawValue?.ToString() ?? "",
                     };
                     break;
@@ -3555,6 +4806,119 @@ internal static class Program
         }
         asset.Write(f["output"]);
         Console.WriteLine($"  StringTable '{ste.Table.TableNamespace}': {have.Count} -> {have.Count + added} entries");
+        return 0;
+    }
+
+    // Add StaticMeshSockets to a cooked StaticMesh.
+    //
+    // Motor Town mounts equipment at sockets NAMED AFTER THE PART SLOT --
+    // "Winch0", "Crane0", "Utility0".."Utility9". Atlas 8x8 is the reference:
+    // its rails mesh carries Hook_6x4/Crane0/Utility4/Winch0, its flanker bed
+    // carries Utility2/Utility3/Utility4. A winch socket and a utility socket
+    // are different things; the name IS the slot.
+    //
+    // Socket names must be unique WITHIN a mesh -- two sockets called Winch0
+    // on one body is not a second winch mount, it is an ambiguity. That is why
+    // Atlas spreads them across part meshes rather than piling them on the cab.
+    //
+    // --add takes Name:X,Y,Z[:Pitch,Yaw,Roll] entries separated by ';'.
+    private static int AddMeshSocketsCmd(string[] args)
+    {
+        var f = ParseFlags(args);
+        var path = f["uasset"];
+        var asset = new UAsset(path, EngineVer, LoadMappings(f["mappings"]));
+
+        int meshIdx = -1;
+        for (int i = 0; i < asset.Exports.Count; i++)
+            if (asset.Exports[i].GetExportClassType()?.Value?.Value == "StaticMesh") { meshIdx = i; break; }
+        if (meshIdx < 0) { Console.Error.WriteLine("  add-mesh-sockets: no StaticMesh export"); return 1; }
+        var mesh = (NormalExport)asset.Exports[meshIdx];
+
+        var arr = mesh.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "Sockets");
+        if (arr == null)
+        {
+            EnsureName(asset, "Sockets");
+            arr = new ArrayPropertyData(FName.FromString(asset, "Sockets"))
+            { ArrayType = FName.FromString(asset, "ObjectProperty"), Value = Array.Empty<PropertyData>() };
+            mesh.Data.Add(arr);
+        }
+        var have = new HashSet<string>();
+        foreach (var v in arr.Value)
+            if (v is ObjectPropertyData op && op.Value.IsExport())
+                foreach (var pd in ((NormalExport)op.Value.ToExport(asset)).Data)
+                    if (pd.Name.ToString() == "SocketName" && pd is NamePropertyData np)
+                        have.Add(np.Value.ToString());
+
+        int cls = FindOrAddImport(asset, "StaticMeshSocket", FindOrAddImport(
+                      asset, "/Script/Engine", 0, "/Script/CoreUObject", "Package"),
+                  "/Script/CoreUObject", "Class");
+        int cdo = FindOrAddImport(asset, "Default__StaticMeshSocket", FindOrAddImport(
+                      asset, "/Script/Engine", 0, "/Script/CoreUObject", "Package"),
+                  "/Script/Engine", "StaticMeshSocket");
+
+        var added = new List<PropertyData>(arr.Value);
+        var newRefs = new List<PropertyData>();
+        int n = 0;
+        foreach (var spec in (f.GetValueOrDefault("add", "") ?? "").Split(';',
+                     StringSplitOptions.RemoveEmptyEntries))
+        {
+            var bits = spec.Split(':');
+            string nm = bits[0].Trim();
+            if (have.Contains(nm)) { Console.WriteLine($"  already present: {nm}"); continue; }
+            double[] L = bits[1].Split(',').Select(s => double.Parse(s.Trim(),
+                             System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            double[] R = bits.Length > 2
+                ? bits[2].Split(',').Select(s => double.Parse(s.Trim(),
+                      System.Globalization.CultureInfo.InvariantCulture)).ToArray()
+                : new double[] { 0, 0, 0 };
+
+            EnsureName(asset, nm); EnsureName(asset, "SocketName");
+            var props = new List<PropertyData>
+            {
+                new NamePropertyData(FName.FromString(asset, "SocketName")) { Value = FName.FromString(asset, nm) },
+                MathStruct(asset, "RelativeLocation", "Vector", L[0], L[1], L[2]),
+                MathStruct(asset, "RelativeRotation", "Rotator", R[0], R[1], R[2]),
+                MathStruct(asset, "RelativeScale", "Vector", 1, 1, 1),
+            };
+            // Shaped to match the sockets the cook already produces, checked
+            // against MajasTrailerworks' working Winch0 in the same file:
+            // RF_Transactional (not RF_Public), and a create-before-create
+            // dependency on the owning mesh. Ours had RF_Public and CBCD=0 and
+            // the mounts never appeared in the garage -- the socket existed and
+            // read back correctly, and the game still would not use it.
+            var ex = NewTyped(asset, props, Array.Empty<byte>(),
+                              $"StaticMeshSocket_{asset.Exports.Count}", meshIdx + 1, cls, cdo,
+                              EObjectFlags.RF_Transactional, false,
+                              null, new[] { cls, cdo }, new[] { meshIdx + 1 });
+            asset.Exports.Add(ex);
+            // A cooked mesh lists every socket sub-object in its CreateBeforeSerialization
+            // dependencies: vanilla Semi_Body has 4 sockets and 16 entries, Majas copy with
+            // a cooked Winch0 has 5 and 17. Without the entry the loader never creates the
+            // socket before the mesh is read, so FindSocket misses it -- Crane1/Crane2 added
+            // to the Dory crane mesh were present in the file and invisible to the game.
+            mesh.CreateBeforeSerializationDependencies.Add(new FPackageIndex(asset.Exports.Count));
+            newRefs.Add(ObjProp(asset, "Sockets", asset.Exports.Count));
+            Console.WriteLine($"  socket {nm} at ({L[0]}, {L[1]}, {L[2]})"
+                              + (R.Any(x => x != 0) ? $" rot ({R[0]}, {R[1]}, {R[2]})" : ""));
+            n++;
+        }
+        // --after NAME: insert the new sockets right after an existing one instead of
+        // appending. Every working mesh lists its crane sockets first (GolimaRotator
+        // Crane3: Crane0, Crane1; Body: Crane2 then exhausts), while Crane1/Crane2
+        // appended after the Dory crane Utility0/Utility1 never became winches.
+        int at = added.Count;
+        if (f.TryGetValue("after", out var afterName) && !string.IsNullOrWhiteSpace(afterName))
+        {
+            int hit = added.FindIndex(v => v is ObjectPropertyData o && o.Value.IsExport()
+                && ((NormalExport)o.Value.ToExport(asset)).Data.Any(pd => pd.Name.ToString() == "SocketName"
+                    && pd is NamePropertyData sn && sn.Value.ToString() == afterName));
+            if (hit < 0) { Console.Error.WriteLine($"  --after: no socket named {afterName}"); return 1; }
+            at = hit + 1;
+        }
+        added.InsertRange(at, newRefs);
+        arr.Value = added.ToArray();
+        Console.WriteLine($"  Sockets: {have.Count} -> {have.Count + n}");
+        asset.Write(path);
         return 0;
     }
 
@@ -8358,8 +9722,17 @@ internal static class Program
         string newName = f["name"];
         string newPkg = f["package"].TrimEnd('/') + "/" + newName;
 
+        // The ASSET export, not merely the first NormalExport. On a
+        // StaticMesh the first one is BodySetup_0 -- renaming that leaves the
+        // mesh object named after its source while the package claims the
+        // new name, and the next lookup by path finds nothing.
         NormalExport? main = null;
-        foreach (var e in asset.Exports) if (e is NormalExport ne) { main = ne; break; }
+        string folderLeaf = (asset.FolderName?.Value ?? "").Split('/').LastOrDefault() ?? "";
+        foreach (var e in asset.Exports) if (e is NormalExport ne && ne.bIsAsset) { main = ne; break; }
+        if (main == null)
+            foreach (var e in asset.Exports)
+                if (e is NormalExport ne && ne.ObjectName.ToString() == folderLeaf) { main = ne; break; }
+        if (main == null) foreach (var e in asset.Exports) if (e is NormalExport ne) { main = ne; break; }
         if (main == null) { Console.Error.WriteLine("  no NormalExport to rename"); return 1; }
 
         string oldObj = main.ObjectName.ToString();

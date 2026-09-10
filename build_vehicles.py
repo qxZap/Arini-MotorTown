@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib, json, subprocess, sys
 from pathlib import Path
 
-from mt_paths import MAPPINGS, MOD_CONTENT_ROOT, effective_asset
+from mt_paths import GAME_CONTENT, MAPPINGS, MOD_CONTENT_ROOT, effective_asset
 from unlock_vehicles import discover_tables, vehicle_class_by_row
 
 INJECTOR = Path("MTBPInjector/bin/Release/net8.0/MTBPInjector.exe")
@@ -39,6 +39,113 @@ def run(*args: str) -> bool:
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr)
     return r.returncode == 0
+
+
+# Rear winch mounts: one tiny mesh per crane slot, each carrying ONLY its own
+# socket at the origin. One mesh per slot, not one mesh with all three: the
+# game finds CraneN by socket name on any component, so three carriers each
+# holding Crane0..2 would all answer to the same name. Built from
+# Inventory_Small_01 because it has a BodySetup -- a carrier with no collision
+# geometry creates no body, and the winch then fails to weld (see the
+# weld-ghost notes in vehicles.json).
+WINCH_MOUNT_PKG = "/Game/Arini/WinchMounts"
+WINCH_MOUNT_SRC = "Cars/Parts/Utility/Inventory_Small_01.uasset"
+_MOUNT_MESHES_BUILT: set[str] = set()
+
+# Blueprint edits queued per class asset during one row's modifications and
+# run as a single chain afterwards (see _run_bp_chain).
+_BP_STEPS: dict[str, list[list[str]]] = {}
+
+
+def _ensure_winch_mount_mesh(slot: str) -> bool:
+    if slot in _MOUNT_MESHES_BUILT:
+        return True
+    name = f"SM_WinchMount_{slot}"
+    src = Path(effective_asset(WINCH_MOUNT_SRC))
+    out_dir = MOD_CONTENT_ROOT / WINCH_MOUNT_PKG[len("/Game/"):]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for ext in (".uasset", ".uexp", ".ubulk"):
+        sp = src.with_suffix(ext)
+        if sp.exists():
+            (out_dir / f"{name}{ext}").write_bytes(sp.read_bytes())
+    out = out_dir / f"{name}.uasset"
+    ok = (run("rename-package", "--uasset", str(out), "--mappings", str(MAPPINGS),
+              "--name", name, "--package", WINCH_MOUNT_PKG)
+          and run("add-mesh-sockets", "--uasset", str(out), "--mappings", str(MAPPINGS),
+                  "--add", f"{slot}:0,0,0"))
+    if ok:
+        _MOUNT_MESHES_BUILT.add(slot)
+    return ok
+
+
+def _run_bp_chain(rel: str, steps: list[list[str]]) -> bool:
+    """Apply several injector edits to one vehicle blueprint, in order.
+
+    A blueprint only parses properly when UAssetAPI can resolve its imports off
+    NEIGHBOURING files: identical bytes read as 8 RawExports from a bare folder
+    and 0 from the vanilla extract, and an edit on a RawExport is a silent
+    no-op. So every intermediate is written BESIDE the vanilla asset, never in
+    staging, and only the last step writes the staged copy.
+
+    A MOD's copy is extracted outside the content tree and fails the same way
+    -- ProxyTechDuallys' Hana and Ranch did, and the refusal aborted the whole
+    build before packing. Those bytes are copied beside the vanilla asset
+    first: the edit then runs on the mod's blueprint with vanilla neighbours.
+    """
+    src = Path(effective_asset(rel))
+    if not src.is_file():
+        print(f"    vehicle class {rel} not found - skipped", file=sys.stderr)
+        return False
+    home = Path(GAME_CONTENT) / rel
+    litter: list[Path] = []
+    try:
+        if home.is_file() and src.resolve() != home.resolve():
+            twin = home.with_name(f"{home.stem}__mtmisrc.uasset")
+            for ext in (".uasset", ".uexp", ".ubulk"):
+                sp = src.with_suffix(ext)
+                if sp.exists():
+                    twin.with_suffix(ext).write_bytes(sp.read_bytes())
+                    litter.append(twin.with_suffix(ext))
+            print(f"    {rel}: editing the installed mod's copy, parsed beside vanilla")
+            src = twin
+        probe = subprocess.run([str(INJECTOR), "inspect-export", "--cell", str(src),
+                                "--mappings", str(MAPPINGS), "--limit", "999"],
+                               capture_output=True, text=True).stdout
+        if (raw := probe.count("RawExport")):
+            print(f"    {rel}: {raw} RawExport(s) at the source -- edits would silently do "
+                  f"nothing, refusing", file=sys.stderr)
+            return False
+        out = MOD_CONTENT_ROOT / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        cur = src
+        for i, st in enumerate(steps):
+            last = i == len(steps) - 1
+            dst = out if last else src.with_name(f"{src.stem}__mtmi{i}.uasset")
+            if not last:
+                litter += [dst.with_suffix(e) for e in (".uasset", ".uexp", ".ubulk")]
+            if not run(st[0], "--uasset", str(cur), "--output", str(dst),
+                       "--mappings", str(MAPPINGS), *st[1:]):
+                return False
+            cur = dst
+        return True
+    finally:
+        for t in litter:
+            t.unlink(missing_ok=True)
+
+
+def _tables_with_row(tables, row: str):
+    """Tables that carry `row`, matched EXACTLY. A substring test on
+    "<row>\t" would let Hana's row -- literally named "1" -- match
+    SemiTruck_01."""
+    for trel in tables:
+        tsrc = effective_asset(trel)
+        if not Path(tsrc).is_file():
+            continue
+        r = subprocess.run([str(INJECTOR), "dump-table", "--uasset", str(tsrc),
+                            "--mappings", str(MAPPINGS), "--fields", "VehicleClass"],
+                           capture_output=True, text=True)
+        if any(ln.split("\t", 1)[0] == row for ln in r.stdout.splitlines()):
+            yield trel, Path(tsrc)
 
 
 def apply_modifications(entries, row_to_class, tables) -> bool:
@@ -141,6 +248,37 @@ def apply_modifications(entries, row_to_class, tables) -> bool:
                     a += ["--name", m["name"]]
                 if not run(*a):
                     ok = False
+            elif t == "sockets":
+                # Motor Town mounts equipment at sockets NAMED AFTER THE SLOT --
+                # Winch0, Crane0, Utility0..Utility9. Atlas 8x8 is the reference:
+                # its rails mesh carries Winch0 and Utility4, its flanker bed
+                # carries Utility2/3/4. The name IS the slot, so a winch socket
+                # and a utility socket are genuinely different things.
+                #
+                # The mesh is another mod's or vanilla's, so it is copied into
+                # our staging first and patched there -- we never edit in place.
+                rel = m["mesh"].strip("/") + ".uasset"
+                src = effective_asset(rel)
+                if not src.is_file():
+                    print(f"    socket mesh {rel} not found - skipped", file=sys.stderr)
+                    ok = False
+                    continue
+                out = MOD_CONTENT_ROOT / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                for ext in (".uasset", ".uexp", ".ubulk"):
+                    sp = src.with_suffix(ext)
+                    if sp.exists():
+                        out.with_suffix(ext).write_bytes(sp.read_bytes())
+                specs = []
+                for s in m.get("add") or []:
+                    loc = ",".join(str(x) for x in s["loc"])
+                    spec = f'{s["name"]}:{loc}'
+                    if s.get("rot"):
+                        spec += ":" + ",".join(str(x) for x in s["rot"])
+                    specs.append(spec)
+                if specs and not run("add-mesh-sockets", "--uasset", str(out),
+                                     "--mappings", str(MAPPINGS), "--add", ";".join(specs)):
+                    ok = False
             elif t == "part_slots":
                 # Slots are a SET on the row, and a winch is spawned at runtime
                 # from a part fitted to one. Crany declares no slots at all,
@@ -162,9 +300,185 @@ def apply_modifications(entries, row_to_class, tables) -> bool:
                             sp = tbl_src.with_suffix(ext)
                             if sp.exists():
                                 out.with_suffix(ext).write_bytes(sp.read_bytes())
-                    if not run("set-row-slots", "--uasset", str(out), "--mappings", str(MAPPINGS),
-                               "--row", row, "--field", m.get("field", "NotOptionalPartSlots"),
-                               "--add", ",".join(m["add"])):
+                    cmd = ["set-row-slots", "--uasset", str(out),
+                           "--mappings", str(MAPPINGS), "--row", row,
+                           "--field", m.get("field", "NotOptionalPartSlots")]
+                    if m.get("clear"):
+                        cmd.append("--clear")
+                    if m.get("add"):
+                        cmd += ["--add", ",".join(m["add"])]
+                    if not run(*cmd):
+                        ok = False
+            elif t == "winch_mounts":
+                # Rear winches. Measured 10 Sep on Golima: a CraneN slot needs
+                # (a) Parts[CraneN] fitted on the row, as Dory_Wrecker does, and
+                # (b) a CraneN socket on a CHILD mesh component -- not on the body
+                # mesh, not on a part mesh. That child needs a physics body or
+                # the spawned winch cannot weld through it and pushes the truck,
+                # hence --weld-ghost; --hidden because nobody should see it.
+                rel = m["asset"].strip("/") + ".uasset"
+                mounts = m.get("mounts") or []
+                for mn in mounts:
+                    slot = mn["slot"]
+                    if not _ensure_winch_mount_mesh(slot):
+                        ok = False
+                        continue
+                    st = ["vehicle-mesh-component", "--name", f"WinchMount_{slot}",
+                          "--mesh", f"{WINCH_MOUNT_PKG}/SM_WinchMount_{slot}",
+                          "--parent", m.get("parent", "Mesh"),
+                          "--loc", ",".join(str(x) for x in mn["loc"]),
+                          "--rot", ",".join(str(x) for x in (mn.get("rot") or [0, 0, 0])),
+                          "--weld-ghost", "--hidden"]
+                    if m.get("sample"):
+                        st += ["--sample", m["sample"]]
+                    if m.get("sample_from"):
+                        st += ["--sample-from",
+                               str(effective_asset(m["sample_from"].strip("/") + ".uasset"))]
+                    _BP_STEPS.setdefault(rel, []).append(st)
+                if m.get("fit") and mounts:
+                    spec = ";".join(f"EMTVehiclePartSlot::{mn['slot']}={m['fit']}" for mn in mounts)
+                    fitted = 0
+                    for trel, tsrc in _tables_with_row(tables, row):
+                        tout = MOD_CONTENT_ROOT / trel
+                        tout.parent.mkdir(parents=True, exist_ok=True)
+                        if not tout.is_file():
+                            for ext in (".uasset", ".uexp"):
+                                sp = tsrc.with_suffix(ext)
+                                if sp.exists():
+                                    tout.with_suffix(ext).write_bytes(sp.read_bytes())
+                        if run("edit-row-map", "--uasset", str(tout), "--mappings", str(MAPPINGS),
+                               "--row", row, "--field", "Parts", "--set", spec):
+                            fitted += 1
+                        else:
+                            ok = False
+                    if not fitted:
+                        print(f"    winch_mounts: no table carries row '{row}' to fit {m['fit']}",
+                              file=sys.stderr)
+                        ok = False
+            elif t == "utility_slots":
+                # THE mechanism. Confirmed in game 9 Sep after every table-side
+                # lever failed: a part slot exists because the vehicle
+                # BLUEPRINT declares it as an MTVehicleUtilitySlotComponent,
+                # not because a mesh has a socket, not because the row carries
+                # a SlotSupportedPartsQueries entry, and not because a part
+                # names the slot. 26 vanilla blueprints do it this way.
+                #
+                # The class asset lives outside our staging, so it is copied in
+                # first -- but the injector must READ it from a full content
+                # tree. UAssetAPI resolves imports off neighbouring files on
+                # disk, and the identical bytes parse as eight RawExports in a
+                # bare folder and zero in the vanilla extract, which silently
+                # turns the edit into a no-op.
+                rel = m["asset"].strip("/") + ".uasset"
+                src = effective_asset(rel)
+                if not src.is_file():
+                    print(f"    vehicle class {rel} not found - skipped", file=sys.stderr)
+                    ok = False
+                    continue
+                out = MOD_CONTENT_ROOT / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                spec = ";".join(
+                    s["slot"] + ":" + ",".join(str(x) for x in s["loc"])
+                    + (":" + ",".join(str(x) for x in s["rot"]) if s.get("rot") else "")
+                    for s in m.get("add") or [])
+                if spec:
+                    _BP_STEPS.setdefault(rel, []).append(
+                        ["vehicle-utility-slot", "--parent", m.get("parent", "Body"), "--add", spec])
+            elif t == "parts":
+                # Clone generic part rows and point them at this vehicle. This
+                # is the recipe the Atlas 8x8 mod uses to put utility mounts on
+                # a truck that had none: every one of its utility rows carries
+                # Slots=[Utility4] and VehicleKeys=[its truck rows], and nothing
+                # else on that vehicle declares the slot. Neither a mesh socket
+                # nor SlotSupportedPartsQueries produced a slot here -- both
+                # were shipped, verified in the winning pak, and the Parts menu
+                # still listed no Utility category at all.
+                rel = m["table"].strip("/") + ".uasset"
+                src = effective_asset(rel)
+                if not src.is_file():
+                    print(f"    parts table {rel} not found - skipped", file=sys.stderr)
+                    ok = False
+                    continue
+                out = MOD_CONTENT_ROOT / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                if not out.is_file():
+                    for ext in (".uasset", ".uexp"):
+                        sp = src.with_suffix(ext)
+                        if sp.exists():
+                            out.with_suffix(ext).write_bytes(sp.read_bytes())
+                slots = ",".join(
+                    x if "::" in x else f"EMTVehiclePartSlot::{x}"
+                    for x in (m.get("slots") or []))
+                # An ABSENT vehicle_keys means "this vehicle only". An
+                # explicitly EMPTY one means no restriction, which is how the
+                # winch parts work: Winch_01 names Slots=[Winch0] and no keys
+                # at all, and that is why Golima -- which has no winch of its
+                # own and no winch entry anywhere on its row -- still lists
+                # "Winch (15)" in the Parts menu. That is the only utility-like
+                # pattern OBSERVED WORKING on this install.
+                keys = ",".join(m["vehicle_keys"] if "vehicle_keys" in m else [row])
+                for c in m.get("clone") or []:
+                    new_id = c.get("id") or f'{row}_{c["base"]}'
+                    if not run("clone-vehicle-row", "--uasset", str(out),
+                               "--mappings", str(MAPPINGS),
+                               "--base", c["base"], "--new-id", new_id):
+                        ok = False
+                        continue
+                    if slots and not run("set-row-array", "--uasset", str(out),
+                                         "--mappings", str(MAPPINGS), "--row", new_id,
+                                         "--field", "Slots", "--kind", "enum",
+                                         "--enum-type", "EMTVehiclePartSlot",
+                                         "--values", slots):
+                        ok = False
+                    if keys and not run("set-row-array", "--uasset", str(out),
+                                        "--mappings", str(MAPPINGS), "--row", new_id,
+                                        "--field", "VehicleKeys", "--kind", "name",
+                                        "--values", keys):
+                        ok = False
+                    # TruckClasses is the other gate, and an EMPTY one is not
+                    # provably "no restriction": every generic utility part
+                    # ships empty with bTruckClassIncludeNone set, and the
+                    # trucks that picked our parts up are LightDuty while the
+                    # one that did not is HeavyDuty. Naming all four classes
+                    # satisfies either reading.
+                    classes = ",".join(m.get("truck_classes") or [])
+                    if classes and not run("set-row-array", "--uasset", str(out),
+                                           "--mappings", str(MAPPINGS), "--row", new_id,
+                                           "--field", "TruckClasses", "--kind", "enum",
+                                           "--enum-type", "EMTTruckClass",
+                                           "--values", classes):
+                        ok = False
+            elif t == "slot_queries":
+                # What actually DECLARES an optional slot. A mesh socket only
+                # says where a part hangs -- Golima got eight correctly shaped
+                # Utility sockets and the tuning menu still offered no Utility
+                # category. Trailer_Carry, Vulcan, Tavan and EVan have working
+                # utility slots with no socket and no slot component at all;
+                # their only declaration is this map on the vehicle row.
+                for rel in tables:
+                    tbl_src = effective_asset(rel)
+                    if not tbl_src.is_file():
+                        continue
+                    probe = subprocess.run(
+                        [str(INJECTOR), "dump-table", "--uasset", str(tbl_src),
+                         "--mappings", str(MAPPINGS), "--fields", "VehicleClass"],
+                        capture_output=True, text=True)
+                    if f"{row}\t" not in probe.stdout:
+                        continue
+                    out = MOD_CONTENT_ROOT / rel
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    if not out.is_file():
+                        for ext in (".uasset", ".uexp"):
+                            sp = tbl_src.with_suffix(ext)
+                            if sp.exists():
+                                out.with_suffix(ext).write_bytes(sp.read_bytes())
+                    spec = ";".join(
+                        f'{q["slot"]}={q.get("expr", "none")}:'
+                        f'{q.get("tag", "VehiclePart.VehicleKeySpecific")}'
+                        for q in m.get("add") or [])
+                    if spec and not run("add-slot-queries", "--uasset", str(out),
+                                        "--mappings", str(MAPPINGS), "--row", row,
+                                        "--add", spec):
                         ok = False
             elif t == "row_field":
                 val = m["value"]
@@ -172,7 +486,12 @@ def apply_modifications(entries, row_to_class, tables) -> bool:
             else:
                 print(f"    unsupported modification '{t}' - skipped", file=sys.stderr)
 
-        if not row_sets:
+        for rel_bp, steps in list(_BP_STEPS.items()):
+            if not _run_bp_chain(rel_bp, steps):
+                ok = False
+        _BP_STEPS.clear()
+
+        if not row_sets and not v.get("display_name"):
             continue
         # base == new-id: clone-vehicle-row REPLACES a row that already exists,
         # so naming the row as its own base is an in-place field edit and needs
@@ -191,9 +510,13 @@ def apply_modifications(entries, row_to_class, tables) -> bool:
             out = MOD_CONTENT_ROOT / rel
             out.parent.mkdir(parents=True, exist_ok=True)
             table_in = out if out.is_file() else tbl_src
-            if run("clone-vehicle-row", "--uasset", str(table_in), "--output", str(out),
-                   "--mappings", str(MAPPINGS), "--base", row, "--new-id", row,
-                   "--set", ",".join(row_sets)):
+            cmd = ["clone-vehicle-row", "--uasset", str(table_in), "--output", str(out),
+                   "--mappings", str(MAPPINGS), "--base", row, "--new-id", row]
+            if row_sets:
+                cmd += ["--set", ",".join(row_sets)]
+            if v.get("display_name"):
+                cmd += ["--display-name", v["display_name"]]
+            if run(*cmd):
                 placed += 1
             else:
                 ok = False
@@ -265,8 +588,25 @@ def main() -> int:
     if skipped := [v["new_id"] for v in (cfg.get("vehicles") or [])
                    if isinstance(v, dict) and v.get("skip") and v.get("new_id")]:
         print(f"  skipped (skip=true): {', '.join(skipped)}")
+    # "skip": true on a modify entry too. Leaving it out of `mods` also leaves
+    # its class folder out of `expected`, so prune_stale removes whatever an
+    # earlier run staged for it -- otherwise a parked vehicle's plain blueprint
+    # copy keeps shipping and overriding whichever mod owns that vehicle.
+    # "layers": [...] scopes a modify entry to named build layers. Hana and
+    # Ranch are overridden by ProxyTechDuallys, so their mounts may only be
+    # built in the duallys compat -- in the base they would either overwrite
+    # Duallys or make the release depend on it. Same pruning rule as skip:
+    # out of `mods` means out of `expected`, so a stale staged copy is removed.
+    layer = (__import__("os").environ.get("MTMI_LAYER") or "vanilla").strip() or "vanilla"
+
+    def _wanted(v):
+        return not v.get("skip") and (not v.get("layers") or layer in v["layers"])
+
     mods = [v for v in (cfg.get("modify") or [])
-            if isinstance(v, dict) and v.get("row")]
+            if isinstance(v, dict) and v.get("row") and _wanted(v)]
+    if parked := [v["row"] for v in (cfg.get("modify") or [])
+                  if isinstance(v, dict) and v.get("row") and not _wanted(v)]:
+        print(f"  modify not built in layer '{layer}': {', '.join(parked)}")
     if not entries and not mods:
         print("  no vehicles declared"); return 0
 
@@ -284,6 +624,9 @@ def main() -> int:
         cp = row_to_class.get(v.get("base"))
         if cp:
             expected.add(cp[len("/Game/"):].rsplit("/", 1)[0])
+    if any(m.get("type") == "winch_mounts"
+           for v in mods for m in (v.get("modifications") or [])):
+        expected.add(WINCH_MOUNT_PKG[len("/Game/"):])
     prune_stale(expected)
     ok = True
 

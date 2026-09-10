@@ -338,7 +338,16 @@ if defined MTMI_LAYER (
     rem The prefix follows the layer too: an MTNet variant has to sort past
     rem ZZZZMTNet_P, which no zzzz_ name can. DEPLOYED below and every
     rem "is this our own output" check read it from the environment.
+    rem
+    rem The # is a sentinel, not decoration. A layer whose prefix is EMPTY --
+    rem the dedicated server ships as plain Arini_Server_P.pak -- printed a
+    rem blank line, `for /f` skips blank lines, and MTMI_PAK_PREFIX silently
+    rem kept the zzzz_ default from line 194. mods.json said one thing and the
+    rem build deployed another, which is how check_layer_sync spent weeks
+    rem looking for a pak name that was never written.
+    set "MTMI_PAK_PREFIX="
     for /f "usebackq delims=" %%i in (`python mods.py --layer %MTMI_LAYER% --pak-prefix`) do set "MTMI_PAK_PREFIX=%%i"
+    set "MTMI_PAK_PREFIX=!MTMI_PAK_PREFIX:#=!"
 
     rem A layer may also carry its own ENVIRONMENT. That is how the dedicated-
     rem server target works: it is not a different pak name over the same

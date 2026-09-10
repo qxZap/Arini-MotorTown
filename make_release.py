@@ -114,7 +114,7 @@ restores the merge: Atlas's trucks, the island's unlocks and Capitalist
 Economy's rows all present at once.
 
 One table, nothing else. If you do not run Atlas 8x8, you do not need this.""",
-         folders={None: ["Arini_Atlas_4_P.pak"]}),
+         folders={None: ["zzzzzzz_Arini_Atlas_2_P.pak"]}),
 
     dict(zip_name="ProxyWheels_Atlas8x8_Compat.zip",
          title="Proxy's wheels + Atlas 8x8 compatibility",
@@ -129,7 +129,7 @@ those wheels vanish from every vehicle in the game.
 This ships the union: Atlas's parts, ProxyTech's wheels and MoreTuning's tables
 registered together. It also adds the 8-wheel-drive transfer-case labels, which
 vanilla never defined, so the readout stops coming up blank on an 8x8.""",
-         folders={None: ["ProxyWheels_Atlas_Compat_4_P.pak"]}),
+         folders={None: ["zzzzzzz_ProxyWheels_Atlas_Compat_2_P.pak"]}),
 
     dict(zip_name="Arini_DedicatedServer.zip",
          title="Arini - dedicated server",

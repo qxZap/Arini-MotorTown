@@ -183,7 +183,540 @@
     "Delivery point classes never hit this because their folder is not named",
     "after the class."
   ],
-  "modify": [],
+  "modify": [
+    {
+      "row": "Golima_Semi",
+      "_": "Heavy-duty Golima: a rear winch, a roof point, and the catwalk between the cab and the fifth wheel filled with a 3-wide x 2-deep box grid. Built ON TOP of MajasTrailerworks' Semi_Body, which already adds the front Winch0 socket at X640 -- effective_asset picks that copy up, so the front winch survives. SLOT BUDGET: the enum has Utility0..Utility9 and Golima already uses Utility0 and Utility1, so these eight are all that exist. A 3x4 tray would need twelve and cannot be done. HOW A UTILITY SLOT COMES INTO EXISTENCE (measured across every vanilla truck, 9 Sep): a slot is offered when an ANCHOR for it exists, and there are exactly two anchors. (1) a StaticMeshSocket named Utility<N> on the body mesh -- Dory and FL1 do this, with no component and no row entry at all; (2) an MTVehicleUtilitySlotComponent export on the vehicle's BlueprintGeneratedClass carrying PartSlot=Utility<N> plus a relative transform -- Atlas, Jemusi, Kira, Kuda, Longhorn and Shobed do this, 26 BPs in all. Golima has NEITHER: its two cab boxes are pre-assigned in the row's Parts map (Utility0 -> Golima_Semi_CabInventory_01, Utility1 -> ..._02) and their meshes are authored in body space, so they need no anchor. NotOptionalPartSlots does NOT declare a slot. Every row that lists a slot there also pre-assigns a part to it in Parts (Longhorn SideSkirt, Brutus_Wrecker Crane0+Utility0/1, TowTruck_01, Kira_RollbackTow); it means that part is MANDATORY and cannot be removed. Listing Utility2..9 there asked the game to make eight empty slots compulsory, which is why nothing appeared -- that entry is gone. Sockets are the whole change now; unlock_vehicles has already cleared NotSupportedPartTypes so nothing gates the parts.",
+      "modifications": [
+        {
+          "type": "utility_slots",
+          "asset": "Cars/Models/Golima/Golima_Semi",
+          "parent": "Body",
+          "_": "What actually creates the slots. Confirmed working in game. OuterIndex must be the CLASS export, not the CDO -- parenting these at Default__Golima_Semi_C crashed the game at t=0 with 'Missing Dependency, request for Default__Golima_Semi_C but it was still waiting for creation', because the CDO cannot be created until its outer children are while the SCS it serialises reaches back into them. Atlas parents its utility component at export 6, Atlas_6x4_Semi_C, with its CDO at export 1.",
+          "add": [
+            {
+              "slot": "Utility2",
+              "loc": [
+                300,
+                0,
+                370
+              ],
+              "_": "Cabin roof, rear-centre. Z extrapolated from the exhaust sockets at Z355 -- the weakest number here."
+            },
+            {
+              "slot": "Utility3",
+              "loc": [
+                170,
+                -65,
+                128
+              ]
+            },
+            {
+              "slot": "Utility4",
+              "loc": [
+                170,
+                0,
+                128
+              ]
+            },
+            {
+              "slot": "Utility5",
+              "loc": [
+                170,
+                65,
+                128
+              ]
+            },
+            {
+              "slot": "Utility6",
+              "loc": [
+                95,
+                -65,
+                128
+              ]
+            },
+            {
+              "slot": "Utility7",
+              "loc": [
+                95,
+                0,
+                128
+              ]
+            },
+            {
+              "slot": "Utility8",
+              "loc": [
+                95,
+                65,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "type": "part_slots",
+          "field": "NotOptionalPartSlots",
+          "clear": true,
+          "_": "Clears the two MANDATORY utility slots. This is the last difference between Golima and a truck that works. Measured 9 Sep: with four unrestricted utility parts naming Slots=[Utility2..9] shipped, those parts APPEARED on the Atlas 8x8 -- which already has a Utility4 -- and did not appear on Dory, which only has Utility0/1, nor on Golima. So a part names which slots it MAY occupy and the vehicle must independently make that slot exist. Golima carries the socket, the SlotSupportedPartsQueries entry and now the parts, and still shows no Utility category; the Atlas 8x8 carries the same three and does. The one thing Golima has that Atlas does not is NotOptionalPartSlots = {Utility0, Utility1}, i.e. two utility slots marked mandatory. The cab boxes stay fitted either way -- they are pre-assigned in the row's Parts map -- they simply become removable."
+        },
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Golima/Golima_Semi",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -270,
+                0,
+                80.6
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -270,
+                -60,
+                80.6
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -270,
+                60,
+                80.6
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ],
+      "_slot_queries_withdrawn": "The eight SlotSupportedPartsQueries are OUT, and their absence is the experiment. Golima shows no Utility category AT ALL -- not even the two cab-box mounts its own Parts map pre-assigns, which owe nothing to anything we wrote. Something is not merely failing to add slots, it is taking the whole category down, and the only thing we put on that row capable of it is a hand-edited FGameplayTagQuery. Six of the eight carry QueryTokenStream byte 2 set to 3 for NONE, a value never observed in shipped data -- every query in the game is ALL of one tag, 0,1,2,1,0. If 3 is not NoTagsMatch but an expression type that expects sub-expressions, FQueryEvaluator reads past the end of a five-byte stream while enumerating Golima's slots, and a bad read there would explain a vehicle that lists none of its utility slots rather than merely missing ours. Withdrawing them leaves Utility0 and Utility1 declared by the Parts map alone, which is exactly how they worked before any of this. If the category comes back, the byte was the poison and the queries can be re-added as ALL(...) only.",
+      "_slot_queries_withdrawn_payload": [
+        {
+          "type": "slot_queries",
+          "_": "Declares the eight slots. The sockets alone did nothing -- measured in game, 9 Sep: menu showed Bullbar/Headlight/Sticker/SunVisor/Taxi/Bus/Winch and no Utility category, with all thirteen sockets verified present in the shipped mesh. A socket only positions a part. Four vanilla vehicles settle it: Trailer_Carry, Vulcan, Tavan and EVan have working utility slots with NO Utility socket on any mesh and NO MTVehicleUtilitySlotComponent, and their sole utility declaration is SlotSupportedPartsQueries on the row. TAG CHOICE: the query is matched against the PART's GameplayTags, and every generic utility part (Inventory_01, Inventory_02, FuelTank_01) carries none at all -- so ALL(...) rejects them and ALL( VehiclePart.Utility.Small ) admits exactly one row in the game, Inventory_Small_01. NONE( VehiclePart.VehicleKeySpecific ) is the permissive form: untagged parts pass, and other trucks' bespoke parts are already excluded by VehicleKeys. Utility2 and Utility3 deliberately use the vanilla ALL( Utility.Small ) form UNCHANGED from the donor row, so if the six NONE slots come up empty the difference isolates the one edited byte (QueryTokenStream[2], the expression type) rather than the mechanism.",
+          "add": [
+            {
+              "slot": "Utility2",
+              "expr": "all",
+              "tag": "VehiclePart.Utility.Small"
+            },
+            {
+              "slot": "Utility3",
+              "expr": "all",
+              "tag": "VehiclePart.Utility.Small"
+            },
+            {
+              "slot": "Utility4",
+              "expr": "none",
+              "tag": "VehiclePart.VehicleKeySpecific"
+            },
+            {
+              "slot": "Utility5",
+              "expr": "none",
+              "tag": "VehiclePart.VehicleKeySpecific"
+            },
+            {
+              "slot": "Utility6",
+              "expr": "none",
+              "tag": "VehiclePart.VehicleKeySpecific"
+            },
+            {
+              "slot": "Utility7",
+              "expr": "none",
+              "tag": "VehiclePart.VehicleKeySpecific"
+            },
+            {
+              "slot": "Utility8",
+              "expr": "none",
+              "tag": "VehiclePart.VehicleKeySpecific"
+            },
+            {
+              "slot": "Utility9",
+              "expr": "none",
+              "tag": "VehiclePart.VehicleKeySpecific"
+            }
+          ]
+        }
+      ],
+      "_sockets_note": "The mesh sockets are kept but they declare NOTHING. That was measured the hard way: sockets named Utility2..9, then sockets named Utility0/Utility1, both shipped and verified in the winning pak, both produced no slot at all.",
+      "_no_new_parts": "NO NEW PARTS. Only places to put existing ones. Shipping our own VehicleParts0 to carry cloned winches replaced MoreTuning's 330-row table with a 57-row one -- 278 rows gone (AntiRollBar*, BT*, ...) plus Majas' TrailerHitch_Bike -- which is how the suspension list changed. Every existing winch on a MoreTuning install already has empty Slots, so all of them fit a crane mount; the factory fit is Winch_Tow_00, the part vanilla Dory_Wrecker fits in Crane0, so it is valid without MoreTuning too."
+    },
+    {
+      "row": "Atlas_4x2_Semi",
+      "_": "Atlas_4x2_Semi: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Atlas/Atlas_4x2_Semi",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -157,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -157,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -157,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "Atlas_6x2_Semi",
+      "_": "Atlas_6x2_Semi: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Atlas/Atlas_6x2_Semi",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -252,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -252,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -252,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "Atlas_6x4_Semi",
+      "_": "Atlas_6x4_Semi: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Atlas/Atlas_6x4_Semi",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -252,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -252,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -252,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "SemiTruck_01",
+      "_": "FL1: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/FL1/FL1",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -483,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -483,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -483,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "Titan",
+      "_": "Titan: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Titan/Titan",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -437,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -437,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -437,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "Longhorn_Semi",
+      "_": "Longhorn_Semi: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Longhorn/Longhorn_Semi",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -462,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -462,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -462,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "Longhorn_Semi_4x2",
+      "_": "Longhorn_Semi_4x2: three rear winches for testing, positions are placeholders.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Longhorn_Semi_4x2/Longhorn_Semi_4x2",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -322,
+                0,
+                80
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -322,
+                -60,
+                80
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -322,
+                60,
+                80
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE"
+        }
+      ]
+    },
+    {
+      "row": "1",
+      "_": "Hana: three rear winches for testing, positions are placeholders. This blueprint has NO StaticMeshComponent template of its own, so the carrier's property values are borrowed from Golima's UnHookLever (sample_from); the export shell and outer still come from this blueprint.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Hana/Hana",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -267,
+                0,
+                70
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -267,
+                -45,
+                70
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -267,
+                45,
+                70
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE",
+          "sample_from": "Cars/Models/Golima/Golima_Semi"
+        }
+      ],
+      "layers": [
+        "duallys"
+      ],
+      "_layers": "Built ONLY in the duallys compat layer. zzProxyTechDuallys_P.pak overrides this blueprint, so the mounts go on Duallys' copy and ship in Arini's Duallys compat, installed only by people who run Duallys. Built into the base it would either overwrite Duallys' changes or make the release depend on Duallys."
+    },
+    {
+      "row": "Pickup_02",
+      "_": "Ranch: three rear winches for testing, positions are placeholders. This blueprint has NO StaticMeshComponent template of its own, so the carrier's property values are borrowed from Golima's UnHookLever (sample_from); the export shell and outer still come from this blueprint.",
+      "modifications": [
+        {
+          "type": "winch_mounts",
+          "_": "Rear winch mounts. Each one is a hidden WinchMount_CraneN StaticMeshComponent on Mesh, carrying our SM_WinchMount_CraneN mesh (a single CraneN socket at its origin) with a weld-ghost body: PhysicsOnly, every channel Ignore, 10 kg. The body is what makes it work -- MTWinchComponent is itself a StaticMeshComponent spawned onto the socket's owner, and it only welds into the truck (and so stops colliding with it) if that owner has a physics body. A NoCollision carrier pushed the truck at X -270 and X -330, with a tow hook and a plain winch alike. Parts[CraneN] = fit is what declares the slot, as on Dory_Wrecker. Positions are placeholders: 19 cm behind the rear face of the body mesh's bounds, tune freely.",
+          "asset": "Cars/Models/Pickup_02/Ranch",
+          "parent": "Mesh",
+          "fit": "Winch_Tow_00",
+          "mounts": [
+            {
+              "slot": "Crane0",
+              "loc": [
+                -284,
+                0,
+                60
+              ]
+            },
+            {
+              "slot": "Crane1",
+              "loc": [
+                -284,
+                -45,
+                60
+              ]
+            },
+            {
+              "slot": "Crane2",
+              "loc": [
+                -284,
+                45,
+                60
+              ]
+            }
+          ],
+          "sample": "UnHookLever_GEN_VARIABLE",
+          "sample_from": "Cars/Models/Golima/Golima_Semi"
+        }
+      ],
+      "layers": [
+        "duallys"
+      ],
+      "_layers": "Built ONLY in the duallys compat layer. zzProxyTechDuallys_P.pak overrides this blueprint, so the mounts go on Duallys' copy and ship in Arini's Duallys compat, installed only by people who run Duallys. Built into the base it would either overwrite Duallys' changes or make the release depend on Duallys."
+    }
+  ],
   "_crany_finding": [
     "CRANY CRANE: the constraint approach CRASHES. Do not re-add without a new idea.",
     "",
@@ -223,6 +756,12 @@
     "October 2025, eleven months before this pipeline built anything for a",
     "server. Crane replication is the developer's to fix; no pak can do it.",
     "",
-    "Dropped entries were: Crany"
+    "Dropped entries were: Crany",
+    "",
+    "REOPENED 10 Sep 2026 with a new idea -- see AGENTS.md 'Crany: reopened",
+    "with a new idea'. Crany's row already fits Crane0 and Boom4 already has a",
+    "cooked Crane0 socket; the winch-slot rules found for vehicle_mod were not",
+    "known when this was written, and the replication argument above is",
+    "unverified (Boom1..4 are bReplicates=True)."
   ]
 }

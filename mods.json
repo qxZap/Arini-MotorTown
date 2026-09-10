@@ -102,6 +102,13 @@
         "Atlas_8x8_Semi"
       ],
       "_": "Adds three Atlas 8x8 trucks and 29 garage parts. It ships exactly ONE asset we also ship -- DataAsset/Vehicles/Vehicles_Truck -- and its pak carries SIX leading z's against our four, so it mounts last and its copy of that table wins. That drops our unlocks AND Capitalist Economy's truck rows, since CapEcon ships 13 of the 15 tables including this one."
+    },
+    "duallys": {
+      "label": "Proxy Tech Duallys",
+      "match": [
+        "ProxyTechDuallys"
+      ],
+      "_": "Ships no data tables, only blueprints and meshes -- including its own Hana and Ranch blueprints and MTVehicleBaseBP. Hiding it from every other layer therefore changes nothing but where Hana and Ranch come from, which only the duallys layer builds."
     }
   },
   "layers": {
@@ -111,19 +118,21 @@
         "proxy",
         "moretuning",
         "mtnet",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "mod_name": "Arini_P",
-      "_": "The base release. Sees the stock game and nothing else.",
+      "_": "The base release. Sees the stock game and nothing else. Keeps the zzzz_ prefix: it is not vanity, it is load order. The island builds Golima's Semi_Body on top of MajasMnTrailerworks' copy, so a name that mounts BEFORE Majas hands the mesh back to Majas and every socket we add disappears.",
       "delta": false,
-      "pak_prefix": ""
+      "pak_prefix": "zzzz_"
     },
     "capitalist": {
       "skip": [
         "proxy",
         "moretuning",
         "mtnet",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "requires": [
         "capitalist"
@@ -138,7 +147,8 @@
         "capitalist",
         "moretuning",
         "mtnet",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "requires": [
         "proxy"
@@ -152,7 +162,8 @@
       "skip": [
         "moretuning",
         "mtnet",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "requires": [
         "capitalist",
@@ -167,7 +178,8 @@
       "skip": [
         "proxy",
         "moretuning",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "requires": [
         "capitalist",
@@ -181,7 +193,8 @@
     "proxy_capitalist_mtnet": {
       "skip": [
         "moretuning",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "requires": [
         "capitalist",
@@ -201,7 +214,8 @@
         "proxy",
         "moretuning",
         "mtnet",
-        "atlas"
+        "atlas",
+        "duallys"
       ],
       "env": {
         "MT_GAME_DIR": "${MT_SERVER_DIR}",
@@ -215,7 +229,8 @@
     },
     "atlas": {
       "skip": [
-        "moretuning"
+        "moretuning",
+        "duallys"
       ],
       "requires": [
         "atlas",
@@ -223,12 +238,32 @@
         "mtnet",
         "proxy"
       ],
-      "mod_name": "Arini_Atlas_4_P",
-      "_": "Arini <-> Atlas 8x8. Ships ONE table: DataAsset/Vehicles/Vehicles_Truck. THE NAME IS LOAD-BEARING AND NOT ABOUT z's. Unreal reads the digits before the _P suffix as a PATCH INDEX and a higher index wins outright -- filename order is never consulted. Atlas ships as ..._1_0_1_P.pak, index 1, which is why its README insists on that suffix; anything ending in a plain _P is index 0 and loses to it however many z's it carries. This is index 2. The parts-composite and transfer-case-label fixes are NOT here: they are Atlas's quarrel with the parts mods, not with the island, and ship as their own pak via parts_compat.py.",
+      "mod_name": "Arini_Atlas_2_P",
+      "_": "Arini <-> Atlas 8x8. Ships ONE table: DataAsset/Vehicles/Vehicles_Truck. Named on BOTH mechanisms, deliberately. The z-run puts it beside the mod it patches -- Atlas ships as zzzzzz_Atlas_8x8_Semi_1_0_1_P.pak, the author's own filename -- and the digits before _P are the PATCH INDEX, which is what actually decides an override: a higher index wins outright and filename order is only consulted between equal indices. Atlas is index 1, so this is 2. Seven z's alone would NOT beat it; index 2 alone would work but would sort the file away from the mod it belongs to.",
       "delta": true,
-      "pak_prefix": "",
+      "pak_prefix": "zzzzzzz_",
       "env": {
         "MTMI_DELTA_ONLY": "DataAsset/Vehicles/Vehicles_Truck",
+        "MTMI_SKIP_CONFIG": "1"
+      }
+    },
+    "duallys": {
+      "skip": [
+        "moretuning",
+        "atlas"
+      ],
+      "requires": [
+        "duallys",
+        "capitalist",
+        "mtnet",
+        "proxy"
+      ],
+      "mod_name": "Arini_Duallys_1_P",
+      "_": "Arini <-> ProxyTechDuallys. Ships Hana and Ranch built from DUALLYS' blueprints with the rear winch mounts added, plus Vehicles_1 for their crane fittings. Patch index 1 beats Duallys (index 0) for the blueprints and the base (index 0) for Vehicles_1; the z-run is longer than the base's so it also reads as loading after it. Built for the same stack as the Atlas compat. For testing -- positions are placeholders.",
+      "delta": true,
+      "pak_prefix": "zzzzz_",
+      "env": {
+        "MTMI_DELTA_ONLY": "Cars/Models/Hana/Hana,Cars/Models/Pickup_02/Ranch,DataAsset/Vehicles/Vehicles_1",
         "MTMI_SKIP_CONFIG": "1"
       }
     }
