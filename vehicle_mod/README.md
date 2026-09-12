@@ -16,8 +16,8 @@ the build works out slots, carriers and table rows.
 The test build reads your installed mods from unpacked copies. After adding,
 removing or updating any pak (an island rebuild counts), run these first:
 
-    python D:\MTLiveMapehicle_mod\lab_unpack.py
-    python D:\MTLiveMapehicle_mod\lab_unpack.py --ours
+    python D:\MTLiveMap\vehicle_mod\lab_unpack.py
+    python D:\MTLiveMap\vehicle_mod\lab_unpack.py --ours
 
 `build.py` refuses to run while any copy is out of date, so you can never test
 against a stale picture. To disable a mod, move it OUT of the Paks folder: a
@@ -31,7 +31,12 @@ Centimetres in the vehicle's own body space: **X** + forward / − back, **Y** +
   `[[x, y, z], [x, y, z]]`. Every point is exactly one winch; nothing you didn't write gets added.
   The most is 3 per vehicle. That's the game's limit: it has four winch slots, and the
   front winch uses one.
-- `utility: [[x, y, z], ...]` — one utility mount per point.
+- `utility: [[x, y, z], ...]`: one utility mount per point. The game has **10 utility slots**
+  (Utility0–Utility9), counting the ones the truck already has. Longhorn Semi and Golima Semi
+  already use two, so they take 8 more.
+- **Rotation:** any point can be `[x, y, z, pitch, yaw, roll]` (degrees). For a winch, the point
+  is where the **winch itself** ends up, rotation included; the build turns the hidden holder so
+  its socket lands exactly there.
 
 To find a truck's rear: `catalog.json` → the vehicle → `bounds.x[0]` is the back face of its body (its collision box).
 A winch about 20 cm behind that sits just clear of the body.
@@ -89,6 +94,7 @@ Compats planned: Arini, Atlas 8x8, Arini + Atlas, Proxy Duallys, Arini + CapEcon
   - Winch 1: Brutus Wrecker's crane arm, unchanged.
   - Winches 2 and 3: the Sparrow1 and Falcon1 drone items' display meshes, each with one
     propeller socket renamed. No vehicle uses those meshes, and nothing looks those sockets up.
-- **Old key ignored:** `rear_winch_side_offset` no longer does anything and can be deleted.
+- **Winch fitting:** the build no longer fits a winch part at the factory; you fit winches
+  yourself. So it ships no vehicle tables.
 - **Utility slot limit:** utility mounts beyond `Utility0`/`Utility1` do not accept the existing
   generic boxes.

@@ -9,8 +9,8 @@
     "  Atlas: its body mesh is only the cab. Frame rear is X -138 (4x2), -233 (6x2, 6x4).",
     "Vehicle keys: the table row (\"SemiTruck_01\") or the vehicle name from catalog.json (\"FL1\").",
     "",
-    "rear_winches: ONE point = three winches, the middle one there and one each side at rear_winch_side_offset.",
-    "utility:      a list of points, one utility mount each.",
+    "rear_winches: each point is ONE winch, exactly where the winch sits (rotation included); at most 3 per vehicle.",
+    "utility:      a list of points, one utility mount each. The game has 10 utility slots (Utility0-9), the truck's own included.",
     "Point: [x, y, z] for position-only, or [x, y, z, pitch, yaw, roll] for position + rotation in degrees,",
     "       or {\"pos\": [x, y, z], \"rot\": [pitch, yaw, roll]?} (rot may be omitted, defaults to 0,0,0).",
     "  Vehicle body space: X + forward / - back, Y + right / - left, Z + up. Yaw turns the mount about Z.",
@@ -19,20 +19,52 @@
     "Add \"off\": true to a vehicle to leave it out without deleting it."
   ],
   "mod_name": "VehicleMounts",
-  "winch_part": "Winch_01",
-  "rear_winch_side_offset": 60,
   "vehicles": {
     "Golima_Semi": {
-      "rear_winches": [-270, 0, 80.6],
-      "utility": [[300, 0, 370], [170, -65, 128], [170, 0, 128], [170, 65, 128], [95, -65, 128], [95, 0, 128], [95, 65, 128]]
+      "rear_winches": [-261.8, 0, 95, 0, 180, 0],
+      "utility": [
+        [105, -75, 145, 0, 180, 0],
+        [105, 0, 145, 0, 180, 0],
+        [105, 75, 145, 0, 180, 0],
+
+        [105, -75, 195, 0, 180, 0],
+        [105, 0, 195, 0, 180, 0],
+        [105, 75, 195, 0, 180, 0],
+        
+        [95, -98, 90, 0, -90, 0],
+        [95, 98, 90, 0, 90, 0]
+      ]
     },
     "Atlas_4x2_Semi":    { "rear_winches": [-157, 0, 80] },
     "Atlas_6x2_Semi":    { "rear_winches": [-252, 0, 80] },
     "Atlas_6x4_Semi":    { "rear_winches": [-252, 0, 80] },
-    "FL1":               { "rear_winches": [-483, 0, 80] },
+    "FL1":               { 
+      "rear_winches": [-470, 0, 85] 
+    },
     "Titan":             { "rear_winches": [-437, 0, 80] },
-    "Longhorn_Semi":     { "rear_winches": [-425, 0, 45] },
-    "Longhorn_Semi_4x2": { "rear_winches": [-322, 0, 80] },
+    "Longhorn_Semi":     { 
+      "_":[
+        [-100, -75, 230, 0, 180, 0],
+        [-100, 0, 230, 0, 180, 0],
+        [-100, 75, 230, 0, 180, 0]
+      ],
+      "rear_winches": [258.2, 0, 45, 0, 180, 0],
+      "utility" : [
+        [-109.8, -4.9, 65.45, 0, 90, 0],
+        [-109.8, 4.9, 65.45, 0, -90, 0],
+
+        [-100, -75, 140, 0, 180, 0],
+        [-100, 0, 140, 0, 180, 0],
+        [-100, 75, 140, 0, 180, 0],
+
+        [-100, -75, 190, 0, 180, 0],
+        [-100, 0, 190, 0, 180, 0],
+        [-100, 75, 190, 0, 180, 0]        
+      ]
+    },
+    "Longhorn_Semi_4x2": { 
+      "rear_winches": [-300, 0, 45] 
+    },
     "Hana":              { "rear_winches": [-267, 0, 70] },
     "Ranch":             { "rear_winches": [-284, 0, 60] }
   }

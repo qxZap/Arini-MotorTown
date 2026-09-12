@@ -36,6 +36,7 @@ Why it is built this way -- measured in game, 10 Sep 2026:
 from __future__ import annotations
 
 import json
+import math
 import shutil
 import sys
 import zipfile
@@ -67,6 +68,17 @@ CARRIERS = [
     ("Crane2", "Vehicles/Drones/Falcon1/FullSet", "Prop_01", (9.8319, -15.0881, 8.3672)),
 ]
 DONOR_BP = str(lab.VANILLA / "Cars/Models/Golima/Golima_Semi.uasset")
+
+
+def rotate(v, rot) -> list[float]:
+    """v turned by an Unreal rotator (pitch, yaw, roll degrees) -- FRotationMatrix's axes."""
+    p, y, r = (math.radians(a) for a in rot)
+    sp, cp, sy, cy, sr, cr = math.sin(p), math.cos(p), math.sin(y), math.cos(y), math.sin(r), math.cos(r)
+    ax = (cp * cy, cp * sy, sp)
+    ay = (sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, -sr * cp)
+    az = (-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp)
+    # rounded: sin(180) is 1e-16, not 0, and that noise would print into every --loc
+    return [round(v[0] * ax[i] + v[1] * ay[i] + v[2] * az[i], 6) + 0.0 for i in range(3)]
 
 
 def fmt(v) -> str:
@@ -126,7 +138,6 @@ def parse_points(key: str, w) -> list[tuple[list[float], list[float]]]:
 
 
 def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], list[str]]:
-    part = mounts.get("winch_part", "Winch_01")
     bp_from, table_from = ("ship", "ship") if ship else ("third-party", "loaded")
     assets, tables, report, used = [], {}, [], set()
     for key, m in (mounts.get("vehicles") or {}).items():
@@ -135,31 +146,60 @@ def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], li
         v = find_vehicle(key, vehicles)
         if not v["blueprint"]:
             raise SystemExit(f"  {key}: catalog has no blueprint for row {v['row']}")
-        ops, lines, fits = [], [], []
+        ops, lines = [], []
+        # BP-declared utility slots (the truck's own design) STAY. User mounts
+        # are added on top of them, filling the next free slot IDs. A vehicle whose
+        # BP carries Utility0+Utility1 -- Longhorn_Semi being the worked example --
+        # keeps those and gets Utility2..Utility9 from mounts.json: 8 extra, 10 total.
         winch_specs = parse_points(key, m.get("rear_winches"))
         if len(winch_specs) > len(CARRIERS):
             raise SystemExit(f"  {key}: {len(winch_specs)} rear winches listed, but the game has only {len(CARRIERS)} "
                              "rear winch slots (Crane0-Crane2; Winch0 is the front winch)")
         for (slot, mesh, _, sock), (pos, rot) in zip(CARRIERS, winch_specs):
             used.add(slot)
+            # The holder turns about its own origin, so the socket offset turns with it:
+            # place the holder at pos - rot(sock) and the socket -- the winch -- lands on pos.
+            off = rotate(sock, rot)
             op = ["vehicle-mesh-component", "--name", "WinchMount" + slot[-1], "--mesh", "/Game/" + mesh,
-                  "--parent", "Mesh", "--loc", fmt([pos[i] - sock[i] for i in range(3)]),
+                  "--parent", "Mesh", "--loc", fmt([pos[i] - off[i] for i in range(3)]),
                   "--rot", fmt(rot),
                   "--sample", "UnHookLever_GEN_VARIABLE"]
             if not v["carrier_template"]:
                 op += ["--sample-from", DONOR_BP]
+            # Carrier mesh + Crane0 socket only -- do NOT write the row's
+            # Parts[CraneN]=... entry, so the truck spawns with the socket
+            # present but no factory-fitted winch. The player picks a winch
+            # part from inventory and fits it manually.
             ops.append(op + ["--weld-ghost", "--hidden"])
-            fits.append(f"EMTVehiclePartSlot::{slot}={part}")
             lines.append(f"winch         {slot} ({fmt(pos)}) rot {fmt(rot)}")
-        if fits:
-            tables.setdefault(v["table"], []).append(
-                ["edit-row-map", "--row", v["row"], "--field", "Parts", "--set", ";".join(fits)])
         util_specs = parse_points(key, m.get("utility"))
-        if util_specs:
+        if m.get("queries_only"):
+            # Probe-4 path: declare every utility slot via the row's
+            # SlotSupportedPartsQueries map only, with NO SCS components
+            # constructed on the BP. Reclaim the BP's slots so the SCS tree
+            # carries zero utility components and the queries map is the
+            # sole utility declaration. Probe 4 showed this doesn't bypass
+            # the cap (it produces 0 visible slots, not more), but the
+            # machinery is left in place for future re-tests.
+            if v["utility_slots"]:
+                for slot in v["utility_slots"]:
+                    ops.append(["remove-scs-by-slot", "--slot", slot])
+                    lines.append(f"reclaim       {slot} (BP component, queries-only)")
+            n = m.get("queries_count", 30)
+            slots = [f"Utility{i}" for i in range(n)]
+            queries = ";".join(f"{s}=none:VehiclePart.VehicleKeySpecific" for s in slots)
+            tables.setdefault(v["table"], []).append(
+                ["add-slot-queries", "--row", v["row"], "--add", queries])
+            lines.append(f"queries_only  {n} entries on {v['table']}/{v['row']}")
+        elif util_specs:
             taken = set(v["utility_slots"]) | {s for s in v["fitted"] if s.startswith("Utility")}
+            # EMTVehiclePartSlot ends at Utility9 (Utility0..Utility9, then UtilityMax): the
+            # game has 10 utility slots, and a "Utility10" would name a slot that does not exist.
             free = [f"Utility{i}" for i in range(10) if f"Utility{i}" not in taken]
             if len(util_specs) > len(free):
-                raise SystemExit(f"  {key}: {len(util_specs)} utility points but only {len(free)} free slots {free}")
+                raise SystemExit(f"  {key}: {len(util_specs)} utility points, but the game has only 10 utility slots "
+                                 f"(Utility0-Utility9) and this vehicle already uses {sorted(taken)} -- "
+                                 f"{len(free)} left: {free}")
             ops.append(["vehicle-utility-slot", "--parent", "Body", "--add",
                         ";".join(f"{free[i]}:{fmt(p)}:{fmt(r)}" for i, (p, r) in enumerate(util_specs))])
             lines.append("utility       " + "  ".join(
@@ -185,6 +225,24 @@ def main() -> int:
         print("  catalog.json missing -- run: python vehicle_mod/catalog.py")
         return 1
     mounts = json.loads(MOUNTS.read_text(encoding="utf-8"))
+    # Probe flag: enable queries-only mode for one vehicle, in-memory only.
+    # Format: --probe-queries-only=<row>:<count>. e.g.,
+    #     --probe-queries-only=Longhorn_Semi:30
+    # sets queries_only=True and queries_count=30 for that row without
+    # touching mounts.json on disk.
+    argv = sys.argv[:]
+    for arg in list(argv):
+        if arg.startswith("--probe-queries-only="):
+            spec = arg.split("=", 1)[1]
+            row_name, _, count_s = spec.partition(":")
+            count = int(count_s) if count_s else 30
+            if row_name not in mounts["vehicles"]:
+                print(f"  probe: row '{row_name}' not in mounts.json vehicles")
+                return 1
+            mounts["vehicles"][row_name]["queries_only"] = True
+            mounts["vehicles"][row_name]["queries_count"] = count
+            argv.remove(arg)
+            print(f"  PROBE: {row_name} -> queries_only mode, {count} entries (mounts.json untouched on disk)")
     vehicles = json.loads(CATALOG.read_text(encoding="utf-8"))["vehicles"]
     assets, report = plan(mounts, vehicles, ship)
     print(("SHIP build (vanilla + Majas Trailerworks)" if ship else "TEST build (on top of your install)") + ":")
