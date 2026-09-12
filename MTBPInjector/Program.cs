@@ -106,6 +106,7 @@ internal static class Program
                 "unlock-vehicles" => UnlockVehicles(args.Skip(1).ToArray()),
                 "dump-schema" => DumpSchema(args.Skip(1).ToArray()),
                 "dump-enum" => DumpEnum(args.Skip(1).ToArray()),
+                "dump-row" => DumpRow(args.Skip(1).ToArray()),
                 "set-props" => SetProps(args.Skip(1).ToArray()),
                 "add-slot-queries" => AddSlotQueries(args.Skip(1).ToArray()),
                 "set-row-array" => SetRowArray(args.Skip(1).ToArray()),
@@ -120,6 +121,7 @@ internal static class Program
                 "dump-names" => DumpNames(args.Skip(1).ToArray()),
                 "dump-mesh-bounds" => DumpMeshBounds(args.Skip(1).ToArray()),
                 "remove-scs-node" => RemoveScsNode(args.Skip(1).ToArray()),
+                "remove-scs-by-slot" => RemoveScsBySlot(args.Skip(1).ToArray()),
                 "vehicle-crane-joint" => VehicleCraneJoint(args.Skip(1).ToArray()),
                 "vehicle-seat-controls" => VehicleSeatControls(args.Skip(1).ToArray()),
                 "set-component-props" => SetComponentProps(args.Skip(1).ToArray()),
@@ -423,6 +425,10 @@ internal static class Program
             // into it -- stayed unreadable.
             case UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData v2:
                 Console.WriteLine($"{indent}{field.Name}: ({v2.Value.X}, {v2.Value.Y})"); break;
+            // Nested rotators printed their type name only, which hid the AngularRotationOffset
+            // that shifts a constraint's twist limit off centre.
+            case UAssetAPI.PropertyTypes.Structs.RotatorPropertyData rot:
+                Console.WriteLine($"{indent}{field.Name}: Rot(P{rot.Value.Pitch}, Y{rot.Value.Yaw}, R{rot.Value.Roll})"); break;
             case UAssetAPI.PropertyTypes.Structs.LinearColorPropertyData lcp:
                 Console.WriteLine($"{indent}{field.Name}: rgba({lcp.Value.R}, {lcp.Value.G}, {lcp.Value.B}, {lcp.Value.A})"); break;
             case UAssetAPI.PropertyTypes.Objects.MapPropertyData mp:
@@ -903,7 +909,67 @@ internal static class Program
         return 0;
     }
 
-    // Take a component out of a blueprint by dropping its SCS node from every
+    // Take a component out of a blueprint by dropping its SCS node whose
+// template's PartSlot matches, hitting every node list (RootNodes, AllNodes,
+// ChildNodes). The template stays in the package unreferenced, so no export
+// index shifts; the component is simply never constructed.
+//
+//     remove-scs-by-slot --uasset Longhorn_Semi.uasset --output ...
+//                        --slot Utility0
+//
+// Same shape as remove-scs-node, but the lookup is by the slot the template
+// declares. Vanilla Longhorn_Semi stores its two utility slots under SCS var
+// names "MTVehicleUtilitySlot" (Utility0) and "MTVehicleUtilitySlot1" (Utility1),
+// names the catalog cannot predict from slot ids alone -- so a slot-based lookup
+// is the right level of abstraction. Used by vehicle_mod/build.py to reclaim
+// BP-owned slots before adding its own.
+private static int RemoveScsBySlot(string[] args)
+{
+    var f = ParseFlags(args);
+    var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+    string slot = f["slot"];
+    if (!slot.Contains("::")) slot = "EMTVehiclePartSlot::" + slot;
+
+    int nodeIdx = 0;
+    foreach (var ne in asset.Exports.OfType<NormalExport>())
+    {
+        if (!ne.ObjectName.ToString().StartsWith("SCS_Node", StringComparison.Ordinal)) continue;
+        var tplRef = ne.Data.OfType<ObjectPropertyData>()
+            .FirstOrDefault(p => p.Name.ToString() == "ComponentTemplate");
+        if (tplRef == null || tplRef.Value.Index <= 0 || tplRef.Value.Index - 1 >= asset.Exports.Count) continue;
+        if (asset.Exports[tplRef.Value.Index - 1] is not NormalExport tplNe) continue;
+        var ps = tplNe.Data.OfType<EnumPropertyData>()
+            .FirstOrDefault(p => p.Name.ToString() == "PartSlot");
+        if (ps == null) continue;
+        // The cooked BP stores the slot's enum value as a BARE FName ("Utility0"),
+        // while freshly-written ones have it qualified ("EMTVehiclePartSlot::Utility0").
+        // Match either form.
+        string psName = ps.Value?.Value?.Value ?? "";
+        string slotBare = slot.Contains("::") ? slot.Substring(slot.IndexOf("::") + 2) : slot;
+        if (psName != slot && psName != slotBare) continue;
+        nodeIdx = asset.Exports.IndexOf(ne) + 1;
+        break;
+    }
+    if (nodeIdx == 0) { Console.Error.WriteLine($"  no SCS node for slot '{slot}'"); return 1; }
+
+    int removed = 0;
+    foreach (var ex in asset.Exports.OfType<NormalExport>())
+        foreach (var p in ex.Data)
+            if (p is ArrayPropertyData ap && p.Name.ToString() is "RootNodes" or "AllNodes" or "ChildNodes")
+            {
+                var before = ap.Value ?? Array.Empty<PropertyData>();
+                var keep = before.Where(x => !(x is ObjectPropertyData op && op.Value.Index == nodeIdx)).ToArray();
+                removed += before.Length - keep.Length;
+                ap.Value = keep;
+            }
+    if (removed == 0) { Console.Error.WriteLine($"  '{slot}' is listed in no node array - nothing to remove"); return 1; }
+    asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+    Console.WriteLine($"  {slot}: SCS node {nodeIdx} dropped from {removed} node list(s)");
+    return 0;
+}
+
+
+// Take a component out of a blueprint by dropping its SCS node from every
     // node list (RootNodes, AllNodes, a parent's ChildNodes). The node and its
     // template stay in the package unreferenced, so no export index shifts;
     // the component is simply never constructed.
@@ -1065,6 +1131,7 @@ internal static class Program
     //         [--seat-type ControlPanel]
     //
     // A pick is  donor control name > component override > new label > key number.
+    // The component may be "Joint1+Joint2": one control driving several joints.
     // KeyMapping is resolved in native code; vanilla uses 1-6 (GolimaRotator: 1 Crane In,
     // 2 Crane Out, 3 Up, 4 Down -- in game 1 is V and 2 is F). Leave the
     // middle empty to keep the donor's component (winch controls name none) and the
@@ -1103,10 +1170,23 @@ internal static class Program
             RebindNames(c, asset);
             if (comp.Length > 0)
             {
+                // "A+B": A is the control's joint and B rides along in ComponentNames -- how
+                // GolimaRotator's outrigger controls move two or three joints with one key.
+                var comps = comp.Split('+', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).ToArray();
                 var np = c.Value.OfType<NamePropertyData>().FirstOrDefault(x => x.Name.ToString() == "ComponentName");
                 if (np == null) { Console.Error.WriteLine($"  control '{from}' has no ComponentName"); return 1; }
-                EnsureName(asset, comp);
-                np.Value = FName.FromString(asset, comp);
+                EnsureName(asset, comps[0]);
+                np.Value = FName.FromString(asset, comps[0]);
+                if (comps.Length > 1)
+                {
+                    var names = c.Value.OfType<ArrayPropertyData>().FirstOrDefault(x => x.Name.ToString() == "ComponentNames");
+                    if (names == null) { Console.Error.WriteLine($"  control '{from}' has no ComponentNames"); return 1; }
+                    names.Value = comps.Skip(1).Select(n =>
+                    {
+                        EnsureName(asset, n);
+                        return (PropertyData)new NamePropertyData(names.Name) { Value = FName.FromString(asset, n) };
+                    }).ToArray();
+                }
             }
             if (label.Length > 0)
                 c.Value.OfType<TextPropertyData>().First(t => t.Name.ToString() == "ControlName").CultureInvariantString = new FString(label);
@@ -1144,7 +1224,7 @@ internal static class Program
     //
     //     set-component-props --uasset Crany.uasset --output ... --component Boom1
     //         [--float BodyInstance.MassInKgOverride=1200] [--bool BodyInstance.bOverrideMass=1]
-    //         [--vec2 Path=x:y] [--names Path=a:b:c] [--drop Path]
+    //         [--vec2 Path=x:y] [--rotator Path=pitch:yaw:roll] [--names Path=a:b:c] [--drop Path]
     //
     // Written for Crany's booms, which carry no mass override: once a joint makes
     // them simulate, their mass comes from their collision volume, and hydraulics
@@ -1159,7 +1239,7 @@ internal static class Program
         if (ApplyPathEdits(asset, comp.Data, f) is string err) { Console.Error.WriteLine("  " + err); return 1; }
         asset.Write(f.GetValueOrDefault("output", f["uasset"]));
         Console.WriteLine($"  {f["component"]}: "
-            + string.Join(" ", new[] { "drop", "bool", "float", "vec2", "names" }
+            + string.Join(" ", new[] { "drop", "bool", "float", "vec2", "rotator", "names" }
                 .Where(k => f.ContainsKey(k)).Select(k => $"{k} {f[k]}")));
         return 0;
     }
@@ -1171,7 +1251,7 @@ internal static class Program
     // missing struct on the way is an error, never guessed. Returns null or why not.
     private static string? ApplyPathEdits(UAsset asset, List<PropertyData> data, Dictionary<string, string> f)
     {
-        foreach (var kind in new[] { "drop", "bool", "float", "vec2", "names" })
+        foreach (var kind in new[] { "drop", "bool", "float", "vec2", "rotator", "names" })
             foreach (var entry in (f.GetValueOrDefault(kind, "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
             {
                 int eq = entry.IndexOf('=');
@@ -1219,6 +1299,14 @@ internal static class Program
                 if (hit is StructPropertyData vs
                     && vs.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData v2)
                 { v2.Value = new FVector2D(xy[0], xy[1]); return true; }
+                return false;
+            case "rotator":
+                // pitch:yaw:roll. A constraint's AngularRotationOffset is one: it moves the centre
+                // of a twist limit, which Unreal otherwise keeps symmetric around the frame.
+                var pyr = raw.Split(':').Select(x => double.Parse(x, ic)).ToArray();
+                if (hit is StructPropertyData rs
+                    && rs.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.RotatorPropertyData rp)
+                { rp.Value = new FRotator(pyr[0], pyr[1], pyr[2]); return true; }
                 return false;
             case "names":
                 var tmpl = (hit as ArrayPropertyData)?.Value?.OfType<NamePropertyData>().FirstOrDefault();
@@ -1602,6 +1690,7 @@ internal static class Program
                 byte code = expr switch { "any" => 1, "all" => 2, "none" => 3, _ => 3 };
                 if (!slot.Contains("::")) slot = "EMTVehiclePartSlot::" + slot;
 
+                EnsureEnumMember(asset, slot);
                 EnsureName(asset, slot);
                 EnsureName(asset, "EMTVehiclePartSlot");
                 EnsureName(asset, tag);
@@ -1749,6 +1838,7 @@ internal static class Program
                     string full = v.Contains("::") || enumType.Length == 0 ? v : enumType + "::" + v;
                     string et = enumType.Length > 0 ? enumType
                               : (full.Contains("::") ? full.Split("::")[0] : "");
+                    EnsureEnumMember(asset, full);
                     EnsureName(asset, full);
                     items.Add(new UAssetAPI.PropertyTypes.Objects.EnumPropertyData(
                         FName.FromString(asset, field))
@@ -1849,6 +1939,7 @@ internal static class Program
                     { dk = kv.Key; dv = kv.Value; break; }
                 if (dk == null)
                 { Console.Error.WriteLine($"  no enum->name entry in {field} to clone from"); return 1; }
+                EnsureEnumMember(asset, k);
                 EnsureName(asset, k); EnsureName(asset, v);
                 var nk = (UAssetAPI.PropertyTypes.Objects.EnumPropertyData)DeepCloneProp(dk);
                 nk.Value = FName.FromString(asset, k);
@@ -1933,6 +2024,7 @@ internal static class Program
             string varName = "MTVehicleUtilitySlot_" + bits[0].Trim();
             if (asset.Exports.Any(e => e.ObjectName.ToString() == varName + "_GEN_VARIABLE"))
             { Console.WriteLine($"  {varName} already present"); continue; }
+            EnsureEnumMember(asset, slot);
             EnsureName(asset, slot);
             EnsureName(asset, varName);
             EnsureName(asset, varName + "_GEN_VARIABLE");
@@ -2671,6 +2763,40 @@ internal static class Program
         }
         Print(hit);
         return 0;
+    }
+
+
+    // Dump a single DataTable row's full property tree. Used to inspect
+    // rows whose declaration is non-obvious from the catalog alone --
+    // e.g., vehicles that declare utility slots only via the
+    // SlotSupportedPartsQueries map on the row, with no
+    // MTVehicleUtilitySlotComponent anywhere in the BP.
+    //
+    //     dump-row --uasset Vehicles_Trailers.uasset --row Trailer_Carry
+    //              --mappings MotorTown719.usmap
+    private static int DumpRow(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string want = f["row"];
+        bool deep = f.ContainsKey("deep");
+        foreach (var e in asset.Exports)
+        {
+            if (e is not UAssetAPI.ExportTypes.DataTableExport dte) continue;
+            foreach (var r in dte.Table.Data)
+            {
+                if (r.Name.ToString() != want) continue;
+                Console.WriteLine($"== row {r.Name} ==");
+                foreach (var p in r.Value)
+                {
+                    if (deep) DumpField(p, "  ");
+                    else Console.WriteLine($"  prop: {p.Name} ({p.GetType().Name})");
+                }
+                return 0;
+            }
+        }
+        Console.Error.WriteLine($"  no row named '{want}'");
+        return 1;
     }
 
 
@@ -9447,6 +9573,29 @@ internal static class Program
     }
 
     private static void EnsureName(UAsset asset, string name) => asset.AddNameReference(new FString(name));
+
+    // The .usmap is what UAssetAPI reads EnumPropertyData values against on
+    // Write. Anything it doesn't recognise (Utility10, Utility11, ...) makes
+    // the serializer throw "Could not serialize EnumProperty value ... usmap
+    // offers [...]". The game's C++ enum doesn't have those members, but the
+    // pipeline only needs ANY integer written under that name; the game will
+    // then either resolve it (it can't, here, but a probe costs nothing) or
+    // quietly drop it on roundtrip. Pick the next unused integer so we don't
+    // shadow a real member.
+    private static void EnsureEnumMember(UAsset asset, string enumFullName)
+    {
+        if (asset?.Mappings?.EnumMap == null) return;
+        int sep = enumFullName.IndexOf("::");
+        if (sep < 0) return;
+        string enumName = enumFullName[..sep];
+        string memberName = enumFullName[(sep + 2)..];
+        if (!asset.Mappings.EnumMap.TryGetValue(enumName, out var enumData)) return;
+        // UsmapEnum.Values maps numeric -> name (the way an enum is stored).
+        if (enumData.Values.Values.Any(v => string.Equals(v, memberName, StringComparison.Ordinal))) return;
+        long next = enumData.Values.Keys.Count == 0 ? 0L : enumData.Values.Keys.Max() + 1L;
+        enumData.Values[next] = memberName;
+        Console.WriteLine($"  registered new enum member {enumFullName} = {next} in usmap");
+    }
 
     private static void RegisterStubSchema(UAsset asset, string className, string modulePath, string superType, params string[] objectProps)
     {

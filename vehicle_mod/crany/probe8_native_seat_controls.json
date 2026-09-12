@@ -1,0 +1,69 @@
+{
+  "_": [
+    "Crany probe 8 -- a control list on the NATIVE crane seat.",
+    "",
+    "Probe 7, reported 11 Sep: W/A/S/D + F/V work perfectly (native crane). The control panel list vanished --",
+    "the vanilla CraneSeat is SeatType CraneOperator, and the list came from our ControlPanel seat type.",
+    "",
+    "Change from probe 7: CraneSeat keeps SeatType CraneOperator, and gets Controls anyway:",
+    "Winch In / Winch Out on Crane1 (the winch's new slot; GolimaRotator's Top Right Winch controls).",
+    "",
+    "Check:",
+    "  1. Does the control list appear while W/A/S/D + F/V still work?",
+    "  2. Winch In / Out from the list -- and from the remote: sound, rope moves, pulls?",
+    "",
+    "Result: (not run yet)"
+  ],
+  "assets": [
+    {
+      "asset": "Cars/Models/Crany/Crany",
+      "from": "third-party",
+      "blueprint": true,
+      "ops": [
+        [
+          "vehicle-seat-controls",
+          "--seat",
+          "CraneSeat",
+          "--seat-type",
+          "CraneOperator",
+          "--donor",
+          "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+          "--donor-seat",
+          "CraneControlPanelSeat_L",
+          "--pick",
+          "Top Right Winch In>>Winch In;Top Right Winch Out>>Winch Out"
+        ]
+      ]
+    },
+    {
+      "asset": "Cars/Models/Crany/Boom4",
+      "from": "vanilla",
+      "ops": [
+        [
+          "rename-mesh-socket",
+          "--from",
+          "Crane0",
+          "--to",
+          "Crane1"
+        ]
+      ]
+    },
+    {
+      "asset": "DataAsset/Vehicles/Vehicles_Deprecated",
+      "from": "loaded",
+      "ops": [
+        [
+          "edit-row-map",
+          "--row",
+          "Crany",
+          "--field",
+          "Parts",
+          "--remove",
+          "EMTVehiclePartSlot::Crane0",
+          "--set",
+          "EMTVehiclePartSlot::Crane1=Winch_Tow_01"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "_": [
+    "Crany probe 9 -- the joint crane, final layout, winch in Crane1.",
+    "",
+    "Probe 8, 11 Sep, with a winch fitted in Crane1: the winch hangs but won't reel, and the crane doesn't pull.",
+    "So MTCraneComponent kills ANY winch on Crany, not only Crane0. Native F/V is out; the joint crane is the way.",
+    "",
+    "Built from probe 3 (MTCrane removed, boom masses, swing/raise/extend joints) plus probe 7's Crane1 winch",
+    "(Boom4 socket Crane0 -> Crane1, factory winch in Crane1), so the winch the user just fitted stays.",
+    "Seat controls: Swing A/D (1/2), Boom W/S (3/4), Telescope Out/In drives BOTH stages",
+    "(Constraint_Boom2 + Constraint_Boom4 via ComponentNames) on key numbers 5/6 (no icon -- maybe the mouse wheel),",
+    "Winch In/Out on Crane1 (click).",
+    "",
+    "Check:",
+    "  1. A/D swing, W/S boom still right.",
+    "  2. Telescope: mouse wheel? Otherwise click Telescope Out/In. Do both stages move together?",
+    "  3. Winch In/Out (list and remote): reels? Hook something, raise the boom with W: does it pull?",
+    "  4. Exit seat and vehicle: crash?",
+    "",
+    "Result: (not run yet)"
+  ],
+  "assets": [
+    {
+      "asset": "Cars/Models/Crany/Crany",
+      "from": "third-party",
+      "blueprint": true,
+      "ops": [
+        [
+          "remove-scs-node",
+          "--name",
+          "MTCrane"
+        ],
+        [
+          "set-component-props",
+          "--component",
+          "Boom1",
+          "--float",
+          "BodyInstance.MassInKgOverride=1200",
+          "--bool",
+          "BodyInstance.bOverrideMass=1"
+        ],
+        [
+          "set-component-props",
+          "--component",
+          "Boom2",
+          "--float",
+          "BodyInstance.MassInKgOverride=800",
+          "--bool",
+          "BodyInstance.bOverrideMass=1"
+        ],
+        [
+          "set-component-props",
+          "--component",
+          "Boom4",
+          "--float",
+          "BodyInstance.MassInKgOverride=600",
+          "--bool",
+          "BodyInstance.bOverrideMass=1"
+        ],
+        [
+          "vehicle-crane-joint",
+          "--donor",
+          "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+          "--donor-component",
+          "Constraint_Crane1",
+          "--name",
+          "Constraint_Top",
+          "--component1",
+          "CraneTop",
+          "--component2",
+          "Mesh",
+          "--loc",
+          "-221.5804,0,187.235",
+          "--rot",
+          "90,0,0",
+          "--drop",
+          "CollisionLocks,DisableCollisionComponentNames",
+          "--bool",
+          "bPTOHydraulic=0",
+          "--float",
+          "AngularMaxForce=120000"
+        ],
+        [
+          "vehicle-crane-joint",
+          "--donor",
+          "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+          "--donor-component",
+          "Constraint_Crane2",
+          "--name",
+          "Constraint_Boom1",
+          "--component1",
+          "Boom1",
+          "--component2",
+          "CraneTop",
+          "--loc",
+          "-432.2254,0,302.9854",
+          "--rot",
+          "0,90,0",
+          "--drop",
+          "CollisionLocks,ConstraintInstance.SecAxis2,ConstraintInstance.AngularRotationOffset",
+          "--bool",
+          "bPTOHydraulic=0",
+          "--float",
+          "AngularMaxForce=150000,ConstraintInstance.ProfileInstance.TwistLimit.TwistLimitDegrees=40"
+        ],
+        [
+          "vehicle-crane-joint",
+          "--donor",
+          "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+          "--donor-component",
+          "Constraint_Crane3",
+          "--name",
+          "Constraint_Boom2",
+          "--component1",
+          "Boom2",
+          "--component2",
+          "Boom1",
+          "--loc",
+          "-239.3079,0,323.2279",
+          "--rot",
+          "4.3222,0,0",
+          "--drop",
+          "CollisionLocks,OverridePos2",
+          "--bool",
+          "bPTOHydraulic=0",
+          "--vec2",
+          "LimitLinearRange=0:500",
+          "--float",
+          "ConstraintInstance.ProfileInstance.LinearLimit.Limit=500",
+          "--names",
+          "DisableCollisionComponentNames=Boom1:Boom2:Boom3:Boom4:CraneTop"
+        ],
+        [
+          "vehicle-crane-joint",
+          "--donor",
+          "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+          "--donor-component",
+          "Constraint_Crane3",
+          "--name",
+          "Constraint_Boom4",
+          "--component1",
+          "Boom4",
+          "--component2",
+          "Boom2",
+          "--loc",
+          "-239.3079,0,323.2279",
+          "--rot",
+          "4.3222,0,0",
+          "--drop",
+          "CollisionLocks,OverridePos2",
+          "--bool",
+          "bPTOHydraulic=0",
+          "--vec2",
+          "LimitLinearRange=0:400",
+          "--float",
+          "ConstraintInstance.ProfileInstance.LinearLimit.Limit=400",
+          "--names",
+          "DisableCollisionComponentNames=Boom1:Boom2:Boom3:Boom4:CraneTop"
+        ],
+        [
+          "vehicle-seat-controls",
+          "--seat",
+          "CraneSeat",
+          "--donor",
+          "D:/MTLiveMap/vanilla_extract/MotorTown/Content/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+          "--donor-seat",
+          "CraneControlPanelSeat_L",
+          "--pick",
+          "Crane Turn Left>Constraint_Top>Swing Left>1;Crane Turn Right>Constraint_Top>Swing Right>2;Crane Up>Constraint_Boom1>Boom Up>3;Crane Down>Constraint_Boom1>Boom Down>4;Crane Out>Constraint_Boom2+Constraint_Boom4>Telescope Out>5;Crane In>Constraint_Boom2+Constraint_Boom4>Telescope In>6;Top Right Winch In>>Winch In;Top Right Winch Out>>Winch Out"
+        ]
+      ]
+    },
+    {
+      "asset": "Cars/Models/Crany/Boom4",
+      "from": "vanilla",
+      "ops": [
+        [
+          "rename-mesh-socket",
+          "--from",
+          "Crane0",
+          "--to",
+          "Crane1"
+        ]
+      ]
+    },
+    {
+      "asset": "DataAsset/Vehicles/Vehicles_Deprecated",
+      "from": "loaded",
+      "ops": [
+        [
+          "edit-row-map",
+          "--row",
+          "Crany",
+          "--field",
+          "Parts",
+          "--remove",
+          "EMTVehiclePartSlot::Crane0",
+          "--set",
+          "EMTVehiclePartSlot::Crane1=Winch_Tow_01"
+        ]
+      ]
+    }
+  ]
+}

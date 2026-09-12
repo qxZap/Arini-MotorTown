@@ -769,8 +769,8 @@ silently ignores them.
 - Done: Vehicle mounts mod (`vehicle_mod/`): extra rear winches and utility
   mounts from coordinates, a test build in seconds, and a ship zip.
 - Pending: Vehicle mounts compats (5).
-- Pending: Crany's crane. Reopened with a probe ladder in AGENTS.md
-  ("Crany: reopened with a new idea").
+- Done: Crany's crane, joint-driven with a live winch. It's the `Crany` entry in
+  `vehicles.json`; see AGENTS.md ("Crany: reopened with a new idea").
 - Pending: Marker color and icon — propagated through the pipeline but not
   yet mutated into the game's marker actor (see AGENTS.md "Marker / Icon
   Mutation Pending").

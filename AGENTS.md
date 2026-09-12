@@ -1867,6 +1867,18 @@ Ruled out:
 - **`Goliath/Body_4`, `Body_6`, `Trailer_Cotra/20_3`, `40_3`:** referenced by nothing
   at all, but whole bodies; a whole body as the holder killed the front winch.
 
+**Rotated holders.** A holder turns about its own origin, so its socket
+offset turns with it. Place it at `point - rotate(socket, rot)`, using Unreal's
+`FRotationMatrix` axes for (pitch, yaw, roll), and the winch lands on the point.
+Placing it at `point - socket` is correct only at rotation 0: with yaw 180,
+Brutus's crane-arm socket at -341.6 cm put the winch 683 cm forward.
+`build.py` fixed this on 10 Sep 2026, and the two rotated points in
+`mounts.json` were converted to where their winches had actually been.
+
+**Utility slots end at `Utility9`.** `EMTVehiclePartSlot` runs Utility0..Utility9,
+then `UtilityMax`, so a vehicle has 10 utility slots, its own included, and
+"Utility10" names nothing.
+
 Majas Trailerworks adds a `Winch0` socket to the Longhorn, Longhorn 4x2, Golima Semi, FL1,
 Titan and Atlas bodies. That socket is where their front winch comes from.
 
@@ -1905,6 +1917,26 @@ Users edit coordinates only: `mounts.json`, then `build.py`. See
   submodule (`FileShare.Read`) on 2026-09-10.
 
 ### Crany: reopened with a new idea
+
+> **Shipped (11 Sep 2026).** Probe 9's joint crane is in `vehicles.json` as the
+> Crany `modify` entry. It's a blueprint only: the winch stays in its vanilla
+> `Crane0` slot, with no mesh and no table change. Controls: Swing A/D, Boom W/S,
+> Telescope (both stages) and Winch by click. It runs through the new
+> `injector_ops` modification type in `build_vehicles.py`: raw injector steps
+> through the blueprint chain, with `{vanilla}` standing for the extracted content
+> folder (donor blueprints). It ships in the base and server paks. Compat layers
+> prune `Cars/`, so they carry no Crany and need none. The old winch-mount entries
+> for 10 vehicles were removed from `vehicles.json` the same day, because mounts
+> are the separate `vehicle_mod/` mod. The probe history below is the reasoning.
+>
+> **One-sided joint limits (11 Sep 2026).** A twist limit is symmetric around the
+> joint frame, so Crany's first raise joint (±40°) let the boom drop 40° into the
+> truck and spin. Every vanilla one-sided joint shifts the centre with
+> `ConstraintInstance.AngularRotationOffset` roll set to the limit angle:
+> GolimaRotator Crane2 is R35 with limit 35 (0–70°), Brutus LowerArm R55/55, Kira
+> Tilt R18/18. Crany's raise joint now uses R20 with limit 20, i.e. 0–40° from
+> level. Set it with `--rotator ConstraintInstance.AngularRotationOffset=0:0:20`.
+> Don't `--drop` the offset when copying a donor joint; re-aim it instead.
 
 `vehicles.json` records two dead ends:
 
@@ -2020,6 +2052,66 @@ instead of replacing it.
      Extend 5/6, to see whether 5/6 respond to any unhinted key.
    - `vehicle-seat-controls` picks take a fourth field, the key number:
      `donor>component>label>key`.
+   - **Probe 5 result (11 Sep 2026):** A/D swing and W/S boom both work, the
+     right way round. F and V do nothing. Probe 6 (`probe6_extend_keys.json`)
+     adds Extend controls on key numbers 5–14, labelled with their number, to
+     find whether any number means F, V or the mouse wheel. Vanilla uses 5/6
+     only for Brutus FireEngine's throttle, and in driving the throttle is on
+     the wheel.
+
+   **Probe 6 result (11 Sep 2026): a control panel has exactly four keys.**
+   Key numbers 1–4 are A/D/W/S; 5–14 show no key hint, and F/V do nothing. Any
+   other control is click-only. One control can drive several joints: GolimaRotator's
+   outrigger controls put the first joint in `ComponentName` and the rest in
+   `ComponentNames`. `vehicle-seat-controls` accepts `Joint1+Joint2` for this.
+
+   The user wants W/A/S/D for swing and boom plus F/V for the telescope. Only
+   Crany's NATIVE crane has that layout (`Crane_Top_Rotate` A/D,
+   `Crane_Boom_Raise` W/S, `Crane_Boom_Telescoping_Extend/Retract` F/V).
+
+   **Probe 7** (`probe7_native_crane_winch1.json`) goes back to the vanilla
+   blueprint. The boom-tip socket on `Boom4` is renamed `Crane0` → `Crane1`
+   (`Boom4` is used by Crany only), and Crany's factory winch moves to `Crane1`
+   in `Vehicles_Deprecated`. The question: does `MTCraneComponent` kill only its
+   own `Crane0` winch? The joint-based crane (probes 2–6) stays the fallback.
+
+   **Probe 7 result (11 Sep 2026):** the native W/A/S/D + F/V crane works
+   perfectly, but the control list vanished: the vanilla `CraneSeat` is
+   SeatType `CraneOperator`, and the list only came from our `ControlPanel` seat
+   type. Winch status not reported yet. **Probe 8**
+   (`probe8_native_seat_controls.json`) keeps SeatType `CraneOperator` and gives
+   the seat `Controls` anyway, Winch In/Out on `Crane1`, to see whether a native
+   crane seat shows a list.
+
+   **Probe 8 result (11 Sep 2026):** a `CraneOperator` seat DOES show a control
+   list: the panel appeared with Winch In/Out beside the native crane. The winch
+   itself was gone. Most likely cause: the saved vehicle, not the build. An owned
+   vehicle keeps the parts it was bought with, and the row's factory `Parts` only
+   apply to new vehicles. That Crany had its winch in `Crane0`, which no longer
+   exists after the rename, so its new `Crane1` slot is empty. Check before
+   concluding anything: fit a winch into `Crane1`, or spawn a fresh Crany.
+
+   General rule: **after renaming or moving a slot, test on a newly bought or
+   spawned vehicle, or refit the part.** An old save hides the result.
+
+   **Probe 8, winch refitted in `Crane1`:** the winch hangs from the boom tip but
+   won't reel in or out, and the crane doesn't pull. So `MTCraneComponent` kills ANY
+   winch on the vehicle, not only its own `Crane0`. Native F/V is ruled out.
+
+   **Probe 9** (`probe9_joint_crane_final.json`) is the joint crane from probe 3
+   with probe 7's `Crane1` winch, so the refitted part stays. Seat controls:
+   - Swing A/D (1/2) and Boom W/S (3/4).
+   - Telescope Out/In on key numbers 5/6, each driving `Constraint_Boom2` +
+     `Constraint_Boom4`. The numbers have no icon, but they might be the mouse
+     wheel: vanilla uses 5/6 only for Brutus FireEngine's throttle.
+   - Winch In/Out on `Crane1`, click-only.
+
+   **Probe 9 result (11 Sep 2026): the working Crany.** Swing A/D, boom W/S and
+   the winch (reels, and pulls while the boom raises) all work. The only gap is
+   that the telescope has no key: numbers 5/6 have no icon, and neither F/V nor
+   the mouse wheel moves it. Clicking works. Key numbers 1–4 = A/D/W/S are the
+   two walking axes, so 5/6 presumably map to some other input; the user is
+   trying single keys (Space, Shift, Ctrl, Q/E/R, mouse buttons).
 
    `vehicle-crane-joint` and `set-component-props` share `ApplyPathEdits`:
    `--drop`, `--bool`, `--float`, `--vec2` and `--names`, each taking dotted

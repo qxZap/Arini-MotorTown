@@ -355,6 +355,18 @@ def apply_modifications(entries, row_to_class, tables) -> bool:
                         print(f"    winch_mounts: no table carries row '{row}' to fit {m['fit']}",
                               file=sys.stderr)
                         ok = False
+            elif t == "injector_ops":
+                # Raw MTBPInjector edits on this vehicle's blueprint, run in order
+                # through the blueprint chain (parsed beside vanilla). Written for
+                # Crany, whose working crane is eight verbs deep -- remove-scs-node,
+                # set-component-props, four vehicle-crane-joint, vehicle-seat-controls
+                # -- worked out one probe at a time in vehicle_mod/crany/.
+                # "{vanilla}" in an argument is the extracted game content folder,
+                # for donor blueprints.
+                rel = f"{rel_dir}/{short}.uasset"
+                for op in m.get("ops") or []:
+                    _BP_STEPS.setdefault(rel, []).append(
+                        [str(a).replace("{vanilla}", str(GAME_CONTENT)) for a in op])
             elif t == "utility_slots":
                 # THE mechanism. Confirmed in game 9 Sep after every table-side
                 # lever failed: a part slot exists because the vehicle

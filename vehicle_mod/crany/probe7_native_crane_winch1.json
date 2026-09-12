@@ -1,0 +1,36 @@
+{
+  "_": [
+    "Crany probe 7 -- the native crane (W/A/S/D + F/V) with the winch moved to slot Crane1.",
+    "",
+    "Probe 6, 11 Sep: a control panel has only 4 keys (key numbers 1-4 = A/D/W/S; 5-14 show none, F/V do nothing).",
+    "F/V telescoping exists only on Crany's native crane (MTCraneComponent + CraneOperator seat,",
+    "DefaultInput.ini Crane_Boom_Telescoping_Extend/Retract). That component killed the winch in probe 1 --",
+    "but the crane's own winch slot is Crane0 (Crane0_In/Out). If it only interferes with Crane0,",
+    "a winch in Crane1 survives.",
+    "",
+    "Change: Crany's blueprint is VANILLA again (native crane, native keys). Boom4's tip socket",
+    "Crane0 is renamed Crane1 (Boom4 is used by Crany only), and Crany's factory winch moves from",
+    "Crane0 to Crane1 in Vehicles_Deprecated.",
+    "",
+    "Check:",
+    "  1. Crane seat: A/D swing, W/S boom, F/V telescope all work (native).",
+    "  2. The winch at the boom tip: remote in/out -- sound, rope moves, pulls?",
+    "  3. Raise the boom with something hooked: tension?",
+    "",
+    "Result: (not run yet)"
+  ],
+  "assets": [
+    {
+      "asset": "Cars/Models/Crany/Boom4",
+      "from": "vanilla",
+      "ops": [["rename-mesh-socket", "--from", "Crane0", "--to", "Crane1"]]
+    },
+    {
+      "asset": "DataAsset/Vehicles/Vehicles_Deprecated",
+      "from": "loaded",
+      "ops": [["edit-row-map", "--row", "Crany", "--field", "Parts",
+               "--remove", "EMTVehiclePartSlot::Crane0",
+               "--set", "EMTVehiclePartSlot::Crane1=Winch_Tow_01"]]
+    }
+  ]
+}
