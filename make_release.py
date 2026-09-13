@@ -15,7 +15,7 @@ OUT = Path.home() / "Downloads" / "Arini"
 # The server pak is deployed into the DEDICATED SERVER install, not the game's,
 # because the two are separate targets with separate Paks folders.
 SERVER_PAKDIR = (Path(_cfg("MT_SERVER_DIR", "") or "") / "MotorTown" / "Content" / "Paks")
-BASE = "Arini_P.pak"
+BASE = "zzzz_Arini_P.pak"
 
 INSTALL = """HOW TO INSTALL
 --------------
@@ -26,23 +26,22 @@ INSTALL = """HOW TO INSTALL
 
 To uninstall, delete the .pak files you copied.
 
-DO NOT RENAME THE FILES. Unreal mounts paks in filename order and the last
-one wins -- but ONLY between paks of equal patch index. Unreal reads the
-digits immediately before the _P suffix as that index, and a higher index
-wins outright without filename order ever being consulted.
+DO NOT RENAME THE FILES. Unreal decides which pak wins by the digits right
+before the _P suffix -- a patch index -- and falls back to filename order only
+between paks with the same index. The names are chosen for both:
 
-That is why these are named Arini_2_P / _3_P / _4_P and carry no run of z's.
-Seven leading z's at index 0 lose to a mod shipping _1_P, which is exactly
-what happened against Atlas 8x8: four different compat paks verified as
-correct and changed nothing, because they were outranked before their
-contents were read.
-
-  index 2  the island and the server build
-  index 3  the economy compats, which must beat the island
-  index 4  mod-specific compats, which must beat both
+  zzzz_Arini_P                     the island: index 0, sorting after the
+                                   index-0 mods it builds on
+  zzzz_Arini_z..._P / zzzzz_..._P  the economy compats: sorting after the island
+  zzzzzzz_Arini_Atlas_2_P          index 2: above Atlas 8x8's own index-1 copy
 
 Rename one and it silently stops working -- everything loads, nothing errors,
 and the changes just are not there.
+
+UPGRADING FROM AN EARLIER DOWNLOAD
+Delete the old Arini paks before copying these in. Earlier releases named the
+island Arini_P.pak and the server build Arini_Server_P.pak; leaving one of
+those next to the new file loads the island twice.
 """
 
 UPGRADE_WARNING = """
@@ -147,7 +146,7 @@ listing, and never tells you why.
 Everyone connecting still needs the player pak. Install it as usual.
 
 INSTALL
-  1. Copy Arini_Server_P.pak into:
+  1. Copy zzzz_Arini_Server_P.pak into:
        ...\Motor Town Behind The Wheel - Dedicated Server\MotorTown\Content\Paks
   2. Start the server as you normally do.
   3. In MotorTown\Saved\ServerLog\<timestamp>.log you want to see:
@@ -160,7 +159,7 @@ WITH ECONOMY MODS
   Install the mods, then the compat, in filename order (last one wins):
        X_qxZap_CapitalistEconomy*.pak      the mod
        zzProxysOversizeCargoV4-*.pak       the mod
-       Arini_Server_P.pak                  the island
+       zzzz_Arini_Server_P.pak             the island
        zzzz_Arini_zProxyCapEcon_P.pak      the compat, from its own download
   Use the NON-MTNet compat on a server.
 
@@ -171,7 +170,7 @@ WHAT THIS BUILD LEAVES OUT, DELIBERATELY
   own pak and both see and drive into it.
 
   The 24 vehicle dealership spawn points. Vanilla dealerships are unaffected.""",
-         folders={None: ["Arini_Server_P.pak"]}),
+         folders={None: ["zzzz_Arini_Server_P.pak"]}),
 ]
 
 
@@ -186,7 +185,24 @@ def readme(r) -> str:
     return f"{r['title']}\n{'=' * len(r['title'])}\n\n{r['body']}\n\n{INSTALL}"
 
 
+def locate(pak: str, server: bool) -> Path | None:
+    """The deployed pak. Compats for mods not installed here are built, then kept in
+    Content/_disabled_paks -- OUTSIDE Paks, because Unreal mounts subfolders of Paks too."""
+    roots = [SERVER_PAKDIR] if server else [Path(GAME_PAKDIR), Path(GAME_PAKDIR).parent / "_disabled_paks"]
+    return next((r / pak for r in roots if (r / pak).is_file()), None)
+
+
 def main() -> int:
+    plan = []
+    for r in RELEASES:
+        for folder, paks in r["folders"].items():
+            for pak in paks:
+                plan.append((r, folder, pak, locate(pak, bool(r.get("from_server")))))
+    # Check everything BEFORE touching the old zips: a missing pak used to abort
+    # after the download folder had already been wiped.
+    if missing := [pak for _, _, pak, src in plan if src is None]:
+        print("  MISSING " + ", ".join(missing) + " -- old zips left untouched")
+        return 1
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -194,17 +210,14 @@ def main() -> int:
         z = OUT / r["zip_name"]
         with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("README.txt", readme(r))
-            for folder, paks in r["folders"].items():
-                for pak in paks:
-                    root = SERVER_PAKDIR if r.get("from_server") else Path(GAME_PAKDIR)
-                    src = root / pak
-                    if not src.is_file():
-                        print(f"  MISSING {pak}"); return 1
+            for rr, folder, pak, src in plan:
+                if rr is r:
                     zf.write(src, f"{folder}/{pak}" if folder else pak)
         mb = z.stat().st_size / 1048576
         inner = ", ".join(f"{k or '.'}/{v[0]}" for k, v in r["folders"].items())
         print(f"  {z.name:<44} {mb:>8.1f} MB   {inner}")
-    print(f"\n  -> {OUT}")
+    print()
+    print(f"  -> {OUT}")
     return 0
 
 
