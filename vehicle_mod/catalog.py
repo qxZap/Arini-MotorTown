@@ -14,6 +14,8 @@ Per vehicle row:
     bounds                 the body's COLLISION box in body space, cm:
                            x [rear, front], y [left, right], z [bottom, top]
     utility_slots          utility slots the blueprint already declares as components
+    utility_sockets        utility slots declared by a UtilityN socket on a mesh the blueprint uses (FL1, Titan)
+    crane_sockets          CraneN winch sockets on a mesh the blueprint uses
     fitted                 slot -> part fitted at the factory (Utility*, Crane*, Winch* only)
     carrier_template       true when the blueprint has UnHookLever_GEN_VARIABLE to clone a carrier from
     overridden_by          installed mods shipping their own copy of the blueprint
@@ -26,6 +28,7 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -107,11 +110,24 @@ def collision_box(mesh: Path) -> dict | None:
     return {k: [round(lo[i], 1), round(hi[i], 1)] for i, k in enumerate("xyz")}
 
 
+@lru_cache(maxsize=None)
+def slot_sockets(mesh_rel: str) -> tuple[str, ...]:
+    """UtilityN / CraneN socket names on one vanilla mesh. A vehicle can declare a part slot
+    with nothing but such a socket: FL1 and Titan get their Utility0/1 from their body mesh,
+    with no blueprint component and no factory fitting. Meshes whose file never mentions
+    either word are skipped without parsing."""
+    f = VANILLA / (mesh_rel + ".uasset")
+    if not f.is_file() or not re.search(rb"Utility\d|Crane\d", f.read_bytes()):
+        return ()
+    t = inj("inspect-export", "--cell", str(f), "--limit", "999")
+    return tuple(sorted(set(re.findall(r'SocketName \(NamePropertyData\) = "((?:Utility|Crane)\d)"', t))))
+
+
 def blueprint_info(cls: str) -> dict:
     rel = cls[len("/Game/"):]
     bp = VANILLA / (rel + ".uasset")
-    info = dict(blueprint=rel, body_mesh=None, bounds=None, utility_slots=[],
-                carrier_template=False, overridden_by=[])
+    info = dict(blueprint=rel, body_mesh=None, bounds=None, utility_slots=[], utility_sockets=[],
+                crane_sockets=[], carrier_template=False, overridden_by=[])
     if UNPACKED.is_dir():
         info["overridden_by"] = sorted(d.name for d in UNPACKED.iterdir()
                                        if (d / "MotorTown" / "Content" / (rel + ".uasset")).is_file())
@@ -121,13 +137,22 @@ def blueprint_info(cls: str) -> dict:
     full = inj("inspect-export", "--cell", str(bp), "--limit", "999")
     info["carrier_template"] = "UnHookLever_GEN_VARIABLE" in full
     info["utility_slots"] = sorted(set(re.findall(r"prop: PartSlot \(EnumPropertyData\) = (Utility\d)", full)))
+    imps = inj("inspect-imports", "--cell", str(bp))
+    imp = {int(m.group(1)): (m.group(2), int(m.group(3)))
+           for m in re.finditer(r"^\s*(-\d+):\s+(\S+)\s+\(class=[^,]+, outer=(-?\d+)\)", imps, re.M)}
+    # Sockets on EVERY mesh the blueprint uses, not only the body: a child mesh component
+    # carries its sockets onto the vehicle just the same.
+    socks = set()
+    for m in re.finditer(r"^\s*-\d+:\s+\S+\s+\(class=StaticMesh, outer=(-?\d+)\)", imps, re.M):
+        pkg = imp.get(int(m.group(1)), ("", 0))[0]
+        if pkg.startswith("/Game/"):
+            socks.update(slot_sockets(pkg[len("/Game/"):]))
+    info["utility_sockets"] = sorted(s for s in socks if s.startswith("Utility"))
+    info["crane_sockets"] = sorted(s for s in socks if s.startswith("Crane"))
     mesh = inj("inspect-export", "--cell", str(bp), "--name", "Mesh", "--deep")
     sm = re.search(r"StaticMesh: -> (-\d+)", mesh)
     if not sm:
         return info
-    imps = inj("inspect-imports", "--cell", str(bp))
-    imp = {int(m.group(1)): (m.group(2), int(m.group(3)))
-           for m in re.finditer(r"^\s*(-\d+):\s+(\S+)\s+\(class=[^,]+, outer=(-?\d+)\)", imps, re.M)}
     name, outer = imp.get(int(sm.group(1)), (None, 0))
     pkg = imp.get(outer, (None, 0))[0]
     if not (pkg and pkg.startswith("/Game/")):
@@ -149,7 +174,8 @@ def write_md(vehicles: list[dict]) -> Path:
         for v in (v for v in vehicles if v["table"] == table):
             b = v["bounds"] or {}
             rear, front = (b["x"] if b else ("", ""))
-            util = ", ".join(sorted(set(v["utility_slots"]) | {k for k in v["fitted"] if k.startswith("Utility")}))
+            util = ", ".join(sorted(set(v["utility_slots"]) | set(v["utility_sockets"])
+                                    | {k for k in v["fitted"] if k.startswith("Utility")}))
             out.append(f'| {v["row"]} | {v["name"]} | {v["type"]} | {v["blueprint"] or ""} | {v["body_mesh"] or ""} '
                        f'| {rear} | {front} | {util} | {", ".join(v["overridden_by"])} |')
         out.append("")
@@ -172,7 +198,8 @@ def main() -> int:
                              type=r["type"], truck_class=r["truck_class"], hidden=r["hidden"],
                              in_vanilla_game=r["table"] in live,
                              blueprint=i["blueprint"], body_mesh=i["body_mesh"], bounds=i["bounds"],
-                             utility_slots=i["utility_slots"], fitted=r.get("fitted", {}),
+                             utility_slots=i["utility_slots"], utility_sockets=i["utility_sockets"],
+                             crane_sockets=i["crane_sockets"], fitted=r.get("fitted", {}),
                              carrier_template=i["carrier_template"], overridden_by=i["overridden_by"]))
     out = HERE / "catalog.json"
     out.write_text(json.dumps({"_": "Generated by catalog.py from the vanilla game. Do not edit -- re-run it.",

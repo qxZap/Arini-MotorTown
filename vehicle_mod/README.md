@@ -33,7 +33,8 @@ Centimetres in the vehicle's own body space: **X** + forward / − back, **Y** +
   front winch uses one.
 - `utility: [[x, y, z], ...]`: one utility mount per point. The game has **10 utility slots**
   (Utility0–Utility9), counting the ones the truck already has. Longhorn Semi and Golima Semi
-  already use two, so they take 8 more.
+  already use two, so they take 8 more. So do FL1 and Titan, whose two come from sockets on
+  their body mesh; the build reads those from `catalog.json` and never reuses them.
 - **Rotation:** any point can be `[x, y, z, pitch, yaw, roll]` (degrees). For a winch, the point
   is where the **winch itself** ends up, rotation included; the build turns the hidden holder so
   its socket lands exactly there.

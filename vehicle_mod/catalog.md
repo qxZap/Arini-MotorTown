@@ -7,9 +7,9 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 
 | Key | Name | Type | Blueprint | Body mesh | Rear | Front | Utility slots | Overridden by |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Hana | Pickup | Cars/Models/Hana/Hana | Cars/Models/Hana/Body | -244.3 | 225.5 |  | zzProxyTechDuallys_P |
+| 1 | Hana | Pickup | Cars/Models/Hana/Hana | Cars/Models/Hana/Body | -244.3 | 225.5 |  | zzProxyTechDuallys_P, zzzzzzzz_Arini_VehicleLab_3_P |
 | 2 | Stinger | Small | Cars/Models/Muscle_01/Stinger | Cars/Models/Muscle_01/Body | -265.0 | 288.1 |  |  |
-| 3 | Maity | Truck | Cars/Models/Maity/Maity | Cars/Models/Maity/Body_6x4 | -303.1 | 361.2 |  |  |
+| 3 | Maity | Truck | Cars/Models/Maity/Maity | Cars/Models/Maity/Body_6x4 | -303.1 | 361.2 | Utility0, Utility1 |  |
 | 4 | Spider | Small | Cars/Models/Spider/Spider | Cars/Models/Spider/Body | -254.9 | 229.7 |  |  |
 | Campy | Campy | Motorhome | Cars/Models/Campy/Campy | Cars/Models/Campy/Body | -361.6 | 364.0 |  |  |
 | Cervos | Cervos | Small | Cars/Models/Cervos/Cervos | Cars/Models/Cervos/Body | -311.9 | 293.7 |  |  |
@@ -36,28 +36,28 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 | Mammoth | Mammoth | Pickup | Cars/Models/Mammoth/Mammoth | Cars/Models/Mammoth/Body | -246.6 | 237.8 |  |  |
 | Micky | Micky | Small | Cars/Models/Micky/Micky | Cars/Models/Micky/Body | -181.9 | 186.1 |  |  |
 | Mitage | Mitage | Small | Cars/Models/Mitage/Mitage | Cars/Models/Mitage/Body | -239.1 | 245.4 |  |  |
-| MixerTruck_01 | Mixi | Truck | Cars/Models/Maity/Mixi | Cars/Models/Maity/Body_6x4 | -303.1 | 361.2 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
+| MixerTruck_01 | Mixi | Truck | Cars/Models/Maity/Mixi | Cars/Models/Maity/Body_6x4 | -303.1 | 361.2 | Utility0, Utility1 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
 | Muhan | Muhan | Small | Cars/Models/Muhan/Muhan | Cars/Models/Muhan/Body | -254.9 | 256.2 |  |  |
 | Muhan_Police | Muhan_Police | Small | Cars/Models/Muhan/Muhan_Police | Cars/Models/Muhan/Police_Body | -254.9 | 267.6 |  |  |
 | Neo | Neo | Small | Cars/Models/Neo/Neo | Cars/Models/Neo/Body | -189.5 | 188.5 |  |  |
 | Nimo | Nimo | Small | Cars/Models/Nimo/Nimo | Cars/Models/Nimo/Body | -341.1 | 369.0 |  |  |
 | Nimo_Taxi | Nimo_Taxi | Small | Cars/Models/Nimo/Nimo_Taxi |  |  |  |  |  |
 | Panther | Panther | Small | Cars/Models/Panther/Panther | Cars/Models/Panther/Body | -199.8 | 192.7 |  |  |
-| Pickup_02 | Ranch | Pickup | Cars/Models/Pickup_02/Ranch | Cars/Models/Pickup_02/Body | -267.5 | 262.6 |  | zzProxyTechDuallys_P |
+| Pickup_02 | Ranch | Pickup | Cars/Models/Pickup_02/Ranch | Cars/Models/Pickup_02/Body | -267.5 | 262.6 |  | zzProxyTechDuallys_P, zzzzzzzz_Arini_VehicleLab_3_P |
 | PoliceInterceptor_01 | PoliceInterceptor1 | Small | Cars/Models/PoliceInterceptor1/PoliceInterceptor1 | Cars/Models/PoliceInterceptor1/Body | -284.0 | 313.3 |  |  |
 | Police_01 | Police | Small | Cars/Models/Police/Police | Cars/Models/Police/Body | -251.2 | 273.1 |  |  |
 | SCM_Kart_One | SCM_Kart_One | Kart | Cars/Models/SCM_Kart_One/SCM_Kart_One | Cars/Models/SCM_Kart_One/Body | -94.9 | 83.0 |  |  |
-| SRT | SRT | SemiTractor | Cars/Models/SRT/SRT | Cars/Models/SRT/Body | -271.3 | 235.3 |  |  |
+| SRT | SRT | SemiTractor | Cars/Models/SRT/SRT | Cars/Models/SRT/Body | -271.3 | 235.3 | Utility0, Utility1 |  |
 | SchoolBus_01 | SV200 | Bus | Cars/Models/SV200/SV200 | Cars/Models/SV200/Body | -392.7 | 399.5 |  |  |
-| SemiTruck_01 | FL1 | SemiTractor | Cars/Models/FL1/FL1 | Cars/Models/FL1/Body | -459.3 | 201.6 |  | zzzz_Arini_P |
+| SemiTruck_01 | FL1 | SemiTractor | Cars/Models/FL1/FL1 | Cars/Models/FL1/Body | -459.3 | 201.6 | Utility0, Utility1 | zzzzzzzz_Arini_VehicleLab_3_P |
 | Sports_01 | Raton | Small | Cars/Models/Raton/Raton | Cars/Models/Raton/Body | -278.0 | 288.1 |  |  |
 | Stagon | Stagon | Small | Cars/Models/Stagon/Stagon | Cars/Models/Stagon/Body | -270.6 | 257.9 |  |  |
 | Stella | Stella | Small | Cars/Models/Stella/Stella | Cars/Models/Stella/Body | -170.8 | 192.7 |  |  |
 | Taxi_01 | ElisaTaxi | Small | Cars/Models/ElisaTaxi/ElisaTaxi | Cars/Models/ElisaTaxi/Body | -244.7 | 269.9 |  |  |
-| Titan | Titan | SemiTractor | Cars/Models/Titan/Titan | Cars/Models/Titan/Body | -416.5 | 297.2 |  | zzzz_Arini_P |
+| Titan | Titan | SemiTractor | Cars/Models/Titan/Titan | Cars/Models/Titan/Body | -416.5 | 297.2 | Utility0, Utility1 | zzzzzzzz_Arini_VehicleLab_3_P |
 | Townie | Townie | Small | Cars/Models/Townie/Townie | Cars/Models/Townie/Body | -230.3 | 233.4 |  |  |
 | Townie_Bus | Townie_Bus | Small | Cars/Models/Townie/Townie_Bus |  |  |  |  |  |
-| Tronko | Tronko | Truck | Cars/Models/Trunko/Tronko | Cars/Models/Trunko/Body | -506.1 | 383.3 |  |  |
+| Tronko | Tronko | Truck | Cars/Models/Trunko/Tronko | Cars/Models/Trunko/Body | -506.1 | 383.3 | Utility0, Utility1 |  |
 | Trophy_Air | Trophy_Air | Small | Cars/Models/Trophy/Trophy_Air | Cars/Models/Trophy/Body | -205.1 | 204.5 |  |  |
 | Trophy_Taxi | Trophy_Taxi | Small | Cars/Models/Trophy/Trophy_Taxi | Cars/Models/Trophy/Body | -205.1 | 204.5 |  |  |
 | Tuscan | Tuscan | Small | Cars/Models/Tuscan/Tuscan | Cars/Models/Tuscan/Body | -232.6 | 232.2 |  |  |
@@ -88,7 +88,7 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 
 | Key | Name | Type | Blueprint | Body mesh | Rear | Front | Utility slots | Overridden by |
 |---|---|---|---|---|---|---|---|---|
-| Bongo | Bongo | Small | Cars/Models/Bongo/Bongo | Cars/Models/Bongo/Body | -215.3 | 227.0 |  |  |
+| Bongo | Bongo | Small | Cars/Models/Bongo/Bongo | Cars/Models/Bongo/Body | -215.3 | 227.0 | Utility0 |  |
 | Bongo_Bus | Bongo_Bus | Small | Cars/Models/Bongo/Bongo_Bus |  |  |  |  |  |
 | Bus | AirCity | Bus | Cars/Models/Bus/AirCity | Cars/Models/Bus/Body | -501.5 | 625.1 |  |  |
 | Civo | Civo | Bus | Cars/Models/Civo/Civo | Cars/Models/Civo/Body | -610.0 | 594.1 |  |  |
@@ -98,7 +98,7 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 
 | Key | Name | Type | Blueprint | Body mesh | Rear | Front | Utility slots | Overridden by |
 |---|---|---|---|---|---|---|---|---|
-| Crany | Crany | HeavyMachinery | Cars/Models/Crany/Crany | Cars/Models/Crany/Body | -579.5 | 384.1 |  |  |
+| Crany | Crany | HeavyMachinery | Cars/Models/Crany/Crany | Cars/Models/Crany/Body | -579.5 | 384.1 |  | Arini_P, zzzz_Arini_P |
 | Goliath4-DB | Goliath4-DB | SemiTrailer | Cars/Models/Goliath/Goliath4-DB | Cars/Models/Goliath/Body_4 | -500.0 | 119.3 |  |  |
 
 ## Vehicles_Jeep
@@ -147,9 +147,9 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 | Trailer_Conter_Lead_40ft | Conter_Lead_40ft | SemiTrailer | Cars/Models/Conter/Conter_Lead_40ft | Cars/Models/Conter/Lead_40ft | -597.2 | 978.7 |  |  |
 | Trailer_Conter_Rear_20ft | Conter_Rear_20ft | SemiTrailer | Cars/Models/Conter/Conter_Rear_20ft | Cars/Models/Conter/Rear_20ft | -451.7 | 371.2 |  |  |
 | Trailer_Conter_Rear_40ft | Conter_Rear_40ft | SemiTrailer | Cars/Models/Conter/Conter_Rear_40ft | Cars/Models/Conter/Rear_40ft | -451.7 | 786.7 |  |  |
-| Trailer_Cotra_20_3 | Cotra_20_3S | SemiTrailer | Cars/Models/Trailer_Cotra/Cotra_20_3S | Cars/Models/Trailer_Cotra/20_3 | -289.0 | 414.0 |  |  |
-| Trailer_Cotra_20_3L | Cotra_20_3L | SemiTrailer | Cars/Models/Trailer_Cotra/Cotra_20_3L | Cars/Models/Trailer_Cotra/20_3L | -487.4 | 506.8 |  |  |
-| Trailer_Cotra_40_3 | Cotra_40_3 | SemiTrailer | Cars/Models/Trailer_Cotra/Cotra_40_3 | Cars/Models/Trailer_Cotra/40_3 | -693.8 | 654.8 |  |  |
+| Trailer_Cotra_20_3 | Cotra_20_3S | SemiTrailer | Cars/Models/Trailer_Cotra/Cotra_20_3S | Cars/Models/Trailer_Cotra/20_3 | -289.0 | 414.0 | Utility0, Utility1 |  |
+| Trailer_Cotra_20_3L | Cotra_20_3L | SemiTrailer | Cars/Models/Trailer_Cotra/Cotra_20_3L | Cars/Models/Trailer_Cotra/20_3L | -487.4 | 506.8 | Utility0, Utility1 |  |
+| Trailer_Cotra_40_3 | Cotra_40_3 | SemiTrailer | Cars/Models/Trailer_Cotra/Cotra_40_3 | Cars/Models/Trailer_Cotra/40_3 | -693.8 | 654.8 | Utility0, Utility1 |  |
 | Trailer_Dinky_Dryvan | Dinky_Dryvan | SmallTrailer | Cars/Models/Dinky/Dinky_Dryvan | Cars/Models/Dinky/Box | -145.6 | 182.4 |  |  |
 | Trailer_Dinky_Flatbed | Dinky_Flatbed | SmallTrailer | Cars/Models/Dinky/Dinky_Flatbed | Cars/Models/Dinky/Flatbed | -152.0 | 182.4 |  |  |
 | Trailer_Dinky_Tanker | Dinky_Tanker | SmallTrailer | Cars/Models/Dinky/Dinky_Tanker | Cars/Models/Dinky/Tanker | -152.0 | 182.4 |  |  |
@@ -157,19 +157,19 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 | Trailer_Dooly_D2 | Dooly_D2 | SemiTrailer | Cars/Models/Dooly/Dooly_D2 | Cars/Models/Dooly/Dooly_D2_Body | -226.1 | 156.8 |  |  |
 | Trailer_Dooly_S1 | Dooly_S1 | SemiTrailer | Cars/Models/Dooly/Dooly_S1 | Cars/Models/Dooly/Dooly_S1_Body | -211.7 | 168.8 |  |  |
 | Trailer_Dooly_S2 | Dooly_S2 | SemiTrailer | Cars/Models/Dooly/Dooly_S2 | Cars/Models/Dooly/Dooly_S2_Body | -269.7 | 157.7 |  |  |
-| Trailer_Eastwood | Eastwood | SemiTrailer | Cars/Models/Trailer_EastWood/Eastwood | Cars/Models/Trailer_EastWood/EastwoodBody | -694.0 | 668.1 |  |  |
+| Trailer_Eastwood | Eastwood | SemiTrailer | Cars/Models/Trailer_EastWood/Eastwood | Cars/Models/Trailer_EastWood/EastwoodBody | -694.0 | 668.1 | Utility0, Utility1 |  |
 | Trailer_Flaber_Lead | Flaber_Lead | SemiTrailer | Cars/Models/Flaber/Flaber_Lead | Cars/Models/Flaber/Flaber_Lead_Body | -597.2 | 592.5 |  |  |
 | Trailer_Flaber_Rear | Flaber_Rear | SemiTrailer | Cars/Models/Flaber/Flaber_Rear | Cars/Models/Flaber/Flaber_Rear_Body | -458.2 | 466.0 |  |  |
-| Trailer_Flanker3 | Flanker3 | SemiTrailer | Cars/Models/Trailer_Flanker/Flanker3 | Cars/Models/Trailer_Flanker/Body | -700.3 | 685.7 |  |  |
-| Trailer_Flanker3S | Flanker3S | SemiTrailer | Cars/Models/Trailer_Flanker/Flanker3S | Cars/Models/Trailer_Flanker/Body | -700.3 | 685.7 |  |  |
+| Trailer_Flanker3 | Flanker3 | SemiTrailer | Cars/Models/Trailer_Flanker/Flanker3 | Cars/Models/Trailer_Flanker/Body | -700.3 | 685.7 | Utility0, Utility1 |  |
+| Trailer_Flanker3S | Flanker3S | SemiTrailer | Cars/Models/Trailer_Flanker/Flanker3S | Cars/Models/Trailer_Flanker/Body | -700.3 | 685.7 | Utility0, Utility1 |  |
 | Trailer_Hobber_Lead | Hobber_Lead | SemiTrailer | Cars/Models/Hobber/Hobber_Lead | Cars/Models/Hobber/Hobber_Lead_Body | -597.2 | 592.5 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
 | Trailer_Hobber_Rear | Hobber_Rear | SemiTrailer | Cars/Models/Hobber/Hobber_Rear | Cars/Models/Hobber/Hobber_Rear_Body | -576.4 | 459.8 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
-| Trailer_LoboVan | LoboVan | SemiTrailer | Cars/Models/LoboVan/LoboVan | Cars/Models/LoboVan/Body | -894.8 | 896.6 |  |  |
-| Trailer_Lomax | Lomax | SemiTrailer | Cars/Models/Trailer_Lomax/Lomax | Cars/Models/Trailer_Lomax/Body | -722.7 | 659.0 |  | zzProxysOversizeCargoV4-7.19_P |
+| Trailer_LoboVan | LoboVan | SemiTrailer | Cars/Models/LoboVan/LoboVan | Cars/Models/LoboVan/Body | -894.8 | 896.6 | Utility0, Utility1 |  |
+| Trailer_Lomax | Lomax | SemiTrailer | Cars/Models/Trailer_Lomax/Lomax | Cars/Models/Trailer_Lomax/Body | -722.7 | 659.0 | Utility0, Utility1, Utility2, Utility3 | zzProxysOversizeCargoV4-7.19_P |
 | Trailer_Middle_Tanker_01 | Trailer_Middle_Tanker_01 | SmallTrailer | Cars/Models/Trailer_Middle_Tanker/Trailer_Middle_Tanker_01 | Cars/Models/Trailer_Middle_Tanker/Trailer_Middle_Tanker | -304.7 | 304.9 |  | ZZZZZ_TankersFuelPump_Arini_P |
 | Trailer_Olbe | Olbe | SemiTrailer | Cars/Models/Olbe/Olbe | Cars/Models/Olbe/Body | -460.5 | 449.3 |  |  |
-| Trailer_Oldum | Oldum | SemiTrailer | Cars/Models/Oldum/Oldum | Cars/Models/Oldum/Body | -294.8 | 404.4 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
-| Trailer_Ollok | Ollok | SemiTrailer | Cars/Models/Ollok/Ollok | Cars/Models/Ollok/Body | -260.5 | 457.8 |  |  |
+| Trailer_Oldum | Oldum | SemiTrailer | Cars/Models/Oldum/Oldum | Cars/Models/Oldum/Body | -294.8 | 404.4 | Utility0, Utility1 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
+| Trailer_Ollok | Ollok | SemiTrailer | Cars/Models/Ollok/Ollok | Cars/Models/Ollok/Body | -260.5 | 457.8 | Utility0, Utility1 |  |
 | Trailer_SPT1 | Trailer_SPT1 | SmallTrailer | Cars/Models/Trailer_SPT1/Trailer_SPT1 | Cars/Models/Trailer_SPT1/Trailer_SPT1_Body | -243.2 | 331.1 |  | zzProxysOversizeCargoV4-7.19_P |
 | Trailer_Shobed_10 | Shobed_10 | SemiTrailer | Cars/Models/Shobed/Shobed_10 | Cars/Models/Shobed/Shobed10 | -482.4 | 513.8 | Utility0 |  |
 | Trailer_Shobed_7 | Shobed_7 | SemiTrailer | Cars/Models/Shobed/Shobed_7 | Cars/Models/Shobed/Shobed7 | -482.4 | 210.3 | Utility0 |  |
@@ -180,39 +180,39 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 | Trailer_Small_Cage_01 | Trailer_Small_Cage_01 | SmallTrailer | Cars/Models/Trailer_Small_Cage/Trailer_Small_Cage_01 | Cars/Models/Trailer_Small_Cage/SM_Trailer_Small_Cage | -249.7 | 254.0 |  |  |
 | Trailer_Taber_Lead | Taber_Lead | SemiTrailer | Cars/Models/Taber/Taber_Lead | Cars/Models/Taber/Taber_Lead_Body | -597.2 | 592.5 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P, ZZZZZ_TankersFuelPump_Arini_P |
 | Trailer_Taber_Rear | Taber_Rear | SemiTrailer | Cars/Models/Taber/Taber_Rear | Cars/Models/Taber/Taber_Rear_Body | -479.3 | 480.4 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P, ZZZZZ_TankersFuelPump_Arini_P |
-| Trailer_Tanko40 | Tanko40 | SemiTrailer | Cars/Models/Trailer_Tanko/Tanko40 | Cars/Models/Trailer_Tanko/Body | -673.7 | 625.5 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P, ZZZZZ_TankersFuelPump_Arini_P |
-| Trailer_Vamos3 | Vamos3 | SemiTrailer | Cars/Models/Trailer_Vamos/Vamos3 | Cars/Models/Trailer_Vamos/Body | -690.8 | 696.9 |  |  |
+| Trailer_Tanko40 | Tanko40 | SemiTrailer | Cars/Models/Trailer_Tanko/Tanko40 | Cars/Models/Trailer_Tanko/Body | -673.7 | 625.5 | Utility0, Utility1, Utility2 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P, ZZZZZ_TankersFuelPump_Arini_P |
+| Trailer_Vamos3 | Vamos3 | SemiTrailer | Cars/Models/Trailer_Vamos/Vamos3 | Cars/Models/Trailer_Vamos/Body | -690.8 | 696.9 | Utility0, Utility1 |  |
 
 ## Vehicles_Truck
 
 | Key | Name | Type | Blueprint | Body mesh | Rear | Front | Utility slots | Overridden by |
 |---|---|---|---|---|---|---|---|---|
-| Atlas_4x2_Semi | Atlas_4x2_Semi | SemiTractor | Cars/Models/Atlas/Atlas_4x2_Semi | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0, Utility1 | zzzz_Arini_P |
+| Atlas_4x2_Semi | Atlas_4x2_Semi | SemiTractor | Cars/Models/Atlas/Atlas_4x2_Semi | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0, Utility1 | zzzzzzzz_Arini_VehicleLab_3_P |
 | Atlas_6x2_Dryvan | Atlas_6x2_Dryvan | Truck | Cars/Models/Atlas/Atlas_6x2_Dryvan | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0, Utility1, Utility2, Utility3 |  |
 | Atlas_6x2_Garbage | Atlas_6x2_Garbage | Truck | Cars/Models/Atlas/Atlas_6x2_Garbage | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
-| Atlas_6x2_Semi | Atlas_6x2_Semi | SemiTractor | Cars/Models/Atlas/Atlas_6x2_Semi | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0 | zzzz_Arini_P |
+| Atlas_6x2_Semi | Atlas_6x2_Semi | SemiTractor | Cars/Models/Atlas/Atlas_6x2_Semi | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0 | zzzzzzzz_Arini_VehicleLab_3_P |
 | Atlas_6x2_Tanker | Atlas_6x2_Tanker | Truck | Cars/Models/Atlas/Atlas_6x2_Tanker | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0 | ZZZZZ_TankersFuelPump_Arini_P |
-| Atlas_6x4_Semi | Atlas_6x4_Semi | SemiTractor | Cars/Models/Atlas/Atlas_6x4_Semi | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0 | zzzz_Arini_P |
+| Atlas_6x4_Semi | Atlas_6x4_Semi | SemiTractor | Cars/Models/Atlas/Atlas_6x4_Semi | Cars/Models/Atlas/Cab | 247.2 | 464.9 | Utility0 | zzzzzzzz_Arini_VehicleLab_3_P |
 | Atlas_8x4_Dump | Atlas_8x4_Dump | Truck | Cars/Models/Atlas/Atlas_8x4_Dump | Cars/Models/Atlas/Cab_Front2Axle | 247.2 | 464.9 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
 | Bora | Bora | Pickup | Cars/Models/Bora/Bora | Cars/Models/Bora/Body | -226.9 | 226.2 |  |  |
 | Brutus_Tanker | Brutus_Tanker | Truck | Cars/Models/Brutus/Brutus_Tanker | Cars/Models/Brutus/Tanker | -358.4 | 300.5 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P, zzProxyTechDuallys_P |
 | Dabo | Dabo | Pickup | Cars/Models/Dabo/Dabo | Cars/Models/Dabo/Body | -207.0 | 171.5 |  | zzProxyTechDuallys_P |
-| Dory | Dory | Pickup | Cars/Models/Dory/Dory | Cars/Models/Dory/Body | -240.4 | 235.3 |  |  |
-| DumpTruck_01 | Dumpy | Truck | Cars/Models/Maity/Dumpy | Cars/Models/Maity/Body_6x4 | -303.1 | 361.2 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
-| GarbageTruck_01 | Compacty | Truck | Cars/Models/Maity/Compacty | Cars/Models/Maity/Body_4x2_Short | -242.6 | 361.2 |  | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
-| Golima_Semi | Golima_Semi | SemiTractor | Cars/Models/Golima/Golima_Semi | Cars/Models/Golima/Semi_Body | -252.5 | 630.2 | Utility0, Utility1 | zzzz_Arini_P |
+| Dory | Dory | Pickup | Cars/Models/Dory/Dory | Cars/Models/Dory/Body | -240.4 | 235.3 | Utility0, Utility1 |  |
+| DumpTruck_01 | Dumpy | Truck | Cars/Models/Maity/Dumpy | Cars/Models/Maity/Body_6x4 | -303.1 | 361.2 | Utility0, Utility1 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
+| GarbageTruck_01 | Compacty | Truck | Cars/Models/Maity/Compacty | Cars/Models/Maity/Body_4x2_Short | -242.6 | 361.2 | Utility0, Utility1 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
+| Golima_Semi | Golima_Semi | SemiTractor | Cars/Models/Golima/Golima_Semi | Cars/Models/Golima/Semi_Body | -252.5 | 630.2 | Utility0, Utility1 | zzzzzzzz_Arini_VehicleLab_3_P |
 | Jemusi | Jemusi | Truck | Cars/Models/Jemusi/Jemusi | Cars/Models/Jemusi/Cab | 41.7 | 317.1 | Utility0 |  |
 | Jemusi_Dump | Jemusi_Dump | Truck | Cars/Models/Jemusi/Jemusi_Dump | Cars/Models/Jemusi/Cab | 41.7 | 317.1 | Utility0 |  |
 | Jemusi_Flatbed | Jemusi_Flatbed | Truck | Cars/Models/Jemusi/Jemusi_Flatbed | Cars/Models/Jemusi/Cab | 41.7 | 317.1 | Utility0 |  |
-| Jemusi_Semi | Jemusi_Semi | SemiTractor | Cars/Models/Jemusi/Jemusi_Semi | Cars/Models/Jemusi/Cab | 41.7 | 317.1 |  |  |
+| Jemusi_Semi | Jemusi_Semi | SemiTractor | Cars/Models/Jemusi/Jemusi_Semi | Cars/Models/Jemusi/Cab | 41.7 | 317.1 | Utility0 |  |
 | Jemusi_Tanker | Jemusi_Tanker | Truck | Cars/Models/Jemusi/Jemusi_Tanker | Cars/Models/Jemusi/Cab | 41.7 | 317.1 | Utility0 | X_qxZap_CapitalistEconomyVehicleCargoBoost_P |
 | Kuda_Container_6x2 | Kuda_Container_6x2 | Truck | Cars/Models/Kuda/Kuda_Container_6x2 | Cars/Models/Kuda/Body_Container_6x2 | -582.0 | 293.8 | Utility0, Utility1, Utility2 |  |
 | Kuda_Dryvan_4x2 | Kuda_Dyrvan_4x2 | Truck | Cars/Models/Kuda/Kuda_Dyrvan_4x2 | Cars/Models/Kuda/4x2_Frame | -539.6 | 290.0 | Utility0, Utility1 |  |
 | Kuda_Flatbed_4x2 | Kuda_Flatbed_4x2 | Truck | Cars/Models/Kuda/Kuda_Flatbed_4x2 | Cars/Models/Kuda/4x2_Frame | -539.6 | 290.0 | Utility0, Utility1 |  |
 | Kuda_LiveFishTank_4x2 | Kuda_LiveFishTank_4x2 | Truck | Cars/Models/Kuda/Kuda_LiveFishTank_4x2 | Cars/Models/Kuda/Body_Fishtank_4x2 | -539.6 | 290.0 | Utility1, Utility2 |  |
 | Lobo | Lobo | SemiTractor | Cars/Models/Lobo/Lobo | Cars/Models/Lobo/Body | -341.1 | 340.1 |  |  |
-| Longhorn_Semi | Longhorn_Semi | SemiTractor | Cars/Models/Longhorn/Longhorn_Semi | Cars/Models/Longhorn/Body | -444.4 | 419.3 | Utility0, Utility1 | zzzz_Arini_P |
-| Longhorn_Semi_4x2 | Longhorn_Semi_4x2 | SemiTractor | Cars/Models/Longhorn_Semi_4x2/Longhorn_Semi_4x2 | Cars/Models/Longhorn_Semi_4x2/Body | -300.1 | 300.8 | Utility0, Utility1 | zzzz_Arini_P |
+| Longhorn_Semi | Longhorn_Semi | SemiTractor | Cars/Models/Longhorn/Longhorn_Semi | Cars/Models/Longhorn/Body | -444.4 | 419.3 | Utility0, Utility1 | zzzzzzzz_Arini_VehicleLab_3_P |
+| Longhorn_Semi_4x2 | Longhorn_Semi_4x2 | SemiTractor | Cars/Models/Longhorn_Semi_4x2/Longhorn_Semi_4x2 | Cars/Models/Longhorn_Semi_4x2/Body | -300.1 | 300.8 | Utility0, Utility1 | zzzzzzzz_Arini_VehicleLab_3_P |
 
 ## Vehicles_Van
 
@@ -235,7 +235,7 @@ Rear/front = the body's collision box along X (cm). Atlas bodies are only the ca
 | Key | Name | Type | Blueprint | Body mesh | Rear | Front | Utility slots | Overridden by |
 |---|---|---|---|---|---|---|---|---|
 | Brutus_Wrecker | Brutus_Wrecker | Truck | Cars/Models/Brutus/Brutus_Wrecker | Cars/Models/Brutus/Wrecker_Body | -314.5 | 300.5 | Utility0, Utility1 | zzProxyTechDuallys_P |
-| Dory_Wrecker | DoryWrecker | Pickup | Cars/Models/Dory/DoryWrecker | Cars/Models/Dory/Body | -240.4 | 235.3 |  |  |
+| Dory_Wrecker | DoryWrecker | Pickup | Cars/Models/Dory/DoryWrecker | Cars/Models/Dory/Body | -240.4 | 235.3 | Utility0, Utility1 |  |
 | GolimaRotator | GolimaRotator | Truck | Cars/Models/GolimaRotator/GolimaRotator | Cars/Models/GolimaRotator/Body | -552.7 | 630.2 | Utility0, Utility1 |  |
 | Kira_RollbackTow | Kira_Rollback | Truck | Cars/Models/Kira/Kira_Rollback | Cars/Models/Kira/Kira_Truck_Rollback_Chassis | -279.7 | 291.2 | Utility0, Utility1 |  |
 | Longhorn_Rollback | Longhorn_Rollback | Truck | Cars/Models/Longhorn_Rollback/Longhorn_Rollback | Cars/Models/Longhorn_Rollback/Body | -593.3 | 419.3 | Utility0, Utility1 |  |

@@ -147,15 +147,21 @@ def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], li
         if not v["blueprint"]:
             raise SystemExit(f"  {key}: catalog has no blueprint for row {v['row']}")
         ops, lines = [], []
-        # BP-declared utility slots (the truck's own design) STAY. User mounts
-        # are added on top of them, filling the next free slot IDs. A vehicle whose
-        # BP carries Utility0+Utility1 -- Longhorn_Semi being the worked example --
-        # keeps those and gets Utility2..Utility9 from mounts.json: 8 extra, 10 total.
+        # The vehicle's own utility slots STAY. User mounts are added on top of them,
+        # filling the next free slot IDs. A vehicle declares its own slots three ways,
+        # and all three count as taken: BP components (Longhorn_Semi: Utility0+1),
+        # factory-fitted parts (Golima_Semi's cab boxes), and UtilityN SOCKETS on a
+        # mesh it uses (FL1 and Titan: Utility0+1 on the body). Missing the sockets
+        # gave FL1's first two mounts Utility0/1 and replaced its own two slots.
         winch_specs = parse_points(key, m.get("rear_winches"))
         if len(winch_specs) > len(CARRIERS):
             raise SystemExit(f"  {key}: {len(winch_specs)} rear winches listed, but the game has only {len(CARRIERS)} "
                              "rear winch slots (Crane0-Crane2; Winch0 is the front winch)")
+        native_cranes = set(v.get("crane_sockets") or [])
         for (slot, mesh, _, sock), (pos, rot) in zip(CARRIERS, winch_specs):
+            if slot in native_cranes:
+                raise SystemExit(f"  {key}: the vehicle already has a {slot} winch socket of its own "
+                                 f"({sorted(native_cranes)}), so a mounted winch there would replace it")
             used.add(slot)
             # The holder turns about its own origin, so the socket offset turns with it:
             # place the holder at pos - rot(sock) and the socket -- the winch -- lands on pos.
@@ -192,7 +198,8 @@ def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], li
                 ["add-slot-queries", "--row", v["row"], "--add", queries])
             lines.append(f"queries_only  {n} entries on {v['table']}/{v['row']}")
         elif util_specs:
-            taken = set(v["utility_slots"]) | {s for s in v["fitted"] if s.startswith("Utility")}
+            taken = (set(v["utility_slots"]) | {s for s in v["fitted"] if s.startswith("Utility")}
+                     | set(v.get("utility_sockets") or []))
             # EMTVehiclePartSlot ends at Utility9 (Utility0..Utility9, then UtilityMax): the
             # game has 10 utility slots, and a "Utility10" would name a slot that does not exist.
             free = [f"Utility{i}" for i in range(10) if f"Utility{i}" not in taken]

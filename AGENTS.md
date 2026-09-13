@@ -1795,9 +1795,11 @@ wrong guess cost a game launch.
 ### Where a slot comes from
 
 - **Utility slots**: an `MTVehicleUtilitySlotComponent` on the vehicle
-  BLUEPRINT with `PartSlot=UtilityN`. Mesh sockets don't create them, and
-  neither do `SlotSupportedPartsQueries`, `NotOptionalPartSlots`, or a part
-  that names the slot.
+  BLUEPRINT with `PartSlot=UtilityN`. A `UtilityN` socket on a mesh the blueprint uses creates one too: FL1 and
+  Titan get their `Utility0`/`Utility1` from sockets on their body mesh, with no
+  component and no factory fitting (27 vehicles have such sockets, per `catalog.json`
+  `utility_sockets`). `SlotSupportedPartsQueries`, `NotOptionalPartSlots` and a part
+  that names the slot do not create one.
   - The component's OuterIndex must be the CLASS export. With the CDO as its
     outer, the game crashes at t=0 with "Missing Dependency Default__X_C".
   - Build it with `MTBPInjector vehicle-utility-slot`.
