@@ -275,7 +275,7 @@ delivery points immediately.
 ## 9. Running a server
 
 1. Install the dedicated server from Steam.
-2. Copy `zzzz_Arini_Server_P.pak` into
+2. Copy `Arini_Server_P.pak` into
    `...\Motor Town Behind The Wheel - Dedicated Server\MotorTown\Content\Paks\`.
 3. Run `RunDedicatedServer.bat`.
 4. Watch `MotorTown\Saved\ServerLog\<timestamp>.log`. The only line that matters:
@@ -297,7 +297,7 @@ mounts paks in filename order and the last one wins:
 
     X_qxZap_CapitalistEconomy*.pak       the mod
     zzProxysOversizeCargoV4-*.pak        the mod
-    zzzz_Arini_Server_P.pak              the island
+    Arini_Server_P.pak                   the island
     zzzz_Arini_zProxyCapEcon_P.pak       our compat - must sort AFTER the island
 
 Use the **non-MTNet** compat on a server.

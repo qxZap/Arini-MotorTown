@@ -14,7 +14,7 @@
     "  fragments by hand.",
     "",
     "OUR OWN OUTPUT IS ALWAYS SKIPPED",
-    "  zzzz_Arini_P.pak and the tanker compat are ours. Reading our own last",
+    "  Arini_P.pak and the tanker compat are ours. Reading our own last",
     "  build as if it were vanilla is how a value gets baked in twice.",
     "",
     "ADDING A MOD",
@@ -122,9 +122,9 @@
         "duallys"
       ],
       "mod_name": "Arini_P",
-      "_": "The base release. Sees the stock game and nothing else. Keeps the zzzz_ prefix: it is not vanity, it is load order. The island builds Golima's Semi_Body on top of MajasMnTrailerworks' copy, so a name that mounts BEFORE Majas hands the mesh back to Majas and every socket we add disappears.",
+      "_": "The base release. Sees the stock game and nothing else. No prefix: at patch index 0 it has nothing of its own to beat. Its overlaps with other mods -- Capitalist Economy's cargo and vehicle tables and UserEngine.ini, MTNet's UserEngine.ini, Atlas 8x8's Vehicles_Truck -- are each settled by that mod's compat, which mounts after it. It carried zzzz_ only while it edited Golima's Semi_Body over MajasMnTrailerworks' copy; those winch mounts left vehicles.json on 11 Sep 2026.",
       "delta": false,
-      "pak_prefix": "zzzz_"
+      "pak_prefix": ""
     },
     "capitalist": {
       "skip": [

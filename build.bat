@@ -348,6 +348,11 @@ if defined MTMI_LAYER (
     set "MTMI_PAK_PREFIX="
     for /f "usebackq delims=" %%i in (`python mods.py --layer %MTMI_LAYER% --pak-prefix`) do set "MTMI_PAK_PREFIX=%%i"
     set "MTMI_PAK_PREFIX=!MTMI_PAK_PREFIX:#=!"
+    rem cmd cannot hold an EMPTY variable -- set "X=" deletes it -- so a layer
+    rem that ships with NO prefix (Arini_P, Arini_Server_P) reached modp.bat,
+    rem verify_build and mt_paths as "unset" and got zzzz_ back from their
+    rem defaults. This says the layer decided, even when it decided on nothing.
+    set "MTMI_PAK_PREFIX_SET=1"
 
     rem A layer may also carry its own ENVIRONMENT. That is how the dedicated-
     rem server target works: it is not a different pak name over the same

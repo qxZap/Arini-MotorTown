@@ -20,6 +20,7 @@ def env_for(layer: str) -> dict[str, str]:
     e["MTMI_LAYER"] = layer
     e["MTMI_MOD_NAME"] = l["mod_name"]
     e["MTMI_PAK_PREFIX"] = l.get("pak_prefix", "zzzz_")
+    e["MTMI_PAK_PREFIX_SET"] = "1"   # the layer decided, even on no prefix: cmd drops empty vars
     skip = list(l.get("skip") or []) + [k for k, m in mods.items() if m.get("always_skip")]
     e["MTMI_EXCLUDE_PAKS"] = ",".join(
         p for k in skip for p in (mods.get(k) or {}).get("match") or [])

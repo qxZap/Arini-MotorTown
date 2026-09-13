@@ -336,7 +336,8 @@ MOD_CONTENT_ROOT: Path = MOD_ROOT / "MotorTown" / "Content"
 # that has to override its UserEngine.ini ships as zzzzzz_ instead. Anything
 # comparing against our own pak name has to use the same prefix or it stops
 # recognising our output and starts reading it back as a mod.
-DEPLOY_PAK_PREFIX: str = _cfg("MTMI_PAK_PREFIX", "zzzz_")
+# MTMI_PAK_PREFIX_SET: build.bat resolved the layer's prefix, possibly to none (cmd drops empty vars).
+DEPLOY_PAK_PREFIX: str = _cfg("MTMI_PAK_PREFIX", "" if _cfg("MTMI_PAK_PREFIX_SET") else "zzzz_")
 DEPLOY_PAK_NAME: str = f"{DEPLOY_PAK_PREFIX}{MOD_NAME}.pak"
 
 

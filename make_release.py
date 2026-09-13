@@ -15,7 +15,7 @@ OUT = Path.home() / "Downloads" / "Arini"
 # The server pak is deployed into the DEDICATED SERVER install, not the game's,
 # because the two are separate targets with separate Paks folders.
 SERVER_PAKDIR = (Path(_cfg("MT_SERVER_DIR", "") or "") / "MotorTown" / "Content" / "Paks")
-BASE = "zzzz_Arini_P.pak"
+BASE = "Arini_P.pak"
 
 INSTALL = """HOW TO INSTALL
 --------------
@@ -30,8 +30,8 @@ DO NOT RENAME THE FILES. Unreal decides which pak wins by the digits right
 before the _P suffix -- a patch index -- and falls back to filename order only
 between paks with the same index. The names are chosen for both:
 
-  zzzz_Arini_P                     the island: index 0, sorting after the
-                                   index-0 mods it builds on
+  Arini_P                          the island: index 0, no z's -- every mod it
+                                   overlaps has its own compat on top
   zzzz_Arini_z..._P / zzzzz_..._P  the economy compats: sorting after the island
   zzzzzzz_Arini_Atlas_2_P          index 2: above Atlas 8x8's own index-1 copy
 
@@ -39,9 +39,10 @@ Rename one and it silently stops working -- everything loads, nothing errors,
 and the changes just are not there.
 
 UPGRADING FROM AN EARLIER DOWNLOAD
-Delete the old Arini paks before copying these in. Earlier releases named the
-island Arini_P.pak and the server build Arini_Server_P.pak; leaving one of
-those next to the new file loads the island twice.
+Copy these over the old files: Arini_P.pak and Arini_Server_P.pak keep their
+names and are simply replaced. If you have a zzzz_Arini_P.pak or
+zzzz_Arini_Server_P.pak from a test build, delete it -- next to the new file it
+loads the island twice.
 """
 
 UPGRADE_WARNING = """
@@ -146,7 +147,7 @@ listing, and never tells you why.
 Everyone connecting still needs the player pak. Install it as usual.
 
 INSTALL
-  1. Copy zzzz_Arini_Server_P.pak into:
+  1. Copy Arini_Server_P.pak into:
        ...\Motor Town Behind The Wheel - Dedicated Server\MotorTown\Content\Paks
   2. Start the server as you normally do.
   3. In MotorTown\Saved\ServerLog\<timestamp>.log you want to see:
@@ -159,7 +160,7 @@ WITH ECONOMY MODS
   Install the mods, then the compat, in filename order (last one wins):
        X_qxZap_CapitalistEconomy*.pak      the mod
        zzProxysOversizeCargoV4-*.pak       the mod
-       zzzz_Arini_Server_P.pak             the island
+       Arini_Server_P.pak                  the island
        zzzz_Arini_zProxyCapEcon_P.pak      the compat, from its own download
   Use the NON-MTNet compat on a server.
 
@@ -170,7 +171,7 @@ WHAT THIS BUILD LEAVES OUT, DELIBERATELY
   own pak and both see and drive into it.
 
   The 24 vehicle dealership spawn points. Vanilla dealerships are unaffected.""",
-         folders={None: ["zzzz_Arini_Server_P.pak"]}),
+         folders={None: ["Arini_Server_P.pak"]}),
 ]
 
 

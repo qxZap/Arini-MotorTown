@@ -38,7 +38,9 @@ MODNAME = MOD_NAME
 # Prefix follows the layer: the MTNet variants ship as zzzzzz_ so they sort
 # past ZZZZMTNet_P. Hardcoding zzzz_ here would verify a pak that is not the
 # one just built -- or none at all.
-DEPLOYED_PAK = GAME_PAKDIR / f"{os.environ.get('MTMI_PAK_PREFIX', 'zzzz_')}{MODNAME}.pak"
+# MTMI_PAK_PREFIX_SET: the layer chose its prefix, possibly none; cmd drops empty variables.
+_PAK_PREFIX = os.environ.get('MTMI_PAK_PREFIX', '' if os.environ.get('MTMI_PAK_PREFIX_SET') else 'zzzz_')
+DEPLOYED_PAK = GAME_PAKDIR / f"{_PAK_PREFIX}{MODNAME}.pak"
 INJECTOR = REPO_ROOT / "MTBPInjector" / "bin" / "Release" / "net8.0" / "MTBPInjector.exe"
 DP_JSON = REPO_ROOT / "delivery_points.json"
 

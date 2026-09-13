@@ -10,7 +10,9 @@ rem including ZZZ_qxZap_..._A.pak and zzProxysOversizeCargo_A.pak.
 rem Empirically Cargos was being shadowed by zzProxys until our prefix
 rem sorted strictly later. UE 5.5 pak sort is case-insensitive ASCII
 rem ascending; "zzzz" beats "zzpr"/"zzqx" because at char 3 'z'>'p'/'q'.
-if defined MTMI_PAK_PREFIX (set "PFX=%MTMI_PAK_PREFIX%") else (set "PFX=zzzz_")
+rem MTMI_PAK_PREFIX_SET: build.bat resolved the layer's prefix, possibly to NOTHING --
+rem cmd cannot keep an empty variable, so "unset" alone would bring zzzz_ back.
+if defined MTMI_PAK_PREFIX_SET (set "PFX=%MTMI_PAK_PREFIX%") else if defined MTMI_PAK_PREFIX (set "PFX=%MTMI_PAK_PREFIX%") else (set "PFX=zzzz_")
 set "DEPLOY_NAME=%PFX%%MODNAME%"
 set "DEPLOY_PAK=%DEPLOY_NAME%.pak"
 rem PAKDIR derived from MTMI_GAME_PAKDIR (preferred) or MT_GAME_DIR. Both

@@ -140,7 +140,7 @@ who do not have it.
 
 | pak | contents |
 |---|---|
-| `zzzz_Arini_P.pak` | the island: map, meshes, foliage, cargo |
+| `Arini_P.pak` | the island: map, meshes, foliage, cargo |
 | `zzzz_Arini_zCapEcon_P.pak` | cargo tables + `Mod*` classes only |
 | `zzzz_Arini_zProxy_P.pak` | same |
 | `zzzz_Arini_zProxyCapEcon_P.pak` | same |
