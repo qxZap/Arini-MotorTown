@@ -125,6 +125,7 @@ internal static class Program
                 "vehicle-crane-joint" => VehicleCraneJoint(args.Skip(1).ToArray()),
                 "vehicle-seat-controls" => VehicleSeatControls(args.Skip(1).ToArray()),
                 "set-component-props" => SetComponentProps(args.Skip(1).ToArray()),
+                "move-scs-node" => MoveScsNode(args.Skip(1).ToArray()),
                 "set-export-prop" => SetExportProp(args.Skip(1).ToArray()),
                 _ => Fail($"Unknown command: {args[0]}"),
             };
@@ -1212,7 +1213,20 @@ private static int RemoveScsBySlot(string[] args)
             EnsureName(asset, val);
             st.Value = FName.FromString(asset, val);
         }
-        else { Console.Error.WriteLine("  seat has no SeatType to change"); return 1; }
+        else
+        {
+            // A seat left at the default type stores no SeatType at all -- Atlas_6x2_Garbage's
+            // rear standing seats. Take the property's shape from the donor seat, then set it.
+            var dst = dseat.Data.OfType<EnumPropertyData>().FirstOrDefault(p => p.Name.ToString() == "SeatType");
+            if (dst == null) { Console.Error.WriteLine("  neither seat has a SeatType to copy"); return 1; }
+            var st2 = (EnumPropertyData)DeepCloneProp(dst);
+            RebindNames(st2, asset);
+            string cur2 = st2.Value?.ToString() ?? "";
+            string val2 = cur2.Contains("::") ? cur2[..(cur2.IndexOf("::") + 2)] + want : want;
+            EnsureName(asset, val2);
+            st2.Value = FName.FromString(asset, val2);
+            seat.Data.Add(st2);
+        }
 
         asset.Write(f.GetValueOrDefault("output", f["uasset"]));
         Console.WriteLine($"  {f["seat"]}: SeatType {want}, {picked.Count} control(s): "
@@ -1233,13 +1247,14 @@ private static int RemoveScsBySlot(string[] args)
     {
         var f = ParseFlags(args);
         var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
-        var comp = asset.Exports.OfType<NormalExport>()
-            .FirstOrDefault(e => e.ObjectName.ToString() == f["component"] + "_GEN_VARIABLE");
-        if (comp == null) { Console.Error.WriteLine($"  no {f["component"]}_GEN_VARIABLE"); return 1; }
+        // --export NAME edits any export by name -- a class's defaults (Default__X_C) included.
+        string want = f.TryGetValue("export", out var exn) ? exn : f["component"] + "_GEN_VARIABLE";
+        var comp = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == want);
+        if (comp == null) { Console.Error.WriteLine($"  no export {want}"); return 1; }
         if (ApplyPathEdits(asset, comp.Data, f) is string err) { Console.Error.WriteLine("  " + err); return 1; }
         asset.Write(f.GetValueOrDefault("output", f["uasset"]));
-        Console.WriteLine($"  {f["component"]}: "
-            + string.Join(" ", new[] { "drop", "bool", "float", "vec2", "rotator", "names" }
+        Console.WriteLine($"  {want}: "
+            + string.Join(" ", new[] { "drop", "bool", "float", "vec2", "rotator", "names", "enums" }
                 .Where(k => f.ContainsKey(k)).Select(k => $"{k} {f[k]}")));
         return 0;
     }
@@ -1251,7 +1266,7 @@ private static int RemoveScsBySlot(string[] args)
     // missing struct on the way is an error, never guessed. Returns null or why not.
     private static string? ApplyPathEdits(UAsset asset, List<PropertyData> data, Dictionary<string, string> f)
     {
-        foreach (var kind in new[] { "drop", "bool", "float", "vec2", "rotator", "names" })
+        foreach (var kind in new[] { "drop", "bool", "float", "vec2", "rotator", "names", "enums" })
             foreach (var entry in (f.GetValueOrDefault(kind, "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
             {
                 int eq = entry.IndexOf('=');
@@ -1308,6 +1323,23 @@ private static int RemoveScsBySlot(string[] args)
                     && rs.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.RotatorPropertyData rp)
                 { rp.Value = new FRotator(pyr[0], pyr[1], pyr[2]); return true; }
                 return false;
+            case "enums":
+                // A+B: an array of enum values rebuilt from its own first element, keeping the
+                // Type:: prefix. A class's ExControls is one -- Atlas_6x2_Garbage's lists the dump
+                // buttons that must go once the dump itself is removed.
+                var etmpl = (hit as ArrayPropertyData)?.Value?.OfType<EnumPropertyData>().FirstOrDefault();
+                if (etmpl == null) return false;
+                string cur = etmpl.Value?.ToString() ?? "";
+                string prefix = cur.Contains("::") ? cur[..(cur.LastIndexOf("::") + 2)] : "";
+                ((ArrayPropertyData)hit!).Value = raw.Split('+', StringSplitOptions.RemoveEmptyEntries).Select(v =>
+                {
+                    var c = (EnumPropertyData)etmpl.Clone();
+                    string full = v.Contains("::") ? v.Trim() : prefix + v.Trim();
+                    EnsureName(asset, full);
+                    c.Value = FName.FromString(asset, full);
+                    return (PropertyData)c;
+                }).ToArray();
+                return true;
             case "names":
                 var tmpl = (hit as ArrayPropertyData)?.Value?.OfType<NamePropertyData>().FirstOrDefault();
                 if (tmpl == null) return false;
@@ -1321,6 +1353,95 @@ private static int RemoveScsBySlot(string[] args)
                 return true;
         }
         return false;
+    }
+
+    // Move a component to a new parent inside a blueprint's construction script, and
+    // optionally give it a new relative transform. Its own child nodes come with it.
+    //
+    //     move-scs-node --uasset Atlas_6x2_Garbage.uasset --output ... --name Standing_RearLeft_Interaction
+    //         (--parent Mesh | --parent-node Boom2) [--loc x,y,z] [--rot pitch,yaw,roll]
+    //
+    // --parent names a component the blueprint INHERITS (Mesh, Body): the node becomes a
+    // root node pointing at it. --parent-node names a component this blueprint's own
+    // construction script adds: the node goes into that node's ChildNodes. Written for the
+    // Atlas garbage-truck crane: its rear standing seats hang off the garbage footsteps,
+    // which the conversion removes, so the seats are re-homed onto the truck first.
+    private static int MoveScsNode(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string name = f["name"];
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        NormalExport? scs = null;
+        var nodes = new Dictionary<string, (NormalExport ex, int idx)>();
+        for (int i = 0; i < asset.Exports.Count; i++)
+        {
+            if (asset.Exports[i] is not NormalExport ne) continue;
+            string n = ne.ObjectName.ToString();
+            if (n.StartsWith("SimpleConstructionScript", StringComparison.Ordinal)) scs = ne;
+            else if (n.StartsWith("SCS_Node", StringComparison.Ordinal)
+                     && ne.Data.FirstOrDefault(p => p.Name.ToString() == "InternalVariableName") is NamePropertyData vn)
+                nodes[vn.Value.ToString()] = (ne, i + 1);
+        }
+        if (scs == null || !nodes.TryGetValue(name, out var me))
+        { Console.Error.WriteLine($"  no SCS node named '{name}'"); return 1; }
+
+        // Detach from wherever it hangs now: the root list or another node's ChildNodes.
+        bool IsMe(PropertyData x) => x is ObjectPropertyData op && op.Value.Index == me.idx;
+        foreach (var ex in asset.Exports.OfType<NormalExport>())
+            foreach (var p in ex.Data)
+                if (p is ArrayPropertyData ap && (p.Name.ToString() == "RootNodes" || p.Name.ToString() == "ChildNodes"))
+                    ap.Value = (ap.Value ?? Array.Empty<PropertyData>()).Where(x => !IsMe(x)).ToArray();
+        me.ex.Data.RemoveAll(p => p.Name.ToString() == "ParentComponentOrVariableName"
+                                  || p.Name.ToString() == "bIsParentComponentNative");
+
+        string where;
+        if (f.TryGetValue("parent-node", out var pn))
+        {
+            if (!nodes.TryGetValue(pn, out var par)) { Console.Error.WriteLine($"  no SCS node named '{pn}'"); return 1; }
+            var kids = par.ex.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "ChildNodes");
+            if (kids == null)
+            {
+                EnsureName(asset, "ChildNodes");
+                EnsureName(asset, "ObjectProperty");
+                kids = new ArrayPropertyData(FName.FromString(asset, "ChildNodes"))
+                { ArrayType = FName.FromString(asset, "ObjectProperty"), Value = Array.Empty<PropertyData>() };
+                par.ex.Data.Add(kids);
+            }
+            kids.Value = (kids.Value ?? Array.Empty<PropertyData>())
+                .Append(new ObjectPropertyData(kids.Name) { Value = new FPackageIndex(me.idx) }).ToArray();
+            where = "node " + pn;
+        }
+        else
+        {
+            string parent = f.GetValueOrDefault("parent", "Mesh") ?? "Mesh";
+            var roots = scs.Data.OfType<ArrayPropertyData>().First(p => p.Name.ToString() == "RootNodes");
+            roots.Value = (roots.Value ?? Array.Empty<PropertyData>())
+                .Append(new ObjectPropertyData(roots.Name) { Value = new FPackageIndex(me.idx) }).ToArray();
+            EnsureName(asset, "ParentComponentOrVariableName");
+            EnsureName(asset, "bIsParentComponentNative");
+            EnsureName(asset, parent);
+            me.ex.Data.Add(new NamePropertyData(FName.FromString(asset, "ParentComponentOrVariableName"))
+            { Value = FName.FromString(asset, parent) });
+            me.ex.Data.Add(new BoolPropertyData(FName.FromString(asset, "bIsParentComponentNative")) { Value = true });
+            where = "inherited " + parent;
+        }
+
+        if (f.ContainsKey("loc") || f.ContainsKey("rot"))
+        {
+            var tplRef = me.ex.Data.OfType<ObjectPropertyData>().FirstOrDefault(p => p.Name.ToString() == "ComponentTemplate");
+            if (tplRef == null || !tplRef.Value.IsExport() || tplRef.Value.ToExport(asset) is not NormalExport tpl)
+            { Console.Error.WriteLine($"  '{name}' has no component template to move"); return 1; }
+            double[] V3(string key) => (f.GetValueOrDefault(key, "0,0,0") ?? "0,0,0")
+                .Split(',').Select(x => double.Parse(x, ic)).ToArray();
+            var loc = V3("loc");
+            var rot = V3("rot");
+            tpl.Data.RemoveAll(p => p.Name.ToString() == "RelativeLocation" || p.Name.ToString() == "RelativeRotation");
+            AddTransform(asset, tpl, loc[0], loc[1], loc[2], rot[0], rot[1], rot[2], 1, 1, 1);
+        }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {name}: moved under {where}" + (f.ContainsKey("loc") ? $" at ({f["loc"]}) rot ({f.GetValueOrDefault("rot", "0,0,0")})" : ""));
+        return 0;
     }
 
     // A StaticMesh's ExtendedBounds, which is where its pivot sits relative to
@@ -2355,9 +2476,18 @@ private static int RemoveScsBySlot(string[] args)
         }
         Put(new ObjectPropertyData(FName.FromString(asset, "ComponentClass")) { Value = tpl.ClassIndex });
         Put(new ObjectPropertyData(FName.FromString(asset, "ComponentTemplate")) { Value = new FPackageIndex(tplIdx) });
-        Put(new NamePropertyData(FName.FromString(asset, "ParentComponentOrVariableName"))
-        { Value = FName.FromString(asset, parent) });
-        Put(new BoolPropertyData(FName.FromString(asset, "bIsParentComponentNative")) { Value = true });
+        // --parent-node NAME attaches under a component this blueprint's own construction
+        // script adds (Boom3 under Boom2): the node joins that node's ChildNodes, not the roots.
+        string? parentNode = f.TryGetValue("parent-node", out var pnv) ? pnv : null;
+        if (parentNode == null)
+        {
+            Put(new NamePropertyData(FName.FromString(asset, "ParentComponentOrVariableName"))
+            { Value = FName.FromString(asset, parent) });
+            Put(new BoolPropertyData(FName.FromString(asset, "bIsParentComponentNative")) { Value = true });
+        }
+        else
+            node.Data.RemoveAll(x => x.Name.ToString() == "ParentComponentOrVariableName"
+                                     || x.Name.ToString() == "bIsParentComponentNative");
         Put(new NamePropertyData(FName.FromString(asset, "InternalVariableName"))
         { Value = FName.FromString(asset, name) });
         asset.Exports.Add(node);
@@ -2365,13 +2495,34 @@ private static int RemoveScsBySlot(string[] args)
 
         int reg = 0;
         foreach (var q in scs.Data)
-            if (q is ArrayPropertyData qa2 && (q.Name.ToString() == "RootNodes" || q.Name.ToString() == "AllNodes"))
+            if (q is ArrayPropertyData qa2 && ((q.Name.ToString() == "RootNodes" && parentNode == null)
+                                            || q.Name.ToString() == "AllNodes"))
             {
                 var list = (qa2.Value ?? Array.Empty<PropertyData>()).ToList();
                 list.Add(new ObjectPropertyData(qa2.Name) { Value = new FPackageIndex(nodeIdx) });
                 qa2.Value = list.ToArray();
                 reg++;
             }
+        if (parentNode != null)
+        {
+            var pnode = asset.Exports.OfType<NormalExport>().FirstOrDefault(e =>
+                e.ObjectName.ToString().StartsWith("SCS_Node", StringComparison.Ordinal)
+                && e.Data.OfType<NamePropertyData>().Any(p => p.Name.ToString() == "InternalVariableName"
+                                                          && p.Value.ToString() == parentNode));
+            if (pnode == null) { Console.Error.WriteLine($"  --parent-node {parentNode}: no such construction node"); return 1; }
+            var kids = pnode.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "ChildNodes");
+            if (kids == null)
+            {
+                EnsureName(asset, "ChildNodes");
+                EnsureName(asset, "ObjectProperty");
+                kids = new ArrayPropertyData(FName.FromString(asset, "ChildNodes"))
+                { ArrayType = FName.FromString(asset, "ObjectProperty"), Value = Array.Empty<PropertyData>() };
+                pnode.Data.Add(kids);
+            }
+            kids.Value = (kids.Value ?? Array.Empty<PropertyData>())
+                .Append(new ObjectPropertyData(kids.Name) { Value = new FPackageIndex(nodeIdx) }).ToArray();
+            reg++;
+        }
         if (reg < 2) { Console.Error.WriteLine($"  registered in {reg} of 2 arrays; refusing"); return 1; }
 
         asset.Write(f.GetValueOrDefault("output", f["uasset"]));
