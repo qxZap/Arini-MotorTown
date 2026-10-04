@@ -26,6 +26,7 @@ OPS are raw injector command lines minus --uasset/--output/--mappings.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -48,6 +49,7 @@ LAB_PAK = re.compile(r"_Arini_\w*Lab_\d+_P\.pak$", re.I)  # every lab pak, whoev
 SIDECARS = (".uasset", ".uexp", ".ubulk")
 SHIP_BASE = ("MajasMnTrailerworks",)
 OWN = ("arini",)
+MANIFEST = ".built.json"   # rel -> key of what is already staged, so a rerun only redoes what moved
 
 
 def index_of(pak: Path) -> int:
@@ -87,6 +89,21 @@ def source(rel: str, frm: str) -> tuple[Path, str]:
     if frm == "third-party":
         return winner(rel, exclude=OWN)
     return winner(rel)
+
+
+def sig(f: Path) -> str:
+    st = f.stat()
+    return f"{st.st_size}:{st.st_mtime_ns}"
+
+
+def asset_key(a: dict, src: Path) -> str:
+    """Everything an asset's staged output depends on. Same key -> the file on disk is still
+    what this asset would build, so the injector doesn't have to run again. Covers the ops, the
+    source copy the asset is built FROM (a mod update changes its mtime), and the injector
+    itself, so rebuilding MTBPInjector invalidates every asset."""
+    return hashlib.sha1(json.dumps(
+        [a.get("asset"), a.get("source"), a.get("from", "loaded"), bool(a.get("blueprint")),
+         a.get("ops") or [], sig(src), sig(INJECTOR)], sort_keys=True).encode()).hexdigest()
 
 
 def stale_unpacks() -> list[str]:
@@ -183,20 +200,52 @@ def remove(name: str = NAME) -> int:
 
 
 def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = None,
-          name: str = NAME) -> Path | None:
-    """Stage every enabled asset, pack one pak. deploy=True puts it in the game's Paks."""
+          name: str = NAME, fresh: bool = False) -> Path | None:
+    """Stage every enabled asset, pack one pak. deploy=True puts it in the game's Paks.
+
+    The stage IS the cache. Each asset's staged output is kept with the key of what built it
+    (asset_key), so a rerun runs the injector only for the assets whose key moved -- edit one
+    vehicle's coordinates and only that vehicle is rebuilt, however many are in the file.
+    Repacking is whole-stage and cheap. --fresh throws the cache away.
+    """
     cfg = cfg if cfg is not None else json.loads(CONFIG.read_text(encoding="utf-8"))
     if stale := stale_unpacks():
         print("  unpacked copies are out of date for: " + ", ".join(stale))
         print("  run lab_unpack.py (and lab_unpack.py --ours) first -- builds must see what the game loads")
         return None
     stage = STAGE / name                             # per pak: parallel lab builds never share a stage
-    shutil.rmtree(stage, ignore_errors=True)
+    if fresh:
+        shutil.rmtree(stage, ignore_errors=True)
     assets = [a for a in cfg.get("assets") or [] if not a.get("off")]
     if not assets:
         print("  nothing to build")
         return None
-    if not all([build_asset(a, stage=stage) for a in assets]):
+    mf = stage / MANIFEST
+    try:
+        old = json.loads(mf.read_text(encoding="utf-8")) if mf.is_file() else {}
+    except (ValueError, OSError):
+        old = {}                                      # unreadable cache: rebuild everything
+    built, failed, reused = {}, 0, 0
+    for a in assets:
+        rel = a["asset"].strip("/")
+        src, _ = source((a.get("source") or rel).strip("/"), a.get("from", "loaded"))
+        key = asset_key(a, src) if src.is_file() else None
+        out = stage / "MotorTown" / "Content" / (rel + ".uasset")
+        if key and old.get(rel) == key and out.is_file():
+            built[rel], reused = key, reused + 1
+            continue
+        if build_asset(a, stage=stage):
+            built[rel] = key
+        else:
+            failed += 1
+    for gone in set(old) - set(built):                # an asset dropped from the config
+        for ext in SIDECARS:
+            (stage / "MotorTown" / "Content" / (gone + ext)).unlink(missing_ok=True)
+    mf.parent.mkdir(parents=True, exist_ok=True)
+    mf.write_text(json.dumps(built, indent=1), encoding="utf-8")
+    if reused:
+        print(f"  {reused} asset(s) unchanged, reused from the last build")
+    if failed:
         print("  build FAILED -- nothing deployed, the previous pak (if any) is untouched")
         return None
     if not pak_name:
@@ -205,7 +254,9 @@ def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = N
         pak_name = "z" * zrun + f"_{name}_{idx}_P.pak"
     pak = DATA / pak_name
     pak.unlink(missing_ok=True)
+    (stage / MANIFEST).replace(cache := DATA / f"{name}{MANIFEST}")   # out of the way of repak
     subprocess.run([str(REPAK), "pack", str(stage), str(pak)], capture_output=True, text=True)
+    cache.replace(stage / MANIFEST)
     if not pak.is_file():
         print("  packing failed")
         return None
@@ -225,7 +276,7 @@ def main() -> int:
     name = args[args.index("--name") + 1] if "--name" in args else NAME
     cmd = args[0] if args else ""
     if cmd == "build":
-        return 0 if build(name=name) else 1
+        return 0 if build(name=name, fresh="--fresh" in args) else 1
     if cmd == "remove":
         return remove(name)
     if cmd == "where" and len(args) > 1:

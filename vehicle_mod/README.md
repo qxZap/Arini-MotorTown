@@ -9,7 +9,14 @@ the build works out slots, carriers and table rows.
 2. Close the game, then run `python D:\MTLiveMap\vehicle_mod\build.py`
 3. Open the game and look.
 
-`python build.py --remove` takes the test pak out again.
+**Only what you changed is rebuilt.** The build remembers what each vehicle was built
+from, so a run touches just the vehicles whose points moved: one vehicle is a second or
+two, nothing changed is well under one, and adding vehicles to the file doesn't make your
+next tweak any slower. A game or mod update, or rebuilding the injector, rebuilds
+everything by itself -- nothing to remember.
+
+`python build.py --remove` takes the test pak out again. `--fresh` rebuilds every
+vehicle from scratch, for when you want to rule the cache out.
 
 ## When your installed mods change
 

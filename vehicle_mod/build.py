@@ -2,6 +2,7 @@
 """build.py -- the vehicle mounts mod, built from mounts.json.
 
     python build.py            test: build ONE pak on top of your install and deploy it
+    python build.py --fresh     the same, ignoring the last build's cache
     python build.py --ship     ship: build the mod from vanilla + Majas Trailerworks, zip it
     python build.py --remove   take the test pak out of the game
 
@@ -255,10 +256,14 @@ def main() -> int:
     print(("SHIP build (vanilla + Majas Trailerworks)" if ship else "TEST build (on top of your install)") + ":")
     print("\n".join(report))
     print()
+    fresh = "--fresh" in sys.argv
     if not ship:
-        return 0 if lab.build({"assets": assets}, deploy=True) else 1
+        return 0 if lab.build({"assets": assets}, deploy=True, fresh=fresh) else 1
     name = mounts.get("mod_name", "VehicleMounts")
-    pak = lab.build({"assets": assets}, deploy=False, pak_name=f"zzzzzz_{name}_1_P.pak")
+    # Its own stage: a ship build edits different sources ("ship" vs "third-party"), so sharing
+    # the test build's cache would mean each of the two invalidating the other every time.
+    pak = lab.build({"assets": assets}, deploy=False, pak_name=f"zzzzzz_{name}_1_P.pak",
+                    name=f"{lab.NAME}_Ship", fresh=fresh)
     if not pak:
         return 1
     SHIP_DIR.mkdir(parents=True, exist_ok=True)
