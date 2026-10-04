@@ -232,7 +232,7 @@ def main() -> int:
     if not CATALOG.is_file():
         print("  catalog.json missing -- run: python vehicle_mod/catalog.py")
         return 1
-    mounts = json.loads(MOUNTS.read_text(encoding="utf-8"))
+    mounts = json.loads(MOUNTS.read_text(encoding="utf-8-sig"))
     # Probe flag: enable queries-only mode for one vehicle, in-memory only.
     # Format: --probe-queries-only=<row>:<count>. e.g.,
     #     --probe-queries-only=Longhorn_Semi:30
@@ -251,7 +251,7 @@ def main() -> int:
             mounts["vehicles"][row_name]["queries_count"] = count
             argv.remove(arg)
             print(f"  PROBE: {row_name} -> queries_only mode, {count} entries (mounts.json untouched on disk)")
-    vehicles = json.loads(CATALOG.read_text(encoding="utf-8"))["vehicles"]
+    vehicles = json.loads(CATALOG.read_text(encoding="utf-8-sig"))["vehicles"]
     assets, report = plan(mounts, vehicles, ship)
     print(("SHIP build (vanilla + Majas Trailerworks)" if ship else "TEST build (on top of your install)") + ":")
     print("\n".join(report))

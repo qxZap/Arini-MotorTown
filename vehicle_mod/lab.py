@@ -208,7 +208,7 @@ def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = N
     vehicle's coordinates and only that vehicle is rebuilt, however many are in the file.
     Repacking is whole-stage and cheap. --fresh throws the cache away.
     """
-    cfg = cfg if cfg is not None else json.loads(CONFIG.read_text(encoding="utf-8"))
+    cfg = cfg if cfg is not None else json.loads(CONFIG.read_text(encoding="utf-8-sig"))
     if stale := stale_unpacks():
         print("  unpacked copies are out of date for: " + ", ".join(stale))
         print("  run lab_unpack.py (and lab_unpack.py --ours) first -- builds must see what the game loads")
