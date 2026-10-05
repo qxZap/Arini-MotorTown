@@ -84,6 +84,11 @@ def winner(rel: str, exclude: tuple[str, ...] = (), only: tuple[str, ...] = ()) 
 def source(rel: str, frm: str) -> tuple[Path, str]:
     if frm == "vanilla":
         return VANILLA / (rel + ".uasset"), "vanilla"
+    if frm.startswith("only:"):
+        # "only:A|B" -- the winner among just these paks, else vanilla. A shippable variant
+        # names the mods it is built to sit with, so our copy of a shared file carries their
+        # changes instead of reverting them.
+        return winner(rel, only=tuple(frm[len("only:"):].split("|")))
     if frm == "ship":
         return winner(rel, only=SHIP_BASE)
     if frm == "third-party":

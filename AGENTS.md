@@ -1903,6 +1903,38 @@ Users edit coordinates only: `mounts.json`, then `build.py`. See
 - Git Bash rewrites `/Game/...` arguments into Windows paths. Use
   `MSYS_NO_PATHCONV=1`.
 
+### What the mounts mod ships, and its whole conflict surface (5 Oct 2026)
+
+Measured from the staged pak, not from intent. 39 files: one blueprint per vehicle in
+`mounts.json` plus two meshes. No tables of any kind.
+
+Inside a blueprint the edit is additive -- 0 to 24 new exports, a `WinchMountN` mesh
+component per winch and an `MTVehicleUtilitySlot_UtilityN` per utility point, each with
+its SCS node. Diffing all 39 against the copies they were built from, the ONLY
+pre-existing properties overwritten anywhere are `RootNodes` and `AllNodes` (the SCS
+lists, which must grow) and `SocketName` on the two meshes. The mod never writes a value
+another mod tunes, so a collision is only ever "whose copy of this file wins".
+
+Against a 30-pak install, 27 of the 39 files are touched by nothing else. The overlaps:
+
+| Mod | Files | What it changes there |
+|---|---|---|
+| CapEcon Vehicle Cargo Boost | 7 | one `DumpVolume` float (its ENTIRE effect, on 15 vehicles) |
+| ProxyTech Duallys | 3 pickups | `WheelFlags = DualRearWheel` on the rear wheels |
+| TankersFuelPump_Arini | 2 tankers | adds `MTTankerFuelPump` + `MTInteractable` + `AllowedFuelTypes` |
+
+Majas Trailerworks does NOT overlap: its `Winch0` work is on body meshes, which the
+mounts mod does not ship. Neither does the island, Atlas 8x8, MoreTuning, MTNet or any
+wheel mod. The tanker addon's own table edits are unrelated to its pump (they add
+`Vehicles_Deprecated` as a parent and carry a stray `Vista_GTR` row), so the pump folds
+in as a blueprint-only change.
+
+Hence `compats.json`: a variant lists the paks it is built to sit WITH, and every shared
+blueprint is sourced from their copy (`lab.source` mode `only:A|B`), so their change
+travels in our bytes. Folding Duallys and the pump into the default leaves exactly one
+compat, for the cargo boost. Every variant packs the same pak FILENAME so two of ours
+cannot be installed at once.
+
 ### Pak facts learned along the way
 
 - **Patch index wins, then filename.** The digits before `_P` decide

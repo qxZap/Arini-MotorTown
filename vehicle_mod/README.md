@@ -88,9 +88,42 @@ Use the row key or the class name as the key in `mounts.json`. Regenerate after 
 
 ## Ship
 
-`python build.py --ship` builds from vanilla + Majas Trailerworks and writes
-`Downloads\VehicleMounts\VehicleMounts.zip`. It does not deploy it.
-Compats planned: Arini, Atlas 8x8, Arini + Atlas, Proxy Duallys, Arini + CapEcon.
+`python build.py --ship` builds every variant in `compats.json` into
+`Downloads\VehicleMounts\`. It does not deploy anything.
+
+| Zip | Built to sit with |
+|---|---|
+| `VehicleMounts.zip` | Majas Trailerworks, ProxyTech Duallys, Arini Tanker Fuel Pump |
+| `VehicleMounts_CapEcon.zip` | the same, plus Capitalist Economy Vehicle Cargo Boost |
+
+**Install exactly one.** Every variant packs the same pak filename on purpose, so
+two of ours can't sit in `Paks/` fighting over the same blueprints.
+
+## What it ships, and what it can conflict with
+
+The mod ships **one file per vehicle** plus two small meshes — no vehicle tables, no
+part tables, no cargo data, no map. Inside each vehicle it only ADDS components (a
+hidden winch holder, a utility slot); the only pre-existing values it overwrites are
+the blueprint's own component lists, and the renamed socket on those two meshes. It
+never writes a number another mod tunes.
+
+A conflict is therefore only ever "whose copy of this vehicle wins", and it happens
+with any mod that ships the same vehicle. Measured against a 30-pak install, that is
+three mods — Duallys (3 pickups), the tanker pump (2 tankers) and the cargo boost
+(7 bodies). The first two are folded into every variant, which is why the list above
+has only one compat. Nothing else overlaps: not Majas, not the Arini island, not
+Atlas 8x8, not MoreTuning, not any wheel or suspension mod.
+
+## Why two drone meshes
+
+A winch only appears where the game finds a socket named `Crane0`–`Crane2`, and it
+only honours sockets that were cooked into a mesh — one the injector adds is ignored,
+and so is a copy of a mesh saved under a new name. So each extra winch needs an
+existing mesh whose existing socket we rename, and that means shipping the mesh.
+The Sparrow1 and Falcon1 drone item meshes are the smallest ones in the game carrying
+a socket that nothing reads (`Prop_01`, which the drones themselves don't use — they
+spin their propellers on a different mesh). Winch 1 needs no mesh at all: Brutus
+Wrecker's crane arm already has a socket called `Crane0`.
 
 ## Known limits
 

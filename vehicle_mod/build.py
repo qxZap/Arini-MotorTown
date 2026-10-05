@@ -3,7 +3,7 @@
 
     python build.py            test: build ONE pak on top of your install and deploy it
     python build.py --fresh     the same, ignoring the last build's cache
-    python build.py --ship     ship: build the mod from vanilla + Majas Trailerworks, zip it
+    python build.py --ship     ship: build every variant in compats.json, zip each one
     python build.py --remove   take the test pak out of the game
 
 mounts.json only says WHERE things go, and every point in it is exactly one mount --
@@ -48,6 +48,7 @@ sys.path.insert(0, str(HERE))
 import lab  # noqa: E402
 
 MOUNTS = HERE / "mounts.json"
+COMPATS = HERE / "compats.json"
 CATALOG = HERE / "catalog.json"
 README = HERE / "README.md"
 SHIP_DIR = Path.home() / "Downloads" / "VehicleMounts"
@@ -138,8 +139,10 @@ def parse_points(key: str, w) -> list[tuple[list[float], list[float]]]:
     return [parse_point(key, p) for p in items]
 
 
-def plan(mounts: dict, vehicles: list[dict], ship: bool) -> tuple[list[dict], list[str]]:
-    bp_from, table_from = ("ship", "ship") if ship else ("third-party", "loaded")
+def plan(mounts: dict, vehicles: list[dict], ship: str | None) -> tuple[list[dict], list[str]]:
+    """ship: None for a test build (edit whatever the game loads now), else the source mode a
+       shipped variant builds from -- "only:A|B", see lab.source."""
+    bp_from, table_from = (ship, ship) if ship else ("third-party", "loaded")
     assets, tables, report, used = [], {}, [], set()
     for key, m in (mounts.get("vehicles") or {}).items():
         if key.startswith("_") or not isinstance(m, dict) or m.get("off"):
@@ -252,27 +255,42 @@ def main() -> int:
             argv.remove(arg)
             print(f"  PROBE: {row_name} -> queries_only mode, {count} entries (mounts.json untouched on disk)")
     vehicles = json.loads(CATALOG.read_text(encoding="utf-8-sig"))["vehicles"]
-    assets, report = plan(mounts, vehicles, ship)
-    print(("SHIP build (vanilla + Majas Trailerworks)" if ship else "TEST build (on top of your install)") + ":")
-    print("\n".join(report))
-    print()
     fresh = "--fresh" in sys.argv
     if not ship:
+        assets, report = plan(mounts, vehicles, None)
+        print("TEST build (on top of your install):")
+        print("\n".join(report))
+        print()
         return 0 if lab.build({"assets": assets}, deploy=True, fresh=fresh) else 1
+    return ship_all(mounts, vehicles, fresh)
+
+
+def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
+    """One zip per variant in compats.json. A variant builds the blueprints it shares with
+       another mod FROM that mod's copy, so shipping ours does not revert theirs."""
     name = mounts.get("mod_name", "VehicleMounts")
-    # Its own stage: a ship build edits different sources ("ship" vs "third-party"), so sharing
-    # the test build's cache would mean each of the two invalidating the other every time.
-    pak = lab.build({"assets": assets}, deploy=False, pak_name=f"zzzzzz_{name}_1_P.pak",
-                    name=f"{lab.NAME}_Ship", fresh=fresh)
-    if not pak:
-        return 1
+    cfg = json.loads(COMPATS.read_text(encoding="utf-8-sig"))
+    pak_name = cfg.get("pak", f"zzzzzz_{name}_1_P.pak")
     SHIP_DIR.mkdir(parents=True, exist_ok=True)
-    zpath = SHIP_DIR / f"{name}.zip"
-    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(pak, pak.name)
-        if README.is_file():
-            z.write(README, "README.md")
-    print(f"\n  shipped {zpath}  ({zpath.stat().st_size:,} bytes) -- NOT deployed; compats come later")
+    for suffix, var in cfg["variants"].items():
+        label = name + (f"_{suffix}" if suffix else "")
+        assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]))
+        print(f"SHIP build {label}  (on top of: {', '.join(var['layers'])})")
+        print("\n".join(report))
+        print()
+        # Each variant keeps its own stage: the same assets built from different sources would
+        # otherwise invalidate each other's cache on every run.
+        pak = lab.build({"assets": assets}, deploy=False, pak_name=pak_name,
+                        name=f"{lab.NAME}_Ship{suffix}", fresh=fresh)
+        if not pak:
+            return 1
+        zpath = SHIP_DIR / f"{label}.zip"
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(pak, pak.name)
+            if README.is_file():
+                z.write(README, "README.md")
+        print(f"  shipped {zpath}  ({zpath.stat().st_size:,} bytes)\n")
+    print("  install exactly ONE of these -- they all pack the same pak filename")
     return 0
 
 
