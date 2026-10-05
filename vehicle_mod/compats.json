@@ -9,43 +9,48 @@
     "",
     "layers           paks this variant's blueprints are built FROM, so their changes travel",
     "                 in our bytes instead of being reverted. Must be installed to build.",
-    "only_shared_with a compat: ship ONLY the files this pak also ships.",
     "requires         what a player needs, for INSTALL.txt.",
     "",
     "python build.py --ship             build every variant, zip each into Downloads",
     "python build.py --ship --install   the same, then put the base plus every compat that",
-    "                                   fits this machine into Paks"
+    "                                   fits this machine into Paks",
+    "only_shared_with takes one pak name or a list: ship ONLY the files those paks also ship.",
+    "",
+    "The fuel pump needs a bHasFuelPump flag on the vehicle's table ROW, so this mod ships",
+    "vehicle tables. That is what makes compats necessary: every table is contested."
   ],
   "variants": {
     "": {
       "pak": "zzzzzz_VehicleLabs_1_P.pak",
       "layers": [
         "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "TankersFuelPump"
+        "ProxyTechDuallys"
       ],
       "requires": [
         "ProxyTech Duallys (required)",
         "Majas Trailerworks (optional, for the front winch)"
       ],
-      "note": "The mod. Mount points on every supported truck. Built on ProxyTech Duallys, which it needs: it carries Duallys' dual rear wheels on Hana, Ranch and Voltex. It also carries the Arini tanker fuel pump on Atlas 6x2 Tanker and Kira Tanker -- the same code, and it needs nothing extra, because the component is a class the game itself ships."
+      "note": "The mod. Mount points on every supported truck, plus the tanker fuel pump on all nine tankers and tanker trailers. Built on ProxyTech Duallys, which it needs: it carries Duallys' dual rear wheels on Hana, Ranch and Voltex."
     },
     "CapEcon": {
       "pak": "zzzzzzz_VehicleLabs_CapEcon_2_P.pak",
       "layers": [
         "MajasMnTrailerworks",
         "ProxyTechDuallys",
-        "TankersFuelPump",
+        "CapitalistEconomy_P.pak",
         "CapitalistEconomyVehicleCargoBoost"
       ],
-      "only_shared_with": "CapitalistEconomyVehicleCargoBoost",
+      "only_shared_with": [
+        "CapitalistEconomyVehicleCargoBoost",
+        "CapitalistEconomy_P.pak"
+      ],
       "requires": [
         "VehicleLabs (the base pak, installed alongside this one)",
         "ProxyTech Duallys (required)",
-        "Capitalist Economy - Vehicle Cargo Boost",
+        "Capitalist Economy (and its Vehicle Cargo Boost, if you use it)",
         "Majas Trailerworks (optional, for the front winch)"
       ],
-      "note": "Compat for Capitalist Economy's Vehicle Cargo Boost. Install it NEXT TO the base pak, not instead of it: it re-ships just the seven vehicles the two mods share, so the boost's raised DumpVolume survives on Atlas 6x2 Garbage, Atlas 8x4 Dump, Compacty, Dumpy, Jemusi Tanker, Mixi and Terra."
+      "note": "Compat for Capitalist Economy. Install it NEXT TO the base pak: it re-ships only the files the two mods share -- the vehicle tables and the seven boosted bodies -- rebuilt on Capitalist Economy's copies, so its cargo values and raised DumpVolume all survive."
     }
   }
 }

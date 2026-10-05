@@ -105,18 +105,23 @@ you are about to hand out.
 
 ## What it ships, and what it can conflict with
 
-The mod ships **one file per vehicle** plus two small meshes — no vehicle tables, no
-part tables, no cargo data, no map. Inside each vehicle it only ADDS components (a
-hidden winch holder, a utility slot); the only pre-existing values it overwrites are
-the blueprint's own component lists, and the renamed socket on those two meshes. It
-never writes a number another mod tunes.
+Two features: mount points (one blueprint per vehicle, plus two small meshes) and the
+**tanker fuel pump** on all nine tankers and tanker trailers.
 
-A conflict is therefore only ever "whose copy of this vehicle wins", and it happens
-with any mod that ships the same vehicle. Measured against a 30-pak install, that is
-three mods — Duallys (3 pickups), the tanker pump (2 tankers) and the cargo boost
-(7 bodies). The first two are folded into every variant, which is why the list above
-has only one compat. Nothing else overlaps: not Majas, not the Arini island, not
-Atlas 8x8, not MoreTuning, not any wheel or suspension mod.
+The pump has two halves and needs both: an `MTTankerFuelPumpComponent` on the blueprint
+and a `bHasFuelPump` flag on the vehicle's table ROW. Vanilla pairs them on all four of
+its own pumped vehicles, and the component alone does nothing. That flag is why this mod
+ships `Vehicles_1`, `Vehicles_Truck` and `Vehicles_Trailers`, and the tables are what make
+compats necessary -- almost every big mod edits them. Everything else it does is additive:
+the only pre-existing blueprint values it overwrites are the construction-script lists.
+
+So a conflict is always "whose copy of this file wins", and our patch index means we win.
+`--ship` prints, per variant, exactly which mod a player would lose and on which files.
+`--install` refuses to put a shipped variant on a machine it was not built for.
+
+**For your own game, run `python build.py`.** The local build layers every pak you have --
+island, Atlas, Capitalist Economy, whatever -- and deploys above all of them. The zips are
+for other people.
 
 ## Why two drone meshes
 

@@ -1935,6 +1935,33 @@ travels in our bytes. Folding Duallys and the pump into the default leaves exact
 compat, for the cargo boost. Every variant packs the same pak FILENAME so two of ours
 cannot be installed at once.
 
+### The tanker fuel pump is half blueprint, half ROW (5 Oct 2026)
+
+`MTTankerFuelPumpComponent` on the blueprint is only half the feature. The vehicle's table
+row needs `bHasFuelPump` too, and vanilla pairs them exactly: the four vehicles carrying the
+component (Jemusi_Tanker, Brutus_Tanker, Dinky_Tanker, Brutus_FireEngine) are the four rows
+with the flag. A component without the flag is inert, which is how Vehicle Labs shipped
+Kira_Tanker and Atlas_6x2_Tanker looking right and pumping nothing: the mod shipped no
+tables.
+
+Merging `vehicles_tankers.json` into `vehicle_mod` (user's call, 5 Oct 2026) therefore ends
+the mod's table-free property, and that is the whole cost: `Vehicles_1`, `Vehicles_Truck`
+and `Vehicles_Trailers` are contested by the island, Capitalist Economy, Atlas 8x8 and the
+island's own compats. Shipping them means a variant per table-owning mod, which is exactly
+why the pumps were a separate pak before.
+
+Two rules came out of it:
+
+- **Build-time and install-time are different questions.** Building the vanilla-based
+  variant on this machine is fine -- it is for other people. INSTALLING it here would revert
+  the island's tables. The check belongs in `--install`, which now refuses any shipped
+  variant not built on every installed pak it shares a file with.
+- **The local build is the answer for the author's own game.** `python build.py` sources
+  blueprints from third-party and tables from whatever currently wins, so it layers the
+  island, Atlas and CapEcon automatically and deploys above them. Verified: our
+  `Vehicles_Truck` keeps all 29 rows of the Atlas compat it was built on, `Vehicles_1` keeps
+  the island's `Vista_GTR`, and all nine tanker rows come out flagged.
+
 ### Pak facts learned along the way
 
 - **Patch index wins, then filename.** The digits before `_P` decide

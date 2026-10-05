@@ -51,6 +51,7 @@ import lab  # noqa: E402
 
 MOUNTS = HERE / "mounts.json"
 COMPATS = HERE / "compats.json"
+TANKERS = HERE.parent / "vehicles_tankers.json"   # the fuel-pump recipe, shared with the island repo
 CATALOG = HERE / "catalog.json"
 README = HERE / "README.md"
 DOWNLOADS = Path.home() / "Downloads"      # one folder per mod name, see ship_all
@@ -141,6 +142,50 @@ def parse_points(key: str, w) -> list[tuple[list[float], list[float]]]:
     return [parse_point(key, p) for p in items]
 
 
+def tanker_ops(vehicles: list[dict]) -> tuple[dict[str, list], dict[str, list]]:
+    """The tanker fuel pump, read from vehicles_tankers.json -- the same recipe the standalone
+       tanker mod was built from, merged in here so Vehicle Labs owns the feature.
+
+       It has TWO halves and needs both. The blueprint gets an MTTankerFuelPumpComponent (what
+       it hands out) and its cargo space gets the fuel types it accepts; the vehicle's table ROW
+       gets bHasFuelPump. Vanilla pairs them on all four of its pumped vehicles, and a component
+       without the flag does nothing -- which is exactly how two of these shipped half-wired
+       before. The row flag is why this mod ships vehicle tables at all.
+    """
+    cfg = json.loads(TANKERS.read_text(encoding="utf-8-sig"))
+    bp_ops: dict[str, list] = {}
+    tbl_ops: dict[str, list] = {}
+    for e in cfg.get("modify") or []:
+        row = e["row"]
+        v = find_vehicle(row, vehicles)
+        if not v["blueprint"]:
+            raise SystemExit(f"  tankers: catalog has no blueprint for row {row}")
+        ops = []
+        for m in e.get("modifications") or []:
+            t = m.get("type")
+            if t == "fuel_pump":
+                op = ["vehicle-fuel-pump", "--fuel-types", ",".join(m.get("fuel_types") or ["Diesel"])]
+                for flag, key in (("--rel-x", "rel_x"), ("--rel-y", "rel_y"), ("--rel-z", "rel_z")):
+                    if m.get(key) is not None:
+                        op += [flag, str(m[key])]
+                ops.append(op)
+            elif t == "cargo_fuel_types":
+                op = ["vehicle-cargo-fuels", "--types", ",".join(m.get("types") or ["Water"])]
+                if m.get("space_type"):
+                    op += ["--space-type", m["space_type"]]
+                ops.append(op)
+            elif t == "row_field":
+                # In-place row edit: base == new-id replaces the row and keeps its class.
+                tbl_ops.setdefault(f"DataAsset/Vehicles/{v['table']}", []).append(
+                    ["clone-vehicle-row", "--base", row, "--new-id", row,
+                     "--set", f"{m['field']}={str(m['value']).lower() if isinstance(m['value'], bool) else m['value']}"])
+            else:
+                raise SystemExit(f"  tankers: {row} has an unsupported modification {t!r}")
+        if ops:
+            bp_ops[v["blueprint"]] = ops
+    return bp_ops, tbl_ops
+
+
 def plan(mounts: dict, vehicles: list[dict], ship: str | None) -> tuple[list[dict], list[str]]:
     """ship: None for a test build (edit whatever the game loads now), else the source mode a
        shipped variant builds from -- "only:A|B", see lab.source."""
@@ -227,6 +272,27 @@ def plan(mounts: dict, vehicles: list[dict], ship: str | None) -> tuple[list[dic
                               "ops": [["rename-mesh-socket", "--from", cooked, "--to", slot]]})
     for table, ops in tables.items():
         assets.append({"asset": f"DataAsset/Vehicles/{table}", "from": table_from, "ops": ops})
+
+    # Tanker fuel pumps, merged in from vehicles_tankers.json. A vehicle already carrying
+    # mounts gets the pump ops appended to its existing entry -- two entries for one file
+    # would each build from the source and the second would throw the first away.
+    bp_ops, tbl_ops = tanker_ops(vehicles)
+    by_rel = {a["asset"]: a for a in assets}
+    for rel, ops in bp_ops.items():
+        if rel in by_rel:
+            by_rel[rel]["ops"] = (by_rel[rel].get("ops") or []) + ops
+            report.append(f"      fuel pump    (on top of this vehicle's mounts)")
+        else:
+            assets.append({"asset": rel, "from": bp_from, "blueprint": True, "ops": ops})
+            report.append(f"  {rel.rsplit('/', 1)[-1]}  [fuel pump only]")
+    for rel, ops in tbl_ops.items():
+        if rel in by_rel:
+            by_rel[rel]["ops"] = (by_rel[rel].get("ops") or []) + ops
+        else:
+            assets.append({"asset": rel, "from": table_from, "ops": ops})
+    if tbl_ops:
+        report.append(f"  bHasFuelPump on {sum(len(o) for o in tbl_ops.values())} row(s) in "
+                      + ", ".join(sorted(r.rsplit("/", 1)[-1] for r in tbl_ops)))
     return assets, report
 
 
@@ -276,6 +342,7 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
     ship_dir = DOWNLOADS / name
     ship_dir.mkdir(parents=True, exist_ok=True)
     built: dict[str, Path] = {}
+    plans: dict[str, list] = {}
     for suffix, var in cfg["variants"].items():
         label = name + (f"_{suffix}" if suffix else "")
         pak_name = var["pak"]
@@ -284,16 +351,9 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
             assets, report = only_shared(assets, shared)
         print(f"SHIP build {label}  (on top of: {', '.join(var['layers'])})")
         print("\n".join(report))
-        over = unlisted_overlaps(assets, var["layers"])
-        for pak, rels in sorted(over.items()):
-            names = ", ".join(r.rsplit("/", 1)[-1] for r in rels)
-            if any(x in pak.lower() for x in lab.OWN):
-                print(f"  STOP: {pak} also ships {names}, and this variant does not build from it.")
-                print("        Our pak outranks it, so shipping this would revert that mod's own work.")
-                print("        Either drop those vehicles from mounts.json, or add the pak to this")
-                print("        variant's layers in compats.json.")
-                return 1
-            print(f"  note: overrides {pak} on {names} (not layered -- its changes there are dropped)")
+        for pak, rels in sorted(unlisted_overlaps(assets, var["layers"]).items()):
+            names = ", ".join(sorted({r.rsplit("/", 1)[-1] for r in rels}))
+            print(f"  note: a player with {pak} loses its {names} (this variant is not built on it)")
         print()
         # Each variant keeps its own stage: the same assets built from different sources would
         # otherwise invalidate each other's cache on every run.
@@ -302,6 +362,7 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
         if not pak:
             return 1
         built[suffix] = pak
+        plans[suffix] = assets
         zpath = ship_dir / f"{label}.zip"
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(pak, pak.name)
@@ -312,16 +373,29 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
     (ship_dir / "INSTALL-WHICH.txt").write_text(which_one(name, cfg), encoding="utf-8")
     print(f"  {len(cfg['variants'])} zips in {ship_dir}: the base, plus a compat per mod")
     print("  the base is always installed; a compat goes NEXT TO it, never instead of it")
-    return install(cfg, built, name) if "--install" in sys.argv else 0
+    return install(cfg, built, name, plans) if "--install" in sys.argv else 0
 
 
-def install(cfg: dict, built: dict[str, Path], name: str) -> int:
+def install(cfg: dict, built: dict[str, Path], name: str, plan_of: dict[str, list]) -> int:
     """Put the base in Paks, plus every compat whose mods are actually installed here. The
        test pak goes first: it ships the same files at a higher patch index, so it would mask
        what we just installed. Stale paks of ours under other names go too."""
     low = [p.name.lower() for p in lab.installed()]
     wanted = {s: v for s, v in cfg["variants"].items()
               if not s or all(any(x.lower() in n for n in low) for x in v["layers"])}
+    # A shipped variant may only be installed here if it is built on EVERY installed pak it
+    # shares a file with. Otherwise our patch index wins and silently reverts that mod -- the
+    # island's vehicle tables, most of all. The local build (python build.py) layers whatever
+    # this machine has, which is why it exists.
+    for suffix, var in sorted(wanted.items()):
+        clash = unlisted_overlaps(plan_of[suffix], var["layers"])
+        if clash:
+            print("  --install: no shipped variant fits this machine.")
+            for pak, rels in sorted(clash.items()):
+                print(f"      {pak} ships {len(rels)} file(s) '{suffix or 'base'}' is not built on")
+            print("      Run  python build.py  instead: the local build layers every pak you have")
+            print("      and deploys above all of them. The zips are for other people.")
+            return 1
     if lab.remove():                                  # the lab pak outranks a shipped one
         return 1
     keep = {v["pak"] for s, v in wanted.items()}
@@ -339,12 +413,13 @@ def install(cfg: dict, built: dict[str, Path], name: str) -> int:
     return 0
 
 
-def only_shared(assets: list[dict], pak_part: str) -> tuple[list[dict], list[str]]:
+def only_shared(assets: list[dict], pak_part) -> tuple[list[dict], list[str]]:
     """A compat ships only what it and that mod both have. Everything else is already in the
        base pak and identical there, so re-shipping it would just be two copies to keep in step."""
-    paks = [p for p in lab.installed() if pak_part.lower() in p.name.lower()]
+    parts = [pak_part] if isinstance(pak_part, str) else list(pak_part)
+    paks = [p for p in lab.installed() if any(x.lower() in p.name.lower() for x in parts)]
     if not paks:
-        raise SystemExit(f"  compat: no installed pak matches {pak_part!r}")
+        raise SystemExit(f"  compat: no installed pak matches {parts!r}")
     keep, report = [], []
     for a in assets:
         rel = a["asset"].strip("/")
@@ -353,7 +428,7 @@ def only_shared(assets: list[dict], pak_part: str) -> tuple[list[dict], list[str
             keep.append(a)
             report.append(f"  {rel}")
     if not keep:
-        raise SystemExit(f"  compat: nothing is shared with {pak_part} -- it needs no compat")
+        raise SystemExit(f"  compat: nothing is shared with {parts} -- it needs no compat")
     return keep, [f"  {len(keep)} shared file(s), rebuilt on {paks[0].name}:"] + report
 
 
