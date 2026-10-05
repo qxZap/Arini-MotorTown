@@ -277,6 +277,16 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
         assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]))
         print(f"SHIP build {label}  (on top of: {', '.join(var['layers'])})")
         print("\n".join(report))
+        over = unlisted_overlaps(assets, var["layers"])
+        for pak, rels in sorted(over.items()):
+            names = ", ".join(r.rsplit("/", 1)[-1] for r in rels)
+            if any(x in pak.lower() for x in lab.OWN):
+                print(f"  STOP: {pak} also ships {names}, and this variant does not build from it.")
+                print("        Our pak outranks it, so shipping this would revert that mod's own work.")
+                print("        Either drop those vehicles from mounts.json, or add the pak to this")
+                print("        variant's layers in compats.json.")
+                return 1
+            print(f"  note: overrides {pak} on {names} (not layered -- its changes there are dropped)")
         print()
         # Each variant keeps its own stage: the same assets built from different sources would
         # otherwise invalidate each other's cache on every run.
@@ -295,6 +305,26 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
     print(f"  {len(cfg['variants'])} zips in {SHIP_DIR} -- install exactly ONE;")
     print("  they all pack the same pak filename, so two of them cannot run together")
     return 0
+
+
+def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[str]]:
+    """Installed paks that ship a file this variant also ships but does NOT build from.
+
+    Our pak carries a patch index, so it wins -- which silently REVERTS whatever that
+    pak did to the file. For a mod we chose not to layer that is a known trade-off; for
+    one of our own Arini paks it is a bug (shipping Crany from vanilla would throw away
+    the island's joint crane), so that one stops the build.
+    """
+    out: dict[str, list[str]] = {}
+    for a in assets:
+        rel = a["asset"].strip("/")
+        for pak in lab.installed():
+            low = pak.name.lower()
+            if any(x.lower() in low for x in layers) or "majas" in low:
+                continue
+            if (lab.UNPACKED / pak.stem / "MotorTown" / "Content" / (rel + ".uasset")).is_file():
+                out.setdefault(pak.name, []).append(rel)
+    return out
 
 
 def install_note(label: str, var: dict, pak_name: str) -> str:

@@ -49,11 +49,12 @@
         "Capitalist Economy - Vehicle Cargo Boost"
       ]
     },
-    "Plain": {
+    "NoDuallys": {
       "layers": [
-        "MajasMnTrailerworks"
+        "MajasMnTrailerworks",
+        "TankersFuelPump"
       ],
-      "note": "For an install WITHOUT ProxyTech Duallys, the Arini tanker fuel pump and the Capitalist Economy cargo boost. Built on the stock game (plus Majas Trailerworks where it ships a body), so it carries nobody else's changes: no dual rear wheels, no tanker fuel pump, stock DumpVolume.",
+      "note": "For an install WITHOUT ProxyTech Duallys. Same as the default except that Hana, Ranch and Voltex are built on the stock game, so they get mount points but no dual rear wheels. The tanker fuel pump is still carried: its component is a class the game itself ships, so it costs nothing and needs no other mod.",
       "requires": [
         "Majas Trailerworks (for the front winch; optional)"
       ]
