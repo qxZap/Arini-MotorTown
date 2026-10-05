@@ -1945,6 +1945,13 @@ cannot be installed at once.
   island compats loaded, which is consistent with the intermittent RF_NeedLoad
   startup crash. To disable a pak, move it OUT of `Paks/`; it now lives in
   `Content/_disabled_paks/`.
+- **The un-prefixed island name is safe, verified 5 Oct 2026.** Dropping `zzzz_`
+  removed the comment warning that Majas Trailerworks would then win Golima's
+  `Semi_Body` back. It no longer applies: the island ships only two `Cars/` assets
+  (`Crany` and `Vista/V8C52`), and a path-by-path comparison of `Arini_P.pak` against
+  every installed pak shows it shares NOTHING with Majas. What does out-sort it is
+  what should: its own compat (106 files, by design), CapEcon and the tanker addon on
+  the vehicle tables.
 - **Parallel MTBPInjector runs used to fail silently.** UAssetAPI opened the
   `.usmap`, `.uasset` and `.uexp` files exclusively, so concurrent runs died
   with an IOException and produced empty output. Fixed in the UAssetAPI
