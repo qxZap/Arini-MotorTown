@@ -4,6 +4,8 @@
     python build.py            test: build ONE pak on top of your install and deploy it
     python build.py --fresh     the same, ignoring the last build's cache
     python build.py --ship     ship: build every variant in compats.json, zip each one
+    python build.py --ship --install
+                               the same, then put the variant matching YOUR mods in Paks
     python build.py --remove   take the test pak out of the game
 
 mounts.json only says WHERE things go, and every point in it is exactly one mount --
@@ -272,6 +274,7 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
     cfg = json.loads(COMPATS.read_text(encoding="utf-8-sig"))
     pak_name = cfg.get("pak", f"zzzzzz_{name}_1_P.pak")
     SHIP_DIR.mkdir(parents=True, exist_ok=True)
+    built: dict[str, Path] = {}
     for suffix, var in cfg["variants"].items():
         label = name + (f"_{suffix}" if suffix else "")
         assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]))
@@ -294,6 +297,7 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
                         name=f"{lab.NAME}_Ship{suffix}", fresh=fresh)
         if not pak:
             return 1
+        built[suffix] = pak
         zpath = SHIP_DIR / f"{label}.zip"
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(pak, pak.name)
@@ -304,6 +308,27 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
     (SHIP_DIR / "WHICH-ONE.txt").write_text(which_one(name, cfg), encoding="utf-8")
     print(f"  {len(cfg['variants'])} zips in {SHIP_DIR} -- install exactly ONE;")
     print("  they all pack the same pak filename, so two of them cannot run together")
+    return install(cfg, built) if "--install" in sys.argv else 0
+
+
+def install(cfg: dict, built: dict[str, Path]) -> int:
+    """Put the variant matching THIS machine's mods into Paks -- the most specific variant
+       whose every layer is actually installed. The test pak goes away first: it ships the
+       same files from a higher patch index, so it would mask whatever we just installed."""
+    low = [p.name.lower() for p in lab.installed()]
+    fits = {s: v for s, v in cfg["variants"].items()
+            if all(any(x.lower() in n for n in low) for x in v["layers"])}
+    if not fits:
+        print("  --install: no variant's layers are all installed here")
+        return 1
+    suffix = max(fits, key=lambda s: len(fits[s]["layers"]))
+    pak = built[suffix]
+    if lab.remove():                                  # the lab pak outranks a shipped one
+        return 1
+    shutil.copy2(pak, lab.PAKS / pak.name)
+    print(f"\n  installed {pak.name} in Paks, built as "
+          f"{'VehicleMounts' + ('_' + suffix if suffix else '')}")
+    print(f"  (on top of: {', '.join(fits[suffix]['layers'])})")
     return 0
 
 

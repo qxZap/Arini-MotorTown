@@ -100,6 +100,10 @@ Use the row key or the class name as the key in `mounts.json`. Regenerate after 
 Each zip carries the pak, a `README.md` and an `INSTALL.txt` naming its variant and
 what it expects; `WHICH-ONE.txt` beside them says which to download.
 
+`python build.py --ship --install` also puts the variant matching the mods on THIS
+machine into Paks, replacing the test pak -- so you play the artifact you are about
+to hand out, not a build only this repo can make.
+
 **Install exactly one.** Every variant packs the same pak filename on purpose, so
 two of ours can't sit in `Paks/` fighting over the same blueprints.
 
