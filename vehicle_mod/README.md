@@ -88,24 +88,20 @@ Use the row key or the class name as the key in `mounts.json`. Regenerate after 
 
 ## Ship
 
-`python build.py --ship` builds every variant in `compats.json` into
-`Downloads\VehicleMounts\`. It does not deploy anything.
+`python build.py --ship` writes two zips into `Downloads\VehicleLabs\`:
 
-| Zip | Built to sit with |
+| Zip | What is in it |
 |---|---|
-| `VehicleMounts.zip` | Majas Trailerworks, ProxyTech Duallys, Arini Tanker Fuel Pump |
-| `VehicleMounts_CapEcon.zip` | the same, plus Capitalist Economy Vehicle Cargo Boost |
-| `VehicleMounts_NoDuallys.zip` | the default minus ProxyTech Duallys' dual rear wheels |
+| `VehicleLabs.zip` | the mod: all 37 vehicles. Requires **ProxyTech Duallys** (it carries Duallys' dual rear wheels on Hana, Ranch and Voltex) and carries the Arini tanker fuel pump, which needs nothing extra |
+| `VehicleLabs_CapEcon.zip` | the compat: just the 7 vehicles shared with Capitalist Economy's Vehicle Cargo Boost, rebuilt on it so its raised `DumpVolume` survives |
 
-Each zip carries the pak, a `README.md` and an `INSTALL.txt` naming its variant and
-what it expects; `WHICH-ONE.txt` beside them says which to download.
+The compat goes **next to** the base, not instead of it: it carries a higher patch
+index, so it wins only its 7 files. `INSTALL-WHICH.txt` beside the zips says the same
+to whoever downloads them.
 
-`python build.py --ship --install` also puts the variant matching the mods on THIS
-machine into Paks, replacing the test pak -- so you play the artifact you are about
-to hand out, not a build only this repo can make.
-
-**Install exactly one.** Every variant packs the same pak filename on purpose, so
-two of ours can't sit in `Paks/` fighting over the same blueprints.
+`python build.py --ship --install` also puts the base, plus every compat whose mods are
+installed on THIS machine, into Paks -- replacing the test pak, so you play the artifact
+you are about to hand out.
 
 ## What it ships, and what it can conflict with
 

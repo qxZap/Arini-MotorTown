@@ -1,4 +1,4 @@
-﻿{
+{
   "_how": [
     "1. Change coordinates below and save.",
     "2. Close the game, then run:  python D:\\MTLiveMap\\vehicle_mod\\build.py",
@@ -18,7 +18,7 @@
     "  where yaw +/-90 aims the box's natural \"front\" outward instead of forward.",
     "Add \"off\": true to a vehicle to leave it out without deleting it."
   ],
-  "mod_name": "VehicleMounts",
+  "mod_name": "VehicleLabs",
   "vehicles": {
     "Golima_Semi": {
       "rear_winches": [

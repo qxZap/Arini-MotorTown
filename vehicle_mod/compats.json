@@ -1,63 +1,51 @@
 {
   "_how": [
-    "Which mods each shipped build is made to sit with.",
+    "Which mods each shipped build is made to sit with, and what each one ships.",
     "",
-    "Our mod ships a vehicle's whole blueprint, so wherever another mod ships the same file,",
-    "whichever pak wins provides all of it. A variant lists the paks it is built ON TOP of:",
-    "for every vehicle one of them also ships, our copy is built FROM their copy, so their",
-    "changes travel in our bytes instead of being reverted. A pak nobody here names is simply",
-    "not touched -- it has no file in common with us.",
+    "The BASE pak ships every vehicle in mounts.json. A COMPAT pak ships only the vehicles",
+    "it shares with the mod it is named for, rebuilt on that mod's copy, and carries a higher",
+    "patch index so it wins those few files. So base + compat stack, the way the island's",
+    "paks do -- install the base always, plus the compat for the mods you run.",
     "",
-    "Names are matched against installed pak filenames, so they must be installed to build.",
-    "Later in the list wins when two of them ship the same file.",
+    "layers           paks this variant's blueprints are built FROM, so their changes travel",
+    "                 in our bytes instead of being reverted. Must be installed to build.",
+    "only_shared_with a compat: ship ONLY the files this pak also ships.",
+    "requires         what a player needs, for INSTALL.txt.",
     "",
-    "Every variant packs the same pak FILENAME on purpose: install exactly one. Two of our",
-    "paks in Paks/ would both carry these blueprints and fight over them.",
-    "",
-    "Pick ONE zip to install: the one naming the mods you actually run. Each variant's",
-    "'requires' is what its blueprints were built to sit with.",
-    "",
-    "python build.py --ship   builds every variant into Downloads/VehicleMounts."
+    "python build.py --ship             build every variant, zip each into Downloads",
+    "python build.py --ship --install   the same, then put the base plus every compat that",
+    "                                   fits this machine into Paks"
   ],
-  "pak": "zzzzzz_VehicleMounts_1_P.pak",
   "variants": {
     "": {
+      "pak": "zzzzzz_VehicleLabs_1_P.pak",
       "layers": [
         "MajasMnTrailerworks",
         "ProxyTechDuallys",
         "TankersFuelPump"
       ],
-      "note": "The default. Carries ProxyTech Duallys' dual rear wheels on Hana, Ranch and Voltex, and the Arini tanker fuel pump on Atlas 6x2 Tanker and Kira Tanker, so it conflicts with neither.",
       "requires": [
-        "Majas Trailerworks (for the front winch; optional)",
-        "ProxyTech Duallys",
-        "Arini Tanker Fuel Pump"
-      ]
+        "ProxyTech Duallys (required)",
+        "Majas Trailerworks (optional, for the front winch)"
+      ],
+      "note": "The mod. Mount points on every supported truck. Built on ProxyTech Duallys, which it needs: it carries Duallys' dual rear wheels on Hana, Ranch and Voltex. It also carries the Arini tanker fuel pump on Atlas 6x2 Tanker and Kira Tanker -- the same code, and it needs nothing extra, because the component is a class the game itself ships."
     },
     "CapEcon": {
+      "pak": "zzzzzzz_VehicleLabs_CapEcon_2_P.pak",
       "layers": [
         "MajasMnTrailerworks",
         "ProxyTechDuallys",
         "TankersFuelPump",
         "CapitalistEconomyVehicleCargoBoost"
       ],
-      "note": "The same, plus Capitalist Economy's Vehicle Cargo Boost: keeps its raised DumpVolume on Atlas 6x2 Garbage, Atlas 8x4 Dump, Compacty, Dumpy, Jemusi Tanker, Mixi and Terra.",
+      "only_shared_with": "CapitalistEconomyVehicleCargoBoost",
       "requires": [
-        "Majas Trailerworks (for the front winch; optional)",
-        "ProxyTech Duallys",
-        "Arini Tanker Fuel Pump",
-        "Capitalist Economy - Vehicle Cargo Boost"
-      ]
-    },
-    "NoDuallys": {
-      "layers": [
-        "MajasMnTrailerworks",
-        "TankersFuelPump"
+        "VehicleLabs (the base pak, installed alongside this one)",
+        "ProxyTech Duallys (required)",
+        "Capitalist Economy - Vehicle Cargo Boost",
+        "Majas Trailerworks (optional, for the front winch)"
       ],
-      "note": "For an install WITHOUT ProxyTech Duallys. Same as the default except that Hana, Ranch and Voltex are built on the stock game, so they get mount points but no dual rear wheels. The tanker fuel pump is still carried: its component is a class the game itself ships, so it costs nothing and needs no other mod.",
-      "requires": [
-        "Majas Trailerworks (for the front winch; optional)"
-      ]
+      "note": "Compat for Capitalist Economy's Vehicle Cargo Boost. Install it NEXT TO the base pak, not instead of it: it re-ships just the seven vehicles the two mods share, so the boost's raised DumpVolume survives on Atlas 6x2 Garbage, Atlas 8x4 Dump, Compacty, Dumpy, Jemusi Tanker, Mixi and Terra."
     }
   }
 }

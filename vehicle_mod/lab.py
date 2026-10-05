@@ -45,7 +45,10 @@ PAKS = Path(r"D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\Content\Paks
 VANILLA = Path(r"D:\MTLiveMap\vanilla_extract\MotorTown\Content")
 INJECTOR = Path(r"D:\MTLiveMap\MTBPInjector\bin\Release\net8.0\MTBPInjector.exe")
 NAME = "Arini_VehicleLab"                             # default; --name gives a probe its own pak
-LAB_PAK = re.compile(r"_Arini_\w*Lab_\d+_P\.pak$", re.I)  # every lab pak, whoever built it
+# Paks WE produce: the test pak and every shipped VehicleLabs pak (VehicleMounts was its
+# old name). They are output, never a source, and they are not unpacked -- counting them
+# as installed would make a build refuse as "out of date" against its own last release.
+LAB_PAK = re.compile(r"(_Arini_\w*Lab_\d+|VehicleLabs\w*_\d+|VehicleMounts\w*_\d+)_P\.pak$", re.I)
 SIDECARS = (".uasset", ".uexp", ".ubulk")
 SHIP_BASE = ("MajasMnTrailerworks",)
 OWN = ("arini",)

@@ -53,7 +53,7 @@ MOUNTS = HERE / "mounts.json"
 COMPATS = HERE / "compats.json"
 CATALOG = HERE / "catalog.json"
 README = HERE / "README.md"
-SHIP_DIR = Path.home() / "Downloads" / "VehicleMounts"
+DOWNLOADS = Path.home() / "Downloads"      # one folder per mod name, see ship_all
 # The game has exactly four winch slots -- Winch0 (the front winch, which Majas Trailerworks adds
 # to these trucks) and Crane0..Crane2 -- so a vehicle takes at most three rear winches. No pak can
 # add a slot: the list is compiled into the game.
@@ -268,16 +268,20 @@ def main() -> int:
 
 
 def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
-    """One zip per variant in compats.json. A variant builds the blueprints it shares with
-       another mod FROM that mod's copy, so shipping ours does not revert theirs."""
-    name = mounts.get("mod_name", "VehicleMounts")
+    """One zip per variant in compats.json: the base, plus a compat per mod we share files
+       with. A compat ships ONLY those shared files, rebuilt on that mod's copy, at a higher
+       patch index -- so it stacks on the base instead of replacing it."""
+    name = mounts.get("mod_name", "VehicleLabs")
     cfg = json.loads(COMPATS.read_text(encoding="utf-8-sig"))
-    pak_name = cfg.get("pak", f"zzzzzz_{name}_1_P.pak")
-    SHIP_DIR.mkdir(parents=True, exist_ok=True)
+    ship_dir = DOWNLOADS / name
+    ship_dir.mkdir(parents=True, exist_ok=True)
     built: dict[str, Path] = {}
     for suffix, var in cfg["variants"].items():
         label = name + (f"_{suffix}" if suffix else "")
+        pak_name = var["pak"]
         assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]))
+        if shared := var.get("only_shared_with"):
+            assets, report = only_shared(assets, shared)
         print(f"SHIP build {label}  (on top of: {', '.join(var['layers'])})")
         print("\n".join(report))
         over = unlisted_overlaps(assets, var["layers"])
@@ -298,38 +302,59 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
         if not pak:
             return 1
         built[suffix] = pak
-        zpath = SHIP_DIR / f"{label}.zip"
+        zpath = ship_dir / f"{label}.zip"
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(pak, pak.name)
             z.writestr("INSTALL.txt", install_note(label, var, pak.name))
             if README.is_file():
                 z.write(README, "README.md")
         print(f"  shipped {zpath}  ({zpath.stat().st_size:,} bytes)\n")
-    (SHIP_DIR / "WHICH-ONE.txt").write_text(which_one(name, cfg), encoding="utf-8")
-    print(f"  {len(cfg['variants'])} zips in {SHIP_DIR} -- install exactly ONE;")
-    print("  they all pack the same pak filename, so two of them cannot run together")
-    return install(cfg, built) if "--install" in sys.argv else 0
+    (ship_dir / "INSTALL-WHICH.txt").write_text(which_one(name, cfg), encoding="utf-8")
+    print(f"  {len(cfg['variants'])} zips in {ship_dir}: the base, plus a compat per mod")
+    print("  the base is always installed; a compat goes NEXT TO it, never instead of it")
+    return install(cfg, built, name) if "--install" in sys.argv else 0
 
 
-def install(cfg: dict, built: dict[str, Path]) -> int:
-    """Put the variant matching THIS machine's mods into Paks -- the most specific variant
-       whose every layer is actually installed. The test pak goes away first: it ships the
-       same files from a higher patch index, so it would mask whatever we just installed."""
+def install(cfg: dict, built: dict[str, Path], name: str) -> int:
+    """Put the base in Paks, plus every compat whose mods are actually installed here. The
+       test pak goes first: it ships the same files at a higher patch index, so it would mask
+       what we just installed. Stale paks of ours under other names go too."""
     low = [p.name.lower() for p in lab.installed()]
-    fits = {s: v for s, v in cfg["variants"].items()
-            if all(any(x.lower() in n for n in low) for x in v["layers"])}
-    if not fits:
-        print("  --install: no variant's layers are all installed here")
-        return 1
-    suffix = max(fits, key=lambda s: len(fits[s]["layers"]))
-    pak = built[suffix]
+    wanted = {s: v for s, v in cfg["variants"].items()
+              if not s or all(any(x.lower() in n for n in low) for x in v["layers"])}
     if lab.remove():                                  # the lab pak outranks a shipped one
         return 1
-    shutil.copy2(pak, lab.PAKS / pak.name)
-    print(f"\n  installed {pak.name} in Paks, built as "
-          f"{'VehicleMounts' + ('_' + suffix if suffix else '')}")
-    print(f"  (on top of: {', '.join(fits[suffix]['layers'])})")
+    keep = {v["pak"] for s, v in wanted.items()}
+    for old_pak in lab.PAKS.glob("*_P.pak"):          # earlier names of this mod, incl. VehicleMounts
+        if ("vehiclemounts" in old_pak.name.lower() or name.lower() in old_pak.name.lower())                 and old_pak.name not in keep:
+            old_pak.unlink()
+            print(f"  removed {old_pak.name} (superseded)")
+    for suffix, var in wanted.items():
+        shutil.copy2(built[suffix], lab.PAKS / var["pak"])
+        print(f"  installed {var['pak']}"
+              + (f"   [compat: {suffix}]" if suffix else "   [base]"))
+    skipped = [s for s in cfg["variants"] if s and s not in wanted]
+    if skipped:
+        print(f"  not installed (their mods are not here): {', '.join(skipped)}")
     return 0
+
+
+def only_shared(assets: list[dict], pak_part: str) -> tuple[list[dict], list[str]]:
+    """A compat ships only what it and that mod both have. Everything else is already in the
+       base pak and identical there, so re-shipping it would just be two copies to keep in step."""
+    paks = [p for p in lab.installed() if pak_part.lower() in p.name.lower()]
+    if not paks:
+        raise SystemExit(f"  compat: no installed pak matches {pak_part!r}")
+    keep, report = [], []
+    for a in assets:
+        rel = a["asset"].strip("/")
+        if any((lab.UNPACKED / p.stem / "MotorTown" / "Content" / (rel + ".uasset")).is_file()
+               for p in paks):
+            keep.append(a)
+            report.append(f"  {rel}")
+    if not keep:
+        raise SystemExit(f"  compat: nothing is shared with {pak_part} -- it needs no compat")
+    return keep, [f"  {len(keep)} shared file(s), rebuilt on {paks[0].name}:"] + report
 
 
 def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[str]]:
@@ -363,8 +388,8 @@ def install_note(label: str, var: dict, pak_name: str) -> str:
         "Install",
         f"  Drop {pak_name} into:",
         r"    <Steam>\steamapps\common\Motor Town\MotorTown\Content\Paks", "",
-        "  Install only ONE VehicleMounts zip. Every variant uses this same pak",
-        "  filename, so a second one would overwrite it rather than stack.",
+        "  A compat pak goes NEXT TO the base pak, never instead of it: it re-ships",
+        "  only the few vehicles it and that mod share, and outranks the base there.",
         "  To uninstall, delete the file. Nothing is written anywhere else.", "",
         "What it does",
         "  Adds rear winch slots and utility mount points to trucks. Fit the winches",
@@ -382,7 +407,9 @@ def which_one(name: str, cfg: dict) -> str:
         rows += [f"{name}{'_' + suffix if suffix else ''}.zip",
                  "    for: " + (", ".join(var.get("requires") or []) or "the stock game"),
                  "    " + var.get("note", ""), ""]
-    return "\n".join(["Which zip?", "", "Install exactly ONE of these.", "", *rows])
+    return """\n""".join(["Which zips?", "",
+                       "Always install the base. Add a compat only if you run the mod it names;",
+                       "a compat sits NEXT TO the base, not instead of it.", "", *rows])
 
 
 if __name__ == "__main__":
