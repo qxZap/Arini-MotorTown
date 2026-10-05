@@ -14,18 +14,49 @@
     "Every variant packs the same pak FILENAME on purpose: install exactly one. Two of our",
     "paks in Paks/ would both carry these blueprints and fight over them.",
     "",
+    "Pick ONE zip to install: the one naming the mods you actually run. Each variant's",
+    "'requires' is what its blueprints were built to sit with.",
+    "",
     "python build.py --ship   builds every variant into Downloads/VehicleMounts."
   ],
   "pak": "zzzzzz_VehicleMounts_1_P.pak",
   "variants": {
     "": {
-      "layers": ["MajasMnTrailerworks", "ProxyTechDuallys", "TankersFuelPump"],
-      "note": "The default. Carries ProxyTech Duallys' dual rear wheels on Hana, Ranch and Voltex, and the Arini tanker fuel pump on Atlas 6x2 Tanker and Kira Tanker, so it conflicts with neither."
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "TankersFuelPump"
+      ],
+      "note": "The default. Carries ProxyTech Duallys' dual rear wheels on Hana, Ranch and Voltex, and the Arini tanker fuel pump on Atlas 6x2 Tanker and Kira Tanker, so it conflicts with neither.",
+      "requires": [
+        "Majas Trailerworks (for the front winch; optional)",
+        "ProxyTech Duallys",
+        "Arini Tanker Fuel Pump"
+      ]
     },
     "CapEcon": {
-      "layers": ["MajasMnTrailerworks", "ProxyTechDuallys", "TankersFuelPump",
-                 "CapitalistEconomyVehicleCargoBoost"],
-      "note": "The same, plus Capitalist Economy's Vehicle Cargo Boost: keeps its raised DumpVolume on Atlas 6x2 Garbage, Atlas 8x4 Dump, Compacty, Dumpy, Jemusi Tanker, Mixi and Terra."
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "TankersFuelPump",
+        "CapitalistEconomyVehicleCargoBoost"
+      ],
+      "note": "The same, plus Capitalist Economy's Vehicle Cargo Boost: keeps its raised DumpVolume on Atlas 6x2 Garbage, Atlas 8x4 Dump, Compacty, Dumpy, Jemusi Tanker, Mixi and Terra.",
+      "requires": [
+        "Majas Trailerworks (for the front winch; optional)",
+        "ProxyTech Duallys",
+        "Arini Tanker Fuel Pump",
+        "Capitalist Economy - Vehicle Cargo Boost"
+      ]
+    },
+    "Plain": {
+      "layers": [
+        "MajasMnTrailerworks"
+      ],
+      "note": "For an install WITHOUT ProxyTech Duallys, the Arini tanker fuel pump and the Capitalist Economy cargo boost. Built on the stock game (plus Majas Trailerworks where it ships a body), so it carries nobody else's changes: no dual rear wheels, no tanker fuel pump, stock DumpVolume.",
+      "requires": [
+        "Majas Trailerworks (for the front winch; optional)"
+      ]
     }
   }
 }

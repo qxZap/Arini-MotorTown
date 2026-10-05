@@ -287,11 +287,47 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
         zpath = SHIP_DIR / f"{label}.zip"
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(pak, pak.name)
+            z.writestr("INSTALL.txt", install_note(label, var, pak.name))
             if README.is_file():
                 z.write(README, "README.md")
         print(f"  shipped {zpath}  ({zpath.stat().st_size:,} bytes)\n")
-    print("  install exactly ONE of these -- they all pack the same pak filename")
+    (SHIP_DIR / "WHICH-ONE.txt").write_text(which_one(name, cfg), encoding="utf-8")
+    print(f"  {len(cfg['variants'])} zips in {SHIP_DIR} -- install exactly ONE;")
+    print("  they all pack the same pak filename, so two of them cannot run together")
     return 0
+
+
+def install_note(label: str, var: dict, pak_name: str) -> str:
+    """The one file someone who downloads a zip actually has to read."""
+    req = var.get("requires") or []
+    return "\n".join([
+        label, "=" * len(label), "",
+        var.get("note", ""), "",
+        "Built to sit with:" if req else "Built on the stock game alone.",
+        *[f"  - {r}" for r in req], "",
+        "Install",
+        f"  Drop {pak_name} into:",
+        r"    <Steam>\steamapps\common\Motor Town\MotorTown\Content\Paks", "",
+        "  Install only ONE VehicleMounts zip. Every variant uses this same pak",
+        "  filename, so a second one would overwrite it rather than stack.",
+        "  To uninstall, delete the file. Nothing is written anywhere else.", "",
+        "What it does",
+        "  Adds rear winch slots and utility mount points to trucks. Fit the winches",
+        "  yourself from your inventory -- none are fitted at the factory.", "",
+        "What it changes",
+        "  One file per vehicle, nothing else: no vehicle tables, no part tables, no",
+        "  cargo data, no map. Inside each vehicle it only ADDS components, so it",
+        "  overwrites no value another mod tunes. It does ship the whole blueprint,",
+        "  which is why the list above matters: pick the variant for your mods.", ""])
+
+
+def which_one(name: str, cfg: dict) -> str:
+    rows = []
+    for suffix, var in cfg["variants"].items():
+        rows += [f"{name}{'_' + suffix if suffix else ''}.zip",
+                 "    for: " + (", ".join(var.get("requires") or []) or "the stock game"),
+                 "    " + var.get("note", ""), ""]
+    return "\n".join(["Which zip?", "", "Install exactly ONE of these.", "", *rows])
 
 
 if __name__ == "__main__":

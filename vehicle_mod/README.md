@@ -95,6 +95,10 @@ Use the row key or the class name as the key in `mounts.json`. Regenerate after 
 |---|---|
 | `VehicleMounts.zip` | Majas Trailerworks, ProxyTech Duallys, Arini Tanker Fuel Pump |
 | `VehicleMounts_CapEcon.zip` | the same, plus Capitalist Economy Vehicle Cargo Boost |
+| `VehicleMounts_Plain.zip` | nothing but the stock game (and Majas, where it ships a body) |
+
+Each zip carries the pak, a `README.md` and an `INSTALL.txt` naming its variant and
+what it expects; `WHICH-ONE.txt` beside them says which to download.
 
 **Install exactly one.** Every variant packs the same pak filename on purpose, so
 two of ours can't sit in `Paks/` fighting over the same blueprints.
