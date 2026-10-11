@@ -440,15 +440,25 @@ def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[s
     one of our own Arini paks it is a bug (shipping Crany from vanilla would throw away
     the island's joint crane), so that one stops the build.
     """
+    ships = lambda pak, rel: (lab.UNPACKED / pak.stem / "MotorTown" / "Content"
+                              / (rel + ".uasset")).is_file()
+    key = lambda pak: (lab.index_of(pak), pak.name.lower())
     out: dict[str, list[str]] = {}
     for a in assets:
         rel = a["asset"].strip("/")
+        mine = [p for p in lab.installed()
+                if any(x.lower() in p.name.lower() for x in layers) and ships(p, rel)]
+        # A pak this variant IS built on already out-ranks the one we would "lose": its copy
+        # was built on that copy, so the content is in ours transitively. Warning about it
+        # would flag the island base against its own compat, which supersedes it anyway.
+        covered = max((key(p) for p in mine), default=None)
         for pak in lab.installed():
             low = pak.name.lower()
-            if any(x.lower() in low for x in layers) or "majas" in low:
+            if any(x.lower() in low for x in layers) or "majas" in low or not ships(pak, rel):
                 continue
-            if (lab.UNPACKED / pak.stem / "MotorTown" / "Content" / (rel + ".uasset")).is_file():
-                out.setdefault(pak.name, []).append(rel)
+            if covered and key(pak) < covered:
+                continue
+            out.setdefault(pak.name, []).append(rel)
     return out
 
 

@@ -51,6 +51,41 @@
         "Majas Trailerworks (optional, for the front winch)"
       ],
       "note": "Compat for Capitalist Economy. Install it NEXT TO the base pak: it re-ships only the files the two mods share -- the vehicle tables and the seven boosted bodies -- rebuilt on Capitalist Economy's copies, so its cargo values and raised DumpVolume all survive."
+    },
+    "Arini": {
+      "pak": "zzzzzzzz_VehicleLabs_Arini_3_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "Arini_P.pak"
+      ],
+      "only_shared_with": [
+        "Arini_P.pak"
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "the Arini island",
+        "ProxyTech Duallys (required)"
+      ],
+      "note": "Compat for the Arini island on its own. Three files: the vehicle tables, rebuilt on the island's copies, so its rows survive and the fuel-pump flags are added on top. Install next to the base pak."
+    },
+    "Arini_ProxyCapEcon": {
+      "pak": "zzzzzzzz_VehicleLabs_Arini_ProxyCapEcon_3_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "Arini_ProxyCapEconMTNet"
+      ],
+      "only_shared_with": [
+        "Arini_ProxyCapEconMTNet"
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "the Arini island + its Proxy/CapEcon/MTNet compat",
+        "ProxyTech Duallys (required)",
+        "VehicleLabs_CapEcon as well, if you run the Vehicle Cargo Boost"
+      ],
+      "note": "Compat for the Arini island running its Proxy + Capitalist Economy + MTNet compat. The vehicle tables rebuilt on that merge, so everything in it survives and the fuel-pump flags go on top. Tables only, so it stacks over the base and the CapEcon compat."
     }
   }
 }

@@ -92,8 +92,14 @@ Use the row key or the class name as the key in `mounts.json`. Regenerate after 
 
 | Zip | What is in it |
 |---|---|
-| `VehicleLabs.zip` | the mod: all 37 vehicles. Requires **ProxyTech Duallys** (it carries Duallys' dual rear wheels on Hana, Ranch and Voltex) and carries the Arini tanker fuel pump, which needs nothing extra |
-| `VehicleLabs_CapEcon.zip` | the compat: just the 7 vehicles shared with Capitalist Economy's Vehicle Cargo Boost, rebuilt on it so its raised `DumpVolume` survives |
+| `VehicleLabs.zip` | the mod: all 37 mounted vehicles, the nine tanker pumps, the vehicle tables |
+| `VehicleLabs_CapEcon.zip` | Capitalist Economy: its tables and the seven boosted bodies |
+| `VehicleLabs_Arini.zip` | the Arini island: the three tables rebuilt on the island's copies |
+| `VehicleLabs_Arini_ProxyCapEcon.zip` | the island running its Proxy + CapEcon + MTNet compat |
+
+Each compat ships ONLY the files it shares with the mod it is named for, rebuilt on that
+mod's copies, at a higher patch index -- so compats stack. An island player with the cargo
+boost installs the base, the CapEcon compat and the island compat, in that order of index.
 
 The compat goes **next to** the base, not instead of it: it carries a higher patch
 index, so it wins only its 7 files. `INSTALL-WHICH.txt` beside the zips says the same
