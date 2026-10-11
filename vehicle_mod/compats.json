@@ -86,6 +86,43 @@
         "VehicleLabs_CapEcon as well, if you run the Vehicle Cargo Boost"
       ],
       "note": "Compat for the Arini island running its Proxy + Capitalist Economy + MTNet compat. The vehicle tables rebuilt on that merge, so everything in it survives and the fuel-pump flags go on top. Tables only, so it stacks over the base and the CapEcon compat."
+    },
+    "Arini_ProxyCapEcon_Atlas": {
+      "pak": "zzzzzzzzz_VehicleLabs_Arini_ProxyCapEcon_Atlas_4_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "Arini_ProxyCapEconMTNet",
+        "Arini_Atlas"
+      ],
+      "only_shared_with": [
+        "Arini_ProxyCapEconMTNet",
+        "Arini_Atlas"
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "the Arini island + its Proxy/CapEcon/MTNet compat",
+        "the island's Atlas compat (which carries the Atlas 8x8 rows)",
+        "ProxyTech Duallys (required)"
+      ],
+      "note": "The island running BOTH its Proxy/CapEcon/MTNet compat and its Atlas compat. Each table is rebuilt on whichever of the two actually owns it, so nothing from either is lost."
+    },
+    "Atlas8x8": {
+      "pak": "zzzzzzzz_VehicleLabs_Atlas8x8_3_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "Atlas_8x8_Semi"
+      ],
+      "only_shared_with": [
+        "Atlas_8x8_Semi"
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "Atlas 8x8 Semi",
+        "ProxyTech Duallys (required)"
+      ],
+      "note": "Compat for the Atlas 8x8 Semi: Vehicles_Truck rebuilt on its copy, so its three rows survive."
     }
   }
 }

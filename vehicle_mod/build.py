@@ -383,19 +383,42 @@ def install(cfg: dict, built: dict[str, Path], name: str, plan_of: dict[str, lis
     low = [p.name.lower() for p in lab.installed()]
     wanted = {s: v for s, v in cfg["variants"].items()
               if not s or all(any(x.lower() in n for n in low) for x in v["layers"])}
-    # A shipped variant may only be installed here if it is built on EVERY installed pak it
-    # shares a file with. Otherwise our patch index wins and silently reverts that mod -- the
-    # island's vehicle tables, most of all. The local build (python build.py) layers whatever
-    # this machine has, which is why it exists.
-    for suffix, var in sorted(wanted.items()):
-        clash = unlisted_overlaps(plan_of[suffix], var["layers"])
-        if clash:
-            print("  --install: no shipped variant fits this machine.")
-            for pak, rels in sorted(clash.items()):
-                print(f"      {pak} ships {len(rels)} file(s) '{suffix or 'base'}' is not built on")
-            print("      Run  python build.py  instead: the local build layers every pak you have")
-            print("      and deploys above all of them. The zips are for other people.")
-            return 1
+    # Variants shipping the same FILES are alternatives, not a stack -- the island ones all
+    # carry the three tables. Keep the most specific of each such group.
+    groups: dict[frozenset, str] = {}
+    for suffix, var in wanted.items():
+        files = frozenset(a["asset"] for a in plan_of[suffix])
+        best = groups.get(files)
+        if best is None or len(wanted[best]["layers"]) < len(var["layers"]):
+            groups[files] = suffix
+    wanted = {s: v for s, v in wanted.items() if s in set(groups.values())}
+
+    # Judge the STACK, not each pak alone: a file the base ships badly is fine if a compat
+    # we are also installing out-ranks it there. For every file, find which of our paks wins
+    # it, and require THAT variant to be built on every installed pak shipping the same file.
+    key = lambda n: (lab.index_of(lab.PAKS / n), n.lower())
+    owner: dict[str, str] = {}
+    for suffix, assets in ((s, plan_of[s]) for s in wanted):
+        for a in assets:
+            rel = a["asset"]
+            if rel not in owner or key(wanted[suffix]["pak"]) > key(wanted[owner[rel]]["pak"]):
+                owner[rel] = suffix
+    # A variant every file of which is owned by another one is fully shadowed: it would sit in
+    # Paks doing nothing. Drop it rather than hand the user a pak that cannot matter.
+    for suffix in [s for s in wanted if s and all(o != s for o in owner.values())]:
+        del wanted[suffix]
+
+    bad: dict[str, set] = {}
+    for rel, suffix in owner.items():
+        for pak in unlisted_overlaps([{"asset": rel}], wanted[suffix]["layers"]):
+            bad.setdefault(pak, set()).add(rel.rsplit("/", 1)[-1])
+    if bad:
+        print("  --install: this stack would revert mods you have installed.")
+        for pak, rels in sorted(bad.items()):
+            print(f"      {pak}: {', '.join(sorted(rels))}")
+        print("      Run  python build.py  instead: the local build layers every pak you have")
+        print("      and deploys above all of them. The zips are for other people.")
+        return 1
     if lab.remove():                                  # the lab pak outranks a shipped one
         return 1
     keep = {v["pak"] for s, v in wanted.items()}
