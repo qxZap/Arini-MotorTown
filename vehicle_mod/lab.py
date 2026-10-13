@@ -66,14 +66,15 @@ def installed() -> list[Path]:
             if not p.name.lower().startswith("motortown-windows") and not LAB_PAK.search(p.name)]
 
 
-def winner(rel: str, exclude: tuple[str, ...] = (), only: tuple[str, ...] = ()) -> tuple[Path, str]:
+def winner(rel: str, exclude: tuple[str, ...] = (), only: tuple[str, ...] = (),
+           ext: str = ".uasset") -> tuple[Path, str]:
     """The copy the game loads: highest patch index, then last by name."""
     best = None
     for pak in installed():
         low = pak.name.lower()
         if any(x in low for x in exclude) or (only and not any(x.lower() in low for x in only)):
             continue
-        f = UNPACKED / pak.stem / "MotorTown" / "Content" / (rel + ".uasset")
+        f = UNPACKED / pak.stem / "MotorTown" / "Content" / (rel + ext)
         if not f.is_file():
             continue
         key = (index_of(pak), low)
@@ -81,22 +82,22 @@ def winner(rel: str, exclude: tuple[str, ...] = (), only: tuple[str, ...] = ()) 
             best = (key, f, pak.name)
     if best:
         return best[1], best[2]
-    return VANILLA / (rel + ".uasset"), "vanilla"
+    return VANILLA / (rel + ext), "vanilla"
 
 
-def source(rel: str, frm: str) -> tuple[Path, str]:
+def source(rel: str, frm: str, ext: str = ".uasset") -> tuple[Path, str]:
     if frm == "vanilla":
-        return VANILLA / (rel + ".uasset"), "vanilla"
+        return VANILLA / (rel + ext), "vanilla"
     if frm.startswith("only:"):
         # "only:A|B" -- the winner among just these paks, else vanilla. A shippable variant
         # names the mods it is built to sit with, so our copy of a shared file carries their
         # changes instead of reverting them.
-        return winner(rel, only=tuple(frm[len("only:"):].split("|")))
+        return winner(rel, only=tuple(frm[len("only:"):].split("|")), ext=ext)
     if frm == "ship":
-        return winner(rel, only=SHIP_BASE)
+        return winner(rel, only=SHIP_BASE, ext=ext)
     if frm == "third-party":
-        return winner(rel, exclude=OWN)
-    return winner(rel)
+        return winner(rel, exclude=OWN, ext=ext)
+    return winner(rel, ext=ext)
 
 
 def sig(f: Path) -> str:
@@ -111,6 +112,7 @@ def asset_key(a: dict, src: Path) -> str:
     itself, so rebuilding MTBPInjector invalidates every asset."""
     return hashlib.sha1(json.dumps(
         [a.get("asset"), a.get("source"), a.get("from", "loaded"), bool(a.get("blueprint")),
+         a.get("ext", ".uasset"),
          a.get("ops") or [], sig(src), sig(INJECTOR)], sort_keys=True).encode()).hexdigest()
 
 
@@ -132,9 +134,9 @@ def inject(args: list[str]) -> bool:
     return r.returncode == 0
 
 
-def copy_asset(src: Path, dst: Path) -> None:
+def copy_asset(src: Path, dst: Path, exts: tuple[str, ...] = SIDECARS) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
-    for ext in SIDECARS:
+    for ext in exts:
         s = src.with_suffix(ext)
         if s.is_file():
             shutil.copy2(s, dst.with_suffix(ext))
@@ -143,20 +145,27 @@ def copy_asset(src: Path, dst: Path) -> None:
 def build_asset(a: dict, quiet: bool = False, stage: Path = STAGE) -> bool:
     rel = a["asset"].strip("/")
     srel = (a.get("source") or rel).strip("/")
-    src, origin = source(srel, a.get("from", "loaded"))
+    ext = a.get("ext", ".uasset")                 # ".umap" for a world-partition cell
+    src, origin = source(srel, a.get("from", "loaded"), ext)
     if srel != rel:
         origin = f"{origin}:{srel}"
     if not src.is_file():
         print(f"    {rel}: source not found ({origin})")
         return False
-    out = stage / "MotorTown" / "Content" / (rel + ".uasset")
+    out = stage / "MotorTown" / "Content" / (rel + ext)
     ops = a.get("ops") or []
     if not quiet:
         print(f"  {rel}   <- {origin}")
 
     if not a.get("blueprint"):
-        copy_asset(src, out)
-        return all(inject([op[0], "--uasset", str(out), "--mappings", str(MAPPINGS), *op[1:]]) for op in ops)
+        copy_asset(src, out, (ext,) + tuple(e for e in SIDECARS if e != ext))
+        # An op naming {OUT} drives its own paths (a cell verb wants --dst-cell/--output,
+        # not --uasset); anything else gets the staged file as --uasset, as before.
+        def run_op(op):
+            if any("{OUT}" in x for x in op):
+                return inject([x.replace("{OUT}", str(out)) for x in op] + ["--mappings", str(MAPPINGS)])
+            return inject([op[0], "--uasset", str(out), "--mappings", str(MAPPINGS), *op[1:]])
+        return all(run_op(op) for op in ops)
 
     home = VANILLA / (srel + ".uasset")
     if not home.is_file():
@@ -236,9 +245,10 @@ def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = N
     built, failed, reused = {}, 0, 0
     for a in assets:
         rel = a["asset"].strip("/")
-        src, _ = source((a.get("source") or rel).strip("/"), a.get("from", "loaded"))
+        src, _ = source((a.get("source") or rel).strip("/"), a.get("from", "loaded"),
+                        a.get("ext", ".uasset"))
         key = asset_key(a, src) if src.is_file() else None
-        out = stage / "MotorTown" / "Content" / (rel + ".uasset")
+        out = stage / "MotorTown" / "Content" / (rel + a.get("ext", ".uasset"))
         if key and old.get(rel) == key and out.is_file():
             built[rel], reused = key, reused + 1
             continue

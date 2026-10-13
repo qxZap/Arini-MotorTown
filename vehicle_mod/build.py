@@ -352,7 +352,7 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
             assets, report = only_shared(assets, shared)
         elif shared is not None:          # [] == ships nothing from mounts.json, only its extras
             assets, report = [], []
-        for e in var.get("extra") or []:  # already in lab's asset shape
+        for e in resolve_paks(var.get("extra") or []):  # already in lab's asset shape
             assets.append(e)
             report.append(f"  {e['asset']}   <- extra ({len(e.get('ops') or [])} op)")
         print(f"SHIP build {label}  (on top of: {', '.join(var['layers'])})")
@@ -488,6 +488,25 @@ def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[s
             if covered and key(pak) < covered:
                 continue
             out.setdefault(pak.name, []).append(rel)
+    return out
+
+
+def resolve_paks(extra: list[dict]) -> list[dict]:
+    """{pak:NAME} in an op -> that installed pak's unpacked Content dir. Written in the config
+       as a name because the path is this machine's, not the mod's."""
+    import copy
+    out = copy.deepcopy(extra)
+    for e in out:
+        for op in e.get("ops") or []:
+            for i, arg in enumerate(op):
+                if "{pak:" not in arg:
+                    continue
+                name = arg.split("{pak:", 1)[1].split("}", 1)[0]
+                hit = [p for p in lab.installed() if name.lower() in p.name.lower()]
+                if not hit:
+                    raise SystemExit(f"  extra: no installed pak matches {name!r}")
+                root = lab.UNPACKED / hit[0].stem / "MotorTown" / "Content"
+                op[i] = arg.replace("{pak:" + name + "}", str(root))
     return out
 
 
