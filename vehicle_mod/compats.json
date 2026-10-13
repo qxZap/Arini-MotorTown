@@ -154,26 +154,9 @@
         {
           "asset": "Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7",
           "ext": ".umap",
-          "from": "only:Atlas_8x8_Semi",
-          "ops": [
-            [
-              "clone-cross-cell",
-              "--source-cell",
-              "{pak:Overlord_HX8}/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7.umap",
-              "--source-actor",
-              "MTDealerVehicleSpawnPoint_91",
-              "--dst-cell",
-              "{OUT}",
-              "--output",
-              "{OUT}",
-              "--x",
-              "229149.112429",
-              "--y",
-              "-183324.139586",
-              "--z",
-              "-21929.697265625"
-            ]
-          ]
+          "from": "only:Overlord_HX8",
+          "ops": [],
+          "_": "The HX8's own copy of the dealer cell, shipped at our patch index so it beats Atlas 8x8's copy of the same cell. One spawner, the HX8's, exactly as its author placed it. Atlas's three trucks lose this dealer -- they share the cell and only one copy of a file can win."
         }
       ],
       "requires": [
@@ -182,7 +165,7 @@
         "ProxyTech Wheels / the ProxyWheels Atlas compat",
         "Atlas 8x8 Semi"
       ],
-      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It also merges the dealer cell both mods edit. Atlas 8x8 and the HX8 both write a spawner at the same third bay, so the HX8 is cloned into a FOURTH bay continuing the row instead (+906.31, +422.62 from the third): four trucks, nobody hidden."
+      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It also settles the dealer cell both mods edit: Atlas 8x8 and the HX8 ship rival copies of it and only one can win, so this ships the HX8's, unmodified. The Atlas 8x8s lose that dealer."
     },
     "Arini_Overlord": {
       "pak": "zzzzzzzzzzz_VehicleLabs_Arini_Overlord_6_P.pak",
