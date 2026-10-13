@@ -94,58 +94,19 @@
       ],
       "note": "Compat for the Arini island running its Proxy + Capitalist Economy + MTNet compat. The vehicle tables rebuilt on that merge, so everything in it survives and the fuel-pump flags go on top. Tables only, so it stacks over the base and the CapEcon compat."
     },
-    "Arini_ProxyCapEcon_Atlas": {
-      "pak": "zzzzzzzzz_VehicleLabs_Arini_ProxyCapEcon_Atlas_4_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "Arini_ProxyCapEconMTNet",
-        "Arini_Atlas"
-      ],
-      "only_shared_with": [
-        "Arini_ProxyCapEconMTNet",
-        "Arini_Atlas"
-      ],
-      "requires": [
-        "VehicleLabs (the base pak)",
-        "the Arini island + its Proxy/CapEcon/MTNet compat",
-        "the island's Atlas compat (which carries the Atlas 8x8 rows)",
-        "ProxyTech Duallys (required)"
-      ],
-      "note": "The island running BOTH its Proxy/CapEcon/MTNet compat and its Atlas compat. Each table is rebuilt on whichever of the two actually owns it, so nothing from either is lost."
-    },
-    "Atlas8x8": {
-      "pak": "zzzzzzzz_VehicleLabs_Atlas8x8_3_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "Atlas_8x8_Semi"
-      ],
-      "only_shared_with": [
-        "Atlas_8x8_Semi"
-      ],
-      "requires": [
-        "VehicleLabs (the base pak)",
-        "Atlas 8x8 Semi",
-        "ProxyTech Duallys (required)"
-      ],
-      "note": "Compat for the Atlas 8x8 Semi: Vehicles_Truck rebuilt on its copy, so its three rows survive."
-    },
     "Overlord": {
       "pak": "zzzzzzzzzz_VehicleLabs_Overlord_5_P.pak",
       "layers": [
         "MajasMnTrailerworks",
         "ProxyTechDuallys",
-        "ProxyWheels_Atlas_Compat",
         "ProxyTechWheels",
-        "Atlas_8x8_Semi",
         "Overlord_HX8"
       ],
       "only_shared_with": [],
       "extra": [
         {
           "asset": "DataAsset/VehicleParts/VehicleParts",
-          "from": "only:ProxyTechWheels|Atlas_8x8_Semi|ProxyWheels_Atlas_Compat|Overlord_HX8",
+          "from": "only:ProxyTechWheels",
           "ops": [
             [
               "register-parent-tables",
@@ -158,10 +119,9 @@
       "requires": [
         "VehicleLabs (the base pak)",
         "Overlord HX8 (either edition)",
-        "ProxyTech Wheels / the ProxyWheels Atlas compat",
-        "Atlas 8x8 Semi"
+        "ProxyTech Wheels"
       ],
-      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It does NOT touch the dealer cell both mods edit. Shipping the HX8's copy of it removes Atlas 8x8's three spawners, and the game crashed on load -- a save keys dealer state by actor GUID, so an actor it knows must not vanish. Atlas's copy stays the winner there."
+      "note": "Compat for Overlord HX8 next to ProxyTech Wheels. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once."
     },
     "Arini_Overlord": {
       "pak": "zzzzzzzzzzz_VehicleLabs_Arini_Overlord_6_P.pak",

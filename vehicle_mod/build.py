@@ -393,11 +393,17 @@ def install(cfg: dict, built: dict[str, Path], name: str, plan_of: dict[str, lis
               if not s or all(any(x.lower() in n for n in low) for x in v["layers"])}
     # Variants shipping the same FILES are alternatives, not a stack -- the island ones all
     # carry the three tables. Keep the most specific of each such group.
+    # Rank by FIT, not by layer count: the variant that leaves the fewest installed mods
+    # reverted wins its group. Two island variants ship the same three tables with the same
+    # number of layers, and counting layers kept whichever came first in the file.
+    def misfit(suffix):
+        return sum(len(v) for v in unlisted_overlaps(plan_of[suffix],
+                                                     wanted[suffix]["layers"]).values())
     groups: dict[frozenset, str] = {}
     for suffix, var in wanted.items():
         files = frozenset(a["asset"] for a in plan_of[suffix])
         best = groups.get(files)
-        if best is None or len(wanted[best]["layers"]) < len(var["layers"]):
+        if best is None or (misfit(suffix), -len(var["layers"])) < (misfit(best), -len(wanted[best]["layers"])):
             groups[files] = suffix
     wanted = {s: v for s, v in wanted.items() if s in set(groups.values())}
 
