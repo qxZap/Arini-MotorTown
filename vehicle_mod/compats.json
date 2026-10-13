@@ -183,6 +183,34 @@
         "Atlas 8x8 Semi"
       ],
       "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It also merges the dealer cell both mods edit: Atlas 8x8 and the HX8 each add their spawners to the same vanilla cell and only one copy can win, so the HX8's spawn point is cloned into the Atlas copy and all four trucks appear."
+    },
+    "Arini_Overlord": {
+      "pak": "zzzzzzzzzzz_VehicleLabs_Arini_Overlord_6_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "Arini_P.pak",
+        "Overlord_HX8"
+      ],
+      "only_shared_with": [],
+      "extra": [
+        {
+          "asset": "DataAsset/GameResource",
+          "from": "only:Overlord_HX8",
+          "ops": [
+            [
+              "set-worldmap",
+              "{worldmap:Arini_P.pak}"
+            ]
+          ]
+        }
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "the Arini island",
+        "Overlord HX8"
+      ],
+      "note": "Needed when the island and the Overlord HX8 are installed together. Both ship GameResource and the HX8 wins it: its copy repoints the vehicle and decal catalogs at its own (which include the vanilla ones), but it also carries vanilla's minimap centre and size, so the island's map is drawn at the wrong place. This keeps the HX8's catalog pointers and puts the island's minimap framing back."
     }
   }
 }

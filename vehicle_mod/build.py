@@ -40,6 +40,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+import subprocess
 import shutil
 import sys
 import zipfile
@@ -491,6 +493,29 @@ def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[s
     return out
 
 
+def worldmap_args(pak_part: str) -> list[str]:
+    """The minimap framing another pak sets, read from its GameResource at build time.
+
+    DriveMaps[0].WorldMap holds the centre and size the in-game map is drawn with. The island
+    moves both; a mod shipping a vanilla-derived GameResource and winning the file puts them
+    back, which draws the island's own map texture at the wrong place. Read rather than
+    hardcoded, so a change on the island's side travels on the next build.
+    """
+    hit = [p for p in lab.installed() if pak_part.lower() in p.name.lower()]
+    if not hit:
+        raise SystemExit(f"  extra: no installed pak matches {pak_part!r}")
+    gr = lab.UNPACKED / hit[0].stem / "MotorTown" / "Content" / "DataAsset" / "GameResource.uasset"
+    out = subprocess.run([str(lab.INJECTOR), "inspect-export", "--cell", str(gr), "--mappings",
+                          str(lab.MAPPINGS), "--limit", "999", "--deep"],
+                         capture_output=True, text=True).stdout
+    loc = re.search(r"WorldMapLocation: \((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)", out)
+    size = re.search(r"WorldMapSize: ([\d.]+)", out)
+    if not loc or not size:
+        raise SystemExit(f"  extra: no WorldMap settings in {hit[0].name}")
+    return ["--center-x", f"{float(loc.group(1)):.0f}", "--center-y", f"{float(loc.group(2)):.0f}",
+            "--size", f"{float(size.group(1)):.0f}"]
+
+
 def resolve_paks(extra: list[dict]) -> list[dict]:
     """{pak:NAME} in an op -> that installed pak's unpacked Content dir. Written in the config
        as a name because the path is this machine's, not the mod's."""
@@ -498,7 +523,10 @@ def resolve_paks(extra: list[dict]) -> list[dict]:
     out = copy.deepcopy(extra)
     for e in out:
         for op in e.get("ops") or []:
-            for i, arg in enumerate(op):
+            for i, arg in reversed(list(enumerate(op))):
+                if arg.startswith("{worldmap:"):
+                    op[i:i + 1] = worldmap_args(arg[len("{worldmap:"):-1])
+                    continue
                 if "{pak:" not in arg:
                     continue
                 name = arg.split("{pak:", 1)[1].split("}", 1)[0]
