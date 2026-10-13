@@ -347,8 +347,14 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
         label = name + (f"_{suffix}" if suffix else "")
         pak_name = var["pak"]
         assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]))
-        if shared := var.get("only_shared_with"):
+        shared = var.get("only_shared_with")
+        if shared:
             assets, report = only_shared(assets, shared)
+        elif shared is not None:          # [] == ships nothing from mounts.json, only its extras
+            assets, report = [], []
+        for e in var.get("extra") or []:  # already in lab's asset shape
+            assets.append(e)
+            report.append(f"  {e['asset']}   <- extra ({len(e.get('ops') or [])} op)")
         print(f"SHIP build {label}  (on top of: {', '.join(var['layers'])})")
         print("\n".join(report))
         for pak, rels in sorted(unlisted_overlaps(assets, var["layers"]).items()):
