@@ -256,9 +256,17 @@ def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = N
             built[rel] = key
         else:
             failed += 1
-    for gone in set(old) - set(built):                # an asset dropped from the config
-        for ext in SIDECARS:
-            (stage / "MotorTown" / "Content" / (gone + ext)).unlink(missing_ok=True)
+    # Sweep the stage down to exactly what the config asks for. Pruning by manifest only
+    # removed what the manifest happened to remember, so anything it missed -- a cell dropped
+    # from the config, say -- stayed and kept shipping in every later pak.
+    want = {stage / "MotorTown" / "Content" / (a["asset"].strip("/") + e)
+            for a in assets for e in (a.get("ext", ".uasset"),) + SIDECARS}
+    root = stage / "MotorTown"
+    for f in sorted(root.rglob("*"), reverse=True) if root.is_dir() else []:
+        if f.is_file() and f not in want:
+            f.unlink()
+        elif f.is_dir() and not any(f.iterdir()):
+            f.rmdir()
     mf.parent.mkdir(parents=True, exist_ok=True)
     mf.write_text(json.dumps(built, indent=1), encoding="utf-8")
     if reused:

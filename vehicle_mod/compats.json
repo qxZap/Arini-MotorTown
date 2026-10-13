@@ -21,7 +21,10 @@
     "",
     "extra: assets this variant ships that mounts.json knows nothing about -- the",
     "Overlord compat uses it to merge a parts catalog. only_shared_with: [] means the",
-    "variant ships ONLY its extras."
+    "variant ships ONLY its extras.",
+    "",
+    "NEVER ship a cell that drops actors another installed pak placed: a save keys",
+    "them by GUID and the loader crashes on boot. Adding is safe, removing is not."
   ],
   "variants": {
     "": {
@@ -150,13 +153,6 @@
               "/Game/HX8/AeroR164/DT_HX8_RearAero,/Game/HX8/EngineAestheticR200/DT_HX8_EngineAesthetic,/Game/HX8/ExhaustTipsR135/DT_HX8_ExhaustTips,/Game/HX8/FifthWheelsR186/DT_HX8_FifthWheels,/Game/HX8/OverlordParts/DT_HX8_LegacyParts,/Game/HX8/OverlordParts/DT_Overlord_GarageParts,/Game/HX8/TowUpgradeR253/DT_HX8_TowUpgrade,/Game/HX8/WinchR137/DT_HX8_Winch100T"
             ]
           ]
-        },
-        {
-          "asset": "Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7",
-          "ext": ".umap",
-          "from": "only:Overlord_HX8",
-          "ops": [],
-          "_": "The HX8's own copy of the dealer cell, shipped at our patch index so it beats Atlas 8x8's copy of the same cell. One spawner, the HX8's, exactly as its author placed it. Atlas's three trucks lose this dealer -- they share the cell and only one copy of a file can win."
         }
       ],
       "requires": [
@@ -165,7 +161,7 @@
         "ProxyTech Wheels / the ProxyWheels Atlas compat",
         "Atlas 8x8 Semi"
       ],
-      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It also settles the dealer cell both mods edit: Atlas 8x8 and the HX8 ship rival copies of it and only one can win, so this ships the HX8's, unmodified. The Atlas 8x8s lose that dealer."
+      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It does NOT touch the dealer cell both mods edit. Shipping the HX8's copy of it removes Atlas 8x8's three spawners, and the game crashed on load -- a save keys dealer state by actor GUID, so an actor it knows must not vanish. Atlas's copy stays the winner there."
     },
     "Arini_Overlord": {
       "pak": "zzzzzzzzzzz_VehicleLabs_Arini_Overlord_6_P.pak",

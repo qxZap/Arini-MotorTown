@@ -1962,6 +1962,37 @@ Two rules came out of it:
   `Vehicles_Truck` keeps all 29 rows of the Atlas compat it was built on, `Vehicles_1` keeps
   the island's `Vista_GTR`, and all nine tanker rows come out flagged.
 
+### A pak may ADD actors to someone's cell, never remove them (14 Oct 2026)
+
+Atlas 8x8 and Overlord HX8 ship rival copies of one vanilla world-partition cell,
+`_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7`, the Heavy Duty dealer. Vanilla has no dealer
+spawner there; Atlas adds three, the HX8 adds one, and both wrote theirs at the SAME
+coordinates (228242.80, -183746.76). Only one copy of a file wins, so the loser's trucks
+are simply absent.
+
+Shipping the HX8's copy (its one spawner, Atlas's three gone) **crashed the game on load**.
+A save keys dealer state by actor GUID, so an actor it already knows must not vanish --
+the same failure family as renaming a delivery point's key. Adding actors to a cell is
+safe; removing them is not, once anyone has played with them.
+
+Also learned here:
+
+- **The Extras label is the actor's identity, not the export name.** Extras is
+  `count + label + FGuid + padding`, and the level registry keys by that label.
+  `clone-cross-cell` cloned it verbatim and only renamed the export, so a merged cell
+  carried two actors called `MTDealerVehicleSpawnPoint92` and one of them silently never
+  appeared -- pak ships, cell loads, truck missing, nothing logged. It now writes the
+  clone's own unique name into the label and keeps the regenerated GUID.
+- **Prune the stage by what the config asks for, not by the manifest.** lab pruned only
+  files the manifest remembered, so a cell dropped from compats.json stayed in the stage
+  and kept shipping in every later pak. It now sweeps the stage down to the current asset
+  list.
+
+Where that leaves the HX8: its spawner is in the pak the mod ships, at a bay nothing else
+claims once merged, with a unique label -- and it still does not appear. So the dealer
+cell is not the remaining obstacle; the vehicle side is (its `VehicleParams` resolving
+through `DT_HX8_Atlas112_Catalog`, or its `BP_HX8_Runtime`).
+
 ### Pak facts learned along the way
 
 - **Patch index wins, then filename.** The digits before `_P` decide
