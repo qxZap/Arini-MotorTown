@@ -7241,12 +7241,29 @@ private static int RemoveScsBySlot(string[] args)
             }
         }
 
-        // Regenerate FGuid in actor's Extras
+        // Regenerate the FGuid in the actor's Extras, and RELABEL it.
+        //
+        // The Extras blob is count + label + FGuid + padding, and the label is the name the
+        // level registry keys the actor by -- it is not the export name, and cloning it verbatim
+        // leaves two actors claiming one name. That is survivable-looking: the pak ships, the
+        // cell loads, and the duplicate simply never appears in game. Seen with Atlas 8x8 and
+        // the Overlord HX8, which both label their dealer spawner MTDealerVehicleSpawnPoint92.
         if (newActor.Extras != null && newActor.Extras.Length >= 44)
         {
             int strlen = BitConverter.ToInt32(newActor.Extras, 4);
             if (strlen > 0 && 8 + strlen + 16 <= newActor.Extras.Length)
-                Guid.NewGuid().ToByteArray().CopyTo(newActor.Extras, 8 + strlen);
+            {
+                byte[] tail = newActor.Extras.Skip(8 + strlen).ToArray();   // FGuid + padding
+                byte[] name = System.Text.Encoding.UTF8.GetBytes(finalLabel + " ");
+                var blob = new List<byte>();
+                blob.AddRange(newActor.Extras.Take(4));                     // entry count
+                blob.AddRange(BitConverter.GetBytes(name.Length));
+                blob.AddRange(name);
+                blob.AddRange(tail);
+                newActor.Extras = blob.ToArray();
+                Guid.NewGuid().ToByteArray().CopyTo(newActor.Extras, 8 + name.Length);
+                Console.WriteLine($"  actor label: {finalLabel} (was the source's, now unique)");
+            }
         }
 
         // Two modes:
