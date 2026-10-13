@@ -154,22 +154,39 @@
         {
           "asset": "Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7",
           "ext": ".umap",
-          "from": "only:Atlas_8x8_Semi",
+          "from": "only:Overlord_HX8",
           "ops": [
             [
               "clone-cross-cell",
               "--source-cell",
-              "{pak:Overlord_HX8}/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7.umap",
+              "{pak:Atlas_8x8_Semi}/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7.umap",
               "--source-actor",
-              "MTDealerVehicleSpawnPoint_91",
+              "MTDealerVehicleSpawnPoint_89",
               "--dst-cell",
               "{OUT}",
               "--output",
               "{OUT}",
               "--x",
-              "228242.8041920387",
+              "226430.187717566",
               "--y",
-              "-183746.75688190665",
+              "-184591.99147447268",
+              "--z",
+              "-21929.697265625"
+            ],
+            [
+              "clone-cross-cell",
+              "--source-cell",
+              "{pak:Atlas_8x8_Semi}/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7.umap",
+              "--source-actor",
+              "MTDealerVehicleSpawnPoint_90",
+              "--dst-cell",
+              "{OUT}",
+              "--output",
+              "{OUT}",
+              "--x",
+              "227336.49595480235",
+              "--y",
+              "-184169.37417818967",
               "--z",
               "-21929.697265625"
             ]
@@ -182,7 +199,7 @@
         "ProxyTech Wheels / the ProxyWheels Atlas compat",
         "Atlas 8x8 Semi"
       ],
-      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It also merges the dealer cell both mods edit: Atlas 8x8 and the HX8 each add their spawners to the same vanilla cell and only one copy can win, so the HX8's spawn point is cloned into the Atlas copy and all four trucks appear."
+      "note": "Compat for Overlord HX8 next to the ProxyTech wheel mods. VehicleParts is a composite: each mod ships its own copy listing its parts tables as parents, and only one copy can win. This one starts from the highest-priority wheels copy and registers the HX8's eight parts tables into it, so both catalogs are live at once. It also merges the dealer cell both mods edit: Atlas 8x8 and the HX8 write a spawner at the SAME third bay, so one always hides the other. The HX8 keeps that bay and Atlas's two uncontested trucks are cloned back in -- three trucks at the dealer, the HX8 among them."
     },
     "Arini_Overlord": {
       "pak": "zzzzzzzzzzz_VehicleLabs_Arini_Overlord_6_P.pak",
