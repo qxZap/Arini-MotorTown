@@ -153,6 +153,74 @@
         "Majas Trailerworks (optional, for the front winch)"
       ],
       "note": "The same for an island running its Proxy + Capitalist Economy + MTNet compat: tables rebuilt on that merge, plus the island's minimap framing."
+    },
+    "Arini_ProxyCapEcon_Atlas": {
+      "pak": "zzzzzzzzz_VehicleLabs_Arini_ProxyCapEcon_Atlas_4_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "ProxyTechWheels",
+        "Overlord_HX8",
+        "Arini_ProxyCapEconMTNet",
+        "Arini_Atlas"
+      ],
+      "only_shared_with": [
+        "Arini_ProxyCapEconMTNet",
+        "Arini_Atlas"
+      ],
+      "extra": [
+        {
+          "asset": "DataAsset/GameResource",
+          "from": "only:Overlord_HX8",
+          "ops": [
+            [
+              "set-worldmap",
+              "{worldmap:Arini_P.pak}"
+            ]
+          ],
+          "_": "The HX8 wins GameResource and carries vanilla's minimap framing, which draws the island's map in the wrong place. Keep its catalog pointers, restore the island's centre and size, read from the island at build time."
+        }
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "the Arini island + its Proxy/CapEcon/MTNet compat",
+        "the island's Atlas compat",
+        "Atlas 8x8 Semi"
+      ],
+      "note": "For an island running BOTH its Proxy/CapEcon/MTNet compat and its Atlas compat: each table rebuilt on whichever owns it, so the Atlas 8x8 rows survive, plus the island's minimap framing.",
+      "_": "Kept because a save that owns an Atlas 8x8 cannot load without those rows. Remove the Atlas paks and this variant together, never the paks alone."
+    },
+    "Atlas8x8": {
+      "pak": "zzzzzzzzzz_VehicleLabs_Atlas8x8_5_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "ProxyTechWheels",
+        "Overlord_HX8",
+        "ProxyWheels_Atlas_Compat",
+        "Atlas_8x8_Semi"
+      ],
+      "only_shared_with": [],
+      "extra": [
+        {
+          "asset": "DataAsset/VehicleParts/VehicleParts",
+          "from": "only:ProxyWheels_Atlas_Compat",
+          "ops": [
+            [
+              "register-parent-tables",
+              "--add",
+              "/Game/HX8/AeroR164/DT_HX8_RearAero,/Game/HX8/EngineAestheticR200/DT_HX8_EngineAesthetic,/Game/HX8/ExhaustTipsR135/DT_HX8_ExhaustTips,/Game/HX8/FifthWheelsR186/DT_HX8_FifthWheels,/Game/HX8/OverlordParts/DT_HX8_LegacyParts,/Game/HX8/OverlordParts/DT_Overlord_GarageParts,/Game/HX8/TowUpgradeR253/DT_HX8_TowUpgrade,/Game/HX8/WinchR137/DT_HX8_Winch100T"
+            ]
+          ],
+          "_": "VehicleParts is a composite and only one copy wins. Built on the ProxyTech Wheels copy with the HX8's eight parts tables registered into it, so both catalogs live."
+        }
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "Atlas 8x8 Semi",
+        "the ProxyWheels Atlas compat"
+      ],
+      "note": "For an install that still has Atlas 8x8. The base merges the HX8's parts tables into ProxyTech Wheels' catalog, which has no Atlas tables in it; this redoes that merge on the ProxyWheels Atlas copy instead, so Atlas's three parts tables stay live too."
     }
   }
 }
