@@ -378,6 +378,13 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
             if README.is_file():
                 z.write(README, "README.md")
         print(f"  shipped {zpath}  ({zpath.stat().st_size:,} bytes)\n")
+    # Sweep zips for variants that no longer exist, so the folder is never a mix of this
+    # release and an older variant set -- these get handed to people.
+    keep = {f"{name}{'_' + s if s else ''}.zip" for s in cfg["variants"]}
+    for old_zip in ship_dir.glob("*.zip"):
+        if old_zip.name not in keep:
+            old_zip.unlink()
+            print(f"  removed {old_zip.name} (no such variant any more)")
     (ship_dir / "INSTALL-WHICH.txt").write_text(which_one(name, cfg), encoding="utf-8")
     print(f"  {len(cfg['variants'])} zips in {ship_dir}: the base, plus a compat per mod")
     print("  the base is always installed; a compat goes NEXT TO it, never instead of it")
