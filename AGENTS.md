@@ -1962,36 +1962,43 @@ Two rules came out of it:
   `Vehicles_Truck` keeps all 29 rows of the Atlas compat it was built on, `Vehicles_1` keeps
   the island's `Vista_GTR`, and all nine tanker rows come out flagged.
 
-### A pak may ADD actors to someone's cell, never remove them (14 Oct 2026)
+### Don't ship world-partition cells from a compat (14 Oct 2026)
 
-Atlas 8x8 and Overlord HX8 ship rival copies of one vanilla world-partition cell,
-`_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7`, the Heavy Duty dealer. Vanilla has no dealer
-spawner there; Atlas adds three, the HX8 adds one, and both wrote theirs at the SAME
-coordinates (228242.80, -183746.76). Only one copy of a file wins, so the loser's trucks
-are simply absent.
+Atlas 8x8 and Overlord HX8 ship rival copies of one vanilla cell,
+`_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7`, the Heavy Duty dealer: vanilla has no dealer
+spawner there, Atlas adds three, the HX8 adds one, and both wrote theirs at the SAME
+coordinates. Four attempts to make them coexist, all rejected by the game:
 
-Shipping the HX8's copy (its one spawner, Atlas's three gone) **crashed the game on load**.
-A save keys dealer state by actor GUID, so an actor it already knows must not vanish --
-the same failure family as renaming a delivery point's key. Adding actors to a cell is
-safe; removing them is not, once anyone has played with them.
+| attempt | outcome |
+|---|---|
+| merge: Atlas's copy + the HX8's spawner cloned in | both at one coordinate, HX8 inside the Atlas truck |
+| HX8 moved to a fourth bay along the row | still invisible -- duplicate actor LABEL (below) |
+| same, with the label fixed | still invisible |
+| ship the HX8's own copy verbatim | **corrupt data** on load |
 
-Also learned here:
+So: a pak may ship blueprints and tables, but shipping a cell someone else also ships
+is not a road. Cell streaming validates per-actor metadata the pak cannot fully satisfy,
+and the failure modes are an invisible actor or a corrupt-data crash, never a clear error.
+Dealer bays belong to whichever vehicle mod owns that cell; the way to have both is to
+not install two mods that fight over one bay.
 
-- **The Extras label is the actor's identity, not the export name.** Extras is
-  `count + label + FGuid + padding`, and the level registry keys by that label.
-  `clone-cross-cell` cloned it verbatim and only renamed the export, so a merged cell
-  carried two actors called `MTDealerVehicleSpawnPoint92` and one of them silently never
-  appeared -- pak ships, cell loads, truck missing, nothing logged. It now writes the
-  clone's own unique name into the label and keeps the regenerated GUID.
-- **Prune the stage by what the config asks for, not by the manifest.** lab pruned only
-  files the manifest remembered, so a cell dropped from compats.json stayed in the stage
-  and kept shipping in every later pak. It now sweeps the stage down to the current asset
-  list.
+**The Extras label is the actor's identity, not the export name.** Found on the way: Extras
+is `count + label + FGuid + padding`, and the level registry keys by that label.
+`clone-cross-cell` cloned it verbatim and only renamed the export, so a merged cell carried
+two actors called `MTDealerVehicleSpawnPoint92` and one silently never appeared. It now
+writes the clone's own unique name into the label. Worth keeping even though the cell route
+was abandoned -- any future actor clone would have hit it.
 
-Where that leaves the HX8: its spawner is in the pak the mod ships, at a bay nothing else
-claims once merged, with a unique label -- and it still does not appear. So the dealer
-cell is not the remaining obstacle; the vehicle side is (its `VehicleParams` resolving
-through `DT_HX8_Atlas112_Catalog`, or its `BP_HX8_Runtime`).
+**Prune the stage by the config, not the manifest.** lab removed only files the manifest
+remembered, so a cell dropped from compats.json stayed staged and kept shipping two builds
+later. It now sweeps the stage down to the current asset list, extensions included -- a
+`.umap` shipped without its `.uexp` is a guaranteed load failure.
+
+**And a diagnosis correction.** A crash during this sequence was blamed on removing dealer
+actors a save knows. The crash report said otherwise: the island's `ModBC69864565A_C`
+archetype assert, which also fired on 3 and 4 Oct before any of this. Read
+`%LOCALAPPDATA%\MotorTown\Saved\Crashes\<newest>\CrashContext.runtime-xml` BEFORE
+theorising; there is no MotorTown.log in this install.
 
 ### Pak facts learned along the way
 
