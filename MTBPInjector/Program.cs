@@ -7230,15 +7230,47 @@ private static int RemoveScsBySlot(string[] args)
             dst.Exports.Add(clonedChild);
         }
 
-        // Remap inside NormalExport.Data (ObjectProperty refs, Array of refs, structs)
+        // Remap inside NormalExport.Data: ObjectProperty refs, and every FName.
+        //
+        // An FName is an INDEX into its own package's name map, so a cloned property keeps the
+        // source package's index and reads as a different name -- or a number -- in the
+        // destination. A dealer spawner carries the vehicle it sells as an FName row key in
+        // VehicleParams, which is how a cloned spawner ends up placed, labelled, and spawning
+        // nothing at all: no error, no actor, four debugging sessions.
+        void Rename(FName n) { if (n != null) EnsureName(dst, n.ToString()); }
         void RemapPropRefs(PropertyData p)
         {
-            if (p is ObjectPropertyData op && op.Value != null)
-                op.Value = new FPackageIndex(RemapIndex(op.Value.Index));
-            else if (p is ArrayPropertyData ap && ap.Value != null)
-                foreach (var inner in ap.Value) RemapPropRefs(inner);
-            else if (p is StructPropertyData sp && sp.Value != null)
-                foreach (var inner in sp.Value) RemapPropRefs(inner);
+            Rename(p.Name);
+            p.Name = FName.FromString(dst, p.Name.ToString());
+            switch (p)
+            {
+                case ObjectPropertyData op when op.Value != null:
+                    op.Value = new FPackageIndex(RemapIndex(op.Value.Index));
+                    break;
+                case NamePropertyData np when np.Value != null:
+                    Rename(np.Value);
+                    np.Value = FName.FromString(dst, np.Value.ToString());
+                    break;
+                case EnumPropertyData ep:
+                    if (ep.EnumType != null) { Rename(ep.EnumType); ep.EnumType = FName.FromString(dst, ep.EnumType.ToString()); }
+                    if (ep.Value != null) { Rename(ep.Value); ep.Value = FName.FromString(dst, ep.Value.ToString()); }
+                    break;
+                case BytePropertyData bp when bp.EnumType != null:
+                    Rename(bp.EnumType);
+                    bp.EnumType = FName.FromString(dst, bp.EnumType.ToString());
+                    break;
+                case StructPropertyData sp:
+                    if (sp.StructType != null) { Rename(sp.StructType); sp.StructType = FName.FromString(dst, sp.StructType.ToString()); }
+                    foreach (var inner in sp.Value ?? new List<PropertyData>()) RemapPropRefs(inner);
+                    break;
+                case MapPropertyData mp when mp.Value != null:
+                    foreach (var kv in mp.Value) { RemapPropRefs(kv.Key); RemapPropRefs(kv.Value); }
+                    break;
+                case ArrayPropertyData ap:      // SetPropertyData derives from this
+                    if (ap.ArrayType != null) { Rename(ap.ArrayType); ap.ArrayType = FName.FromString(dst, ap.ArrayType.ToString()); }
+                    foreach (var inner in ap.Value ?? Array.Empty<PropertyData>()) RemapPropRefs(inner);
+                    break;
+            }
         }
 
         if (newActor is NormalExport nae) foreach (var p in nae.Data) RemapPropRefs(p);
@@ -7259,6 +7291,19 @@ private static int RemoveScsBySlot(string[] args)
                     {
                         vp.Value = new FVector(tx, ty, tz);
                         Console.WriteLine($"  Set RelativeLocation on {nc.ObjectName} -> ({tx},{ty},{tz})");
+                    }
+                    // --yaw/--pitch/--roll: the clone otherwise keeps the source's heading,
+                    // which parks a cloned dealer vehicle across the bay it was moved into.
+                    if (p.Name.ToString() == "RelativeRotation" && p is StructPropertyData srot
+                        && srot.Value.Count > 0 && srot.Value[0] is RotatorPropertyData rp
+                        && (f.ContainsKey("yaw") || f.ContainsKey("pitch") || f.ContainsKey("roll")))
+                    {
+                        var inv = System.Globalization.CultureInfo.InvariantCulture;
+                        double pitch = f.TryGetValue("pitch", out var pv) ? double.Parse(pv, inv) : rp.Value.Pitch;
+                        double yaw = f.TryGetValue("yaw", out var yv) ? double.Parse(yv, inv) : rp.Value.Yaw;
+                        double roll = f.TryGetValue("roll", out var rv) ? double.Parse(rv, inv) : rp.Value.Roll;
+                        rp.Value = new FRotator(pitch, yaw, roll);
+                        Console.WriteLine($"  Set RelativeRotation on {nc.ObjectName} -> (P{pitch},Y{yaw},R{roll})");
                     }
                 }
             }
