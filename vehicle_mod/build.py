@@ -550,6 +550,39 @@ def worldmap_args(pak_part: str) -> list[str]:
             "--size", f"{float(size.group(1)):.0f}"]
 
 
+def added_parent_tables(pak_part: str, rel: str) -> str:
+    """The parent tables a pak's copy of a composite adds over vanilla, as --add wants them.
+
+    Read rather than listed, so a mod's version bump needs no edit here: Overlord HX8 1.0.1
+    carries the same eight parts tables as 1.0.0, but the next one may not.
+    """
+    hit = [p for p in lab.installed() if pak_part.lower() in p.name.lower()]
+    if not hit:
+        raise SystemExit(f"  extra: no installed pak matches {pak_part!r}")
+    theirs = lab.UNPACKED / hit[0].stem / "MotorTown" / "Content" / (rel + ".uasset")
+
+    def tables(f):
+        out = subprocess.run([str(lab.INJECTOR), "inspect-imports", "--cell", str(f),
+                              "--mappings", str(lab.MAPPINGS)], capture_output=True, text=True).stdout
+        imports = {int(m.group(1)): (m.group(2), int(m.group(3))) for m in
+                   re.finditer(r"^\s*(-\d+):\s+(\S+)\s+\(class=[^,]+, outer=(-?\d+)\)", out, re.M)}
+        found = {}
+        for idx, (name, outer) in imports.items():
+            if re.search(rf"^\s*{idx}:\s+\S+\s+\(class=DataTable", out, re.M):
+                pkg = imports.get(outer, ("", 0))[0]
+                if pkg.startswith("/Game/"):
+                    found[name] = pkg
+        return found
+
+    van = tables(lab.VANILLA / (rel + ".uasset"))
+    new = tables(theirs)
+    add = sorted(p for n, p in new.items() if n not in van)
+    if not add:
+        raise SystemExit(f"  extra: {hit[0].name} adds no parent table to {rel}")
+    print(f"      {len(add)} parent table(s) read from {hit[0].name}")
+    return ",".join(add)
+
+
 def resolve_paks(extra: list[dict]) -> list[dict]:
     """{pak:NAME} in an op -> that installed pak's unpacked Content dir. Written in the config
        as a name because the path is this machine's, not the mod's."""
@@ -558,6 +591,10 @@ def resolve_paks(extra: list[dict]) -> list[dict]:
     for e in out:
         for op in e.get("ops") or []:
             for i, arg in reversed(list(enumerate(op))):
+                if arg.startswith("{parents:"):
+                    pak, _, rel = arg[len("{parents:"):-1].partition("|")
+                    op[i] = added_parent_tables(pak, rel)
+                    continue
                 if arg.startswith("{worldmap:"):
                     op[i:i + 1] = worldmap_args(arg[len("{worldmap:"):-1])
                     continue

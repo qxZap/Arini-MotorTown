@@ -56,10 +56,10 @@
             [
               "register-parent-tables",
               "--add",
-              "/Game/HX8/AeroR164/DT_HX8_RearAero,/Game/HX8/EngineAestheticR200/DT_HX8_EngineAesthetic,/Game/HX8/ExhaustTipsR135/DT_HX8_ExhaustTips,/Game/HX8/FifthWheelsR186/DT_HX8_FifthWheels,/Game/HX8/OverlordParts/DT_HX8_LegacyParts,/Game/HX8/OverlordParts/DT_Overlord_GarageParts,/Game/HX8/TowUpgradeR253/DT_HX8_TowUpgrade,/Game/HX8/WinchR137/DT_HX8_Winch100T"
+              "{parents:Overlord_HX8|DataAsset/VehicleParts/VehicleParts}"
             ]
           ],
-          "_": "VehicleParts is a composite and only one copy wins. Built on the ProxyTech Wheels copy with the HX8's eight parts tables registered into it, so both catalogs live."
+          "_": "VehicleParts is a composite and only one copy wins. Built on the ProxyTech Wheels copy with whatever parts tables the HX8's own copy adds over vanilla registered into it -- read from its pak at build time, so updating that mod needs no edit here."
         }
       ],
       "note": "The mod. Mount points on every supported truck, the tanker fuel pump on all nine tankers, the Overlord HX8's parts catalog merged with ProxyTech Wheels', and Capitalist Economy's vehicle rules applied to the tables it ships -- so it needs no CapEcon compat: run CapEcon or not, the shared values agree either way."
