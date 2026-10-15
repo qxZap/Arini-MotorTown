@@ -295,6 +295,23 @@ def plan(mounts: dict, vehicles: list[dict], ship: str | None) -> tuple[list[dic
     if tbl_ops:
         report.append(f"  bHasFuelPump on {sum(len(o) for o in tbl_ops.values())} row(s) in "
                       + ", ".join(sorted(r.rsplit("/", 1)[-1] for r in tbl_ops)))
+    # Capitalist Economy, absorbed rather than compat'd (see compats.json "absorb").
+    absorb = json.loads(COMPATS.read_text(encoding="utf-8-sig")).get("absorb") or {}
+    if absorb.get("bulk_economy"):
+        for a in assets:
+            if a["asset"].startswith("DataAsset/Vehicles/"):
+                a.setdefault("ops", []).append(["vehicle-bulk-economy"])
+        report.append("  bulk economy  taxi/limo/bus, AI usage 0.25/0.4, unlocks, on every table row")
+    dv = absorb.get("dump_volume") or {}
+    if dv:
+        by_rel = {a["asset"]: a for a in assets}
+        hit = [r for r in dv if r in by_rel]
+        for rel in hit:
+            by_rel[rel].setdefault("ops", []).append(
+                ["set-component-props", "--owns", "DumpVolume",
+                 "--float", f"DumpVolume={dv[rel]:g}"])
+        report.append(f"  dump volume   boosted on {len(hit)} vehicle(s) we ship")
+
     return assets, report
 
 
@@ -484,6 +501,9 @@ def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[s
     one of our own Arini paks it is a bug (shipping Crany from vanilla would throw away
     the island's joint crane), so that one stops the build.
     """
+    # Paks whose changes we reproduce ourselves: sharing a file with them is not a conflict,
+    # because both copies end up with the same values. test_absorb.py is what keeps that true.
+    absorbed = (json.loads(COMPATS.read_text(encoding="utf-8-sig")).get("absorb") or {}).get("paks") or []
     ships = lambda pak, rel: (lab.UNPACKED / pak.stem / "MotorTown" / "Content"
                               / (rel + ".uasset")).is_file()
     key = lambda pak: (lab.index_of(pak), pak.name.lower())
@@ -498,7 +518,8 @@ def unlisted_overlaps(assets: list[dict], layers: list[str]) -> dict[str, list[s
         covered = max((key(p) for p in mine), default=None)
         for pak in lab.installed():
             low = pak.name.lower()
-            if any(x.lower() in low for x in layers) or "majas" in low or not ships(pak, rel):
+            if (any(x.lower() in low for x in layers) or "majas" in low
+                    or any(a.lower() in low for a in absorbed) or not ships(pak, rel)):
                 continue
             if covered and key(pak) < covered:
                 continue

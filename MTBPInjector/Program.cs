@@ -99,6 +99,7 @@ internal static class Program
                 "add-mesh-sockets" => AddMeshSocketsCmd(args.Skip(1).ToArray()),
                 "verify-typenames" => VerifyTypeNames(args.Skip(1).ToArray()),
                 "clone-vehicle-row" => CloneVehicleRow(args.Skip(1).ToArray()),
+                "vehicle-bulk-economy" => VehicleBulkEconomy(args.Skip(1).ToArray()),
                 "vehicle-awd" => VehicleAllWheelDrive(args.Skip(1).ToArray()),
                 "vehicle-fuel-pump" => VehicleFuelPump(args.Skip(1).ToArray()),
                 "vehicle-constraint" => VehicleConstraint(args.Skip(1).ToArray()),
@@ -1248,8 +1249,30 @@ private static int RemoveScsBySlot(string[] args)
         var f = ParseFlags(args);
         var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
         // --export NAME edits any export by name -- a class's defaults (Default__X_C) included.
-        string want = f.TryGetValue("export", out var exn) ? exn : f["component"] + "_GEN_VARIABLE";
-        var comp = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == want);
+        // --owns PROP finds whichever export carries that property, for when the component's
+        // name is not predictable: the cargo space is MTVehicleCargoSpace_GEN_VARIABLE on one
+        // vehicle and CargoSpace_GEN_VARIABLE on the next.
+        NormalExport? comp;
+        string want;
+        if (f.TryGetValue("owns", out var owns))
+        {
+            var hits = asset.Exports.OfType<NormalExport>()
+                            .Where(e => e.Data.Any(d => d.Name.ToString() == owns)).ToList();
+            if (hits.Count == 0) { Console.Error.WriteLine($"  no export carries {owns}"); return 1; }
+            if (hits.Count > 1)
+            {
+                Console.Error.WriteLine($"  {hits.Count} exports carry {owns} "
+                    + $"({string.Join(", ", hits.Select(h => h.ObjectName))}) -- name one with --export");
+                return 1;
+            }
+            comp = hits[0];
+            want = comp.ObjectName.ToString();
+        }
+        else
+        {
+            want = f.TryGetValue("export", out var exn) ? exn : f["component"] + "_GEN_VARIABLE";
+            comp = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == want);
+        }
         if (comp == null) { Console.Error.WriteLine($"  no export {want}"); return 1; }
         if (ApplyPathEdits(asset, comp.Data, f) is string err) { Console.Error.WriteLine("  " + err); return 1; }
         asset.Write(f.GetValueOrDefault("output", f["uasset"]));
@@ -10436,4 +10459,93 @@ private static int RemoveScsBySlot(string[] args)
 
         return containingBest ?? nearestBest;
     }
+    // vehicle-bulk-economy --uasset <vehicle table> [--output ...]
+    //     [--ai-usage 0.25] [--ai-usage-offroad 0.4]
+    //
+    // Capitalist Economy's VehicleBulk rule, applied to every non-police row of a vehicle
+    // table: taxi/limo/bus allowed, AI condition usage lowered, hidden and disabled vehicles
+    // unlocked (and marked race cars, which is how that mod tags what was hidden), and the
+    // two part-type restriction sets cleared.
+    //
+    // Absorbed rather than compat'd because it is CONSTANTS, not tuning data -- the source,
+    // D:/MT/DoubleEconomy/VehicleBulk/run.py, is eight assignments. Applying the same rule
+    // makes our copy of a shared table equal to theirs in these fields, so whichever pak wins
+    // the file the player gets the same numbers: a collision that cannot hurt.
+    private static int VehicleBulkEconomy(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        float aiUse = float.Parse(f.GetValueOrDefault("ai-usage", "0.25"),
+                                  System.Globalization.CultureInfo.InvariantCulture);
+        float aiOff = float.Parse(f.GetValueOrDefault("ai-usage-offroad", "0.4"),
+                                  System.Globalization.CultureInfo.InvariantCulture);
+        UAssetAPI.ExportTypes.DataTableExport? table = null;
+        foreach (var e in asset.Exports)
+            if (e is UAssetAPI.ExportTypes.DataTableExport dte) { table = dte; break; }
+        if (table == null) { Console.Error.WriteLine("  no DataTableExport"); return 1; }
+
+        // "Is this police?" asked the way the source script asks it: look for the tag anywhere
+        // in the row rather than guessing which property holds it.
+        bool Mentions(PropertyData pd, string needle)
+        {
+            if (pd.Name.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase)) return true;
+            switch (pd)
+            {
+                case UAssetAPI.PropertyTypes.Structs.GameplayTagContainerPropertyData gtc:
+                    // The tags are FNames inside the container, not child properties, so the
+                    // generic walk below never sees them -- and missing this made every police
+                    // vehicle look ordinary.
+                    return (gtc.Value ?? Array.Empty<FName>())
+                        .Any(t => t.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase));
+                case NamePropertyData np:
+                    return np.Value.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase);
+                case StrPropertyData sp:
+                    return (sp.Value?.Value ?? "").Contains(needle, StringComparison.OrdinalIgnoreCase);
+                case ArrayPropertyData ap:
+                    return (ap.Value ?? Array.Empty<PropertyData>()).Any(x => Mentions(x, needle));
+                case StructPropertyData st:
+                    return st.Value.Any(x => Mentions(x, needle));
+                default:
+                    return false;
+            }
+        }
+        bool GetBool(StructPropertyData row, string name) =>
+            row.Value.OfType<BoolPropertyData>().FirstOrDefault(x => x.Name.ToString() == name)?.Value ?? false;
+        void SetBool(StructPropertyData row, string name, bool v)
+        {
+            var p = row.Value.OfType<BoolPropertyData>().FirstOrDefault(x => x.Name.ToString() == name);
+            if (p != null) p.Value = v;
+        }
+        void SetFloat(StructPropertyData row, string name, float v)
+        {
+            var p = row.Value.OfType<FloatPropertyData>().FirstOrDefault(x => x.Name.ToString() == name);
+            if (p != null) p.Value = v;
+        }
+        void ClearSet(StructPropertyData row, string name)
+        {
+            var p = row.Value.OfType<SetPropertyData>().FirstOrDefault(x => x.Name.ToString() == name);
+            if (p != null && p.Value != null && p.Value.Length > 0) p.Value = Array.Empty<PropertyData>();
+        }
+
+        int touched = 0, police = 0;
+        foreach (var row in table.Table.Data)
+        {
+            if (row.Value.Any(pd => Mentions(pd, "Vehicle.Delivery.Police"))) { police++; continue; }
+            SetFloat(row, "CompanyAIConditionUsageMultiplier", aiUse);
+            SetFloat(row, "CompanyAIConditionUsageMultiplierOffroad", aiOff);
+            if (GetBool(row, "bHidden") || GetBool(row, "bDisabled")) SetBool(row, "bIsRaceCar", true);
+            SetBool(row, "bHidden", false);
+            SetBool(row, "bDisabled", false);
+            SetBool(row, "bIsTaxiable", true);
+            SetBool(row, "bIsLimoable", true);
+            SetBool(row, "bIsBusable", true);
+            ClearSet(row, "NotSupportedPartTypes");
+            ClearSet(row, "NotOptionalPartTypes");
+            touched++;
+        }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  bulk economy: {touched} row(s) updated, {police} police row(s) left alone");
+        return 0;
+    }
+
 }

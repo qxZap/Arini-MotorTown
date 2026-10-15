@@ -62,31 +62,7 @@
           "_": "VehicleParts is a composite and only one copy wins. Built on the ProxyTech Wheels copy with the HX8's eight parts tables registered into it, so both catalogs live."
         }
       ],
-      "note": "The mod. Mount points on every supported truck, the tanker fuel pump on all nine tankers, and the Overlord HX8's parts catalog merged with ProxyTech Wheels'. Duallys, the Wheels mod and the HX8 are dependencies: it is built on them."
-    },
-    "CapEcon": {
-      "pak": "zzzzzzz_VehicleLabs_CapEcon_2_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "ProxyTechWheels",
-        "Overlord_HX8",
-        "CapitalistEconomy_P.pak",
-        "CapitalistEconomyVehicleCargoBoost"
-      ],
-      "only_shared_with": [
-        "CapitalistEconomyVehicleCargoBoost",
-        "CapitalistEconomy_P.pak"
-      ],
-      "requires": [
-        "VehicleLabs (the base pak)",
-        "ProxyTech Duallys (required)",
-        "Overlord HX8, either edition (required)",
-        "ProxyTech Wheels (required)",
-        "Majas Trailerworks (optional, for the front winch)",
-        "Capitalist Economy"
-      ],
-      "note": "Compat for Capitalist Economy: the vehicle tables and the seven boosted bodies, rebuilt on its copies. Goes next to the base pak."
+      "note": "The mod. Mount points on every supported truck, the tanker fuel pump on all nine tankers, the Overlord HX8's parts catalog merged with ProxyTech Wheels', and Capitalist Economy's vehicle rules applied to the tables it ships -- so it needs no CapEcon compat: run CapEcon or not, the shared values agree either way."
     },
     "Arini": {
       "pak": "zzzzzzzz_VehicleLabs_Arini_3_P.pak",
@@ -158,5 +134,46 @@
       ],
       "note": "The same for an island running its Proxy + Capitalist Economy + MTNet compat: tables rebuilt on that merge, plus the island's minimap framing."
     }
+  },
+  "absorb": {
+    "_": [
+      "What Vehicle Labs now does ITSELF instead of shipping a Capitalist Economy compat.",
+      "",
+      "bulk_economy: CapEcon's VehicleBulk rule on every vehicle table we ship -- taxi/limo/bus",
+      "  allowed, AI condition usage 0.25/0.4, hidden and disabled unlocked (and flagged race",
+      "  car), part-type restrictions cleared. Police rows untouched. It is a RULE, so our table",
+      "  agrees with theirs field for field and the shared file stops mattering.",
+      "",
+      "dump_volume: CapEcon Vehicle Cargo Boost's values, which are hand-tuned per vehicle and",
+      "  cannot be derived (Compacty 10->20 but Dumpy 10->15). Copied from their pak on 15 Oct",
+      "  2026; build.py re-reads their installed pak when present and warns if they retune.",
+      "  Only the ten we ship are listed -- their other five need their pak, as before.",
+      "",
+      "paks: overlap with these is harmless because we reproduce what they do, so --install and",
+      "  the ship notes stop flagging them. test_absorb.py proves it: our staged tables must equal",
+      "  theirs on every field they touch, and our DumpVolume must equal theirs."
+    ],
+    "bulk_economy": true,
+    "dump_volume": {
+      "Cars/Models/Atlas/Atlas_6x2_Garbage": 20.0,
+      "Cars/Models/Atlas/Atlas_8x4_Dump": 20.0,
+      "Cars/Models/Brutus/Brutus_Tanker": 10.0,
+      "Cars/Models/Bulko/Bulko": 20.0,
+      "Cars/Models/Hobber/Hobber_Lead": 40.0,
+      "Cars/Models/Hobber/Hobber_Rear": 50.0,
+      "Cars/Models/Jemusi/Jemusi_Tanker": 8.0,
+      "Cars/Models/Maity/Compacty": 20.0,
+      "Cars/Models/Maity/Dumpy": 15.0,
+      "Cars/Models/Maity/Mixi": 10.0,
+      "Cars/Models/Oldum/Oldum": 15.0,
+      "Cars/Models/Taber/Taber_Lead": 25.0,
+      "Cars/Models/Taber/Taber_Rear": 25.0,
+      "Cars/Models/Terra/Terra": 30.0,
+      "Cars/Models/Trailer_Tanko/Tanko40": 50.0
+    },
+    "paks": [
+      "CapitalistEconomy_P.pak",
+      "CapitalistEconomyVehicleCargoBoost"
+    ]
   }
 }
