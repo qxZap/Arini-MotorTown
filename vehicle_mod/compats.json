@@ -133,6 +133,40 @@
         "Majas Trailerworks (optional, for the front winch)"
       ],
       "note": "The same for an island running its Proxy + Capitalist Economy + MTNet compat: tables rebuilt on that merge, plus the island's minimap framing."
+    },
+    "Firebird": {
+      "pak": "zzzzzzzzzzzz_VehicleLabs_Firebird_7_P.pak",
+      "layers": [
+        "MajasMnTrailerworks",
+        "ProxyTechDuallys",
+        "ProxyTechWheels",
+        "Overlord_HX8",
+        "Arini_ProxyCapEconMTNet",
+        "Arini_P.pak",
+        "CapitalistEconomy_P.pak",
+        "Firebird"
+      ],
+      "only_shared_with": [],
+      "extra": [
+        {
+          "asset": "DataAsset/Vehicles/Vehicles",
+          "from": "only:Arini_ProxyCapEconMTNet|Arini_P.pak|CapitalistEconomy_P.pak",
+          "ops": [
+            [
+              "register-parent-tables",
+              "--add",
+              "{parents:Firebird|DataAsset/Vehicles/Vehicles}"
+            ]
+          ],
+          "_": "Vehicles is the composite listing every vehicle table. Firebird ships its own copy adding DT_Firebird_Vehicle, but its pak name sorts before the island's, so the island's copy wins and the car registers nowhere. This takes the winning copy and adds Firebird's table to it."
+        }
+      ],
+      "requires": [
+        "VehicleLabs (the base pak)",
+        "Firebird WS6",
+        "the Arini island"
+      ],
+      "note": "Compat for the Firebird WS6: one file, the vehicle composite, with Firebird's table registered into the island's copy so the car exists. Its parts table and its dealer cell are uncontested and need nothing."
     }
   },
   "absorb": {
