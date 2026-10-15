@@ -133,67 +133,6 @@
         "Majas Trailerworks (optional, for the front winch)"
       ],
       "note": "The same for an island running its Proxy + Capitalist Economy + MTNet compat: tables rebuilt on that merge, plus the island's minimap framing."
-    },
-    "Firebird": {
-      "pak": "zzzzzzzzzzzz_VehicleLabs_Firebird_7_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "ProxyTechWheels",
-        "Overlord_HX8",
-        "Arini_ProxyCapEconMTNet",
-        "Arini_P.pak",
-        "CapitalistEconomy_P.pak",
-        "Firebird"
-      ],
-      "only_shared_with": [],
-      "extra": [
-        {
-          "asset": "DataAsset/Vehicles/Vehicles",
-          "from": "only:Arini_ProxyCapEconMTNet|Arini_P.pak|CapitalistEconomy_P.pak",
-          "ops": [
-            [
-              "register-parent-tables",
-              "--add",
-              "{parents:Firebird|DataAsset/Vehicles/Vehicles}"
-            ]
-          ],
-          "_": "Vehicles is the composite listing every vehicle table. Firebird ships its own copy adding DT_Firebird_Vehicle, but its pak name sorts before the island's, so the island's copy wins and the car registers nowhere. This takes the winning copy and adds Firebird's table to it."
-        },
-        {
-          "asset": "Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7",
-          "ext": ".umap",
-          "from": "only:Overlord_HX8",
-          "ops": [
-            [
-              "clone-cross-cell",
-              "--source-cell",
-              "{pak:Firebird}/Maps/Jeju/Jeju_World/_Generated_/65X34LED1RTH1M5AL7CU1Z49N.umap",
-              "--source-actor",
-              "FirebirdGapaDealer",
-              "--dst-cell",
-              "{OUT}",
-              "--output",
-              "{OUT}",
-              "--x",
-              "227336.49595480235",
-              "--y",
-              "-184169.37417818967",
-              "--z",
-              "-21929.697265625",
-              "--yaw",
-              "-65"
-            ]
-          ],
-          "_": "The Firebird's own dealer is at Gapa, 8.5 km away and inside a house. Its spawner is cloned into the Heavy Duty cell instead, into one of the bays Atlas 8x8 left empty, next to the HX8. We ship the HX8's cell to do it -- the one thing AGENTS says to avoid, so if the game turns up corrupt data or an invisible car, this extra is what to drop. The Gapa spawner stays where it is: removing it needs a second cell override."
-        }
-      ],
-      "requires": [
-        "VehicleLabs (the base pak)",
-        "Firebird WS6",
-        "the Arini island"
-      ],
-      "note": "Compat for the Firebird WS6: one file, the vehicle composite, with Firebird's table registered into the island's copy so the car exists. Its parts table and its dealer cell are uncontested and need nothing. It also moves the Firebird's dealer spawn next to the HX8 at Heavy Duty, since its own spot at Gapa has a house on it."
     }
   },
   "absorb": {
