@@ -5,7 +5,7 @@ set "MODNAME=%~1"
 set "PAKFILE=%MODNAME%.pak"
 rem Deployed pak gets a "zzzz_" lowercase prefix so UE's alphabetical
 rem pak load order puts our changes (Cargos.uasset, Jeju_World.umap)
-rem AFTER every other Cargos-overriding pak in the user's load order —
+rem AFTER every other Cargos-overriding pak in the user's load order --
 rem including ZZZ_qxZap_..._A.pak and zzProxysOversizeCargo_A.pak.
 rem Empirically Cargos was being shadowed by zzProxys until our prefix
 rem sorted strictly later. UE 5.5 pak sort is case-insensitive ASCII
@@ -18,7 +18,7 @@ set "DEPLOY_PAK=%DEPLOY_NAME%.pak"
 rem PAKDIR derived from MTMI_GAME_PAKDIR (preferred) or MT_GAME_DIR. Both
 rem normally come from .env via build.bat. When running modp.bat
 rem standalone we read .env directly so the deploy target stays in one
-rem place — no hardcoded paths.
+rem place -- no hardcoded paths.
 setlocal enabledelayedexpansion
 if exist "%~dp0.env" (
     for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%~dp0.env") do (
@@ -54,8 +54,8 @@ if not exist "%PAKDIR%" (
     echo.
     echo [modp] ERROR: deploy target does not exist: "%PAKDIR%"
     echo        Edit .env and set MT_GAME_DIR ^(preferred^) or MTMI_GAME_PAKDIR
-    echo        to your game's Paks folder. Browse the game in Steam —
-    echo        Manage — Browse local files, drill into MotorTown\Content\Paks.
+    echo        to your game's Paks folder. Browse the game in Steam --
+    echo        Manage -- Browse local files, drill into MotorTown\Content\Paks.
     exit /b 2
 )
 

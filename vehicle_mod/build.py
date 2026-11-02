@@ -50,6 +50,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lab  # noqa: E402
+import tables  # noqa: E402
 
 MOUNTS = HERE / "mounts.json"
 COMPATS = HERE / "compats.json"
@@ -315,6 +316,13 @@ def plan(mounts: dict, vehicles: list[dict], ship: str | None) -> tuple[list[dic
     return assets, report
 
 
+def post_tables(stage: Path) -> None:
+    """Whole vehicle tables in the stage -> our own Vehicles_VehicleLabs (see tables.py)."""
+    print("  own table (changed rows only, front bumpers removable):")
+    n = tables.own_table(stage, lab.VANILLA, lab.DATA / "tables_work")
+    print(f"  {tables.PACKAGE.rsplit('/', 1)[1]}: {n} rows, plus our own Vehicles composite")
+
+
 def main() -> int:
     if "--remove" in sys.argv:
         return lab.remove()
@@ -348,7 +356,7 @@ def main() -> int:
         print("TEST build (on top of your install):")
         print("\n".join(report))
         print()
-        return 0 if lab.build({"assets": assets}, deploy=True, fresh=fresh) else 1
+        return 0 if lab.build({"assets": assets}, deploy=True, fresh=fresh, post=post_tables) else 1
     return ship_all(mounts, vehicles, fresh)
 
 
@@ -365,7 +373,8 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
     for suffix, var in cfg["variants"].items():
         label = name + (f"_{suffix}" if suffix else "")
         pak_name = var["pak"]
-        assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]))
+        # no layers: built on the stock game alone
+        assets, report = plan(mounts, vehicles, "only:" + "|".join(var["layers"]) if var["layers"] else "vanilla")
         shared = var.get("only_shared_with")
         if shared:
             assets, report = only_shared(assets, shared)
@@ -383,7 +392,7 @@ def ship_all(mounts: dict, vehicles: list[dict], fresh: bool) -> int:
         # Each variant keeps its own stage: the same assets built from different sources would
         # otherwise invalidate each other's cache on every run.
         pak = lab.build({"assets": assets}, deploy=False, pak_name=pak_name,
-                        name=f"{lab.NAME}_Ship{suffix}", fresh=fresh)
+                        name=f"{lab.NAME}_Ship{suffix}", fresh=fresh, post=post_tables)
         if not pak:
             return 1
         built[suffix] = pak
@@ -626,11 +635,14 @@ def install_note(label: str, var: dict, pak_name: str) -> str:
         "What it does",
         "  Adds rear winch slots and utility mount points to trucks. Fit the winches",
         "  yourself from your inventory -- none are fitted at the factory.", "",
+        "  Front bumpers can be uninstalled on every vehicle, like spoilers. Tankers",
+        "  get a fuel pump.", "",
         "What it changes",
-        "  One file per vehicle, nothing else: no vehicle tables, no part tables, no",
-        "  cargo data, no map. Inside each vehicle it only ADDS components, so it",
-        "  overwrites no value another mod tunes. It does ship the whole blueprint,",
-        "  which is why the list above matters: pick the variant for your mods.", ""])
+        "  One file per vehicle it mounts, plus its own vehicle table",
+        "  (Vehicles_VehicleLabs) holding only the rows it changes. Inside each vehicle",
+        "  it only ADDS components, so it overwrites no value another mod tunes. It",
+        "  does ship the whole blueprint, so a mod shipping the same vehicle file",
+        "  needs a compat.", ""])
 
 
 def which_one(name: str, cfg: dict) -> str:

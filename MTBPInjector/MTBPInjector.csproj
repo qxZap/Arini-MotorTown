@@ -16,7 +16,7 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <ProjectReference Include="UAssetAPI\UAssetAPI\UAssetAPI.csproj" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
 
 </Project>

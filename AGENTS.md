@@ -4,6 +4,18 @@ Everything learned about modding Motor Town (UE5.5) via UAssetAPI JSON manipulat
 
 ---
 
+## Working rhythm with the user
+
+The user is **not always at the PC**. Do not start or kill the game on your own
+initiative -- killing it externally also wedges Steam (it keeps thinking the app
+is running, and its client comes up signed-out).
+
+Instead: prepare everything first, then say **"open the game"** and wait for
+the reply **"started"** before reading logs. The same applies to the dedicated
+server, though that one is ours to restart freely.
+
+---
+
 ## Table of Contents
 
 - [Toolchain](#toolchain)
@@ -2323,3 +2335,110 @@ queries map never gets a vote. The two paths co-exist; they don't stack.
   Authoritative; out of our hands.
 
 Pak-only modifications have no further reach.
+
+## DEFINITIVE: Game Updates vs Hand-Built Raw Exports (30 Oct 2026, 0.7.20 build 1146)
+
+The 0.7.20 island crashed every load with `ContainerAllocationPolicies.cpp:14 ...
+invalid size of -1895825408 with element size 8`. The cause: 0.7.20 inserted
+`bRequiresDiscovery` + `MotorpediaDiscoveryGuid` at the HEAD of
+`MTDealerVehicleSpawnPoint`'s own property list, and the injector wrote dealer
+actors as raw unversioned blobs behind a FIXED header (`00 02 02 02 03 02 39 03`
+= slots 0, 3, 7, 65). Every slot moved by two, so the loader read garbage as an
+array count.
+
+Unversioned slots run over the class's OWN properties first, then each super's
+(`Usmap.GetAllProperties` order). The header is a list of uint16 fragments:
+skip in bits 0-6, is-last in bit 8, value count in bits 9-15.
+`UnversionedHeader()` now builds it from the mappings;
+`MTBPInjector unversioned-header --mappings M --class C --props a,b` prints it.
+The 0.7.19 mappings reproduce the old bytes exactly.
+
+**No layout check sees a hand-built blob.** reserialize.py and raw-export scans
+only read assets that were serialized through UAssetAPI. After every game update,
+diff the usmaps (`shifted()` in MoreTuning's Rebase/reserialize.py) and grep the
+injector for fixed header bytes. Still hardcoded, and correct on 1146: the
+StaticMeshActor header `00 02 3c 03` and the RootScene header `05 05`.
+
+**How it was found:** cutting the pak down did not work (a crash that survives a
+cut tells you nothing new). Building up did. Each step pak adds one layer:
+- S0 cooked assets;
+- S1 static meshes in `Jeju_World`;
+- S2 fog + world map;
+- S4 BP actor cells;
+- S5 delivery points + cargo table;
+- S6 dealers + vehicles + vehicle table;
+- S7 labels + FX;
+- S8 foliage (the full build).
+
+S6 crashed and pinned it. Each step's map comes from running `inject-static` /
+`clone_bp_actors.py` with a filtered copy of `map_work_changes.json`. The clone
+stage writes ModLabels to `MOD_CONTENT_ROOT`, so a step pak has to copy that in
+itself.
+
+**Mappings after an update:** mt_loader dumps `Binaries/Win64/Mappings.usmap` from
+the running game, but only for classes that were loaded at the time. Merge it
+over the last full dump with `merge_usmap.py <new> <old> <out>` (new layouts
+win, missing classes are filled in).
+
+**World map:** GameResource references BOTH the tile manifest
+(`MapTilePrototype/FullIslandR4Sharp/Manifest`) and `T_WorldMap_Jeju`, and the
+in-game map visibly draws the single texture. So ship both from one image and
+one set of bounds. Ship only the tiles and the map shows vanilla's picture
+stretched over our bounds: "everything offset, island missing".
+
+### A map icon exists only while its actor is loaded (30 Oct 2026)
+
+Garages, fuel pumps and parking cloned into WP cells showed on the world map
+only when the player was near: cell streamed out, actor gone, icon gone.
+Vanilla keeps these (and its `*MapIconActor` icon-only actors) in the
+persistent level. So every icon-bearing placeable is `inject_into_main` in
+`bp_registry`, verified in game for garages, pumps and both parking types.
+
+`main_inject` used to also mean "source and destination are the same package",
+so references were passed through instead of remapped. That held for every
+source until parking, whose vanilla sources live in cells. CloneBatch now
+compares `FolderName`. Same package: pass-through. Otherwise: the normal
+cross-package remap.
+
+The replicated-actor version of the same symptom (Wuschel): a garage spawned
+at runtime on a server only exists for a client within net relevancy range.
+The fixes there are bAlwaysRelevant, a larger NetCullDistanceSquared, or
+shipping it in the level. The baked `MapIconLocations_<map>.json` only covers
+CarWash and HoseReel and is not the mechanism for these.
+
+## DEFINITIVE: Roads (minimap, GPS, AI) Are Editor Splines (30 Oct 2026)
+
+Injected `MotorTownRoad` actors join the game's road graph. Probe: a clone of
+vanilla `MotorTownRoad_1120` in the persistent level showed on the map and
+routed GPS. MotorTownNavigation's 36 MB baked blob does not block new roads.
+
+A road is three exports: the actor, its root `Spline`
+(`MotorTownRoadSplineComponent`) and an empty `RoadSplineMetadata` under the
+spline. Spline points AND the actor's `SplineBounds` are LOCAL to the root
+component, so a clone moved and turned is a valid road elsewhere. Converting
+`SplineBounds` to world space is wrong (vanilla's equals the local point extents).
+
+`SplineCurves.ReparamTable` (distance -> key) is baked in the asset, 10 steps per
+segment. `RewriteSpline` rebuilds it with UE's GetSegmentLength (5-point
+Gauss-Legendre on the Hermite derivative); `check-spline-reparam` reproduces
+vanilla's table to 4e-7.
+
+Workflow: an actor labelled `Road_<Name>` with a Spline component -> `ue.py`
+writes `static_meshes_parts/roads.json` (points local to the spline + its world
+transform, editor coords) -> `clone_bp_actors` adds the import offset and clones
+registry `Road` per spline with `spline_points` / `road_float` / `road_int`.
+Optional Blueprint variables, named as MotorTownRoad's own properties:
+`SpeedLimitKPH`, `LaneWidth`, `NumForwardLanes`, `NumBackwardLanes`, and bools
+`Offroad`/`Dirt`/`Gravel`/`NoAI` folded into `RoadFlags`. Closed loops are
+exported open.
+
+### GPS needs the baked graph too (2 Nov 2026)
+
+A cloned road draws on the minimap but GPS ignores it: routing runs on
+`MotorTownNavigation_1.GraphData.Nodes` (`MTRoadGraphNode`, raw export, 17,687
+vanilla nodes), not on road actors. `road_nav.py` appends two lanes (+-300 cm) per
+road with chain and junction edges, joins any dead end within 250 m of a vanilla
+main-island node to both of that road's lanes (both ways), and gives the joined
+network `IslandId` 0. It runs in build.bat right after `inject-static`, on the
+final map, because nodes name road exports by number. Re-running strips its own
+earlier nodes first. Confirmed in game: routes along our roads work.

@@ -23,11 +23,12 @@ WHY THIS EXISTS
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from mt_paths import MAPPINGS
+from mt_paths import MAPPINGS, effective_asset
 
 BOUNDS = Path("worldmap_bounds.json")
 GAME_RESOURCE = "DataAsset/GameResource.uasset"
@@ -57,13 +58,21 @@ def main() -> int:
     content = Path(sys.argv[1])
     dry = "--dry-run" in sys.argv
 
-    if not (content / WORLD_MAP).is_file():
+    import worldmap
+    tiled = worldmap.manifest_rel() is not None
+    if not tiled and not (content / WORLD_MAP).is_file():
         print("  no world map staged -- bounds left alone")
         return 0
+    # Restage from the copy the game loads every build: a copy staged once and
+    # kept survived the 0.7.20 update and no longer parsed (MTMap gained a field).
     target = content / GAME_RESOURCE
-    if not target.is_file():
-        print(f"  {GAME_RESOURCE} not staged -- cannot set map bounds", file=sys.stderr)
+    src = effective_asset(GAME_RESOURCE)
+    if not src.is_file():
+        print(f"  {GAME_RESOURCE} not found in the game -- cannot set map bounds", file=sys.stderr)
         return 1
+    target.parent.mkdir(parents=True, exist_ok=True)
+    for ext in (".uasset", ".uexp"):
+        shutil.copyfile(src.with_suffix(ext), target.with_suffix(ext))
     w = wanted()
     if w is None:
         print("  worldmap_bounds.json missing or unreadable -- bounds left alone")
@@ -86,6 +95,29 @@ def main() -> int:
         return r.returncode
     verb = "would set" if dry else "set"
     print(f"  {verb} map bounds: centre ({cx:.0f}, {cy:.0f}) size {size:.0f}")
+    if tiled and not dry:
+        # GameResource names BOTH the tile manifest and T_WorldMap_Jeju, so ship
+        # both from the same image and bounds. Dropping the texture (28 Oct) left
+        # the world map drawing vanilla's picture over our bounds -- seen in game
+        # 30 Oct as "everything offset, island missing".
+        if not Path(worldmap.TILES_SOURCE).is_file():
+            print(f"  {worldmap.TILES_SOURCE} missing -- run worldmap.py build", file=sys.stderr)
+            return 1
+        rc = worldmap.write_tiles(content, worldmap.TILES_SOURCE, str(BOUNDS))
+        if rc:
+            return rc
+        # sync_cooked only refreshes files already staged, so a texture that
+        # once left staging never came back. Stage the cooked one if missing.
+        from mt_paths import COOKED_CONTENT
+        cooked = Path(COOKED_CONTENT) / WORLD_MAP
+        if not (content / WORLD_MAP).is_file() and cooked.is_file():
+            (content / WORLD_MAP).parent.mkdir(parents=True, exist_ok=True)
+            for ext in (".uasset", ".uexp", ".ubulk", ".uptnl"):
+                if cooked.with_suffix(ext).is_file():
+                    shutil.copyfile(cooked.with_suffix(ext), (content / WORLD_MAP).with_suffix(ext))
+            print(f"  staged {WORLD_MAP} from the editor's cooked output")
+        if not (content / WORLD_MAP).is_file():
+            print(f"  WARNING: no {WORLD_MAP} staged -- the in-game map will draw vanilla's", file=sys.stderr)
     return 0
 
 

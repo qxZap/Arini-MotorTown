@@ -454,5 +454,116 @@ def export_height_fog(out_dir):
     unreal.log(f"Exported height fog ({len(out)} values) -> {path}")
 
 
+# Road settings read off a road actor's Blueprint variables, when it has them.
+# Names match MotorTownRoad's own properties; absent ones keep the cloned
+# vanilla road's values (50 km/h, one lane each way, paved).
+ROAD_FLOATS = ("SpeedLimitKPH", "LaneWidth")
+ROAD_INTS = ("NumForwardLanes", "NumBackwardLanes")
+ROAD_FLAGS = {"Offroad": 1, "Dirt": 2, "Gravel": 4, "NoAI": 8}   # MotorTownRoad.RoadFlags bits
+
+
+def _bp_var(actor, name):
+    for n in (name, "".join("_" + c.lower() if c.isupper() else c for c in name).lstrip("_")):
+        try:
+            return actor.get_editor_property(n)
+        except Exception:
+            pass
+    return None
+
+
+def export_roads(out_dir):
+    """Every actor labelled Road_<Name> with a Spline component -> roads.json.
+
+    The spline IS the road: the game's minimap, GPS and AI traffic follow its
+    centre line (proven 30 Oct 2026). Points are written local to the spline
+    component, with its world transform, because that is how the game stores
+    them; component scale is baked into the points.
+    """
+    roads = []
+    for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+        try:
+            label = actor.get_actor_label()
+        except Exception:
+            continue
+        if not label.startswith("Road_"):
+            continue
+        spline = actor.get_component_by_class(unreal.SplineComponent)
+        if spline is None:
+            unreal.log_warning(f"[roads] {label} has no Spline component -- skipped")
+            continue
+        n = spline.get_number_of_spline_points()
+        if n < 2:
+            unreal.log_warning(f"[roads] {label} has {n} spline point(s), needs 2+ -- skipped")
+            continue
+        if spline.is_closed_loop():
+            unreal.log_warning(f"[roads] {label} is a closed loop; exported open (last point does not join the first)")
+        local = unreal.SplineCoordinateSpace.LOCAL
+        s = spline.get_world_scale()
+        pts = []
+        for i in range(n):
+            p = spline.get_location_at_spline_point(i, local)
+            a = spline.get_arrive_tangent_at_spline_point(i, local)
+            l = spline.get_leave_tangent_at_spline_point(i, local)
+            pts.append([round(v, 3) for v in (p.x * s.x, p.y * s.y, p.z * s.z, a.x * s.x, a.y * s.y, a.z * s.z,
+                                               l.x * s.x, l.y * s.y, l.z * s.z)])
+        loc, rot = spline.get_world_location(), spline.get_world_rotation()
+        settings = {}
+        for k in ROAD_FLOATS:
+            v = _bp_var(actor, k)
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                settings[k] = float(v)
+        for k in ROAD_INTS:
+            v = _bp_var(actor, k)
+            if isinstance(v, int) and not isinstance(v, bool):
+                settings[k] = v
+        flags = [k for k in ROAD_FLAGS if _bp_var(actor, k) is True]
+        if flags:
+            settings["RoadFlags"] = sum(ROAD_FLAGS[k] for k in flags)
+        roads.append({"label": label, "X": loc.x, "Y": loc.y, "Z": loc.z,
+                      "Pitch": rot.pitch, "Yaw": rot.yaw, "Roll": rot.roll,
+                      "points": pts, "settings": settings})
+    path = os.path.join(out_dir, "roads.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(roads, fh, indent=1)
+    unreal.log(f"Exported {len(roads)} road(s) -> {path}")
+
+
+ROAD_TILE_PATHS = ("/DC/Meshes/Paths/", "/DC/Meshes/Road/", "SM_BridgeSegment", "SM_BridgeStart",
+                   "Drydock_Bridge", "SM_roadClean")
+
+
+def export_road_tiles(out_dir):
+    """Placed road tiles -> road_tiles.json: each mesh's triangles once, plus every
+    placement's world transform. road_tiles.py turns it into roads_auto.json."""
+    meshes, places = {}, []
+    for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+        for comp in actor.get_components_by_class(unreal.StaticMeshComponent):
+            m = comp.static_mesh
+            if not m:
+                continue
+            p = m.get_path_name()
+            if not any(k in p for k in ROAD_TILE_PATHS):
+                continue
+            if p not in meshes:
+                verts, tris = [], []
+                for s in range(m.get_num_sections(0)):
+                    v, t, *_ = unreal.ProceduralMeshLibrary.get_section_from_static_mesh(m, 0, s)
+                    base = len(verts)
+                    verts += [[round(q.x, 2), round(q.y, 2), round(q.z, 2)] for q in v]
+                    tris += [i + base for i in t]
+                meshes[p] = {"v": verts, "t": tris}
+            t = comp.get_world_transform()
+            q = t.rotation
+            places.append({"mesh": p, "actor": actor.get_actor_label(),
+                           "loc": [t.translation.x, t.translation.y, t.translation.z],
+                           "quat": [q.x, q.y, q.z, q.w], "scale": [t.scale3d.x, t.scale3d.y, t.scale3d.z]})
+    path = os.path.join(out_dir, "road_tiles.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"meshes": meshes, "places": places}, fh)
+    unreal.log(f"Exported {len(places)} road tile(s) of {len(meshes)} mesh(es) -> {path}")
+
+
 export_static_meshes_to_shards(OUTPUT_DIR)
 export_height_fog(OUTPUT_DIR)
+export_roads(OUTPUT_DIR)
+export_road_tiles(OUTPUT_DIR)

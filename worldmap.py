@@ -308,6 +308,15 @@ def cutout(src: str = "static_meshes_parts/map.png",
                 m &= im[:, :, i] > im[:, :, j] + 50
         alpha[m] = 0
         print(f"    painted sea -> {m.mean():6.2%} of the image")
+        if m.mean() < 0.001:
+            # map.py painted the sea, yet none of it is in the picture: the
+            # chroma material had not compiled when the shot was taken (fresh
+            # editor session), so UE drew its grey default grid instead --
+            # which composites as a grey square around the island.
+            print("  FAIL: no painted sea in the capture. Run map.py again in "
+                  "the editor (the chroma material compiles on first use).",
+                  file=sys.stderr)
+            return 1
 
         # Black means two different things and they must not be conflated. The
         # water plane is slightly smaller than the frame, so bare background
@@ -440,7 +449,292 @@ SEA_INNER = (27, 56, 93)
 SEA_OUTER = (27, 53, 93)
 
 
+GAME_RESOURCE = "DataAsset/GameResource.uasset"
+TILES_PNG = pathlib.Path("worldmap_vanilla_tiles.png")
+TILES_SOURCE = "T_WorldMap_Jeju.png"   # expand's composite, which write_tiles cuts up
+
+
+def _asset_json(uasset: pathlib.Path) -> dict:
+    """The whole asset as UAssetGUI JSON (it wants the mappings TAG, not a path)."""
+    import json
+    import subprocess
+    import tempfile
+    from mt_paths import MAPPINGS_TAG, UASSETGUI
+    with tempfile.TemporaryDirectory() as td:
+        out = pathlib.Path(td) / "a.json"
+        subprocess.run([str(UASSETGUI), "tojson", str(uasset), str(out),
+                        "VER_UE5_5", MAPPINGS_TAG], check=True)
+        if not out.is_file():
+            raise SystemExit(f"  could not read {uasset}")
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+def _props(uasset: pathlib.Path, t: dict | None = None) -> dict:
+    """First export's properties by name."""
+    t = t or _asset_json(uasset)
+    data = t["Exports"][0].get("Data")
+    if not isinstance(data, list):
+        raise SystemExit(f"  {uasset} parsed raw -- wrong mappings?")
+    return {p["Name"]: p for p in data}
+
+
+def _soft(p: dict) -> str:
+    return p["Value"]["AssetPath"]["PackageName"]
+
+
+def _vec2(p: dict) -> tuple[float, float]:
+    v = p["Value"][0]["Value"]
+    return v["X"], v["Y"]
+
+
+def _tile_rgb(uexp: bytes, px: int):
+    """Mip 0 of a cooked BC1 tile: the bytes just before its (px, px) size pair."""
+    n = px * px // 2
+    q = uexp.find(struct.pack("<ii", px, px), n)
+    if q < n:
+        raise SystemExit("  tile has no mip-0 size marker -- format changed")
+    return decode_bc1(uexp[q - n:q], px)
+
+
+def manifest_path() -> pathlib.Path | None:
+    """The VANILLA tile manifest GameResource points at, or None (pre-0.7.20
+    single texture). Vanilla on purpose: once our pak ships its own manifest
+    with the island's bounds, the effective one no longer describes the
+    vanilla tiles it is used to read."""
+    rel = manifest_rel()
+    return GAME_CONTENT / rel if rel else None
+
+
+def manifest_rel() -> str | None:
+    """Content-relative path of the manifest GameResource points at."""
+    def find(x):  # DriveMaps[0].WorldMap.WorldMapTileManifest: Jeju is the first hit
+        if isinstance(x, dict):
+            if x.get("Name") == "WorldMapTileManifest":
+                return x
+            x = x.get("Value")
+        if isinstance(x, list):
+            return next((h for h in map(find, x) if h), None)
+        return None
+    m = find(_props(effective_asset(GAME_RESOURCE))["DriveMaps"])
+    if not m or not m["Value"]["AssetPath"]["PackageName"]:
+        return None
+    return _soft(m).removeprefix("/Game/") + ".uasset"
+
+
+def encode_bc1(img) -> bytes:
+    """RGB uint8 (H, W, 3) -> BC1 blocks, the inverse of decode_bc1. Endpoints
+    span each block's principal colour axis (a few power iterations), always in
+    4-colour mode -- 3-colour mode's index 3 is transparent black. Plenty for a
+    map; UE's encoder is better but needs a cook."""
+    import numpy as np
+    h, w = img.shape[:2]
+    if h < 4 or w < 4:                       # 2x2 and 1x1 mips still take one block
+        img = np.pad(img, ((0, max(0, 4 - h)), (0, max(0, 4 - w)), (0, 0)), mode="edge")
+        h, w = img.shape[:2]
+    b = (img.astype(np.float32).reshape(h // 4, 4, w // 4, 4, 3)
+         .transpose(0, 2, 1, 3, 4).reshape(-1, 16, 3))   # pixel i = row*4 + col
+    mean = b.mean(1)
+    d = b - mean[:, None]
+    cov = np.einsum("nki,nkj->nij", d, d)
+    axis = np.ones_like(mean)
+    for _ in range(8):
+        axis = np.einsum("nij,nj->ni", cov, axis)
+        axis /= np.maximum(np.linalg.norm(axis, axis=1, keepdims=True), 1e-6)
+    proj = np.einsum("nki,ni->nk", d, axis)
+
+    def q565(e):
+        e = np.clip(e, 0, 255)
+        r = np.rint(e[:, 0] * 31 / 255).astype(np.uint16)
+        g = np.rint(e[:, 1] * 63 / 255).astype(np.uint16)
+        bl = np.rint(e[:, 2] * 31 / 255).astype(np.uint16)
+        return (r << 11) | (g << 5) | bl
+
+    def un565(c):
+        return np.stack([((c >> 11) & 31) * (255 / 31), ((c >> 5) & 63) * (255 / 63),
+                         (c & 31) * (255 / 31)], axis=-1).astype(np.float32)
+
+    c0 = q565(mean + axis * proj.max(1, keepdims=True))
+    c1 = q565(mean + axis * proj.min(1, keepdims=True))
+    c0, c1 = np.maximum(c0, c1), np.minimum(c0, c1)       # c0 > c1: 4-colour mode
+    p0, p1 = un565(c0), un565(c1)
+    pal = np.stack([p0, p1, (2 * p0 + p1) / 3, (p0 + 2 * p1) / 3], axis=1)
+    idx = ((b[:, :, None, :] - pal[:, None]) ** 2).sum(-1).argmin(-1).astype(np.uint32)
+    idx[c0 == c1] = 0                                     # flat block: 3-colour mode, keep off index 3
+    bits = (idx << (2 * np.arange(16, dtype=np.uint32))).sum(1, dtype=np.uint32)
+    out = np.empty((len(b), 8), np.uint8)
+    out[:, 0:2] = c0.astype("<u2").view(np.uint8).reshape(-1, 2)
+    out[:, 2:4] = c1.astype("<u2").view(np.uint8).reshape(-1, 2)
+    out[:, 4:8] = bits.astype("<u4").view(np.uint8).reshape(-1, 4)
+    return out.tobytes()
+
+
+def _mip_spans(uexp: bytes, px: int) -> list[tuple[int, int]]:
+    """(start, end) of each BC1 mip payload in a cooked square texture's .uexp.
+    Each payload is followed by its (w, h) size pair, which is what we key on."""
+    spans, pos, w = [], 0, px
+    while w >= 1:
+        n = max(1, w // 4) ** 2 * 8
+        q = uexp.find(struct.pack("<ii", w, w), pos + n)
+        if q < 0:
+            raise SystemExit(f"  no {w}x{w} mip marker -- texture format changed")
+        spans.append((q - n, q))
+        pos, w = q + 8, w // 2
+    return spans
+
+
+def _write_texture(src_uasset: pathlib.Path, dst_uasset: pathlib.Path, rgb) -> None:
+    """Copy a vanilla BC1 texture, replacing every mip's pixels with rgb's.
+    Same size and format, so only payload bytes change -- no headers to fix."""
+    from PIL import Image
+    import numpy as np
+    uexp = bytearray(src_uasset.with_suffix(".uexp").read_bytes())
+    px = rgb.shape[0]
+    im = Image.fromarray(rgb)
+    spans = _mip_spans(bytes(uexp), px)
+    for k, (s, e) in enumerate(spans):
+        w = max(1, px >> k)
+        data = encode_bc1(np.asarray(im if w == px else im.resize((w, w), Image.BOX)))
+        if len(data) != e - s:
+            raise SystemExit(f"  mip {k}: {len(data)} bytes for a {e - s} byte slot")
+        uexp[s:e] = data
+    dst_uasset.parent.mkdir(parents=True, exist_ok=True)
+    dst_uasset.write_bytes(src_uasset.read_bytes())
+    dst_uasset.with_suffix(".uexp").write_bytes(bytes(uexp))
+
+
+def write_tiles(content: pathlib.Path, png: str = "T_WorldMap_Jeju.png",
+                bounds: str = "worldmap_bounds.json") -> int:
+    """Ship the composite as 0.7.20's tile pyramid: every vanilla tile (and the
+    overview) rewritten in place from `png`, and the manifest's bounds -- its
+    own and each tile's -- moved to the rectangle `png` covers.
+
+    Same asset paths as vanilla, so nothing is renamed and GameResource keeps
+    pointing at the same manifest. Tile (L, X, Y) covers 1/2^(L+1) of the
+    square, X along world X, Y along world Y, inner StoredPixels-2*Gutter
+    pixels plus a Gutter of neighbouring content on each side."""
+    import json
+    import subprocess
+    import numpy as np
+    from PIL import Image
+    from mt_paths import MAPPINGS_TAG, UASSETGUI, WORK_DIR
+    Image.MAX_IMAGE_PIXELS = None
+    rel = manifest_rel()
+    if rel is None:
+        print("  no tile manifest in GameResource -- nothing to write")
+        return 0
+    b = json.loads(pathlib.Path(bounds).read_text(encoding="utf-8"))
+    nx0, ny0 = b["min_x"], b["min_y"]
+    span = b["max_x"] - b["min_x"]
+    if abs((b["max_y"] - b["min_y"]) - span) > 1:
+        raise SystemExit("  worldmap_bounds.json is not square")
+    img = Image.open(png).convert("RGB")
+
+    t = _asset_json(GAME_CONTENT / rel)
+    m = {p["Name"]: p for p in t["Exports"][0]["Data"]}
+    (vx0, vy0), (vx1, _) = _vec2(m["WorldMin"]), _vec2(m["WorldMax"])
+
+    def set2(p, x, y):
+        p["Value"][0]["Value"]["X"], p["Value"][0]["Value"]["Y"] = float(x), float(y)
+
+    set2(m["WorldMin"], nx0, ny0)
+    set2(m["WorldMax"], nx0 + span, ny0 + span)
+    tiles = [{q["Name"]: q for q in tt["Value"]} for tt in m["Tiles"]["Value"]]
+    levels = {}
+    for tl in tiles:
+        L, X, Y = (tl[k]["Value"] for k in ("Level", "X", "Y"))
+        # The vanilla layout must be the one assumed, or the rewrite misplaces it.
+        s = (vx1 - vx0) / 2 ** (L + 1)
+        if _vec2(tl["WorldMin"]) != (vx0 + X * s, vy0 + Y * s):
+            raise SystemExit(f"  tile {L}_{X}_{Y} is not on the quadtree grid")
+        s = span / 2 ** (L + 1)
+        set2(tl["WorldMin"], nx0 + X * s, ny0 + Y * s)
+        set2(tl["WorldMax"], nx0 + (X + 1) * s, ny0 + (Y + 1) * s)
+        levels.setdefault(L, []).append(tl)
+
+    n = 0
+    for L, group in sorted(levels.items()):
+        px, g = group[0]["StoredPixels"]["Value"], group[0]["Gutter"]["Value"]
+        inner, N = px - 2 * g, 2 ** (L + 1)
+        canvas = np.pad(np.asarray(img.resize((N * inner, N * inner), Image.LANCZOS)),
+                        ((g, g), (g, g), (0, 0)), mode="edge")
+        for tl in group:
+            X, Y = tl["X"]["Value"], tl["Y"]["Value"]
+            r = _soft(tl["Texture"]).removeprefix("/Game/") + ".uasset"
+            _write_texture(GAME_CONTENT / r, content / r,
+                           canvas[Y * inner:Y * inner + px, X * inner:X * inner + px])
+            n += 1
+        print(f"    level {L}: {len(group)} tiles")
+    ov = _soft(m["Overview"]).removeprefix("/Game/") + ".uasset"
+    opx = next(p["Value"] for p in m["OverviewLayout"]["Value"] if p["Name"] == "Width")
+    _write_texture(GAME_CONTENT / ov, content / ov, np.asarray(img.resize((opx, opx), Image.LANCZOS)))
+
+    src = pathlib.Path(WORK_DIR) / "worldmap_manifest.json"
+    src.write_text(json.dumps(t), encoding="utf-8")
+    out = content / rel
+    out.parent.mkdir(parents=True, exist_ok=True)
+    for p in (out, out.with_suffix(".uexp")):
+        p.unlink(missing_ok=True)
+    subprocess.run([str(UASSETGUI), "fromjson", str(src), str(out), MAPPINGS_TAG], check=True)
+    if not out.is_file():
+        raise SystemExit(f"  UAssetGUI wrote no manifest from {src}")
+    back = _props(out)
+    if _vec2(back["WorldMin"]) != (nx0, ny0):
+        raise SystemExit("  manifest read back with the wrong bounds")
+    print(f"  wrote {n} tiles + overview + manifest ({span / 100000:.1f} km square)")
+    return 0
+
+
+def stitch_tiles(out: pathlib.Path = TILES_PNG) -> pathlib.Path:
+    """0.7.20+: the world map is a tile pyramid, not T_WorldMap_Jeju. Stitch its
+    finest level into one image covering the manifest's WorldMin..WorldMax, each
+    tile placed by its own bounds with the Gutter cropped (that is what removes
+    the seams -- measured 2.35 -> 1.03 mean step at a boundary vs 0.6 inside)."""
+    import numpy as np
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    mp = manifest_path()
+    if mp is None:
+        raise SystemExit("  GameResource has no WorldMapTileManifest")
+    m = _props(mp)
+    (x0, y0), (x1, y1) = _vec2(m["WorldMin"]), _vec2(m["WorldMax"])
+    tiles = [{q["Name"]: q for q in t["Value"]} for t in m["Tiles"]["Value"]]
+    top = max(t["Level"]["Value"] for t in tiles)
+    tiles = [t for t in tiles if t["Level"]["Value"] == top]
+    px, g = tiles[0]["StoredPixels"]["Value"], tiles[0]["Gutter"]["Value"]
+    inner = px - 2 * g
+    tw = _vec2(tiles[0]["WorldMax"])[0] - _vec2(tiles[0]["WorldMin"])[0]
+    uu_px = tw / inner
+    size = int(round((x1 - x0) / uu_px))
+    canvas = np.zeros((size, size, 3), np.uint8)
+    for t in tiles:
+        tx, ty = _vec2(t["WorldMin"])
+        c, r = int(round((tx - x0) / uu_px)), int(round((ty - y0) / uu_px))
+        # shortcut: tiles read from vanilla content, not effective_asset (a pak
+        # scan per call, 1024 calls); switch if a mod ever ships its own tiles.
+        src = GAME_CONTENT / (_soft(t["Texture"]).removeprefix("/Game/") + ".uasset")
+        rgb = _tile_rgb(src.with_suffix(".uexp").read_bytes(), px)[g:px - g, g:px - g]
+        canvas[r:r + inner, c:c + inner] = np.clip(rgb, 0, 255).astype(np.uint8)
+    if (x0, y0, x1, y1) != (MAP_MIN_X, MAP_MIN_Y, MAP_MAX_X, MAP_MAX_Y):
+        print(f"  WARNING: manifest covers X {x0:.0f}..{x1:.0f} Y {y0:.0f}..{y1:.0f}, "
+              f"not the MAP_* square expand assumes")
+    Image.fromarray(canvas).save(out)
+    print(f"  stitched {len(tiles)} level-{top} tiles from {mp.parent.name} "
+          f"-> {out} ({size}x{size}, {uu_px:.1f} uu/px)")
+    return out
+
+
 def _default_base() -> pathlib.Path:
+    """The vanilla map to composite onto.
+
+    0.7.20+ draws tiles, so the stitched pyramid IS the vanilla map; anything
+    else below is the pre-tile single texture and would paste old art. Otherwise
+    the FModel-exported PNG."""
+    if manifest_path() is not None:
+        return stitch_tiles()
+    return _default_base_png()
+
+
+def _default_base_png() -> pathlib.Path:
     """Find the FModel-exported PNG.
 
     FModel writes T_WorldMap_Jeju.png beside the .uasset, so wherever the user

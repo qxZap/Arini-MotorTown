@@ -22,6 +22,9 @@ WHY THIS EXISTS
 WHAT IT KEEPS
     DataAsset/**                     the tables -- rows, parts, prices
     any .uasset containing a BlueprintGeneratedClass, with its sidecars
+    plus anything named with --keep: table/channel mods do not put their data
+    under DataAsset (the DataTableFramework channels live under
+    DataTableFramework/**, and a part mod's definitions under Cars/Parts/**)
 
 WHAT IT DROPS
     Everything else, and Maps/** explicitly: a client-cooked world-partition
@@ -52,6 +55,15 @@ DROP_DIRS = ("Maps",)
 MARKER = b"BlueprintGeneratedClass"
 
 
+def under(rel: Path, dirs) -> bool:
+    """Is this path inside one of the given directories? Handles nested ones."""
+    for d in dirs:
+        parts = Path(d).parts
+        if rel.parts[:len(parts)] == parts:
+            return True
+    return False
+
+
 def repak_exe() -> str:
     return os.environ.get("MTMI_REPAK_OODLE") or str(REPAK)
 
@@ -61,7 +73,24 @@ def main() -> int:
     ap.add_argument("pak", help="the client mod pak to strip")
     ap.add_argument("--out", help="output pak (default: <name>_ServerSafe_P.pak)")
     ap.add_argument("--deploy", help="server Paks dir to copy the result into")
+    ap.add_argument("--keep", help="extra content dirs to keep, comma separated "
+                                   "(e.g. DataTableFramework,Cars/Parts)")
+    ap.add_argument("--exclude", help="path fragments to drop, comma separated "
+                                      "(e.g. Sound -- client-cooked audio the "
+                                      "server refuses: 'Serial size mismatch')")
     args = ap.parse_args()
+
+    keep_dirs = list(KEEP_DIRS)
+    for d in (args.keep or "").split(","):
+        d = d.strip().strip("/\\")
+        if d:
+            keep_dirs.append(d)
+
+    exclude = [e.strip().lower() for e in (args.exclude or "").split(",") if e.strip()]
+
+    def dropped(rel: Path) -> bool:
+        s = "/".join(rel.parts).lower()
+        return any(e in s for e in exclude)
 
     src = Path(args.pak)
     if not src.is_file():
@@ -81,14 +110,26 @@ def main() -> int:
 
     dst = stage / "MotorTown" / "Content"
     kept_tables = kept_classes = 0
-    for d in KEEP_DIRS:
+
+    def ignore_excluded(directory, names):
+        out = []
+        for nm in names:
+            rel = (Path(directory) / nm).relative_to(content)
+            if dropped(rel):
+                out.append(nm)
+        return out
+
+    for d in keep_dirs:
         if (content / d).is_dir():
-            shutil.copytree(content / d, dst / d)
+            shutil.copytree(content / d, dst / d, dirs_exist_ok=True,
+                            ignore=ignore_excluded if exclude else None)
             kept_tables = sum(1 for _ in (dst / d).rglob("*.uasset"))
 
     for f in content.rglob("*.uasset"):
         rel = f.relative_to(content)
-        if rel.parts[0] in KEEP_DIRS or rel.parts[0] in DROP_DIRS:
+        if under(rel, keep_dirs) or rel.parts[0] in DROP_DIRS:
+            continue
+        if dropped(rel):
             continue
         if MARKER not in f.read_bytes():
             continue

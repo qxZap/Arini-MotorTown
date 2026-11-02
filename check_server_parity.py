@@ -36,7 +36,7 @@ CELLS = "Maps/Jeju/Jeju_World/_Generated_"
 DP = "Objects/Mission/Delivery/DeliveryPoint"
 
 # Client-only trees the server cook does not produce at all. Rendering data.
-VISUAL_ONLY = ("UI/", "Textures/", "T_WorldMap")
+VISUAL_ONLY = ("UI/", "Textures/", "T_WorldMap", "MapTilePrototype/")
 
 _fail: list[str] = []
 _ok: list[str] = []

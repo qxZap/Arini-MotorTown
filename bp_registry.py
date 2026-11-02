@@ -92,6 +92,22 @@ REGISTRY: dict[str, dict] = {
         "source_umap":  JEJU_MAIN,
         "source_actor": "GarageActor2",
         "preload_bp":   None,
+        # A map icon exists only while its actor is loaded. Vanilla's garages
+        # live in the persistent level; cell-cloned ones showed on the map only
+        # up close (verified in game 30 Oct 2026, fixed by this flag).
+        "inject_into_main": True,
+    },
+    # A road for the minimap / GPS / AI graph. Spline points are local to the
+    # root, so a clone moved and turned is that road somewhere else. PROBE
+    # (roads_probe.json): does the game rebuild its road graph from the
+    # MotorTownRoad actors, or keep MotorTownNavigation's baked one?
+    "Road": {
+        "bp_path":      "/Script/MotorTown/MotorTownRoad",
+        "bp_class":     "MotorTownRoad",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "MotorTownRoad_1120",   # paved, 50 km/h, ~650 m gentle curve
+        "preload_bp":   None,
+        "inject_into_main": True,
     },
     # Lightweight refuel actor — pump + nozzle interaction only. Final-boss
     # GasStation_C (delivery-point variant) pulls in mission/ownership state
@@ -130,6 +146,11 @@ REGISTRY: dict[str, dict] = {
         "source_umap":  JEJU_MAIN,
         "source_actor": "FuelPump2",
         "preload_bp":   GAME_CONTENT / "Objects/Fuel/FuelPump_01A.uasset",
+        # Persistent level again since 30 Oct 2026, for the map icon (see
+        # Garage) -- spawns, refuels and shows on the map (verified in game).
+        # The "never spawned" note below dates from when FuelPump2 still parsed
+        # as a RawExport; it parses typed now.
+        "inject_into_main": True,
         # FuelPump goes through WP-cell injection (the path parking/garage
         # use successfully). It was previously force-routed into the
         # persistent level because, without the full game tree extracted,
@@ -147,6 +168,10 @@ REGISTRY: dict[str, dict] = {
         "source_umap":  CELLS_DIR / "0MYO9WO9JBZ10BIDLXVFRXAOG.umap",
         "source_actor": "ParkingSpace_Large_01_UAID_2CF05D790A1CFFDB01_1915517403",
         "preload_bp":   GAME_CONTENT / "Objects/ParkingSpace/Interaction_ParkingSpace_Large.uasset",
+        # Persistent level for the 0.7.20 ParkingSpace map icon (see Garage),
+        # verified in game 30 Oct 2026. The source is in a CELL: CloneBatch
+        # remaps it as a cross-package clone.
+        "inject_into_main": True,
     },
     "ParkingSmall": {
         # Use the direct Interaction BP (not the ChildActorComponent-wrapper
@@ -157,6 +182,10 @@ REGISTRY: dict[str, dict] = {
         "source_umap":  CELLS_DIR / "0Y7AAM17BE5AI5AAH9BGUE9CG.umap",
         "source_actor": "Interaction_ParkingSpace_Small_C_UAID_345A60416115A7A802_1236712312",
         "preload_bp":   GAME_CONTENT / "Objects/ParkingSpace/Interaction_ParkingSpace_Small.uasset",
+        # Persistent level for the 0.7.20 ParkingSpace map icon (see Garage),
+        # verified in game 30 Oct 2026. The source is in a CELL: CloneBatch
+        # remaps it as a cross-package clone.
+        "inject_into_main": True,
     },
 }
 

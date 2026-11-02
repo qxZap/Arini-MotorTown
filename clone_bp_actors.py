@@ -207,6 +207,10 @@ def materialize_new_cargos(new_cargos: list[dict]) -> bool:
         {k: v for k, v in c.items() if k not in ("safety_dps", "display_name")}
         for c in new_cargos
     ]
+    # Capitalist Economy stacks cargo by rewriting rows at runtime, which reaches
+    # ours only after they load; baked in, they stack from game start (2 Nov 2026).
+    for e in spec:
+        e.update(bAllowStacking=True, PaymentSqrtRatio=0)
     if st_out is not None:
         for e in spec:
             e["display_table"] = f"/Game/DataAsset/StringTables/{MOD_STRINGTABLE}.{MOD_STRINGTABLE}"
@@ -615,6 +619,26 @@ def main():
             "blueprint_class": REGISTRY[reg_key]["bp_class"],
         })
 
+    # Roads drawn in the editor (ue.py -> roads.json) and roads generated from the
+    # placed road tiles (road_tiles.py -> roads_auto.json): a cloned vanilla road
+    # per spline, carrying the spline's own points and settings.
+    from mt_paths import STATIC_MESHES_DIR, IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z
+    _roads = []
+    for _rp in (STATIC_MESHES_DIR / "roads.json", STATIC_MESHES_DIR / "roads_auto.json"):
+        if _rp.is_file():
+            _roads += json.loads(_rp.read_text(encoding="utf-8"))
+    for r in _roads:
+        st = r.get("settings") or {}
+        kinds = {"float": ("SpeedLimitKPH", "LaneWidth"), "int": ("NumForwardLanes", "NumBackwardLanes", "RoadFlags")}
+        entries.append({
+            "X": r["X"] + IMPORT_OFFSET_X, "Y": r["Y"] + IMPORT_OFFSET_Y, "Z": r["Z"] + IMPORT_OFFSET_Z,
+            "Pitch": r.get("Pitch", 0.0), "Yaw": r.get("Yaw", 0.0), "Roll": r.get("Roll", 0.0),
+            "asset_key": "Road", "blueprint_class": REGISTRY["Road"]["bp_class"],
+            "spline_points": r["points"],
+            **{f"road_{k}": ",".join(f"{n}={st[n]}" for n in names if n in st) for k, names in kinds.items()},
+        })
+        print(f"  road: {r.get('label')} ({len(r['points'])} points) {st or ''}")
+
     if not entries:
         print("No blueprint_actors / delivery_points entries.")
         return 0
@@ -928,6 +952,9 @@ def main():
                     spec[_f] = float(e[_k])
             if e.get("bus_link"):
                 spec["bus_link"] = e["bus_link"]
+            for _k in ("spline_points", "road_float", "road_int"):
+                if e.get(_k):
+                    spec[_k] = e[_k]
             if label_table and e.get("asset_key") in LABEL_TABLE_KEYS and e.get("actor_label"):
                 spec["label_table"] = label_table
                 spec["label_key"]   = _label_key(e["actor_label"])

@@ -113,3 +113,21 @@ ZZZZZ_TankersFuelPump_Arini_P/
 # The FRAMEWORK, checked out here so both can be worked on together.
 # It is its own repo: github.com/qxZap/MTMapInjector
 /MTMapInjector/
+
+# Bisect / test-ladder scratch (S0..S8 step paks, 30 Oct 2026) and the
+# hand-built Wormhole720 pak staging -- all rebuilt on demand.
+/_steps/
+/_bisect/
+/_wormhole/
+# Older extracts kept beside vanilla_extract/ for diffing a game update.
+/vanilla_extract_*/
+# stitch_tiles() cache of the vanilla tile pyramid, regenerated from the game.
+/worldmap_vanilla_tiles.png
+# Other tools' local state / ad-hoc DLL backups.
+/.omo/
+/backup_pre_*/
+
+# separate git repos cloned alongside, not part of this one
+repos/
+mt_loader/
+capitalist_economy/tools/__pycache__/

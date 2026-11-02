@@ -217,7 +217,7 @@ def remove(name: str = NAME) -> int:
 
 
 def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = None,
-          name: str = NAME, fresh: bool = False) -> Path | None:
+          name: str = NAME, fresh: bool = False, post=None) -> Path | None:
     """Stage every enabled asset, pack one pak. deploy=True puts it in the game's Paks.
 
     The stage IS the cache. Each asset's staged output is kept with the key of what built it
@@ -226,7 +226,9 @@ def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = N
     Repacking is whole-stage and cheap. --fresh throws the cache away.
     """
     cfg = cfg if cfg is not None else json.loads(CONFIG.read_text(encoding="utf-8-sig"))
-    if stale := stale_unpacks():
+    # a build that reads only vanilla does not care what is installed
+    reads_installed = any(a.get("from", "loaded") != "vanilla" for a in cfg.get("assets") or [])
+    if reads_installed and (stale := stale_unpacks()):
         print("  unpacked copies are out of date for: " + ", ".join(stale))
         print("  run lab_unpack.py (and lab_unpack.py --ours) first -- builds must see what the game loads")
         return None
@@ -274,6 +276,8 @@ def build(cfg: dict | None = None, deploy: bool = True, pak_name: str | None = N
     if failed:
         print("  build FAILED -- nothing deployed, the previous pak (if any) is untouched")
         return None
+    if post:
+        post(stage)  # last word on the stage before packing (tables.own_table)
     if not pak_name:
         idx = max([index_of(p) for p in installed()] + [0]) + 1
         zrun = max([len(re.match(r"z*", p.stem, re.I).group(0)) for p in installed()] + [0]) + 1

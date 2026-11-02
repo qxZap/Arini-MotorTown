@@ -253,9 +253,16 @@ def main() -> int:
         new_cargos = []
         placed_dps = 0
 
+    # The base layer ships Cargos_01's new rows in its own Cargos_Arini table
+    # (own_tables.py); deltas still ship the table itself.
+    def _cargo_table(c):
+        rel = c.get("source_table", "DataAsset/Cargos_01.uasset")
+        own = "DataAsset/Cargos_Arini.uasset"
+        return own if rel == "DataAsset/Cargos_01.uasset" and not _has(rel) and _has(own) else rel
+
     _tables: dict[str, list] = {}
     for c in new_cargos:
-        _tables.setdefault(c.get("source_table", "DataAsset/Cargos_01.uasset"), []).append(c)
+        _tables.setdefault(_cargo_table(c), []).append(c)
 
     # A cargo table only ships when there are new_cargos for it. If none
     # declared, its absence is correct.
@@ -299,7 +306,7 @@ def main() -> int:
         if extracted:
             for c in new_cargos:
                 nid = c["new_id"]
-                rel = c.get("source_table", "DataAsset/Cargos_01.uasset")
+                rel = _cargo_table(c)
                 if rel not in extracted:
                     continue
                 stem = Path(rel).stem

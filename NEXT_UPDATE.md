@@ -118,3 +118,26 @@ Expect odd-looking results; that is the point -- it unlocks fitment the base gam
 - Sunsetting mods to shrink the compat matrix is the plan -- every mod dropped removes its whole
   row and column of compats.
 - Re-extract vanilla, regenerate `catalog.json`, re-run `test_absorb.py` (CapEcon values may move).
+
+## 6. Arrived: Motor Town 0.7.20+T1 (test branch, 28 Oct 2026)
+
+The user is on the test branch. All 29 mod paks were moved to
+`Content/_disabled_paks/pre_0.7.20/` (outside `Paks/`, so nothing mounts) -- none are built for
+this version. Every mod needs rebuilding on it: re-extract vanilla, new `.usmap` (D:\MT), redo.
+
+- **Wheel size tuning is native now**: wheel radius per axle (front/rear) in the garage. Vanilla
+  range is 0.8-1.2; the user wants **0.1-2.0**. This replaces the old multi-size wheel copies
+  (ProxyWheelSizeUnlimited). Find where the range lives (a table, the tuning UI, or code) once a
+  0.7.20 export exists; if it is code, it is a job for the DLL rather than a pak.
+- **Dually tires are missing** in game. Expected: ProxyTech Duallys is one of the disabled paks.
+  If they are still missing once it is rebuilt for 0.7.20, the vanilla wheel tables changed
+  (the Duro ships its own dual rear wheels) and the Duallys rows need re-pointing.
+- **Cargo-related changes** that touch Capitalist Economy:
+  - Power Box mass fixed: 5 kg -> 200 kg.
+  - "Contract rewards, quantities and deadlines have been rebalanced"; fuel and plank rewards to
+    the Gwangjin copper mines raised.
+  - Wrecker pay now uses road distance instead of a straight line (towing only; cargo unchanged).
+  - Warehouses make 6 pallets per container (was 4); Dasa Harbor holds 40 containers.
+  - Concrete factories split Sand / Fine Sand.
+- Telemetry over UDP now reports road distance to destination -- a free way to read the road km
+  of a job without the job board.

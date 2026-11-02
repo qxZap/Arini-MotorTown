@@ -31,108 +31,23 @@
     "",
     "Atlas 8x8 was dropped from the modpack on 14 Oct 2026, after the owned truck was sold.",
     "A save that still owns one cannot load without both its pak AND its row in the winning",
-    "Vehicles_Truck -- sell first, then remove the mod and its variants together."
+    "Vehicles_Truck -- sell first, then remove the mod and its variants together.",
+    "",
+    "0.7.20 (30 Oct 2026): the base builds on vanilla alone. Table edits ship as our own",
+    "Vehicles_VehicleLabs (tables.py), not as whole vanilla tables, so Proxy Wheels' and Overlord's",
+    "own tables never collide with ours and need no layer. Proxy Duallys was the one mod sharing",
+    "files (the Hana, Ranch and Voltex blueprints), so those three lost their rear winches here.",
+    "The Arini variants went with the whole tables they existed to rebuild."
   ],
   "variants": {
     "": {
-      "pak": "zzzzzz_VehicleLabs_1_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "ProxyTechWheels",
-        "Overlord_HX8"
-      ],
+      "pak": "VehicleLabs_1_P.pak",
+      "layers": [],
       "requires": [
-        "ProxyTech Duallys (required)",
-        "Overlord HX8, either edition (required)",
-        "ProxyTech Wheels (required)",
-        "Majas Trailerworks (optional, for the front winch)"
+        "AAAA_DataTableFramework_99_P (recommended, so other vehicle mods' tables load alongside ours)"
       ],
-      "extra": [
-        {
-          "asset": "DataAsset/VehicleParts/VehicleParts",
-          "from": "only:ProxyTechWheels",
-          "ops": [
-            [
-              "register-parent-tables",
-              "--add",
-              "{parents:Overlord_HX8|DataAsset/VehicleParts/VehicleParts}"
-            ]
-          ],
-          "_": "VehicleParts is a composite and only one copy wins. Built on the ProxyTech Wheels copy with whatever parts tables the HX8's own copy adds over vanilla registered into it -- read from its pak at build time, so updating that mod needs no edit here."
-        }
-      ],
-      "note": "The mod. Mount points on every supported truck, the tanker fuel pump on all nine tankers, the Overlord HX8's parts catalog merged with ProxyTech Wheels', and Capitalist Economy's vehicle rules applied to the tables it ships -- so it needs no CapEcon compat: run CapEcon or not, the shared values agree either way."
-    },
-    "Arini": {
-      "pak": "zzzzzzzz_VehicleLabs_Arini_3_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "ProxyTechWheels",
-        "Overlord_HX8",
-        "Arini_P.pak"
-      ],
-      "only_shared_with": [
-        "Arini_P.pak"
-      ],
-      "extra": [
-        {
-          "asset": "DataAsset/GameResource",
-          "from": "only:Overlord_HX8",
-          "ops": [
-            [
-              "set-worldmap",
-              "{worldmap:Arini_P.pak}"
-            ]
-          ],
-          "_": "The HX8 wins GameResource and carries vanilla's minimap framing, which draws the island's map in the wrong place. Keep its catalog pointers, restore the island's centre and size, read from the island at build time."
-        }
-      ],
-      "requires": [
-        "VehicleLabs (the base pak)",
-        "the Arini island",
-        "ProxyTech Duallys (required)",
-        "Overlord HX8, either edition (required)",
-        "ProxyTech Wheels (required)",
-        "Majas Trailerworks (optional, for the front winch)"
-      ],
-      "note": "Compat for the Arini island on its own: the vehicle tables rebuilt on the island's copies, plus the island's minimap framing put back into the GameResource the HX8 wins."
-    },
-    "Arini_ProxyCapEcon": {
-      "pak": "zzzzzzzz_VehicleLabs_Arini_ProxyCapEcon_3_P.pak",
-      "layers": [
-        "MajasMnTrailerworks",
-        "ProxyTechDuallys",
-        "ProxyTechWheels",
-        "Overlord_HX8",
-        "Arini_ProxyCapEconMTNet"
-      ],
-      "only_shared_with": [
-        "Arini_ProxyCapEconMTNet"
-      ],
-      "extra": [
-        {
-          "asset": "DataAsset/GameResource",
-          "from": "only:Overlord_HX8",
-          "ops": [
-            [
-              "set-worldmap",
-              "{worldmap:Arini_P.pak}"
-            ]
-          ],
-          "_": "The HX8 wins GameResource and carries vanilla's minimap framing, which draws the island's map in the wrong place. Keep its catalog pointers, restore the island's centre and size, read from the island at build time."
-        }
-      ],
-      "requires": [
-        "VehicleLabs (the base pak)",
-        "the Arini island + its Proxy/CapEcon/MTNet compat",
-        "ProxyTech Duallys (required)",
-        "Overlord HX8, either edition (required)",
-        "ProxyTech Wheels (required)",
-        "Majas Trailerworks (optional, for the front winch)"
-      ],
-      "note": "The same for an island running its Proxy + Capitalist Economy + MTNet compat: tables rebuilt on that merge, plus the island's minimap framing."
+      "extra": [],
+      "note": "Built on the stock game (0.7.20). Its table edits ship as its own table, Vehicles_VehicleLabs."
     }
   },
   "absorb": {

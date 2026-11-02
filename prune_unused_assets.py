@@ -42,7 +42,9 @@ PKG = re.compile(rb"/Game/([A-Za-z0-9_/\-]+)")
 # Trees that are roots by definition: the map places actors, the data assets
 # drive the economy, the BP classes are the delivery points, UI is the world
 # map, Config is engine settings. None of these are candidates for removal.
-ROOT_DIRS = ("Maps", "DataAsset", "Objects", "UI", "Config")
+# DataTableFramework: channel tables are named by the framework's composite, in its own pak.
+ROOT_DIRS = ("Maps", "DataAsset", "Objects", "UI", "Config", "DataTableFramework",
+             "MapTilePrototype")  # world map tiles: named by the manifest, soft refs only
 
 # Only these carry references worth scanning. .ubulk is bulk pixel/vertex data
 # with no names in it, and it is where the megabytes are.

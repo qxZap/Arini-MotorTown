@@ -57,11 +57,10 @@ SIZE = 4096          # used when MATCH_GAME_SCALE is False.
                      # and a PNG in the hundreds of MB. Keep 4096 for anything
                      # destined for the in-game map, which IS 4096.
 PADDING = 0.12       # margin around the content, as a fraction of the span.
-                     # Framing measures actor ORIGINS, and a large mesh whose
-                     # pivot is inside the frame still extends outside it -- so
-                     # the picture came out clipped at 2%. Widening the frame
-                     # fixes that without touching the render setup, which is
-                     # where every black-image regression came from.
+                     # Framing measures mesh ORIGINS (foliage/landscape by
+                     # bounds), and a large mesh whose pivot is inside the
+                     # frame still extends outside it -- so the picture came
+                     # out clipped at 2% before this margin.
 ONLY_Z_ABOVE = None  # ignore actors below this Z when framing. None = all of them.
                      # Use it when one buried or far-flung prop zooms everything out.
 CAMERA_CLEARANCE = 50000.0   # uu above the tallest actor. 500 m clears terrain
@@ -109,7 +108,16 @@ HIDE_MATCHING = ["SM_SkySphere"]
 # that same looseness is wrong here: "Work_" as a substring is one unlucky
 # material name away from hiding the sea, and a hidden sea is a grey frame
 # instead of a magenta one.
-HIDE_PREFIXES = ["BusStop_", "Home_", "Work_", "Border_", "Spawn_"]
+HIDE_PREFIXES = ["BusStop_", "Border_", "Zone_", "Spawn_", "Dealership_",
+                 "DeliveryPoint_", "Delivery_Point_"]
+                             # Every name import_meshes consumes without
+                             # shipping the mesh. Home_/Work_ are NOT here:
+                             # their house/office mesh ships, so it belongs on
+                             # the map. Anything drawn with a mesh under
+                             # PLACEHOLDER_ROOT is hidden too, whatever its name
+                             # -- that folder is scene-only by convention
+                             # (registry BPs, spawners, delivery points).
+PLACEHOLDER_ROOT = "/Game/DC/Actors/"
                              # The sky dome, and NOT the water. Hiding the sea
                              # works -- 36% of the frame came back as clean
                              # background -- but it throws away the one thing
@@ -163,6 +171,33 @@ def _names_of(a):
     except Exception:
         pass
     return out
+
+
+def _is_marker(a, own):
+    """A scene-only placeholder: a consumed name prefix, or a PLACEHOLDER_ROOT mesh."""
+    if any(x.startswith(pfx) for x in own for pfx in HIDE_PREFIXES):
+        return True
+    try:
+        return any(c.static_mesh and c.static_mesh.get_path_name().startswith(PLACEHOLDER_ROOT)
+                   for c in a.get_components_by_class(unreal.StaticMeshComponent))
+    except Exception:
+        return False
+
+
+def _draws(a):
+    """Does this actor put pixels in the capture? Meshes (static or inside a BP),
+    landscape and foliage do. Lights, volumes and managers do not, and their
+    origins sit anywhere -- often at 0,0,0, far off the island."""
+    if isinstance(a, unreal.Volume):
+        return False
+    for cls in ("LandscapeProxy", "InstancedFoliageActor"):
+        k = getattr(unreal, cls, None)
+        if k and isinstance(a, k):
+            return True
+    try:
+        return bool(a.get_components_by_class(unreal.StaticMeshComponent))
+    except Exception:
+        return False
 
 
 def _chroma_material(rgb):
@@ -244,20 +279,42 @@ def _resolve_output_dir():
 def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
     """Render the level from directly above; write map.png + map_bounds.json."""
     actors = unreal.EditorLevelLibrary.get_all_level_actors()
+    # Frame on the BOUNDS of everything that draws, not StaticMeshActor
+    # origins: blueprints, landscape and foliage at the edge were cropped, and
+    # a big mesh hung past its own pivot. The sea, the sky and our markers are
+    # left out, so the frame hugs land rather than a water plane.
     xs, ys, zs = [], [], []
+    edge = {}
+    skip = HIDE_MATCHING + CHROMA_MATCHING
     for a in actors:
         try:
-            if not isinstance(a, unreal.StaticMeshActor):
+            if not _draws(a):
                 continue
-            loc = a.get_actor_location()
+            names = _names_of(a)
+            if _is_marker(a, names[:2]) or any(
+                    m.lower() in n.lower() for n in names for m in skip):
+                continue
+            o, e = a.get_actor_bounds(only_colliding_components=False)
         except Exception:
             continue
-        if only_z_above is not None and loc.z < only_z_above:
+        if only_z_above is not None and o.z < only_z_above:
             continue
-        xs.append(loc.x); ys.append(loc.y); zs.append(loc.z)
+        # ORIGINS for meshes: bounds let one 16.8 km base plate (SM_GrassMoundB7)
+        # set the frame. Foliage and landscape keep bounds -- one actor holds
+        # content spread over kilometres and its origin says nothing about it.
+        if not any(getattr(unreal, k, None) and isinstance(a, getattr(unreal, k))
+                   for k in ("LandscapeProxy", "InstancedFoliageActor")):
+            o, e = a.get_actor_location(), unreal.Vector(0, 0, 0)
+        for k, v in (("-X", o.x - e.x), ("+X", o.x + e.x), ("-Y", o.y - e.y), ("+Y", o.y + e.y)):
+            if k not in edge or (v < edge[k][0] if k[0] == "-" else v > edge[k][0]):
+                edge[k] = (v, names[0] if names else "?")
+        xs += [o.x - e.x, o.x + e.x]; ys += [o.y - e.y, o.y + e.y]; zs.append(o.z + e.z)
     if not xs:
-        unreal.log_error("[map] no StaticMeshActors to frame — nothing to capture")
+        unreal.log_error("[map] nothing that draws to frame — nothing to capture")
         return None
+    # The actor on each edge, so a stray far-flung prop is named, not guessed.
+    unreal.log("[map] frame edges: " + ", ".join(f"{k} {v:.0f} ({n})"
+                                                 for k, (v, n) in sorted(edge.items())))
 
     min_x, max_x = min(xs), max(xs)
     min_y, max_y = min(ys), max(ys)
@@ -296,7 +353,7 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
         unreal.log(f"[map] matching the game map scale: {span/100000:.1f} km / "
                    f"{UU_PER_MAP_PIXEL:g} uu-per-px = {size} px")
 
-    unreal.log(f"[map] {len(xs)} actors, framing {span/100.0:.0f} m across, "
+    unreal.log(f"[map] {len(zs)} actors, framing {span/100.0:.0f} m across, "
                f"centre ({cx:.0f}, {cy:.0f})")
 
     # Resolve the hide list. Done AFTER framing on purpose: hiding the water
@@ -327,7 +384,7 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             # Markers first, on the actor's own names only. Anything caught
             # here is ours and can never be the sea.
             own = [x for x in names[:2]]
-            if any(x.startswith(pfx) for x in own for pfx in HIDE_PREFIXES):
+            if _is_marker(a, own):
                 hidden.append(a)
                 marked.append(own[0] if own else "?")
             elif any(m.lower() in n.lower() for n in names for m in HIDE_MATCHING):

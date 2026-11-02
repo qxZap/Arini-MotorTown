@@ -77,6 +77,7 @@ internal static class Program
                 "inspect-export" => InspectExport(args.Skip(1).ToArray()),
                 "inspect-imports" => InspectImports(args.Skip(1).ToArray()),
                 "inspect-by-class" => InspectByClass(args.Skip(1).ToArray()),
+                "check-spline-reparam" => CheckSplineReparam(args.Skip(1).ToArray()),
                 "find-cell-wp" => FindCellWP(args.Skip(1).ToArray()),
                 "find-cells-batch" => FindCellsBatch(args.Skip(1).ToArray()),
                 "dump-level-extras" => DumpLevelExtras(args.Skip(1).ToArray()),
@@ -106,6 +107,7 @@ internal static class Program
                 "vehicle-cargo-fuels" => VehicleCargoFuels(args.Skip(1).ToArray()),
                 "unlock-vehicles" => UnlockVehicles(args.Skip(1).ToArray()),
                 "dump-schema" => DumpSchema(args.Skip(1).ToArray()),
+                "unversioned-header" => PrintUnversionedHeader(args.Skip(1).ToArray()),
                 "dump-enum" => DumpEnum(args.Skip(1).ToArray()),
                 "dump-row" => DumpRow(args.Skip(1).ToArray()),
                 "set-props" => SetProps(args.Skip(1).ToArray()),
@@ -128,6 +130,7 @@ internal static class Program
                 "set-component-props" => SetComponentProps(args.Skip(1).ToArray()),
                 "move-scs-node" => MoveScsNode(args.Skip(1).ToArray()),
                 "set-export-prop" => SetExportProp(args.Skip(1).ToArray()),
+                "raw-export" => RawExportIO(args.Skip(1).ToArray()),
                 _ => Fail($"Unknown command: {args[0]}"),
             };
         }
@@ -867,6 +870,35 @@ internal static class Program
     //
     //   --cell <umap> --output <umap> --mappings <usmap>
     //   --class <ComponentClass> --prop <Name> --bool 1 | --float 1.5 | --int 3
+    // raw-export --cell M --mappings U --name N (--dump out.bin | --data in.bin --output O [--cbsd-add 1,2,3])
+    // Reads or replaces the bytes of an export UAssetAPI keeps raw -- MotorTownNavigation's
+    // road graph (road_nav.py builds the bytes). --cbsd-add lists exports it now references.
+    private static int RawExportIO(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        var ex = asset.Exports.FirstOrDefault(e => e.ObjectName.ToString() == f["name"])
+                 ?? throw new Exception($"no export named {f["name"]}");
+        if (ex is not RawExport re) throw new Exception($"{f["name"]} is {ex.GetType().Name}, not raw");
+        if (f.TryGetValue("dump", out var dump))
+        {
+            File.WriteAllBytes(dump, re.Data);
+            Console.WriteLine($"{f["name"]} = export {asset.Exports.IndexOf(ex) + 1}, {re.Data.Length} bytes -> {dump}");
+            return 0;
+        }
+        re.Data = File.ReadAllBytes(f["data"]);
+        if (f.TryGetValue("cbsd-add", out var adds) && adds.Length > 0)
+            foreach (var s in adds.Split(','))
+            {
+                var pi = new FPackageIndex(int.Parse(s));
+                if (!ex.CreateBeforeSerializationDependencies.Any(p => p.Index == pi.Index))
+                    ex.CreateBeforeSerializationDependencies.Add(pi);
+            }
+        asset.Write(f["output"]);
+        Console.WriteLine($"{f["name"]}: {re.Data.Length} bytes, CBSD {ex.CreateBeforeSerializationDependencies.Count} -> {f["output"]}");
+        return 0;
+    }
+
     private static int SetExportProp(string[] args)
     {
         var f = ParseFlags(args);
@@ -1289,7 +1321,7 @@ private static int RemoveScsBySlot(string[] args)
     // missing struct on the way is an error, never guessed. Returns null or why not.
     private static string? ApplyPathEdits(UAsset asset, List<PropertyData> data, Dictionary<string, string> f)
     {
-        foreach (var kind in new[] { "drop", "bool", "float", "vec2", "rotator", "names", "enums" })
+        foreach (var kind in new[] { "drop", "bool", "float", "int", "vec2", "rotator", "names", "enums" })
             foreach (var entry in (f.GetValueOrDefault(kind, "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
             {
                 int eq = entry.IndexOf('=');
@@ -1325,6 +1357,12 @@ private static int RemoveScsBySlot(string[] args)
                 if (hit is FloatPropertyData fp) { fp.Value = fv; return true; }
                 if (hit != null) return false;
                 list.Add(new FloatPropertyData(fn) { Value = fv });
+                return true;
+            case "int":
+                int iv = int.Parse(raw, ic);
+                if (hit is IntPropertyData ip) { ip.Value = iv; return true; }
+                if (hit != null) return false;
+                list.Add(new IntPropertyData(fn) { Value = iv });
                 return true;
             case "bool":
                 bool bv = raw == "1" || raw.Equals("true", StringComparison.OrdinalIgnoreCase);
@@ -2975,6 +3013,15 @@ private static int RemoveScsBySlot(string[] args)
 
 
     //   --mappings <usmap> --class <Name> [--all]
+    // unversioned-header --mappings X --class C --props a,b,c  -> hex header bytes
+    private static int PrintUnversionedHeader(string[] args)
+    {
+        var f = ParseFlags(args);
+        var h = UnversionedHeader(LoadMappings(f["mappings"]), f["class"], f["props"].Split(','));
+        Console.WriteLine(Convert.ToHexString(h).ToLowerInvariant());
+        return 0;
+    }
+
     private static int DumpSchema(string[] args)
     {
         var f = ParseFlags(args);
@@ -2988,7 +3035,7 @@ private static int RemoveScsBySlot(string[] args)
             var s = kv.Value;
             Console.WriteLine($"== {kv.Key} (super={s.SuperType}, {s.PropCount} props) ==");
             foreach (var p in s.Properties)
-                Console.WriteLine($"   [{p.Value.SchemaIndex}] {p.Value.Name} : {p.Value.PropertyData?.Type}");
+                Console.WriteLine($"   [{p.Value.SchemaIndex}] {p.Value.Name} : {p.Value.PropertyData?.Type}{(p.Value.PropertyData is UsmapStructData sd ? " " + sd.StructType : "")}");
             shown++;
             if (shown >= 6 && !f.ContainsKey("all")) break;
         }
@@ -3767,7 +3814,9 @@ private static int RemoveScsBySlot(string[] args)
         {
             if (e is not NormalExport ne) continue;
             string n = ne.ObjectName.ToString();
-            if (n.StartsWith("Wheel", StringComparison.Ordinal))
+            // 0.7.20: WheelVisualComponent is an MTVehicleWheelVisualComponent with no
+            // DifferentialComponentName, so writing one fails serialization.
+            if (n.StartsWith("Wheel", StringComparison.Ordinal) && !n.StartsWith("WheelVisual", StringComparison.Ordinal))
             {
                 wheels.Add(ne);
                 foreach (var p in ne.Data)
@@ -5391,12 +5440,15 @@ private static int RemoveScsBySlot(string[] args)
             //     null (FPackageIndex 0) and UE respawns ChildActor targets
             //     from the class archetype at runtime.
             bool mainInject = (bool?)s["main_inject"] ?? false;
-            // Main-inject mode: src and dst are the same package, so refs to
-            // sibling actors (e.g. InputInventoryShare → other delivery
-            // points) stay valid via pass-through in RemapIdx. Recursing
-            // into them would duplicate them as new actors and conflict
-            // with the originals.
-            bool recurseRefs = !mainInject
+            // Same package (a persistent-level source cloned into the persistent
+            // level): refs to sibling actors (e.g. InputInventoryShare -> other
+            // delivery points) stay valid via pass-through in RemapIdx, and
+            // recursing would duplicate them as new actors. A source from a CELL
+            // cloned into the main map is a different package and needs the
+            // normal remap -- main_inject alone used to mean "same package".
+            bool srcEqDst = mainInject && string.Equals(src.FolderName?.Value, dst.FolderName?.Value,
+                                                        StringComparison.OrdinalIgnoreCase);
+            bool recurseRefs = !srcEqDst
                 && !("1" == Environment.GetEnvironmentVariable("CLONE_NO_RECURSE_REFS"));
             var cloneSet = new List<int> { srcIdx };
             var seen = new HashSet<int> { srcIdx };
@@ -5478,7 +5530,6 @@ private static int RemoveScsBySlot(string[] args)
             // import entries). Export refs still go through idxMap; refs to
             // sibling actors we didn't clone get nulled rather than pointing
             // at source-side runtime state.
-            bool srcEqDst = ((bool?)s["main_inject"] ?? false);
             int RemapIdx(int i)
             {
                 if (i == 0) return 0;
@@ -5930,6 +5981,17 @@ private static int RemoveScsBySlot(string[] args)
                 Console.Error.WriteLine("  WARNING: no root component identified; setting transform on all children (may misplace nested components)");
                 foreach (var n in newChildNums)
                     if (dst.Exports[n - 1] is NormalExport nc) ApplyTransform(nc);
+            }
+            // A road drawn in the editor: its own points on the cloned spline, its own settings.
+            if (s["spline_points"] is JArray splPts && rootExportNum > 0 && newActor is NormalExport roadActor
+                && dst.Exports[rootExportNum - 1] is NormalExport roadSpline)
+            {
+                var edits = new Dictionary<string, string>();
+                foreach (var kind in new[] { "float", "int", "bool" })
+                    if ((string?)s["road_" + kind] is string rv && rv.Length > 0) edits[kind] = rv;
+                string? rerr = RewriteSpline(dst, roadActor, roadSpline, splPts) ?? ApplyPathEdits(dst, roadActor.Data, edits);
+                if (rerr != null) throw new InvalidOperationException($"[{idx}] road: {rerr}");
+                Console.WriteLine($"  road: {splPts.Count} spline points" + string.Concat(edits.Select(kv => $", {kv.Value}")));
             }
             // Regenerate FGuid in Extras
             if (newActor.Extras != null && newActor.Extras.Length >= 44)
@@ -7014,6 +7076,124 @@ private static int RemoveScsBySlot(string[] args)
         foreach (var c in nearest)
             Console.WriteLine($"  pos=({c.pos.X},{c.pos.Y}) ext={c.extent} L{c.level} grid={c.grid} owner={c.cellOwner}");
         return 0;
+    }
+
+    // Replace a cloned SplineComponent's curve with new points, local to the component:
+    // each [px,py,pz, arrive xyz, leave xyz]. Every point struct is cloned from the
+    // source's first one, so types and interp modes stay the engine's. The reparam
+    // table (distance -> key) is baked in the asset, so it is rebuilt the way UE builds
+    // it, and the owner's SplineBounds (LOCAL, as vanilla stores it) refit.
+    // shortcut: open splines only (a closed loop adds a wrap segment), fine for roads.
+    internal static string? RewriteSpline(UAsset asset, NormalExport owner, NormalExport spline, JArray pts)
+    {
+        if (pts.Count < 2) return "a spline needs 2+ points";
+        StructPropertyData? Sub(List<PropertyData> l, string n) =>
+            l.OfType<StructPropertyData>().FirstOrDefault(p => p.Name.ToString() == n);
+        ArrayPropertyData? Points(StructPropertyData curves, string n) =>
+            Sub(curves.Value, n)?.Value.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "Points");
+        var curves = Sub(spline.Data, "SplineCurves");
+        if (curves == null) return "source spline has no SplineCurves";
+        var pos = Points(curves, "Position"); var rot = Points(curves, "Rotation");
+        var scl = Points(curves, "Scale"); var rep = Points(curves, "ReparamTable");
+        if (pos == null || rot == null || scl == null || rep == null || pos.Value.Length == 0 || rep.Value.Length == 0)
+            return "source spline curves incomplete";
+        var p = pts.Select(t => t.Select(v => (double)v).ToArray()).ToArray();
+        if (p.Any(a => a.Length != 9)) return "each spline point is [px,py,pz,ax,ay,az,lx,ly,lz]";
+
+        PropertyData Point(PropertyData tmpl, float inVal, Action<StructPropertyData> set)
+        {
+            var c = (StructPropertyData)tmpl.Clone();
+            foreach (var f in c.Value)
+                if (f.Name.ToString() == "InVal" && f is FloatPropertyData iv) iv.Value = inVal;
+            set(c);
+            return c;
+        }
+        void Vec(StructPropertyData pt, string field, double x, double y, double z)
+        {
+            var v = Sub(pt.Value, field)?.Value.OfType<VectorPropertyData>().FirstOrDefault();
+            if (v != null) v.Value = new FVector(x, y, z);
+        }
+        pos.Value = p.Select((a, i) => Point(pos.Value[0], i, pt =>
+        { Vec(pt, "OutVal", a[0], a[1], a[2]); Vec(pt, "ArriveTangent", a[3], a[4], a[5]); Vec(pt, "LeaveTangent", a[6], a[7], a[8]); })).ToArray();
+        rot.Value = p.Select((_, i) => Point(rot.Value[0], i, pt =>
+        {
+            var q = Sub(pt.Value, "OutVal")?.Value.OfType<UAssetAPI.PropertyTypes.Structs.QuatPropertyData>().FirstOrDefault();
+            if (q != null) q.Value = new FQuat(0, 0, 0, 1);
+        })).ToArray();
+        scl.Value = p.Select((_, i) => Point(scl.Value[0], i, _ => { })).ToArray();
+        var table = SplineReparamTable(p);
+        rep.Value = table.Select(e => Point(rep.Value[0], (float)e.dist, pt =>
+        {
+            foreach (var f in pt.Value)
+                if (f.Name.ToString() == "OutVal" && f is FloatPropertyData ov) ov.Value = (float)e.key;
+        })).ToArray();
+
+        var box = Sub(owner.Data, "SplineBounds")?.Value.OfType<UAssetAPI.PropertyTypes.Structs.BoxPropertyData>().FirstOrDefault();
+        if (box != null)
+            box.Value = new UAssetAPI.UnrealTypes.TBox<FVector>(
+                new FVector(p.Min(a => a[0]), p.Min(a => a[1]), p.Min(a => a[2])),
+                new FVector(p.Max(a => a[0]), p.Max(a => a[1]), p.Max(a => a[2])), 1);
+        return null;
+    }
+
+    // USplineComponent::UpdateSpline's reparam table: 10 steps per segment, each
+    // (arc length so far, key), arc length by 5-point Gauss-Legendre on the Hermite
+    // derivative -- GetSegmentLength, at component scale 1.
+    internal static List<(double dist, double key)> SplineReparamTable(double[][] p, int steps = 10)
+    {
+        (double x, double w)[] gl = { (0.0, 0.5688889), (-0.5384693, 0.47862867), (0.5384693, 0.47862867),
+                                      (-0.90617985, 0.23692688), (0.90617985, 0.23692688) };
+        double SegLen(int s, double param)
+        {
+            double half = param * 0.5, len = 0;
+            foreach (var (x, w) in gl)
+            {
+                double t = half * (1 + x), t2 = t * t, d2 = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    double d = (6 * t2 - 6 * t) * p[s][k] + (3 * t2 - 4 * t + 1) * p[s][6 + k]
+                             + (3 * t2 - 2 * t) * p[s + 1][3 + k] + (-6 * t2 + 6 * t) * p[s + 1][k];
+                    d2 += d * d;
+                }
+                len += Math.Sqrt(d2) * w;
+            }
+            return len * half;
+        }
+        var table = new List<(double, double)>();
+        double acc = 0;
+        for (int s = 0; s < p.Length - 1; s++)
+        {
+            for (int j = 0; j < steps; j++)
+                table.Add((acc + (j == 0 ? 0 : SegLen(s, (double)j / steps)), s + (double)j / steps));
+            acc += SegLen(s, 1);
+        }
+        table.Add((acc, p.Length - 1));
+        return table;
+    }
+
+    // check-spline-reparam --cell Jeju_World.umap --mappings M --index <spline export>
+    // Rebuilds a vanilla spline's reparam table from its own points and compares it
+    // with the baked one: the self-check for SplineReparamTable.
+    private static int CheckSplineReparam(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        var sp = (NormalExport)asset.Exports[int.Parse(f["index"]) - 1];
+        var curves = sp.Data.OfType<StructPropertyData>().First(x => x.Name.ToString() == "SplineCurves");
+        PropertyData[] Pts(string n) => curves.Value.OfType<StructPropertyData>().First(x => x.Name.ToString() == n)
+            .Value.OfType<ArrayPropertyData>().First().Value;
+        FVector V(PropertyData pt, string n) => ((StructPropertyData)pt).Value.OfType<StructPropertyData>()
+            .First(x => x.Name.ToString() == n).Value.OfType<VectorPropertyData>().First().Value;
+        var p = Pts("Position").Select(pt => new[] { V(pt, "OutVal"), V(pt, "ArriveTangent"), V(pt, "LeaveTangent") }
+            .SelectMany(v => new[] { v.X, v.Y, v.Z }).ToArray()).ToArray();
+        var ours = SplineReparamTable(p);
+        var baked = Pts("ReparamTable").Select(pt => ((StructPropertyData)pt).Value.OfType<FloatPropertyData>()
+            .Where(x => x.Name.ToString() is "InVal" or "OutVal").Select(x => (double)x.Value).ToArray()).ToArray();
+        if (ours.Count != baked.Length) { Console.WriteLine($"FAIL: {ours.Count} entries vs baked {baked.Length}"); return 1; }
+        double worst = ours.Select((e, i) => Math.Max(Math.Abs(e.dist - baked[i][0]) / Math.Max(1, baked[i][0]),
+                                                      Math.Abs(e.key - baked[i][1]))).Max();
+        Console.WriteLine($"{ours.Count} entries, worst relative error {worst:E2}, length {ours[^1].dist:F1}");
+        return worst < 1e-3 ? 0 : 1;
     }
 
     private static int InspectByClass(string[] args)
@@ -8705,7 +8885,7 @@ private static int RemoveScsBySlot(string[] args)
                     // vehicle dealerships at all.
                     if (asset.HasUnversionedProperties)
                     {
-                        AddRaw(NewRaw(asset, BuildDealerActorData(vehImp, compNum, vehKey),
+                        AddRaw(NewRaw(asset, BuildDealerActorData(asset.Mappings, vehImp, compNum, vehKey),
                             $"MTDealerVehicleSpawnPoint_MOD_{nDealers}", levelNum, dealerClass, defaultDealer,
                             EObjectFlags.RF_Transactional, false,
                             cbsd: new[] { vehImp, compNum }, sbcd: new[] { dealerClass, defaultDealer, rootsceneTpl }, cbcd: new[] { levelNum }));
@@ -9361,11 +9541,43 @@ private static int RemoveScsBySlot(string[] args)
         return ms.ToArray();
     }
 
-    private static byte[] BuildDealerActorData(int vehicleClassRef, int sceneCompRef, string label)
+    // Unversioned property header naming exactly `names`, in the slot order UE
+    // uses: the class's own properties first, then each super's. One fragment
+    // per run of consecutive slots: skip in bits 0-6, last in bit 8, count in 9-15.
+    internal static byte[] UnversionedHeader(Usmap m, string cls, params string[] names)
+    {
+        var all = m.GetAllProperties(cls);
+        var slots = names.Select(n =>
+        {
+            int i = all.ToList().FindIndex(p => p.Name == n && p.ArrayIndex == 0);
+            if (i < 0) throw new Exception($"{cls} has no property {n} in these mappings");
+            return i;
+        }).OrderBy(i => i).ToList();
+        var frags = new List<ushort>();
+        int cursor = 0;
+        for (int k = 0; k < slots.Count;)
+        {
+            int run = 1;
+            while (k + run < slots.Count && slots[k + run] == slots[k] + run) run++;
+            int skip = slots[k] - cursor;
+            for (; skip > 127; skip -= 127) frags.Add(127);
+            frags.Add((ushort)(skip | (run << 9)));
+            cursor = slots[k] + run;
+            k += run;
+        }
+        frags[^1] |= 1 << 8;
+        return frags.SelectMany(BitConverter.GetBytes).ToArray();
+    }
+
+    private static byte[] BuildDealerActorData(Usmap m, int vehicleClassRef, int sceneCompRef, string label)
     {
         using var ms = new MemoryStream();
         using var bw = new BinaryWriter(ms);
-        bw.Write(new byte[] { 0x00, 0x02, 0x02, 0x02, 0x03, 0x02, 0x39, 0x03 }); // DEALER_ACTOR_HEADER
+        // Was the fixed 00 02 02 02 03 02 39 03 (slots 0,3,7,65). 0.7.20 put
+        // bRequiresDiscovery + MotorpediaDiscoveryGuid at the head of the class,
+        // so those bytes named the wrong slots -- the startup "invalid size" crash.
+        bw.Write(UnversionedHeader(m, "MTDealerVehicleSpawnPoint",
+            "VehicleClass", "EditorVisualVehicleClass", "SceneComponent", "RootComponent"));
         bw.Write(vehicleClassRef);
         bw.Write(vehicleClassRef);
         bw.Write(sceneCompRef);
@@ -9840,11 +10052,11 @@ private static int RemoveScsBySlot(string[] args)
         var props = new System.Collections.Concurrent.ConcurrentDictionary<int, UAssetAPI.Unversioned.UsmapProperty>();
         for (ushort i = 0; i < objectProps.Length; i++)
         {
-            var pdata = new UAssetAPI.Unversioned.UsmapPropertyData(UAssetAPI.Unversioned.EPropertyType.ObjectProperty);
+            var pdata = new UAssetAPI.Unversioned.UsmapPropertyData(UAssetAPI.Unversioned.UsmapPropertyType.ObjectProperty);
             props[i] = new UAssetAPI.Unversioned.UsmapProperty(objectProps[i], i, 0, 1, pdata);
         }
         var schema = new UAssetAPI.Unversioned.UsmapSchema(
-            className, superType, (ushort)objectProps.Length, props, false, null, fromAsset: true);
+            className, superType, (ushort)objectProps.Length, props, false, null, asset.Mappings, fromAsset: true);
         schema.ModulePath = modulePath;
         asset.Mappings.Schemas[className] = schema;
         asset.Mappings.Schemas[modulePath + "." + className] = schema;

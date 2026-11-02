@@ -200,2025 +200,6 @@
       "_": "1700 kg on a B2 rig over 2.12 km (South_Barn->Valley_Trailer) = 92,644 flat. Computed by pricing.py \u2014 do not hand-edit.",
       "weight_kg": 800,
       "CargoType": "None"
-    },
-    {
-      "copy_from": "IronOre",
-      "new_id": "IronOreX",
-      "display_name": "Iron Ore (Arini)",
-      "weight_kg": 3200,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 260064,
-      "_": "3200 kg on a B3 rig over 3.94 km (South_Iron_Quary->South_Depot) = 260,064 flat. Computed by pricing.py \u2014 do not hand-edit."
-    },
-    {
-      "copy_from": "lHBeam_6m",
-      "new_id": "HBeamX",
-      "display_name": "Steel Beam (Arini)",
-      "weight_kg": 2000,
-      "SpawnProbability": 6,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 231891,
-      "_": "2000 kg on a B3 rig over 5.72 km (South_Depot->Fuel_Rafinery) = 231,891 flat. Computed by pricing.py \u2014 do not hand-edit."
-    },
-    {
-      "copy_from": "SteelCoil_10t",
-      "new_id": "SteelCoilX",
-      "display_name": "Steel Coil (Arini)",
-      "weight_kg": 10000,
-      "SpawnProbability": 5,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 25000,
-      "_": "10000 kg on a B4 rig over 2.91 km (Abbandoned_Gas_Station->Abandoned_Market) = 25,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "base_payment": 25000
-    },
-    {
-      "copy_from": "SteelCoil_10t",
-      "new_id": "SteelCoilXL",
-      "display_name": "Steel Coil (Dorna)",
-      "weight_kg": 10000,
-      "base_payment": 300000,
-      "SpawnProbability": 4,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 300000,
-      "_": "10000 kg on a B4 rig over 3.46 km (Abandoned_Market->Dish_Tower) = 300,000 flat. Computed by pricing.py \u2014 do not hand-edit."
-    },
-    {
-      "copy_from": "BottlePallete",
-      "new_id": "BottlePalleteX",
-      "display_name": "Bottle Pallete (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 100000,
-      "BasePayment": 100000,
-      "_": "1700 kg on a B2 rig over 6.50 km (Dorna_Beer_Factory->Braila_Port) = 100,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 2,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "BoxPallete_01",
-      "new_id": "BoxPallete_01X",
-      "display_name": "Box Pallete (Arini)",
-      "weight_kg": 300.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 20000,
-      "BasePayment": 20000,
-      "_": "1700 kg on a B2 rig over 2.55 km (Water_Storage_Depot->Dorna_Supermarket) = 20,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 2,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "BreadBox",
-      "new_id": "BreadBoxX",
-      "display_name": "Bread Box (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 50000,
-      "BasePayment": 50000,
-      "_": "1700 kg on a B1 rig over 2.93 km (Old_Trailer->Dorna_Old_Market) = 50,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "CheeseBox",
-      "new_id": "CheeseBoxX",
-      "display_name": "Cheese Box (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 50000,
-      "BasePayment": 50000,
-      "_": "1700 kg on a B1 rig over 2.10 km (Dorna_Old_Market->Cheese_Shop) = 50,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "CheesePallet",
-      "new_id": "CheesePalletX",
-      "display_name": "Cheese Pallet (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 100000,
-      "BasePayment": 100000,
-      "_": "1700 kg on a B2 rig over 2.16 km (Cheese_Factory->Dorna_Old_Market) = 100,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 2,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "Container_20ft_01",
-      "new_id": "Container_20ft_01X",
-      "display_name": "Container (Arini)",
-      "weight_kg": 30000.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 400000,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 250000,
-      "BasePayment": 250000,
-      "_": "30000 kg on a B5 rig over 5.19 km (Galati_Port->Dorna_Old_Market) = 250,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 5,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "Container_40ft_01",
-      "new_id": "Container_40ft_01X",
-      "display_name": "Container (Arini)",
-      "weight_kg": 30000.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 400000,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 250000,
-      "BasePayment": 250000,
-      "_": "30000 kg on a B5 rig over 5.19 km (Galati_Port->Dorna_Old_Market) = 250,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 5,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "CopperRodCoil_2t",
-      "new_id": "CopperRodCoil_2tX",
-      "display_name": "Copper Rod Coil (Arini)",
-      "weight_kg": 2000.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 150000,
-      "BasePayment": 150000,
-      "_": "2000 kg on a B3 rig over 6.75 km (South_Depot->Dish_Tower) = 150,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 3
-    },
-    {
-      "copy_from": "CornPallet",
-      "new_id": "CornPalletX",
-      "display_name": "Corn Pallet (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 100000,
-      "BasePayment": 100000,
-      "_": "1700 kg on a B2 rig over 6.04 km (GrainTrailer->South_Barn) = 100,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 2,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "GlassBottleBox",
-      "new_id": "GlassBottleBoxX",
-      "display_name": "Glass Bottle Box (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 50000,
-      "BasePayment": 50000,
-      "_": "1700 kg on a B1 rig over 3.70 km (East_Gas_Station->Dorna_Beer_Factory) = 50,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "MeatBox",
-      "new_id": "MeatBoxX",
-      "display_name": "Meat Box (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 50000,
-      "BasePayment": 50000,
-      "_": "1700 kg on a B1 rig over 4.12 km (South_Barn->Abandoned_Market) = 50,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "PlasticPipes_6m",
-      "new_id": "PlasticPipes_6mX",
-      "display_name": "Plastic Pipes 6m (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 10000,
-      "BasePayment": 10000,
-      "_": "1700 kg on a B1 rig over 4.22 km (Water_Storage_Depot->Fuel_Rafinery) = 10,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1
-    },
-    {
-      "copy_from": "PowerBox",
-      "new_id": "PowerBoxX",
-      "display_name": "Power Box (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 100000,
-      "BasePayment": 100000,
-      "_": "1700 kg on a B2 rig over 6.48 km (Aerotyne_International->Dish_Tower) = 100,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 2,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "SmallBox",
-      "new_id": "SmallBoxX",
-      "display_name": "Small Box (Arini)",
-      "weight_kg": 500.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 50000,
-      "BasePayment": 50000,
-      "_": "1700 kg on a B1 rig over 5.37 km (Dish_Tower->Braila_Port) = 50,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1,
-      "CargoType": "None"
-    },
-    {
-      "copy_from": "SunflowerSeed",
-      "new_id": "SunflowerSeedX",
-      "display_name": "Sunflower Seed (Arini)",
-      "weight_kg": 450.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 50000,
-      "BasePayment": 50000,
-      "_": "1700 kg on a B1 rig over 6.04 km (GrainTrailer->South_Barn) = 50,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 1
-    },
-    {
-      "copy_from": "WoodPlank_14ft_5t",
-      "new_id": "WoodPlank_14ft_5tX",
-      "display_name": "Wood Plank (Arini)",
-      "weight_kg": 5000.0,
-      "SpawnProbability": 8,
-      "VolumeSize": 1,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "base_payment": 150000,
-      "BasePayment": 150000,
-      "_": "5000 kg on a B3 rig over 4.49 km (Beach_Lumbering->Dorna_Wood_Storage) = 150,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "batch": 3
-    },
-    {
-      "copy_from": "Transformer_20MVA",
-      "new_id": "Transformer_20MVAX",
-      "display_source": "Transformer_20MVA",
-      "display_name": "Transformer 20MVA (Arini)",
-      "weight_kg": 30000,
-      "SpawnProbability": 5,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 500000,
-      "_": "30000 kg on a B5 rig over 3.93 km (Braila_Port->Hospital) = 500,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "base_payment": 500000
-    },
-    {
-      "copy_from": "Tank_250kL",
-      "new_id": "Tank_250kLX",
-      "display_source": "Tank_250kL",
-      "display_name": "Tank 250kL (Arini)",
-      "weight_kg": 30000,
-      "SpawnProbability": 5,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 100000,
-      "_": "30000 kg on a B5 rig over 3.99 km (Fuel_Rafinery->South_Barn) = 100,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "base_payment": 100000
-    },
-    {
-      "copy_from": "Transformer_50MVA",
-      "new_id": "Transformer_50MVAX",
-      "display_source": "Transformer_50MVA",
-      "display_name": "Transformer 50MVA (Arini)",
-      "weight_kg": 60000,
-      "SpawnProbability": 5,
-      "VolumeSize": 6,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 1200000,
-      "_": "60000 kg on a B5 rig over 6.50 km (Braila_Port->Dorna_Beer_Factory) = 1,200,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "base_payment": 1200000
-    },
-    {
-      "copy_from": "Limestone",
-      "new_id": "LimestoneX",
-      "display_source": "Limestone",
-      "display_name": "Limestone (Arini)",
-      "weight_kg": 2400,
-      "SpawnProbability": 5,
-      "VolumeSize": 2,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 245979,
-      "_": "3400 kg on a B3 rig over 3.14 km (Trap_Cave->Abbandoned_Gas_Station) = 245,979 flat. Computed by pricing.py \u2014 do not hand-edit."
-    },
-    {
-      "copy_from": "Cement",
-      "new_id": "CementX",
-      "display_source": "Cement",
-      "display_name": "Cement (Arini)",
-      "weight_kg": 1500,
-      "SpawnProbability": 5,
-      "VolumeSize": 2,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 270335,
-      "_": "3400 kg on a B2 rig over 8.42 km (Abbandoned_Gas_Station->South_Depot) = 270,335 flat. Computed by pricing.py \u2014 do not hand-edit."
-    },
-    {
-      "copy_from": "CopperOre",
-      "new_id": "CopperOreX",
-      "display_source": "CopperOre",
-      "display_name": "CopperOre (Arini)",
-      "weight_kg": 2800,
-      "SpawnProbability": 5,
-      "VolumeSize": 2,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 270189,
-      "_": "3400 kg on a B3 rig over 3.94 km (South_Iron_Quary->South_Depot) = 270,189 flat. Computed by pricing.py \u2014 do not hand-edit."
-    },
-    {
-      "copy_from": "Log_20ft",
-      "new_id": "Log_20ftX",
-      "display_source": "Log_20ft",
-      "display_name": "Log 20ft (Arini)",
-      "weight_kg": 7000,
-      "SpawnProbability": 5,
-      "VolumeSize": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 308000,
-      "_": "7000 kg on a B4 rig over 4.72 km (Dorna_Lumberjack->Beach_Lumbering) = 308,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "base_payment": 308000
-    },
-    {
-      "copy_from": "BoatMotor",
-      "new_id": "BoatMotorP",
-      "display_source": "BoatMotor",
-      "display_name": "BoatMotor (Arini)",
-      "weight_kg": 300000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 9900000,
-      "base_payment": 9900000,
-      "requires": "proxy",
-      "_": "300000 kg on a B5 rig over 6.50 km (Braila_Port->Dorna_Beer_Factory) = 9,900,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "PTS797",
-      "new_id": "PTS797P",
-      "display_source": "PTS797",
-      "display_name": "PTS797 (Arini)",
-      "weight_kg": 160000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 5280000,
-      "base_payment": 5280000,
-      "requires": "proxy",
-      "_": "160000 kg on a B5 rig over 6.50 km (Braila_Port->Dorna_Beer_Factory) = 5,280,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "Transformer",
-      "new_id": "TransformerP",
-      "display_source": "Transformer",
-      "display_name": "Transformer (Arini)",
-      "weight_kg": 110000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3630000,
-      "base_payment": 3630000,
-      "requires": "proxy",
-      "_": "110000 kg on a B5 rig over 10.91 km (Braila_Port->Aerotyne_International) = 3,630,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "PTS797Body",
-      "new_id": "PTS797BodyP",
-      "display_source": "PTS797Body",
-      "display_name": "PTS797Body (Arini)",
-      "weight_kg": 100000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3300000,
-      "base_payment": 3300000,
-      "requires": "proxy",
-      "_": "100000 kg on a B5 rig over 3.82 km (Braila_Port->Abbandoned_Gas_Station) = 3,300,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "Oilderrick",
-      "new_id": "OilderrickP",
-      "display_source": "Oilderrick",
-      "display_name": "Oilderrick (Arini)",
-      "weight_kg": 100000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3300000,
-      "base_payment": 3300000,
-      "requires": "proxy",
-      "_": "100000 kg on a B5 rig over 7.29 km (Braila_Port->Fuel_Rafinery) = 3,300,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "PlaneBody",
-      "new_id": "PlaneBodyP",
-      "display_source": "PlaneBody",
-      "display_name": "PlaneBody (Arini)",
-      "weight_kg": 100000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3300000,
-      "base_payment": 3300000,
-      "requires": "proxy",
-      "_": "100000 kg on a B5 rig over 6.50 km (Braila_Port->Dorna_Beer_Factory) = 3,300,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "RedWood",
-      "new_id": "RedWoodP",
-      "display_source": "RedWood",
-      "display_name": "RedWood (Arini)",
-      "weight_kg": 90000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2970000,
-      "base_payment": 2970000,
-      "requires": "proxy",
-      "_": "90000 kg on a B5 rig over 4.72 km (Dorna_Lumberjack->Beach_Lumbering) = 2,970,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "CraneTrolley",
-      "new_id": "CraneTrolleyP",
-      "display_source": "CraneTrolley",
-      "display_name": "CraneTrolley (Arini)",
-      "weight_kg": 80000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2640000,
-      "base_payment": 2640000,
-      "requires": "proxy",
-      "_": "80000 kg on a B5 rig over 6.50 km (Braila_Port->Dorna_Beer_Factory) = 2,640,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "CraneHub70t",
-      "new_id": "CraneHub70tP",
-      "display_source": "CraneHub70t",
-      "display_name": "CraneHub70t (Arini)",
-      "weight_kg": 80000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2640000,
-      "base_payment": 2640000,
-      "requires": "proxy",
-      "_": "80000 kg on a B5 rig over 10.91 km (Braila_Port->Aerotyne_International) = 2,640,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "pipes",
-      "new_id": "pipesP",
-      "display_source": "pipes",
-      "display_name": "pipes (Arini)",
-      "weight_kg": 75000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 900000,
-      "base_payment": 900000,
-      "requires": "proxy",
-      "_": "75000 kg on a B5 rig over 7.29 km (Braila_Port->Fuel_Rafinery) = 900,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "tank",
-      "new_id": "tankP",
-      "display_source": "tank",
-      "display_name": "tank (Arini)",
-      "weight_kg": 65000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 780000,
-      "base_payment": 780000,
-      "requires": "proxy",
-      "_": "65000 kg on a B5 rig over 11.75 km (Braila_Port->South_Depot) = 780,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "house",
-      "new_id": "houseP",
-      "display_source": "house",
-      "display_name": "house (Arini)",
-      "weight_kg": 65000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 780000,
-      "base_payment": 780000,
-      "requires": "proxy",
-      "_": "65000 kg on a B5 rig over 4.49 km (Beach_Lumbering->Dorna_Wood_Storage) = 780,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "logging",
-      "new_id": "loggingP",
-      "display_source": "logging",
-      "display_name": "logging (Arini)",
-      "weight_kg": 62000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 744000,
-      "base_payment": 744000,
-      "requires": "proxy",
-      "_": "62000 kg on a B5 rig over 4.72 km (Dorna_Lumberjack->Beach_Lumbering) = 744,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "Crany",
-      "new_id": "CranyP",
-      "display_source": "Crany",
-      "display_name": "Crany (Arini)",
-      "weight_kg": 60700.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 728000,
-      "base_payment": 728000,
-      "requires": "proxy",
-      "_": "60700 kg on a B5 rig over 3.82 km (Braila_Port->Abbandoned_Gas_Station) = 728,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "oiltank",
-      "new_id": "oiltankP",
-      "display_source": "oiltank",
-      "display_name": "oiltank (Arini)",
-      "weight_kg": 56000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 672000,
-      "base_payment": 672000,
-      "requires": "proxy",
-      "_": "56000 kg on a B5 rig over 5.45 km (Abbandoned_Gas_Station->Fuel_Rafinery) = 672,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "trusses",
-      "new_id": "trussesP",
-      "display_source": "trusses",
-      "display_name": "trusses (Arini)",
-      "weight_kg": 36287.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 218000,
-      "base_payment": 218000,
-      "requires": "proxy",
-      "_": "36287 kg on a B5 rig over 11.27 km (Beach_Lumbering->Aerotyne_International) = 218,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "TelecomTower",
-      "new_id": "TelecomTowerP",
-      "display_source": "TelecomTower",
-      "display_name": "TelecomTower (Arini)",
-      "weight_kg": 35000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 945000,
-      "base_payment": 945000,
-      "requires": "proxy",
-      "_": "35000 kg on a B5 rig over 5.37 km (Braila_Port->Dish_Tower) = 945,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "LeadDumpBed",
-      "new_id": "LeadDumpBedP",
-      "display_source": "LeadDumpBed",
-      "display_name": "LeadDumpBed (Arini)",
-      "weight_kg": 35000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 210000,
-      "base_payment": 210000,
-      "requires": "proxy",
-      "_": "35000 kg on a B5 rig over 11.17 km (Trap_Cave->South_Depot) = 210,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "roller",
-      "new_id": "rollerP",
-      "display_source": "roller",
-      "display_name": "roller (Arini)",
-      "weight_kg": 33000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 198000,
-      "base_payment": 198000,
-      "requires": "proxy",
-      "_": "33000 kg on a B5 rig over 10.66 km (Trap_Cave->South_Iron_Quary) = 198,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "DumpBed",
-      "new_id": "DumpBedP",
-      "display_source": "DumpBed",
-      "display_name": "DumpBed (Arini)",
-      "weight_kg": 30000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 180000,
-      "base_payment": 180000,
-      "requires": "proxy",
-      "_": "30000 kg on a B5 rig over 10.66 km (Trap_Cave->South_Iron_Quary) = 180,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "heli",
-      "new_id": "heliP",
-      "display_source": "heli",
-      "display_name": "heli (Arini)",
-      "weight_kg": 10000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 30000,
-      "base_payment": 30000,
-      "requires": "proxy",
-      "_": "10000 kg on a B4 rig over 3.93 km (Braila_Port->Hospital) = 30,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "Cattle",
-      "new_id": "CattleP",
-      "display_source": "Cattle",
-      "display_name": "Cattle (Arini)",
-      "weight_kg": 10000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 30000,
-      "base_payment": 30000,
-      "requires": "proxy",
-      "_": "10000 kg on a B4 rig over 6.04 km (GrainTrailer->South_Barn) = 30,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "humvee",
-      "new_id": "humveeP",
-      "display_source": "humvee",
-      "display_name": "humvee (Arini)",
-      "weight_kg": 12000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 36000,
-      "base_payment": 36000,
-      "requires": "proxy",
-      "_": "12000 kg on a B5 rig over 2.34 km (Abandoned_Market->Hospital) = 36,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "stackjunkcars",
-      "new_id": "stackjunkcarsP",
-      "display_source": "stackjunkcars",
-      "display_name": "stackjunkcars (Arini)",
-      "weight_kg": 12000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 36000,
-      "base_payment": 36000,
-      "requires": "proxy",
-      "_": "12000 kg on a B5 rig over 2.31 km (Abandoned_Market->Trap_Cave) = 36,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "forklift",
-      "new_id": "forkliftP",
-      "display_source": "forklift",
-      "display_name": "forklift (Arini)",
-      "weight_kg": 15000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 45000,
-      "base_payment": 45000,
-      "requires": "proxy",
-      "_": "15000 kg on a B5 rig over 1.48 km (Abbandoned_Gas_Station->South_Barn) = 45,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "tractor",
-      "new_id": "tractorP",
-      "display_source": "tractor",
-      "display_name": "tractor (Arini)",
-      "weight_kg": 15000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 45000,
-      "base_payment": 45000,
-      "requires": "proxy",
-      "_": "15000 kg on a B5 rig over 6.04 km (GrainTrailer->South_Barn) = 45,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "bigboat",
-      "new_id": "bigboatP",
-      "display_source": "bigboat",
-      "display_name": "bigboat (Arini)",
-      "weight_kg": 40000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 120000,
-      "base_payment": 120000,
-      "requires": "proxy",
-      "_": "40000 kg on a B5 rig over 3.82 km (Abbandoned_Gas_Station->Braila_Port) = 120,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "Transformer_50MVA",
-      "new_id": "Transformer_50MVAXT",
-      "display_source": "Transformer_50MVA",
-      "display_name": "Transformer 50MVA (Arini, Tower)",
-      "weight_kg": 60000,
-      "SpawnProbability": 5,
-      "VolumeSize": 6,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2400000,
-      "_": "60000 kg on a B5 rig over 6.48 km (Aerotyne_International->Dish_Tower) = 2,400,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "base_payment": 2400000
-    },
-    {
-      "copy_from": "BoatMotor",
-      "new_id": "BoatMotorPT",
-      "display_source": "BoatMotor",
-      "display_name": "BoatMotor (Arini, Tower)",
-      "weight_kg": 300000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 19800000,
-      "base_payment": 19800000,
-      "requires": "proxy",
-      "_": "300000 kg on a B5 rig over 5.37 km (Braila_Port->Dish_Tower) = 19,800,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "PTS797",
-      "new_id": "PTS797PT",
-      "display_source": "PTS797",
-      "display_name": "PTS797 (Arini, Tower)",
-      "weight_kg": 160000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 10560000,
-      "base_payment": 10560000,
-      "requires": "proxy",
-      "_": "160000 kg on a B5 rig over 5.37 km (Braila_Port->Dish_Tower) = 10,560,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "PlaneBody",
-      "new_id": "PlaneBodyPT",
-      "display_source": "PlaneBody",
-      "display_name": "PlaneBody (Arini, Tower)",
-      "weight_kg": 100000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 6600000,
-      "base_payment": 6600000,
-      "requires": "proxy",
-      "_": "100000 kg on a B5 rig over 5.37 km (Braila_Port->Dish_Tower) = 6,600,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "CraneTrolley",
-      "new_id": "CraneTrolleyPT",
-      "display_source": "CraneTrolley",
-      "display_name": "CraneTrolley (Arini, Tower)",
-      "weight_kg": 80000.0,
-      "SpawnProbability": 3,
-      "VolumeSize": 4,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 5280000,
-      "base_payment": 5280000,
-      "requires": "proxy",
-      "_": "80000 kg on a B5 rig over 5.37 km (Braila_Port->Dish_Tower) = 5,280,000 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "source_table": "DataAsset/Cargos_Proxy.uasset"
-    },
-    {
-      "copy_from": "Shunter",
-      "new_id": "ShunterP",
-      "display_source": "Shunter",
-      "display_name": "Rail Shunter (Arini)",
-      "weight_kg": 80000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 6165407,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "80000 kg on a B5 rig over 11.75 km (Braila_Port->South_Depot) = 6,165,407 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "BullD",
-      "new_id": "BullDP",
-      "display_source": "BullD",
-      "display_name": "Bulldozer (Arini)",
-      "weight_kg": 52700.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 4203937,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "52700 kg on a B5 rig over 9.85 km (Braila_Port->South_Iron_Quary) = 4,203,937 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "pipesandgen",
-      "new_id": "pipesandgenP",
-      "display_source": "pipesandgen",
-      "display_name": "Pipes & Generator (Arini)",
-      "weight_kg": 52000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 4375855,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "52000 kg on a B5 rig over 10.59 km (Braila_Port->South_Fuel_Storage) = 4,375,855 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "Cat797Bed",
-      "new_id": "Cat797BedP",
-      "display_source": "Cat797Bed",
-      "display_name": "797 Dump Bed (Arini)",
-      "weight_kg": 45000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3805742,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "45000 kg on a B5 rig over 9.85 km (Braila_Port->South_Iron_Quary) = 3,805,742 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "digger",
-      "new_id": "diggerP",
-      "display_source": "digger",
-      "display_name": "Excavator (Arini)",
-      "weight_kg": 40000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3533567,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "40000 kg on a B5 rig over 9.85 km (Braila_Port->South_Iron_Quary) = 3,533,567 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "loader",
-      "new_id": "loaderP",
-      "display_source": "loader",
-      "display_name": "Wheel Loader (Arini)",
-      "weight_kg": 40000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3533567,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "40000 kg on a B5 rig over 9.85 km (Braila_Port->South_Iron_Quary) = 3,533,567 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "harvester",
-      "new_id": "harvesterP",
-      "display_source": "harvester",
-      "display_name": "Harvester (Arini)",
-      "weight_kg": 15000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 1918032,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "15000 kg on a B5 rig over 9.96 km (Braila_Port->GrainTrailer) = 1,918,032 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "balerplanter",
-      "new_id": "balerplanterP",
-      "display_source": "balerplanter",
-      "display_name": "Baler Planter (Arini)",
-      "weight_kg": 8000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 1032654,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "8000 kg on a B4 rig over 9.96 km (Braila_Port->GrainTrailer) = 1,032,654 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "tractorFL",
-      "new_id": "tractorFLP",
-      "display_source": "tractorFL",
-      "display_name": "Tractor (Front Loader) (Arini)",
-      "weight_kg": 2000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 583229,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5100 kg on a B3 rig over 9.96 km (Braila_Port->GrainTrailer) = 583,229 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "plough",
-      "new_id": "ploughP",
-      "display_source": "plough",
-      "display_name": "Plough (Arini)",
-      "weight_kg": 1000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 301169,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B2 rig over 9.96 km (Braila_Port->GrainTrailer) = 301,169 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "apc",
-      "new_id": "apcP",
-      "display_source": "apc",
-      "display_name": "APC (Arini)",
-      "weight_kg": 40000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 4025629,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "40000 kg on a B5 rig over 11.92 km (Braila_Port->Galati_Port) = 4,025,629 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "rockettruck",
-      "new_id": "rockettruckP",
-      "display_source": "rockettruck",
-      "display_name": "Rocket Truck (Arini)",
-      "weight_kg": 24000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2917891,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "24000 kg on a B5 rig over 11.92 km (Braila_Port->Galati_Port) = 2,917,891 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "stricker",
-      "new_id": "strickerP",
-      "display_source": "stricker",
-      "display_name": "Striker (Arini)",
-      "weight_kg": 17000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2348112,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "17000 kg on a B5 rig over 11.92 km (Braila_Port->Galati_Port) = 2,348,112 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "MillitaryCargo",
-      "new_id": "MillitaryCargoP",
-      "display_source": "MillitaryCargo",
-      "display_name": "Military Cargo (Arini)",
-      "weight_kg": 25000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2993906,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "25000 kg on a B5 rig over 11.92 km (Braila_Port->Galati_Port) = 2,993,906 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "Covert",
-      "new_id": "CovertP",
-      "display_source": "Covert",
-      "display_name": "Covert (Arini)",
-      "weight_kg": 2000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 335578,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "2000 kg on a B3 rig over 10.52 km (Braila_Port->West_Wood_Cutting) = 335,578 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "BridgePart",
-      "new_id": "BridgePartP",
-      "display_source": "BridgePart",
-      "display_name": "Bridge Section (Arini)",
-      "weight_kg": 44452.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 4257813,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "44452 kg on a B5 rig over 11.75 km (South_Depot->Braila_Port) = 4,257,813 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "TelecomTowerBase",
-      "new_id": "TelecomTowerBaseP",
-      "display_source": "TelecomTowerBase",
-      "display_name": "Telecom Tower Base (Arini)",
-      "weight_kg": 30000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3157025,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "30000 kg on a B5 rig over 10.91 km (Braila_Port->Aerotyne_International) = 3,157,025 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "TelecomTowerBase1",
-      "new_id": "TelecomTowerBase1P",
-      "display_source": "TelecomTowerBase1",
-      "display_name": "Telecom Tower Base II (Arini)",
-      "weight_kg": 30000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3157025,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "30000 kg on a B5 rig over 10.91 km (Braila_Port->Aerotyne_International) = 3,157,025 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "tele",
-      "new_id": "teleP",
-      "display_source": "tele",
-      "display_name": "Telehandler (Arini)",
-      "weight_kg": 15000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2039995,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "15000 kg on a B5 rig over 10.91 km (Braila_Port->Aerotyne_International) = 2,039,995 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "utilitypole",
-      "new_id": "utilitypoleP",
-      "display_source": "utilitypole",
-      "display_name": "Utility Pole (Arini)",
-      "weight_kg": 1016.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 229099,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B2 rig over 6.38 km (Dorna_Lumberjack->Braila_Port) = 229,099 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "PrefabScaffold",
-      "new_id": "PrefabScaffoldP",
-      "display_source": "PrefabScaffold",
-      "display_name": "PrefabScaffold (Arini)",
-      "weight_kg": 1000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 324974,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B2 rig over 11.14 km (South_Depot->Beach_Lumbering) = 324,974 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "conbarrier20ft",
-      "new_id": "conbarrier20ftP",
-      "display_source": "conbarrier20ft",
-      "display_name": "Concrete Barrier 20ft (Arini)",
-      "weight_kg": 3630.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 698022,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5100 kg on a B4 rig over 8.42 km (Abbandoned_Gas_Station->South_Depot) = 698,022 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "conbarrier10ft",
-      "new_id": "conbarrier10ftP",
-      "display_source": "conbarrier10ft",
-      "display_name": "Concrete Barrier 10ft (Arini)",
-      "weight_kg": 1815.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 405502,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B3 rig over 8.42 km (Abbandoned_Gas_Station->South_Depot) = 405,502 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "cinderblocks",
-      "new_id": "cinderblocksP",
-      "display_source": "cinderblocks",
-      "display_name": "Cinder Blocks (Arini)",
-      "weight_kg": 1814.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 272962,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1814 kg on a B3 rig over 8.42 km (Abbandoned_Gas_Station->South_Depot) = 272,962 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "bricks",
-      "new_id": "bricksP",
-      "display_source": "bricks",
-      "display_name": "Brick Pallet (Arini)",
-      "weight_kg": 907.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 109553,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B2 rig over 3.42 km (Abbandoned_Gas_Station->MicroVille) = 109,553 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "Sheetrock",
-      "new_id": "SheetrockP",
-      "display_source": "Sheetrock",
-      "display_name": "Sheetrock (Arini)",
-      "weight_kg": 1721.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 212313,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1721 kg on a B3 rig over 4.49 km (Beach_Lumbering->Dorna_Wood_Storage) = 212,313 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "tetrapod",
-      "new_id": "tetrapodP",
-      "display_source": "tetrapod",
-      "display_name": "Tetrapod (Arini)",
-      "weight_kg": 2721.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 488583,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B3 rig over 11.17 km (Trap_Cave->South_Depot) = 488,583 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "Gravel",
-      "new_id": "GravelP",
-      "display_source": "Gravel",
-      "display_name": "Gravel (Arini)",
-      "weight_kg": 1600.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 244548,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B3 rig over 7.53 km (South_Iron_Quary->Abbandoned_Gas_Station) = 244,548 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "PowerLineCable",
-      "new_id": "PowerLineCableP",
-      "display_source": "PowerLineCable",
-      "display_name": "PowerLineCable (Arini)",
-      "weight_kg": 4000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 725943,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "4000 kg on a B4 rig over 11.27 km (Aerotyne_International->Beach_Lumbering) = 725,943 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "WireSpool",
-      "new_id": "WireSpoolP",
-      "display_source": "WireSpool",
-      "display_name": "WireSpool (Arini)",
-      "weight_kg": 1000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 206983,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B2 rig over 10.91 km (Braila_Port->Aerotyne_International) = 206,983 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "FloodLight",
-      "new_id": "FloodLightP",
-      "display_source": "FloodLight",
-      "display_name": "FloodLight (Arini)",
-      "weight_kg": 1500.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 320320,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B2 rig over 10.91 km (Braila_Port->Aerotyne_International) = 320,320 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "SteelCable",
-      "new_id": "SteelCableP",
-      "display_source": "SteelCable",
-      "display_name": "SteelCable (Arini)",
-      "weight_kg": 5000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 859916,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5000 kg on a B4 rig over 11.75 km (South_Depot->Braila_Port) = 859,916 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "CraneProtector",
-      "new_id": "CraneProtectorP",
-      "display_source": "CraneProtector",
-      "display_name": "CraneProtector (Arini)",
-      "weight_kg": 20000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2574328,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "20000 kg on a B5 rig over 11.75 km (Braila_Port->South_Depot) = 2,574,328 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "CraneWheel",
-      "new_id": "CraneWheelP",
-      "display_source": "CraneWheel",
-      "display_name": "CraneWheel (Arini)",
-      "weight_kg": 10000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 1330776,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "10000 kg on a B4 rig over 11.75 km (Braila_Port->South_Depot) = 1,330,776 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "PTS797Wheel",
-      "new_id": "PTS797WheelP",
-      "display_source": "PTS797Wheel",
-      "display_name": "797 Wheel (Arini)",
-      "weight_kg": 20000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2574328,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "20000 kg on a B5 rig over 11.75 km (Braila_Port->South_Depot) = 2,574,328 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "SoilDumpBed",
-      "new_id": "SoilDumpBedP",
-      "display_source": "SoilDumpBed",
-      "display_name": "Soil Dump Bed (Arini)",
-      "weight_kg": 30000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 3108212,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "30000 kg on a B5 rig over 10.66 km (Trap_Cave->South_Iron_Quary) = 3,108,212 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "EmptyDumpBed",
-      "new_id": "EmptyDumpBedP",
-      "display_source": "EmptyDumpBed",
-      "display_name": "Empty Dump Bed (Arini)",
-      "weight_kg": 5000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 841037,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5100 kg on a B4 rig over 11.17 km (South_Depot->Trap_Cave) = 841,037 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "BigTrailer",
-      "new_id": "BigTrailerP",
-      "display_source": "BigTrailer",
-      "display_name": "BigTrailer (Arini)",
-      "weight_kg": 3500.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 653034,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5100 kg on a B3 rig over 11.75 km (Braila_Port->South_Depot) = 653,034 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "SmallTrailer",
-      "new_id": "SmallTrailerP",
-      "display_source": "SmallTrailer",
-      "display_name": "SmallTrailer (Arini)",
-      "weight_kg": 1500.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 340744,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B2 rig over 11.92 km (Braila_Port->Galati_Port) = 340,744 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "genflatbed",
-      "new_id": "genflatbedP",
-      "display_source": "genflatbed",
-      "display_name": "Flatbed (Arini)",
-      "weight_kg": 14498.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 2124027,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "14498 kg on a B5 rig over 11.92 km (Braila_Port->Galati_Port) = 2,124,027 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 4
-    },
-    {
-      "copy_from": "Dinghy",
-      "new_id": "DinghyP",
-      "display_source": "Dinghy",
-      "display_name": "Dinghy (Arini)",
-      "weight_kg": 50.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 159159,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B1 rig over 10.81 km (Braila_Port->East_Water_Store) = 159,159 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "dingys",
-      "new_id": "dingysP",
-      "display_source": "dingys",
-      "display_name": "Dinghy Stack (Arini)",
-      "weight_kg": 1100.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 410959,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5100 kg on a B2 rig over 10.81 km (Braila_Port->East_Water_Store) = 410,959 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 3
-    },
-    {
-      "copy_from": "Lead",
-      "new_id": "LeadP",
-      "display_source": "Lead",
-      "display_name": "Lead (Arini)",
-      "weight_kg": 5000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 830609,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "5000 kg on a B4 rig over 11.17 km (Trap_Cave->South_Depot) = 830,609 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "iron",
-      "new_id": "ironP",
-      "display_source": "iron",
-      "display_name": "Iron Billet (Arini)",
-      "weight_kg": 1000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 116393,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B2 rig over 3.94 km (South_Iron_Quary->South_Depot) = 116,393 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "Trees",
-      "new_id": "TreesP",
-      "display_source": "Trees",
-      "display_name": "Trees (Arini)",
-      "weight_kg": 1200.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 274238,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "3400 kg on a B2 rig over 8.62 km (Serpent_Lumberjack->South_Depot) = 274,238 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 2
-    },
-    {
-      "copy_from": "gengoods",
-      "new_id": "gengoodsP",
-      "display_source": "gengoods",
-      "display_name": "General Goods (Arini)",
-      "weight_kg": 700.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 96172,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B2 rig over 2.39 km (Dorna_Supermarket->MicroVille) = 96,172 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "MrBunsCarParts",
-      "new_id": "MrBunsCarPartsP",
-      "display_source": "MrBunsCarParts",
-      "display_name": "Car Parts (Arini)",
-      "weight_kg": 1000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 89955,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B2 rig over 1.91 km (Abandoned_Market->East_Gas_Station) = 89,955 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
-    },
-    {
-      "copy_from": "UnKnownCargo",
-      "new_id": "UnKnownCargoP",
-      "display_source": "UnKnownCargo",
-      "display_name": "Unmarked Crate (Arini)",
-      "weight_kg": 1000.0,
-      "SpawnProbability": 3,
-      "PaymentPer1Km": 0,
-      "PaymentPer1KmMultiplierByMaxWeight": 0,
-      "PaymentSqrtRatio": 0,
-      "PaymentSqrtRatioMinCapcity": 0,
-      "MinDeliveryDistance": 0,
-      "MaxDeliveryDistance": 0,
-      "BasePayment": 220180,
-      "requires": "proxy",
-      "source_table": "DataAsset/Cargos_Proxy.uasset",
-      "_": "1700 kg on a B2 rig over 11.92 km (Braila_Port->Galati_Port) = 220,180 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "VolumeSize": 1
     }
   ],
   "Galati_Port": {
@@ -2235,7 +216,7 @@
       {
         "inputs": {},
         "outputs": {
-          "Container_20ft_01X": 2
+          "Container_20ft_01": 2
         },
         "speed": 1.0,
         "time_seconds": 300.0
@@ -2243,22 +224,14 @@
       {
         "inputs": {},
         "outputs": {
-          "Container_40ft_01X": 2
+          "Container_40ft_01": 2
         },
         "speed": 1.0,
         "time_seconds": 300.0
       },
       {
         "inputs": {
-          "Container_20ft_01X": 1
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 300.0
-      },
-      {
-        "inputs": {
-          "Container_40ft_01X": 1
+          "Container_20ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2266,7 +239,15 @@
       },
       {
         "inputs": {
-          "MillitaryCargoP": 1
+          "Container_40ft_01": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 300.0
+      },
+      {
+        "inputs": {
+          "MillitaryCargo": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2275,7 +256,7 @@
       },
       {
         "inputs": {
-          "SmallTrailerP": 1
+          "SmallTrailer": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2284,7 +265,7 @@
       },
       {
         "inputs": {
-          "UnKnownCargoP": 1
+          "UnKnownCargo": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2293,7 +274,7 @@
       },
       {
         "inputs": {
-          "apcP": 1
+          "apc": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2302,7 +283,7 @@
       },
       {
         "inputs": {
-          "genflatbedP": 1
+          "genflatbed": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2311,7 +292,7 @@
       },
       {
         "inputs": {
-          "rockettruckP": 1
+          "rockettruck": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2320,7 +301,7 @@
       },
       {
         "inputs": {
-          "strickerP": 1
+          "stricker": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2365,19 +346,19 @@
       },
       {
         "inputs": {
-          "SteelCoilX": 3,
-          "HBeamX": 1,
-          "PlasticPipes_6mX": 1
+          "SteelCoil_10t": 3,
+          "lHBeam_6m": 1,
+          "PlasticPipes_6m": 1
         },
         "outputs": {
-          "Tank_250kLX": 1
+          "Tank_250kL": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0
       },
       {
         "inputs": {
-          "oiltankP": 1
+          "oiltank": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2386,7 +367,7 @@
       },
       {
         "inputs": {
-          "OilderrickP": 1
+          "Oilderrick": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2395,7 +376,7 @@
       },
       {
         "inputs": {
-          "pipesP": 1
+          "pipes": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2421,7 +402,7 @@
       },
       {
         "inputs": {
-          "pipesandgenP": 1
+          "pipesandgen": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2454,7 +435,7 @@
       },
       {
         "inputs": {
-          "CovertP": 1
+          "Covert": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2471,8 +452,8 @@
       {
         "inputs": {},
         "outputs": {
-          "CornPalletX": 3,
-          "SunflowerSeedX": 4
+          "CornPallet": 3,
+          "SunflowerSeed": 4
         },
         "speed": 1.0,
         "time_seconds": 120.0
@@ -2482,8 +463,8 @@
           "Fuel": 1
         },
         "outputs": {
-          "CornPalletX": 5,
-          "SunflowerSeedX": 6
+          "CornPallet": 5,
+          "SunflowerSeed": 6
         },
         "speed": 5.0,
         "time_seconds": 60.0
@@ -2491,7 +472,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CattleP": 1
+          "Cattle": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2500,7 +481,7 @@
       {
         "inputs": {},
         "outputs": {
-          "tractorP": 1
+          "tractor": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2508,16 +489,7 @@
       },
       {
         "inputs": {
-          "balerplanterP": 1
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 300.0,
-        "requires": "proxy"
-      },
-      {
-        "inputs": {
-          "harvesterP": 1
+          "balerplanter": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2526,7 +498,7 @@
       },
       {
         "inputs": {
-          "ploughP": 1
+          "harvester": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2535,7 +507,16 @@
       },
       {
         "inputs": {
-          "tractorFLP": 1
+          "plough": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 300.0,
+        "requires": "proxy"
+      },
+      {
+        "inputs": {
+          "tractorFL": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2552,7 +533,7 @@
       {
         "inputs": {},
         "outputs": {
-          "IronOreX": 4
+          "IronOre": 4
         },
         "speed": 1.0,
         "time_seconds": 120.0
@@ -2560,10 +541,10 @@
       {
         "inputs": {
           "Fuel": 10,
-          "MeatBoxX": 1
+          "MeatBox": 1
         },
         "outputs": {
-          "IronOreX": 6
+          "IronOre": 6
         },
         "speed": 1.5,
         "time_seconds": 120.0
@@ -2571,14 +552,14 @@
       {
         "inputs": {},
         "outputs": {
-          "CopperOreX": 4
+          "CopperOre": 4
         },
         "speed": 1.0,
         "time_seconds": 150.0
       },
       {
         "inputs": {
-          "rollerP": 1
+          "roller": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2587,7 +568,7 @@
       },
       {
         "inputs": {
-          "DumpBedP": 1
+          "DumpBed": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2596,25 +577,7 @@
       },
       {
         "inputs": {
-          "loggingP": 1
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 300.0,
-        "requires": "proxy"
-      },
-      {
-        "inputs": {},
-        "outputs": {
-          "GravelP": 1
-        },
-        "speed": 1.0,
-        "time_seconds": 300.0,
-        "requires": "proxy"
-      },
-      {
-        "inputs": {
-          "SoilDumpBedP": 1
+          "logging": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2624,7 +587,7 @@
       {
         "inputs": {},
         "outputs": {
-          "ironP": 1
+          "Gravel": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2632,7 +595,25 @@
       },
       {
         "inputs": {
-          "BullDP": 1
+          "SoilDumpBed": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 300.0,
+        "requires": "proxy"
+      },
+      {
+        "inputs": {},
+        "outputs": {
+          "iron": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 300.0,
+        "requires": "proxy"
+      },
+      {
+        "inputs": {
+          "BullD": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2641,7 +622,7 @@
       },
       {
         "inputs": {
-          "Cat797BedP": 1
+          "Cat797Bed": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2650,7 +631,7 @@
       },
       {
         "inputs": {
-          "diggerP": 1
+          "digger": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2659,7 +640,7 @@
       },
       {
         "inputs": {
-          "loaderP": 1
+          "loader": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2675,10 +656,10 @@
     "recipes": [
       {
         "inputs": {
-          "PlasticPipes_6mX": 1
+          "PlasticPipes_6m": 1
         },
         "outputs": {
-          "PowerBoxX": 2
+          "PowerBox": 2
         },
         "speed": 1.0,
         "time_seconds": 150
@@ -2695,7 +676,7 @@
       },
       {
         "inputs": {
-          "TransformerP": 1
+          "Transformer": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2704,7 +685,7 @@
       },
       {
         "inputs": {
-          "trussesP": 1
+          "trusses": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2714,7 +695,7 @@
       {
         "inputs": {},
         "outputs": {
-          "Transformer_50MVAXT": 1
+          "Transformer_50MVA": 1
         },
         "speed": 1.0,
         "time_seconds": 400.0
@@ -2722,7 +703,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PowerLineCableP": 1
+          "PowerLineCable": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2730,16 +711,7 @@
       },
       {
         "inputs": {
-          "FloodLightP": 1
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 300.0,
-        "requires": "proxy"
-      },
-      {
-        "inputs": {
-          "TelecomTowerBase1P": 1
+          "FloodLight": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2748,7 +720,7 @@
       },
       {
         "inputs": {
-          "TelecomTowerBaseP": 1
+          "TelecomTowerBase1": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2757,7 +729,7 @@
       },
       {
         "inputs": {
-          "WireSpoolP": 1
+          "TelecomTowerBase": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2766,7 +738,7 @@
       },
       {
         "inputs": {
-          "teleP": 1
+          "WireSpool": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2775,7 +747,16 @@
       },
       {
         "inputs": {
-          "CraneHub70tP": 1
+          "tele": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 300.0,
+        "requires": "proxy"
+      },
+      {
+        "inputs": {
+          "CraneHub70t": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2810,14 +791,14 @@
           "Water": 3
         },
         "outputs": {
-          "GlassBottleBoxX": 6
+          "GlassBottleBox": 6
         },
         "speed": 5.0,
         "time_seconds": 20.0
       },
       {
         "inputs": {
-          "Tank_250kLX": 1
+          "Tank_250kL": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2825,7 +806,7 @@
       },
       {
         "inputs": {
-          "DinghyP": 1
+          "Dinghy": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2834,7 +815,7 @@
       },
       {
         "inputs": {
-          "dingysP": 1
+          "dingys": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2850,10 +831,10 @@
     "recipes": [
       {
         "inputs": {
-          "SteelCoilX": 2
+          "SteelCoil_10t": 2
         },
         "outputs": {
-          "CopperRodCoil_2tX": 2
+          "CopperRodCoil_2t": 2
         },
         "speed": 5.0,
         "time_seconds": 20.0
@@ -2870,27 +851,27 @@
       },
       {
         "inputs": {
-          "IronOreX": 2
+          "IronOre": 2
         },
         "outputs": {
-          "HBeamX": 2
+          "lHBeam_6m": 2
         },
         "speed": 1.0,
         "time_seconds": 150.0
       },
       {
         "inputs": {
-          "CopperOreX": 3
+          "CopperOre": 3
         },
         "outputs": {
-          "CopperRodCoil_2tX": 2
+          "CopperRodCoil_2t": 2
         },
         "speed": 1.0,
         "time_seconds": 180.0
       },
       {
         "inputs": {
-          "pipesP": 1
+          "pipes": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2899,7 +880,7 @@
       },
       {
         "inputs": {
-          "tankP": 1
+          "tank": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2908,7 +889,7 @@
       },
       {
         "inputs": {
-          "rollerP": 1
+          "roller": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2917,7 +898,7 @@
       },
       {
         "inputs": {
-          "DumpBedP": 1
+          "DumpBed": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2926,7 +907,7 @@
       },
       {
         "inputs": {
-          "LeadDumpBedP": 1
+          "LeadDumpBed": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2936,7 +917,7 @@
       {
         "inputs": {},
         "outputs": {
-          "BridgePartP": 1
+          "BridgePart": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2945,7 +926,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PrefabScaffoldP": 1
+          "PrefabScaffold": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2954,7 +935,7 @@
       {
         "inputs": {},
         "outputs": {
-          "SteelCableP": 1
+          "SteelCable": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2963,7 +944,7 @@
       {
         "inputs": {},
         "outputs": {
-          "EmptyDumpBedP": 1
+          "EmptyDumpBed": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -2971,16 +952,7 @@
       },
       {
         "inputs": {
-          "LeadP": 1
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 300.0,
-        "requires": "proxy"
-      },
-      {
-        "inputs": {
-          "ironP": 1
+          "Lead": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2989,7 +961,7 @@
       },
       {
         "inputs": {
-          "cinderblocksP": 1
+          "iron": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -2998,7 +970,16 @@
       },
       {
         "inputs": {
-          "CementX": 2
+          "cinderblocks": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 300.0,
+        "requires": "proxy"
+      },
+      {
+        "inputs": {
+          "Cement": 2
         },
         "outputs": {},
         "speed": 1.0,
@@ -3006,7 +987,7 @@
       },
       {
         "inputs": {
-          "TreesP": 1
+          "Trees": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3015,7 +996,7 @@
       },
       {
         "inputs": {
-          "BigTrailerP": 1
+          "BigTrailer": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3024,7 +1005,7 @@
       },
       {
         "inputs": {
-          "CraneProtectorP": 1
+          "CraneProtector": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3033,7 +1014,7 @@
       },
       {
         "inputs": {
-          "CraneWheelP": 1
+          "CraneWheel": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3042,7 +1023,7 @@
       },
       {
         "inputs": {
-          "PTS797WheelP": 1
+          "PTS797Wheel": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3051,7 +1032,7 @@
       },
       {
         "inputs": {
-          "ShunterP": 1
+          "Shunter": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3060,7 +1041,7 @@
       },
       {
         "inputs": {
-          "conbarrier20ftP": 1
+          "conbarrier20ft": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3069,7 +1050,7 @@
       },
       {
         "inputs": {
-          "tetrapodP": 1
+          "tetrapod": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3078,7 +1059,7 @@
       },
       {
         "inputs": {
-          "conbarrier10ftP": 1
+          "conbarrier10ft": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3087,7 +1068,7 @@
       },
       {
         "inputs": {
-          "LimestoneX": 1
+          "Limestone": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3104,7 +1085,7 @@
           "Water": 8
         },
         "outputs": {
-          "BottlePalleteX": 4
+          "BottlePallete": 4
         },
         "speed": 5.0,
         "time_seconds": 20.0
@@ -3119,7 +1100,7 @@
       },
       {
         "inputs": {
-          "Transformer_20MVAX": 1
+          "Transformer_20MVA": 1
         },
         "outputs": {
           "Water": 24
@@ -3129,7 +1110,7 @@
       },
       {
         "inputs": {
-          "Tank_250kLX": 1
+          "Tank_250kL": 1
         },
         "outputs": {
           "Water": 24
@@ -3149,17 +1130,17 @@
           "MoltenPlastic": 3
         },
         "outputs": {
-          "PlasticPipes_6mX": 4
+          "PlasticPipes_6m": 4
         },
         "speed": 1.0,
         "time_seconds": 150.0
       },
       {
         "inputs": {
-          "PlasticPipes_6mX": 3
+          "PlasticPipes_6m": 3
         },
         "outputs": {
-          "BoxPallete_01X": 3
+          "BoxPallete_01": 3
         },
         "speed": 5.0,
         "time_seconds": 20.0
@@ -3176,7 +1157,7 @@
           "Milk": 4
         },
         "outputs": {
-          "CheesePalletX": 3
+          "CheesePallet": 3
         },
         "speed": 1.0,
         "time_seconds": 120
@@ -3189,7 +1170,7 @@
     "recipes": [
       {
         "inputs": {
-          "CheeseBoxX": 3
+          "CheeseBox": 3
         },
         "outputs": {
           "GroceryBag": 6
@@ -3205,12 +1186,12 @@
     "recipes": [
       {
         "inputs": {
-          "CornPalletX": 1,
-          "SunflowerSeedX": 2
+          "CornPallet": 1,
+          "SunflowerSeed": 2
         },
         "outputs": {
           "Milk": 4,
-          "MeatBoxX": 2
+          "MeatBox": 2
         },
         "speed": 1.0,
         "time_seconds": 120
@@ -3235,7 +1216,7 @@
       },
       {
         "inputs": {
-          "Tank_250kLX": 1
+          "Tank_250kL": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3243,7 +1224,7 @@
       },
       {
         "inputs": {
-          "CattleP": 1
+          "Cattle": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3252,7 +1233,7 @@
       },
       {
         "inputs": {
-          "tractorP": 1
+          "tractor": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3261,7 +1242,7 @@
       },
       {
         "inputs": {
-          "forkliftP": 1
+          "forklift": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3303,7 +1284,7 @@
       {
         "inputs": {
           "GiftBox_01": 2,
-          "SmallBoxX": 4
+          "SmallBox": 4
         },
         "speed": 1.0,
         "time_seconds": 120
@@ -3311,7 +1292,7 @@
       {
         "inputs": {},
         "outputs": {
-          "TransformerP": 1
+          "Transformer": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3320,7 +1301,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PTS797BodyP": 1
+          "PTS797Body": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3329,7 +1310,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CraneTrolleyP": 1
+          "CraneTrolley": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3338,7 +1319,7 @@
       {
         "inputs": {},
         "outputs": {
-          "tankP": 1
+          "tank": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3347,7 +1328,7 @@
       {
         "inputs": {},
         "outputs": {
-          "pipesP": 1
+          "pipes": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3355,7 +1336,7 @@
       },
       {
         "inputs": {
-          "bigboatP": 1
+          "bigboat": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3365,7 +1346,7 @@
       {
         "inputs": {},
         "outputs": {
-          "heliP": 1
+          "heli": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3374,7 +1355,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CranyP": 1
+          "Crany": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3383,7 +1364,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CraneTrolleyPT": 1
+          "CraneTrolley": 1
         },
         "speed": 1.0,
         "time_seconds": 400.0,
@@ -3392,7 +1373,7 @@
       {
         "inputs": {},
         "outputs": {
-          "ShunterP": 1
+          "Shunter": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3401,7 +1382,7 @@
       {
         "inputs": {},
         "outputs": {
-          "pipesandgenP": 1
+          "pipesandgen": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3410,7 +1391,7 @@
       {
         "inputs": {},
         "outputs": {
-          "diggerP": 1
+          "digger": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3419,7 +1400,7 @@
       {
         "inputs": {},
         "outputs": {
-          "tractorFLP": 1
+          "tractorFL": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3428,7 +1409,7 @@
       {
         "inputs": {},
         "outputs": {
-          "ploughP": 1
+          "plough": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3437,7 +1418,7 @@
       {
         "inputs": {},
         "outputs": {
-          "rockettruckP": 1
+          "rockettruck": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3446,7 +1427,7 @@
       {
         "inputs": {},
         "outputs": {
-          "strickerP": 1
+          "stricker": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3455,7 +1436,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CovertP": 1
+          "Covert": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3463,7 +1444,7 @@
       },
       {
         "inputs": {
-          "BridgePartP": 1
+          "BridgePart": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3473,7 +1454,7 @@
       {
         "inputs": {},
         "outputs": {
-          "FloodLightP": 1
+          "FloodLight": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3481,7 +1462,7 @@
       },
       {
         "inputs": {
-          "SteelCableP": 1
+          "SteelCable": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3491,7 +1472,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CraneProtectorP": 1
+          "CraneProtector": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3500,7 +1481,7 @@
       {
         "inputs": {},
         "outputs": {
-          "SmallTrailerP": 1
+          "SmallTrailer": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3509,7 +1490,7 @@
       {
         "inputs": {},
         "outputs": {
-          "DinghyP": 1
+          "Dinghy": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3580,23 +1561,23 @@
       },
       {
         "inputs": {
-          "SteelCoilX": 2,
-          "CopperRodCoil_2tX": 2,
-          "HBeamX": 1,
-          "PlasticPipes_6mX": 1
+          "SteelCoil_10t": 2,
+          "CopperRodCoil_2t": 2,
+          "lHBeam_6m": 1,
+          "PlasticPipes_6m": 1
         },
         "outputs": {
-          "Transformer_20MVAX": 1
+          "Transformer_20MVA": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0
       },
       {
         "inputs": {
-          "HBeamX": 2
+          "lHBeam_6m": 2
         },
         "outputs": {
-          "Transformer_50MVAX": 1
+          "Transformer_50MVA": 1
         },
         "speed": 1.0,
         "time_seconds": 400.0
@@ -3604,7 +1585,7 @@
       {
         "inputs": {},
         "outputs": {
-          "TelecomTowerBaseP": 1
+          "TelecomTowerBase": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3613,7 +1594,7 @@
       {
         "inputs": {},
         "outputs": {
-          "TelecomTowerBase1P": 1
+          "TelecomTowerBase1": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3622,7 +1603,7 @@
       {
         "inputs": {},
         "outputs": {
-          "WireSpoolP": 1
+          "WireSpool": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3640,7 +1621,7 @@
       },
       {
         "inputs": {
-          "utilitypoleP": 1
+          "utilitypole": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -3650,7 +1631,7 @@
       {
         "inputs": {},
         "outputs": {
-          "Container_20ft_01X": 2
+          "Container_20ft_01": 2
         },
         "speed": 1.0,
         "time_seconds": 300.0
@@ -3658,14 +1639,14 @@
       {
         "inputs": {},
         "outputs": {
-          "Container_40ft_01X": 2
+          "Container_40ft_01": 2
         },
         "speed": 1.0,
         "time_seconds": 300.0
       },
       {
         "inputs": {
-          "BottlePalleteX": 2
+          "BottlePallete": 2
         },
         "outputs": {},
         "speed": 1.0,
@@ -3674,7 +1655,7 @@
       {
         "inputs": {},
         "outputs": {
-          "BoatMotorP": 1
+          "BoatMotor": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3683,7 +1664,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PTS797P": 1
+          "PTS797": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3692,7 +1673,7 @@
       {
         "inputs": {},
         "outputs": {
-          "OilderrickP": 1
+          "Oilderrick": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3701,7 +1682,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PlaneBodyP": 1
+          "PlaneBody": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3710,7 +1691,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CraneHub70tP": 1
+          "CraneHub70t": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3719,7 +1700,7 @@
       {
         "inputs": {},
         "outputs": {
-          "TelecomTowerP": 1
+          "TelecomTower": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3728,7 +1709,7 @@
       {
         "inputs": {},
         "outputs": {
-          "BoatMotorPT": 1
+          "BoatMotor": 1
         },
         "speed": 1.0,
         "time_seconds": 400.0,
@@ -3737,7 +1718,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PTS797PT": 1
+          "PTS797": 1
         },
         "speed": 1.0,
         "time_seconds": 400.0,
@@ -3746,7 +1727,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PlaneBodyPT": 1
+          "PlaneBody": 1
         },
         "speed": 1.0,
         "time_seconds": 400.0,
@@ -3758,7 +1739,7 @@
           "stackjunkcars": 1
         },
         "outputs": {
-          "stackjunkcarsP": 1
+          "stackjunkcars": 1
         },
         "time_seconds": 300
       },
@@ -3768,7 +1749,7 @@
           "busjunk": 1
         },
         "outputs": {
-          "stackjunkcarsP": 1
+          "stackjunkcars": 1
         },
         "time_seconds": 300
       },
@@ -3778,7 +1759,7 @@
           "singlecarjunk": 1
         },
         "outputs": {
-          "stackjunkcarsP": 1
+          "stackjunkcars": 1
         },
         "time_seconds": 300
       },
@@ -3808,14 +1789,14 @@
           "Stone": 1
         },
         "outputs": {
-          "LimestoneX": 2
+          "Limestone": 2
         },
         "time_seconds": 300
       },
       {
         "inputs": {},
         "outputs": {
-          "BullDP": 1
+          "BullD": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3824,7 +1805,7 @@
       {
         "inputs": {},
         "outputs": {
-          "Cat797BedP": 1
+          "Cat797Bed": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3833,7 +1814,7 @@
       {
         "inputs": {},
         "outputs": {
-          "loaderP": 1
+          "loader": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3842,7 +1823,7 @@
       {
         "inputs": {},
         "outputs": {
-          "harvesterP": 1
+          "harvester": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3851,7 +1832,7 @@
       {
         "inputs": {},
         "outputs": {
-          "balerplanterP": 1
+          "balerplanter": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3860,7 +1841,7 @@
       {
         "inputs": {},
         "outputs": {
-          "apcP": 1
+          "apc": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3869,7 +1850,7 @@
       {
         "inputs": {},
         "outputs": {
-          "MillitaryCargoP": 1
+          "MillitaryCargo": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3878,7 +1859,7 @@
       {
         "inputs": {},
         "outputs": {
-          "teleP": 1
+          "tele": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3887,7 +1868,7 @@
       {
         "inputs": {},
         "outputs": {
-          "CraneWheelP": 1
+          "CraneWheel": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3896,7 +1877,7 @@
       {
         "inputs": {},
         "outputs": {
-          "PTS797WheelP": 1
+          "PTS797Wheel": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3905,7 +1886,7 @@
       {
         "inputs": {},
         "outputs": {
-          "BigTrailerP": 1
+          "BigTrailer": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3914,7 +1895,7 @@
       {
         "inputs": {},
         "outputs": {
-          "genflatbedP": 1
+          "genflatbed": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3923,7 +1904,7 @@
       {
         "inputs": {},
         "outputs": {
-          "dingysP": 1
+          "dingys": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -3932,7 +1913,7 @@
       {
         "inputs": {},
         "outputs": {
-          "UnKnownCargoP": 1
+          "UnKnownCargo": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4175,14 +2156,14 @@
       {
         "inputs": {},
         "outputs": {
-          "LimestoneX": 4
+          "Limestone": 4
         },
         "speed": 1.0,
         "time_seconds": 120.0
       },
       {
         "inputs": {
-          "Tank_250kLX": 1
+          "Tank_250kL": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4191,7 +2172,7 @@
       {
         "inputs": {},
         "outputs": {
-          "rollerP": 1
+          "roller": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4200,7 +2181,7 @@
       {
         "inputs": {},
         "outputs": {
-          "DumpBedP": 1
+          "DumpBed": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4209,7 +2190,7 @@
       {
         "inputs": {},
         "outputs": {
-          "LeadDumpBedP": 1
+          "LeadDumpBed": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4217,7 +2198,7 @@
       },
       {
         "inputs": {
-          "stackjunkcarsP": 1
+          "stackjunkcars": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4227,7 +2208,7 @@
       {
         "inputs": {},
         "outputs": {
-          "tetrapodP": 1
+          "tetrapod": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4236,7 +2217,7 @@
       {
         "inputs": {},
         "outputs": {
-          "SoilDumpBedP": 1
+          "SoilDumpBed": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4244,7 +2225,7 @@
       },
       {
         "inputs": {
-          "EmptyDumpBedP": 1
+          "EmptyDumpBed": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4254,7 +2235,7 @@
       {
         "inputs": {},
         "outputs": {
-          "LeadP": 1
+          "Lead": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4288,7 +2269,7 @@
       },
       {
         "inputs": {
-          "Transformer_20MVAX": 1
+          "Transformer_20MVA": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4296,7 +2277,7 @@
       },
       {
         "inputs": {
-          "heliP": 1
+          "heli": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4305,7 +2286,7 @@
       },
       {
         "inputs": {
-          "humveeP": 1
+          "humvee": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4333,7 +2314,7 @@
           "Water": 2
         },
         "outputs": {
-          "GlassBottleBoxX": 4
+          "GlassBottleBox": 4
         },
         "speed": 5.0,
         "time_seconds": 20.0
@@ -4350,7 +2331,7 @@
       },
       {
         "inputs": {
-          "MrBunsCarPartsP": 1
+          "MrBunsCarParts": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4373,11 +2354,11 @@
     "recipes": [
       {
         "inputs": {
-          "IronOreX": 2,
-          "HBeamX": 1
+          "IronOre": 2,
+          "lHBeam_6m": 1
         },
         "outputs": {
-          "SteelCoilXL": 1
+          "SteelCoil_10t": 1
         },
         "speed": 1.0,
         "time_seconds": 180.0
@@ -4386,7 +2367,7 @@
         "inputs": {
           "Milk": 2,
           "RicePallet": 1,
-          "MeatBoxX": 2
+          "MeatBox": 2
         },
         "outputs": {
           "GroceryBag": 4
@@ -4403,10 +2384,10 @@
       },
       {
         "inputs": {
-          "SteelCoilX": 1
+          "SteelCoil_10t": 1
         },
         "outputs": {
-          "SteelCoilXL": 1
+          "SteelCoil_10t": 1
         },
         "speed": 1.0,
         "time_seconds": 120.0
@@ -4422,7 +2403,7 @@
       {
         "inputs": {},
         "outputs": {
-          "humveeP": 1
+          "humvee": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4431,7 +2412,7 @@
       {
         "inputs": {},
         "outputs": {
-          "stackjunkcarsP": 1
+          "stackjunkcars": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4440,7 +2421,7 @@
       {
         "inputs": {},
         "outputs": {
-          "MrBunsCarPartsP": 1
+          "MrBunsCarParts": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4458,7 +2439,7 @@
           "Log_30ft_30t": 1
         },
         "outputs": {
-          "WoodPlank_14ft_5tX": 4
+          "WoodPlank_14ft_5t": 4
         },
         "speed": 1.0,
         "time_seconds": 300.0
@@ -4470,7 +2451,7 @@
           "Fuel": 1
         },
         "outputs": {
-          "WoodPlank_14ft_5tX": 4
+          "WoodPlank_14ft_5t": 4
         },
         "speed": 5.0,
         "time_seconds": 60.0
@@ -4481,17 +2462,17 @@
           "Fuel": 1
         },
         "outputs": {
-          "WoodPlank_14ft_5tX": 2
+          "WoodPlank_14ft_5t": 2
         },
         "speed": 5.0,
         "time_seconds": 60.0
       },
       {
         "inputs": {
-          "Log_20ftX": 2
+          "Log_20ft": 2
         },
         "outputs": {
-          "WoodPlank_14ft_5tX": 3
+          "WoodPlank_14ft_5t": 3
         },
         "speed": 1.0,
         "time_seconds": 150.0
@@ -4499,7 +2480,7 @@
       {
         "inputs": {},
         "outputs": {
-          "trussesP": 1
+          "trusses": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4508,7 +2489,7 @@
       {
         "inputs": {},
         "outputs": {
-          "houseP": 1
+          "house": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4516,16 +2497,7 @@
       },
       {
         "inputs": {
-          "RedWoodP": 1
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 300.0,
-        "requires": "proxy"
-      },
-      {
-        "inputs": {
-          "loggingP": 1
+          "RedWood": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4534,7 +2506,16 @@
       },
       {
         "inputs": {
-          "PrefabScaffoldP": 1
+          "logging": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 300.0,
+        "requires": "proxy"
+      },
+      {
+        "inputs": {
+          "PrefabScaffold": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4544,7 +2525,7 @@
       {
         "inputs": {},
         "outputs": {
-          "SheetrockP": 1
+          "Sheetrock": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4552,7 +2533,7 @@
       },
       {
         "inputs": {
-          "PowerLineCableP": 1
+          "PowerLineCable": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4569,7 +2550,7 @@
       },
       {
         "inputs": {
-          "CopperOreX": 1
+          "CopperOre": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4577,7 +2558,7 @@
       },
       {
         "inputs": {
-          "IronOreX": 1
+          "IronOre": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4610,7 +2591,7 @@
       {
         "inputs": {},
         "outputs": {
-          "TreesP": 1
+          "Trees": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4628,17 +2609,17 @@
           "TrashBag": 4
         },
         "outputs": {
-          "SteelCoilX": 1
+          "SteelCoil_10t": 1
         },
         "speed": 1.0,
         "time_seconds": 150
       },
       {
         "inputs": {
-          "LimestoneX": 3
+          "Limestone": 3
         },
         "outputs": {
-          "CementX": 2
+          "Cement": 2
         },
         "speed": 1.0,
         "time_seconds": 150.0
@@ -4646,7 +2627,7 @@
       {
         "inputs": {},
         "outputs": {
-          "forkliftP": 1
+          "forklift": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4655,7 +2636,7 @@
       {
         "inputs": {},
         "outputs": {
-          "bigboatP": 1
+          "bigboat": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4664,7 +2645,7 @@
       {
         "inputs": {},
         "outputs": {
-          "oiltankP": 1
+          "oiltank": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4672,7 +2653,7 @@
       },
       {
         "inputs": {
-          "CranyP": 1
+          "Crany": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4681,7 +2662,7 @@
       },
       {
         "inputs": {
-          "PTS797BodyP": 1
+          "PTS797Body": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4691,7 +2672,7 @@
       {
         "inputs": {},
         "outputs": {
-          "conbarrier20ftP": 1
+          "conbarrier20ft": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4700,7 +2681,7 @@
       {
         "inputs": {},
         "outputs": {
-          "conbarrier10ftP": 1
+          "conbarrier10ft": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4709,7 +2690,7 @@
       {
         "inputs": {},
         "outputs": {
-          "cinderblocksP": 1
+          "cinderblocks": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4718,7 +2699,7 @@
       {
         "inputs": {},
         "outputs": {
-          "bricksP": 1
+          "bricks": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4726,7 +2707,7 @@
       },
       {
         "inputs": {
-          "GravelP": 1
+          "Gravel": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4744,7 +2725,7 @@
           "BreadPallet": 2
         },
         "outputs": {
-          "BreadBoxX": 6
+          "BreadBox": 6
         },
         "speed": 2.0,
         "time_seconds": 60.0
@@ -4777,7 +2758,7 @@
       {
         "inputs": {},
         "outputs": {
-          "Log_20ftX": 2
+          "Log_20ft": 2
         },
         "speed": 1.0,
         "time_seconds": 120.0
@@ -4785,7 +2766,7 @@
       {
         "inputs": {},
         "outputs": {
-          "RedWoodP": 1
+          "RedWood": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4794,7 +2775,7 @@
       {
         "inputs": {},
         "outputs": {
-          "loggingP": 1
+          "logging": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4803,7 +2784,7 @@
       {
         "inputs": {},
         "outputs": {
-          "utilitypoleP": 1
+          "utilitypole": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4818,7 +2799,7 @@
     "recipes": [
       {
         "inputs": {
-          "WoodPlank_14ft_5tX": 4
+          "WoodPlank_14ft_5t": 4
         },
         "outputs": {
           "Sofa_01": 2,
@@ -4829,7 +2810,7 @@
       },
       {
         "inputs": {
-          "houseP": 1
+          "house": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4838,7 +2819,7 @@
       },
       {
         "inputs": {
-          "SheetrockP": 1
+          "Sheetrock": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4854,7 +2835,7 @@
     "recipes": [
       {
         "inputs": {
-          "BoxPallete_01X": 3
+          "BoxPallete_01": 3
         },
         "outputs": {
           "GroceryBag": 9
@@ -4865,7 +2846,7 @@
       {
         "inputs": {},
         "outputs": {
-          "gengoodsP": 1
+          "gengoods": 1
         },
         "speed": 1.0,
         "time_seconds": 300.0,
@@ -4881,18 +2862,18 @@
       {
         "inputs": {
           "Water": 2,
-          "GlassBottleBoxX": 2,
-          "SunflowerSeedX": 3
+          "GlassBottleBox": 2,
+          "SunflowerSeed": 3
         },
         "outputs": {
-          "BottlePalleteX": 4
+          "BottlePallete": 4
         },
         "speed": 1.0,
         "time_seconds": 120
       },
       {
         "inputs": {
-          "Tank_250kLX": 1
+          "Tank_250kL": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4900,7 +2881,7 @@
       },
       {
         "inputs": {
-          "PTS797P": 1
+          "PTS797": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4909,7 +2890,7 @@
       },
       {
         "inputs": {
-          "CraneTrolleyP": 1
+          "CraneTrolley": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4918,7 +2899,7 @@
       },
       {
         "inputs": {
-          "BoatMotorP": 1
+          "BoatMotor": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4927,7 +2908,7 @@
       },
       {
         "inputs": {
-          "PlaneBodyP": 1
+          "PlaneBody": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4936,7 +2917,7 @@
       },
       {
         "inputs": {
-          "Transformer_50MVAX": 1
+          "Transformer_50MVA": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4944,7 +2925,7 @@
       },
       {
         "inputs": {
-          "Container_20ft_01X": 1
+          "Container_20ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4952,7 +2933,7 @@
       },
       {
         "inputs": {
-          "Container_40ft_01X": 1
+          "Container_40ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -4987,8 +2968,8 @@
       },
       {
         "inputs": {
-          "BreadBoxX": 3,
-          "CheeseBoxX": 3
+          "BreadBox": 3,
+          "CheeseBox": 3
         },
         "outputs": {
           "GroceryBag": 3
@@ -4998,17 +2979,17 @@
       },
       {
         "inputs": {
-          "CheesePalletX": 2
+          "CheesePallet": 2
         },
         "outputs": {
-          "CheeseBoxX": 6
+          "CheeseBox": 6
         },
         "speed": 2.0,
         "time_seconds": 45.0
       },
       {
         "inputs": {
-          "Container_20ft_01X": 1
+          "Container_20ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5016,7 +2997,7 @@
       },
       {
         "inputs": {
-          "Container_40ft_01X": 1
+          "Container_40ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5049,18 +3030,18 @@
     "recipes": [
       {
         "inputs": {
-          "CopperRodCoil_2tX": 2,
-          "PowerBoxX": 4
+          "CopperRodCoil_2t": 2,
+          "PowerBox": 4
         },
         "outputs": {
-          "SmallBoxX": 3
+          "SmallBox": 3
         },
         "speed": 1.0,
         "time_seconds": 180.0
       },
       {
         "inputs": {
-          "Transformer_20MVAX": 1
+          "Transformer_20MVA": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5068,7 +3049,7 @@
       },
       {
         "inputs": {
-          "SteelCoilXL": 2
+          "SteelCoil_10t": 2
         },
         "outputs": {},
         "speed": 1.0,
@@ -5076,7 +3057,7 @@
       },
       {
         "inputs": {
-          "TelecomTowerP": 1
+          "TelecomTower": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5085,7 +3066,7 @@
       },
       {
         "inputs": {
-          "Transformer_50MVAXT": 1
+          "Transformer_50MVA": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5093,7 +3074,7 @@
       },
       {
         "inputs": {
-          "BoatMotorPT": 1
+          "BoatMotor": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5102,7 +3083,7 @@
       },
       {
         "inputs": {
-          "PTS797PT": 1
+          "PTS797": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5111,7 +3092,7 @@
       },
       {
         "inputs": {
-          "PlaneBodyPT": 1
+          "PlaneBody": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5120,7 +3101,7 @@
       },
       {
         "inputs": {
-          "CraneTrolleyPT": 1
+          "CraneTrolley": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5129,7 +3110,7 @@
       },
       {
         "inputs": {
-          "Container_20ft_01X": 1
+          "Container_20ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5137,7 +3118,7 @@
       },
       {
         "inputs": {
-          "Container_40ft_01X": 1
+          "Container_40ft_01": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5181,9 +3162,9 @@
     "recipes": [
       {
         "inputs": {
-          "BreadBoxX": 2,
-          "CheeseBoxX": 2,
-          "MeatBoxX": 2
+          "BreadBox": 2,
+          "CheeseBox": 2,
+          "MeatBox": 2
         },
         "outputs": {
           "TrashBag": 2
@@ -5204,7 +3185,7 @@
       },
       {
         "inputs": {
-          "bricksP": 1
+          "bricks": 1
         },
         "outputs": {},
         "speed": 1.0,
@@ -5213,7 +3194,7 @@
       },
       {
         "inputs": {
-          "gengoodsP": 1
+          "gengoods": 1
         },
         "outputs": {},
         "speed": 1.0,
