@@ -148,6 +148,9 @@ def main() -> int:
               "to spawn anything from this mod", file=sys.stderr)
 
     out = Path(args.out) if args.out else Path(f"{src.stem}_ServerSafe_P.pak")
+    # repak will not overwrite: an old pak left there was reported as freshly written (2026-11-13)
+    if out.is_file():
+        out.unlink()
     subprocess.run([repak_exe(), "pack", str(stage), str(out)],
                    capture_output=True, text=True)
     if not out.is_file():
