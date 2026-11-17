@@ -165,14 +165,20 @@ def report():
         try:
             doc = load(os.path.join(BP_DIR, f), tmp)
             for e in doc["Exports"]:
-                if e.get("ObjectName") == "MTVehicleCargoSpace_GEN_VARIABLE":
-                    p = {x.get("Name"): x for x in e.get("Data", [])}
-                    ext = vector_of(p["BoxExtent"]) if p.get("BoxExtent") else None
-                    loc = vector_of(p["RelativeLocation"]) if p.get("RelativeLocation") else None
-                    sc = vector_of(p["RelativeScale3D"]) if p.get("RelativeScale3D") else None
-                    size = (round(sc[0] * ext[0] * 2 / 100, 2), round(sc[1] * ext[1] * 2 / 100, 2),
-                            round(sc[2] * ext[2] * 2 / 100, 2)) if (ext and sc) else None
-                    print(f"{f[:-7]:24} at {loc}  scale {sc}  box {ext}  ->  {size[0]} x {size[1]} x {size[2]} m")
+                nm = str(e.get("ObjectName"))
+                if "CargoSpace" not in nm:
+                    continue
+                p = {x.get("Name"): x for x in e.get("Data", [])}
+                # a cargo space is a box: it has a BoxExtent and a scale. The invisible mesh
+                # under it (the collision surface) has a StaticMesh and no box.
+                if not p.get("BoxExtent") or not p.get("RelativeScale3D"):
+                    continue
+                ext = vector_of(p["BoxExtent"])
+                loc = vector_of(p["RelativeLocation"]) if p.get("RelativeLocation") else None
+                sc = vector_of(p["RelativeScale3D"])
+                size = (round(sc[0] * ext[0] * 2 / 100, 2), round(sc[1] * ext[1] * 2 / 100, 2),
+                        round(sc[2] * ext[2] * 2 / 100, 2))
+                print(f"{f[:-7]:22} {nm:34} at {loc}  scale {sc}  ->  {size[0]} x {size[1]} x {size[2]} m")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
