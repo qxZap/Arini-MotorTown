@@ -34,7 +34,13 @@ from pipeline import register_names, to_json  # noqa: E402
 PACKAGE = "/Game/DataAsset/Vehicles/Vehicles_VehicleLabs"
 COMP = "Vehicles"
 # Body parts that get an Uninstall button: what MoreTuning's "No X" mesh parts used to do
-OPTIONAL = ["FrontBumper", "RearBumper", "Bonnet", "SideSkirt", "Fender", "Headlight", "Roof"]
+# Everything cosmetic or utility in the parts menu (No Limits' "remove anything", 11-21);
+# never what makes it go: engine, gearbox, intake, turbo, wheels, cargo bed.
+OPTIONAL = ["FrontBumper", "RearBumper", "Bonnet", "SideSkirt", "Fender", "Headlight", "Roof",
+            "Trunk", "FrontSpoiler", "RearSpoiler", "RearWing", "TrailerHitch", "CargoBedAttachment",
+            "RoofRack", "FrontWindowSticker", "FrontWindowSunVisor", "RearWindowLouvers", "WheelSpacer",
+            "AngleKit", "Winch", "Utility", "Bullbar", "Horn", "BackupBeeper"]
+# Engine tried 11-21: the game offers no Uninstall for it even when listed, so it stays out.
 # Arini's vehicle table: listed before ours in the framework, its rows carry our changes (on_arini)
 ARINI = Path(r"D:\MTLiveMap\Arini_P\MotorTown\Content\DataAsset\Vehicles\Vehicles_Arini.uasset")
 ARINI_PACKAGE = "/Game/DataAsset/Vehicles/Vehicles_Arini"
@@ -153,12 +159,12 @@ def own_table(stage: Path, vanilla_root: Path, work: Path) -> int:
 def demo() -> None:
     slot = lambda s: {"Name": "0", "Value": "EMTVehiclePartSlot::" + s}
     row = {"Name": "X", "Value": [{"Name": "OptionalPartTypes", "Value": [element("Roof")]},
-                                  {"Name": "NotOptionalPartTypes", "Value": [element("FrontBumper"), element("Trunk")]},
+                                  {"Name": "NotOptionalPartTypes", "Value": [element("FrontBumper"), element("Transmission")]},
                                   {"Name": "NotOptionalPartSlots", "Value": [slot("SideSkirt"), slot("Utility0")]}]}
     assert make_optional(row)
     props = {p["Name"]: [e["Value"] for e in p["Value"]] for p in row["Value"]}
     assert props["OptionalPartTypes"] == [enum("Roof")] + [enum(t) for t in OPTIONAL if t != "Roof"], props
-    assert props["NotOptionalPartTypes"] == [enum("Trunk")], "only OPTIONAL types stop being required"
+    assert props["NotOptionalPartTypes"] == [enum("Transmission")], "only OPTIONAL types stop being required"
     assert props["NotOptionalPartSlots"] == ["EMTVehiclePartSlot::Utility0"], "and only their slots"
     assert not make_optional(row), "second pass is a no-op"
     assert not make_optional({"Value": []}), "rows without the field are left alone"
