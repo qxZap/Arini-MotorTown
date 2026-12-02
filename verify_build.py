@@ -95,10 +95,17 @@ def _dump_row(uasset: Path, row: str) -> dict[str, str] | None:
     if r.returncode != 0 or "not found" in (r.stdout + r.stderr).lower():
         return None
     fields: dict[str, str] = {}
+    top = None
     for ln in r.stdout.splitlines():
         m = re.match(r"^  ([A-Za-z0-9_]+): (.+)$", ln)
         if m:
-            fields[m.group(1)] = m.group(2).strip()
+            top = m.group(1)
+            fields[top] = m.group(2).strip()
+            continue
+        # a struct prints its value one level deeper under the same name (WeightRange: Struct Vector2D -> (a, b))
+        m = re.match(r"^    ([A-Za-z0-9_]+): (.+)$", ln)
+        if m and m.group(1) == top and fields[top].startswith("Struct "):
+            fields[top] = m.group(2).strip()
     return fields or None
 
 
@@ -115,6 +122,9 @@ def _enum_bare(v) -> str:
 
 
 def _num_eq(a: str, b) -> bool:
+    if isinstance(b, list):                      # a [min, max] range against the dump's "(min, max)"
+        got = re.findall(r"-?[0-9.]+(?:[eE][-+]?[0-9]+)?", str(a))
+        return len(got) == len(b) and all(abs(float(x) - float(y)) < 1e-3 for x, y in zip(got, b))
     try:
         return abs(float(a) - float(b)) < 1e-3
     except (ValueError, TypeError):

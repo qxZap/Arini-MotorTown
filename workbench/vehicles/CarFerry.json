@@ -1,0 +1,3214 @@
+{
+ "schema": 1,
+ "vehicle": "CarFerry",
+ "vehicle_id": "C0715_CarFerry",
+ "kit": "factory/ferry",
+ "display": "Catamaran Car Ferry",
+ "kind": "boat",
+ "frame": "unreal_cm_x_forward_y_right_z_up",
+ "rotation_order": "pitch_yaw_roll_deg",
+ "frame_shift_cm": [
+  -2250,
+  0,
+  0
+ ],
+ "mesh": {
+  "fbx": "SM_Ferry.fbx",
+  "scale": 1,
+  "up": "y",
+  "mirror_y": false
+ },
+ "steering_wheel": {
+  "loc": [
+   2759,
+   0,
+   764.5
+  ],
+  "rot": [
+   -20,
+   0,
+   0
+  ],
+  "centre": [
+   2759,
+   0,
+   764.5
+  ],
+  "tilt_deg": -20,
+  "radius": 18,
+  "own_mesh": false,
+  "show": true,
+  "source": "DC_Dash socket (no SteeringWheel socket)",
+  "flag": {
+   "ring": null,
+   "mesh": null,
+   "material_slots": [],
+   "faces": {},
+   "bbox": null,
+   "fbx_stamp": null
+  }
+ },
+ "dashboard": {
+  "loc": [
+   1.23,
+   0,
+   -10.69
+  ],
+  "tilt": 15,
+  "anchor": {
+   "socket": "DC_Dash",
+   "loc": [
+    2759,
+    0,
+    764.5
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "from": "cooked hull"
+  },
+  "socket": [
+   2759,
+   0,
+   764.5
+  ],
+  "car_dash": null,
+  "sockets": {
+   "SteeringWheel": {
+    "loc": [
+     2759,
+     0,
+     764.5
+    ],
+    "rot": [
+     -20,
+     0,
+     0
+    ]
+   },
+   "DC_Dash": {
+    "loc": [
+     2759,
+     0,
+     764.5
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "mesh": "/Game/DC/Vehicles/Tugboat/SM_Tugboat_Dash"
+ },
+ "room_mirror": null,
+ "side_mirrors": {},
+ "exhausts": [],
+ "seats": [
+  {
+   "name": "driver",
+   "socket": "DriverSeat_GEN_VARIABLE",
+   "bum": [
+    2684.17,
+    0,
+    749.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2676.17,
+    0,
+    811.29
+   ],
+   "knee_l": [
+    2729.17,
+    -12,
+    761.29
+   ],
+   "knee_r": [
+    2729.17,
+    12,
+    761.29
+   ],
+   "foot_l": [
+    2769.17,
+    -12,
+    727.29
+   ],
+   "foot_r": [
+    2769.17,
+    12,
+    727.29
+   ],
+   "pov": [
+    2674.67,
+    0,
+    828.62
+   ]
+  },
+  {
+   "name": "PassengerSeat1",
+   "socket": "PassengerSeat1_GEN_VARIABLE",
+   "bum": [
+    1964.2,
+    -1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    1964.2,
+    -1105,
+    463.25
+   ],
+   "knee_l": [
+    1976.2,
+    -1052,
+    413.25
+   ],
+   "knee_r": [
+    1952.2,
+    -1052,
+    413.25
+   ],
+   "foot_l": [
+    1976.2,
+    -1012,
+    379.25
+   ],
+   "foot_r": [
+    1952.2,
+    -1012,
+    379.25
+   ]
+  },
+  {
+   "name": "PassengerSeat2",
+   "socket": "PassengerSeat2_GEN_VARIABLE",
+   "bum": [
+    2084.2,
+    -1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2084.2,
+    -1105,
+    463.25
+   ],
+   "knee_l": [
+    2096.2,
+    -1052,
+    413.25
+   ],
+   "knee_r": [
+    2072.2,
+    -1052,
+    413.25
+   ],
+   "foot_l": [
+    2096.2,
+    -1012,
+    379.25
+   ],
+   "foot_r": [
+    2072.2,
+    -1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat3",
+   "socket": "LoungeSeat3_GEN_VARIABLE",
+   "bum": [
+    2234.2,
+    -1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2234.2,
+    -1105,
+    463.25
+   ],
+   "knee_l": [
+    2246.2,
+    -1052,
+    413.25
+   ],
+   "knee_r": [
+    2222.2,
+    -1052,
+    413.25
+   ],
+   "foot_l": [
+    2246.2,
+    -1012,
+    379.25
+   ],
+   "foot_r": [
+    2222.2,
+    -1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat4",
+   "socket": "LoungeSeat4_GEN_VARIABLE",
+   "bum": [
+    2354.2,
+    -1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2354.2,
+    -1105,
+    463.25
+   ],
+   "knee_l": [
+    2366.2,
+    -1052,
+    413.25
+   ],
+   "knee_r": [
+    2342.2,
+    -1052,
+    413.25
+   ],
+   "foot_l": [
+    2366.2,
+    -1012,
+    379.25
+   ],
+   "foot_r": [
+    2342.2,
+    -1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat5",
+   "socket": "LoungeSeat5_GEN_VARIABLE",
+   "bum": [
+    1964.2,
+    1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    1964.2,
+    1105,
+    463.25
+   ],
+   "knee_l": [
+    1952.2,
+    1052,
+    413.25
+   ],
+   "knee_r": [
+    1976.2,
+    1052,
+    413.25
+   ],
+   "foot_l": [
+    1952.2,
+    1012,
+    379.25
+   ],
+   "foot_r": [
+    1976.2,
+    1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat6",
+   "socket": "LoungeSeat6_GEN_VARIABLE",
+   "bum": [
+    2084.2,
+    1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2084.2,
+    1105,
+    463.25
+   ],
+   "knee_l": [
+    2072.2,
+    1052,
+    413.25
+   ],
+   "knee_r": [
+    2096.2,
+    1052,
+    413.25
+   ],
+   "foot_l": [
+    2072.2,
+    1012,
+    379.25
+   ],
+   "foot_r": [
+    2096.2,
+    1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat7",
+   "socket": "LoungeSeat7_GEN_VARIABLE",
+   "bum": [
+    2234.2,
+    1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2234.2,
+    1105,
+    463.25
+   ],
+   "knee_l": [
+    2222.2,
+    1052,
+    413.25
+   ],
+   "knee_r": [
+    2246.2,
+    1052,
+    413.25
+   ],
+   "foot_l": [
+    2222.2,
+    1012,
+    379.25
+   ],
+   "foot_r": [
+    2246.2,
+    1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat8",
+   "socket": "LoungeSeat8_GEN_VARIABLE",
+   "bum": [
+    2354.2,
+    1086.03,
+    405.29
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2354.2,
+    1105,
+    463.25
+   ],
+   "knee_l": [
+    2342.2,
+    1052,
+    413.25
+   ],
+   "knee_r": [
+    2366.2,
+    1052,
+    413.25
+   ],
+   "foot_l": [
+    2342.2,
+    1012,
+    379.25
+   ],
+   "foot_r": [
+    2366.2,
+    1012,
+    379.25
+   ]
+  },
+  {
+   "name": "LoungeSeat9",
+   "socket": "LoungeSeat9_GEN_VARIABLE",
+   "bum": [
+    2596.17,
+    -180.0,
+    435.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2577.2,
+    -180,
+    493.25
+   ],
+   "knee_l": [
+    2630.2,
+    -192,
+    443.25
+   ],
+   "knee_r": [
+    2630.2,
+    -168,
+    443.25
+   ],
+   "foot_l": [
+    2670.2,
+    -192,
+    409.25
+   ],
+   "foot_r": [
+    2670.2,
+    -168,
+    409.25
+   ]
+  },
+  {
+   "name": "LoungeSeat10",
+   "socket": "LoungeSeat10_GEN_VARIABLE",
+   "bum": [
+    2596.17,
+    -60.0,
+    435.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2577.2,
+    -60,
+    493.25
+   ],
+   "knee_l": [
+    2630.2,
+    -72,
+    443.25
+   ],
+   "knee_r": [
+    2630.2,
+    -48,
+    443.25
+   ],
+   "foot_l": [
+    2670.2,
+    -72,
+    409.25
+   ],
+   "foot_r": [
+    2670.2,
+    -48,
+    409.25
+   ]
+  },
+  {
+   "name": "LoungeSeat11",
+   "socket": "LoungeSeat11_GEN_VARIABLE",
+   "bum": [
+    2596.17,
+    60.0,
+    435.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2577.2,
+    60,
+    493.25
+   ],
+   "knee_l": [
+    2630.2,
+    48,
+    443.25
+   ],
+   "knee_r": [
+    2630.2,
+    72,
+    443.25
+   ],
+   "foot_l": [
+    2670.2,
+    48,
+    409.25
+   ],
+   "foot_r": [
+    2670.2,
+    72,
+    409.25
+   ]
+  },
+  {
+   "name": "LoungeSeat12",
+   "socket": "LoungeSeat12_GEN_VARIABLE",
+   "bum": [
+    2596.17,
+    180.0,
+    435.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2577.2,
+    180,
+    493.25
+   ],
+   "knee_l": [
+    2630.2,
+    168,
+    443.25
+   ],
+   "knee_r": [
+    2630.2,
+    192,
+    443.25
+   ],
+   "foot_l": [
+    2670.2,
+    168,
+    409.25
+   ],
+   "foot_r": [
+    2670.2,
+    192,
+    409.25
+   ]
+  },
+  {
+   "name": "BridgeMate",
+   "socket": "BridgeMate_GEN_VARIABLE",
+   "bum": [
+    2684.17,
+    -240.0,
+    749.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2665.2,
+    -240,
+    807.25
+   ],
+   "knee_l": [
+    2718.2,
+    -252,
+    757.25
+   ],
+   "knee_r": [
+    2718.2,
+    -228,
+    757.25
+   ],
+   "foot_l": [
+    2758.2,
+    -252,
+    723.25
+   ],
+   "foot_r": [
+    2758.2,
+    -228,
+    723.25
+   ]
+  },
+  {
+   "name": "BoothSeat1",
+   "socket": "BoothSeat1_GEN_VARIABLE",
+   "bum": [
+    2037.17,
+    -660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2018.2,
+    -660,
+    463.25
+   ],
+   "knee_l": [
+    2071.2,
+    -672,
+    413.25
+   ],
+   "knee_r": [
+    2071.2,
+    -648,
+    413.25
+   ],
+   "foot_l": [
+    2111.2,
+    -672,
+    379.25
+   ],
+   "foot_r": [
+    2111.2,
+    -648,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat2",
+   "socket": "BoothSeat2_GEN_VARIABLE",
+   "bum": [
+    2171.23,
+    -660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2190.2,
+    -660,
+    463.25
+   ],
+   "knee_l": [
+    2137.2,
+    -648,
+    413.25
+   ],
+   "knee_r": [
+    2137.2,
+    -672,
+    413.25
+   ],
+   "foot_l": [
+    2097.2,
+    -648,
+    379.25
+   ],
+   "foot_r": [
+    2097.2,
+    -672,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat3",
+   "socket": "BoothSeat3_GEN_VARIABLE",
+   "bum": [
+    2037.17,
+    -340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2018.2,
+    -340,
+    463.25
+   ],
+   "knee_l": [
+    2071.2,
+    -352,
+    413.25
+   ],
+   "knee_r": [
+    2071.2,
+    -328,
+    413.25
+   ],
+   "foot_l": [
+    2111.2,
+    -352,
+    379.25
+   ],
+   "foot_r": [
+    2111.2,
+    -328,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat4",
+   "socket": "BoothSeat4_GEN_VARIABLE",
+   "bum": [
+    2171.23,
+    -340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2190.2,
+    -340,
+    463.25
+   ],
+   "knee_l": [
+    2137.2,
+    -328,
+    413.25
+   ],
+   "knee_r": [
+    2137.2,
+    -352,
+    413.25
+   ],
+   "foot_l": [
+    2097.2,
+    -328,
+    379.25
+   ],
+   "foot_r": [
+    2097.2,
+    -352,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat5",
+   "socket": "BoothSeat5_GEN_VARIABLE",
+   "bum": [
+    2037.17,
+    340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2018.2,
+    340,
+    463.25
+   ],
+   "knee_l": [
+    2071.2,
+    328,
+    413.25
+   ],
+   "knee_r": [
+    2071.2,
+    352,
+    413.25
+   ],
+   "foot_l": [
+    2111.2,
+    328,
+    379.25
+   ],
+   "foot_r": [
+    2111.2,
+    352,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat6",
+   "socket": "BoothSeat6_GEN_VARIABLE",
+   "bum": [
+    2171.23,
+    340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2190.2,
+    340,
+    463.25
+   ],
+   "knee_l": [
+    2137.2,
+    352,
+    413.25
+   ],
+   "knee_r": [
+    2137.2,
+    328,
+    413.25
+   ],
+   "foot_l": [
+    2097.2,
+    352,
+    379.25
+   ],
+   "foot_r": [
+    2097.2,
+    328,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat7",
+   "socket": "BoothSeat7_GEN_VARIABLE",
+   "bum": [
+    2037.17,
+    660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2018.2,
+    660,
+    463.25
+   ],
+   "knee_l": [
+    2071.2,
+    648,
+    413.25
+   ],
+   "knee_r": [
+    2071.2,
+    672,
+    413.25
+   ],
+   "foot_l": [
+    2111.2,
+    648,
+    379.25
+   ],
+   "foot_r": [
+    2111.2,
+    672,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat8",
+   "socket": "BoothSeat8_GEN_VARIABLE",
+   "bum": [
+    2171.23,
+    660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2190.2,
+    660,
+    463.25
+   ],
+   "knee_l": [
+    2137.2,
+    672,
+    413.25
+   ],
+   "knee_r": [
+    2137.2,
+    648,
+    413.25
+   ],
+   "foot_l": [
+    2097.2,
+    672,
+    379.25
+   ],
+   "foot_r": [
+    2097.2,
+    648,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat9",
+   "socket": "BoothSeat9_GEN_VARIABLE",
+   "bum": [
+    2297.17,
+    -660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2278.2,
+    -660,
+    463.25
+   ],
+   "knee_l": [
+    2331.2,
+    -672,
+    413.25
+   ],
+   "knee_r": [
+    2331.2,
+    -648,
+    413.25
+   ],
+   "foot_l": [
+    2371.2,
+    -672,
+    379.25
+   ],
+   "foot_r": [
+    2371.2,
+    -648,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat10",
+   "socket": "BoothSeat10_GEN_VARIABLE",
+   "bum": [
+    2431.23,
+    -660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2450.2,
+    -660,
+    463.25
+   ],
+   "knee_l": [
+    2397.2,
+    -648,
+    413.25
+   ],
+   "knee_r": [
+    2397.2,
+    -672,
+    413.25
+   ],
+   "foot_l": [
+    2357.2,
+    -648,
+    379.25
+   ],
+   "foot_r": [
+    2357.2,
+    -672,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat11",
+   "socket": "BoothSeat11_GEN_VARIABLE",
+   "bum": [
+    2297.17,
+    -340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2278.2,
+    -340,
+    463.25
+   ],
+   "knee_l": [
+    2331.2,
+    -352,
+    413.25
+   ],
+   "knee_r": [
+    2331.2,
+    -328,
+    413.25
+   ],
+   "foot_l": [
+    2371.2,
+    -352,
+    379.25
+   ],
+   "foot_r": [
+    2371.2,
+    -328,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat12",
+   "socket": "BoothSeat12_GEN_VARIABLE",
+   "bum": [
+    2431.23,
+    -340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2450.2,
+    -340,
+    463.25
+   ],
+   "knee_l": [
+    2397.2,
+    -328,
+    413.25
+   ],
+   "knee_r": [
+    2397.2,
+    -352,
+    413.25
+   ],
+   "foot_l": [
+    2357.2,
+    -328,
+    379.25
+   ],
+   "foot_r": [
+    2357.2,
+    -352,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat13",
+   "socket": "BoothSeat13_GEN_VARIABLE",
+   "bum": [
+    2297.17,
+    340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2278.2,
+    340,
+    463.25
+   ],
+   "knee_l": [
+    2331.2,
+    328,
+    413.25
+   ],
+   "knee_r": [
+    2331.2,
+    352,
+    413.25
+   ],
+   "foot_l": [
+    2371.2,
+    328,
+    379.25
+   ],
+   "foot_r": [
+    2371.2,
+    352,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat14",
+   "socket": "BoothSeat14_GEN_VARIABLE",
+   "bum": [
+    2431.23,
+    340.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2450.2,
+    340,
+    463.25
+   ],
+   "knee_l": [
+    2397.2,
+    352,
+    413.25
+   ],
+   "knee_r": [
+    2397.2,
+    328,
+    413.25
+   ],
+   "foot_l": [
+    2357.2,
+    352,
+    379.25
+   ],
+   "foot_r": [
+    2357.2,
+    328,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat15",
+   "socket": "BoothSeat15_GEN_VARIABLE",
+   "bum": [
+    2297.17,
+    660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2278.2,
+    660,
+    463.25
+   ],
+   "knee_l": [
+    2331.2,
+    648,
+    413.25
+   ],
+   "knee_r": [
+    2331.2,
+    672,
+    413.25
+   ],
+   "foot_l": [
+    2371.2,
+    648,
+    379.25
+   ],
+   "foot_r": [
+    2371.2,
+    672,
+    379.25
+   ]
+  },
+  {
+   "name": "BoothSeat16",
+   "socket": "BoothSeat16_GEN_VARIABLE",
+   "bum": [
+    2431.23,
+    660.0,
+    405.29
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    2450.2,
+    660,
+    463.25
+   ],
+   "knee_l": [
+    2397.2,
+    672,
+    413.25
+   ],
+   "knee_r": [
+    2397.2,
+    648,
+    413.25
+   ],
+   "foot_l": [
+    2357.2,
+    672,
+    379.25
+   ],
+   "foot_r": [
+    2357.2,
+    648,
+    379.25
+   ]
+  }
+ ],
+ "interior_lights": [],
+ "spotlights": [
+  {
+   "name": "HeadLight_Left",
+   "kind": "lamp",
+   "component": "HeadLight_Left_GEN_VARIABLE",
+   "role": "headlight",
+   "roles": [
+    "headlight",
+    "highbeam"
+   ],
+   "loc": [
+    2916,
+    -400,
+    620
+   ],
+   "rot": [
+    -4,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 60,
+   "inner_deg": 24,
+   "range": 15000,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "HeadLight_Right",
+   "kind": "lamp",
+   "component": "HeadLight_Right_GEN_VARIABLE",
+   "role": "headlight",
+   "roles": [
+    "headlight",
+    "highbeam"
+   ],
+   "loc": [
+    2916,
+    400,
+    620
+   ],
+   "rot": [
+    -4,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 60,
+   "inner_deg": 24,
+   "range": 15000,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "ReverseLight_01",
+   "kind": "lamp",
+   "component": "ReverseLight_01_GEN_VARIABLE",
+   "role": "reverse",
+   "roles": [
+    "reverse"
+   ],
+   "loc": [
+    -3155,
+    -1135,
+    830
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": null,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "ReverseLight_02",
+   "kind": "lamp",
+   "component": "ReverseLight_02_GEN_VARIABLE",
+   "role": "reverse",
+   "roles": [
+    "reverse"
+   ],
+   "loc": [
+    -3155,
+    1135,
+    830
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": null,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "FrontDomeLightSlot",
+   "kind": "lamp",
+   "component": "FrontDomeLightSlot_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2475,
+    0,
+    975
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": null,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_DeckLight1",
+   "kind": "lamp",
+   "component": "QX_DeckLight1_GEN_VARIABLE",
+   "role": "deck_flood",
+   "roles": [
+    "deck_flood"
+   ],
+   "loc": [
+    1785,
+    -800,
+    655
+   ],
+   "rot": [
+    -32,
+    180,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": 4500,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+   "fbx": "fit/SM_BT_YachtFlood.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight1",
+   "kind": "lamp",
+   "component": "QX_CabinLight1_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2475,
+    0,
+    974
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 900,
+   "intensity_ue": 6000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight2",
+   "kind": "lamp",
+   "component": "QX_CabinLight2_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2000,
+    0,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight3",
+   "kind": "lamp",
+   "component": "QX_CabinLight3_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2300,
+    0,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight4",
+   "kind": "lamp",
+   "component": "QX_CabinLight4_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2550,
+    0,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight5",
+   "kind": "lamp",
+   "component": "QX_CabinLight5_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2060,
+    -700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight6",
+   "kind": "lamp",
+   "component": "QX_CabinLight6_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2060,
+    700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight7",
+   "kind": "lamp",
+   "component": "QX_CabinLight7_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2400,
+    -700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_CabinLight8",
+   "kind": "lamp",
+   "component": "QX_CabinLight8_GEN_VARIABLE",
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ],
+   "loc": [
+    2400,
+    700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 200,
+   "inner_deg": 140,
+   "range": 700,
+   "intensity_ue": 5000,
+   "mesh": "/Game/DC/Lights/SM_DC_NavLamp_White",
+   "fbx": "fit/SM_DC_NavLamp_White.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_DeckLight2",
+   "kind": "lamp",
+   "component": "QX_DeckLight2_GEN_VARIABLE",
+   "role": "deck_flood",
+   "roles": [
+    "deck_flood"
+   ],
+   "loc": [
+    1785,
+    50,
+    655
+   ],
+   "rot": [
+    -32,
+    180,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": 4500,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+   "fbx": "fit/SM_BT_YachtFlood.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_DeckLight3",
+   "kind": "lamp",
+   "component": "QX_DeckLight3_GEN_VARIABLE",
+   "role": "deck_flood",
+   "roles": [
+    "deck_flood"
+   ],
+   "loc": [
+    1785,
+    800,
+    655
+   ],
+   "rot": [
+    -32,
+    180,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": 4500,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+   "fbx": "fit/SM_BT_YachtFlood.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_DeckLight4",
+   "kind": "lamp",
+   "component": "QX_DeckLight4_GEN_VARIABLE",
+   "role": "deck_flood",
+   "roles": [
+    "deck_flood"
+   ],
+   "loc": [
+    -3100,
+    -1120,
+    895
+   ],
+   "rot": [
+    -38,
+    18,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": 4500,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+   "fbx": "fit/SM_BT_YachtFlood.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_DeckLight5",
+   "kind": "lamp",
+   "component": "QX_DeckLight5_GEN_VARIABLE",
+   "role": "deck_flood",
+   "roles": [
+    "deck_flood"
+   ],
+   "loc": [
+    -3100,
+    1120,
+    895
+   ],
+   "rot": [
+    -38,
+    -18,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": 4500,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+   "fbx": "fit/SM_BT_YachtFlood.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_BeaconLight1",
+   "kind": "lamp",
+   "component": "QX_BeaconLight1_GEN_VARIABLE",
+   "role": "beacon_red",
+   "roles": [
+    "beacon_red"
+   ],
+   "loc": [
+    2505,
+    -652,
+    740
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": null,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_Beacon_Red",
+   "fbx": "fit/SM_DC_Beacon_Red.fbx",
+   "stand_in": true
+  },
+  {
+   "name": "QX_BeaconLight7",
+   "kind": "lamp",
+   "component": "QX_BeaconLight7_GEN_VARIABLE",
+   "role": "beacon_green",
+   "roles": [
+    "beacon_green"
+   ],
+   "loc": [
+    2505,
+    652,
+    740
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "enabled": true,
+   "removable": true,
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "inner_deg": null,
+   "range": null,
+   "intensity_ue": null,
+   "mesh": "/Game/DC/Lights/SM_DC_Beacon_Red",
+   "fbx": "fit/SM_DC_Beacon_Red.fbx",
+   "stand_in": true
+  }
+ ],
+ "custom_sockets": [],
+ "cargo_spaces": [
+  {
+   "name": "MTVehicleCargoSpace",
+   "component": "MTVehicleCargoSpace_GEN_VARIABLE",
+   "loc": [
+    -709.43,
+    0,
+    660
+   ],
+   "size_m": [
+    49,
+    23,
+    6
+   ],
+   "type": "CarCarrier"
+  }
+ ],
+ "components": [
+  {
+   "name": "DriverSeatInteractionSphere",
+   "component": "DriverSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    2704.97,
+    0,
+    771.04
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": false
+  },
+  {
+   "name": "PassengerSeatInteractionSphere",
+   "component": "PassengerSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    2200,
+    0,
+    460
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": false
+  },
+  {
+   "name": "WinchMount1",
+   "component": "WinchMount1_GEN_VARIABLE",
+   "kind": "winch",
+   "loc": [
+    1200,
+    -1190.2,
+    315
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "slot": "Crane1",
+   "holder": "/Game/Vehicles/Drones/Sparrow1/FullSet",
+   "socket": [
+    8.1437,
+    -9.4548,
+    2.1447
+   ],
+   "holder_size": [
+    20,
+    22,
+    7
+   ],
+   "winch": "boat",
+   "part": "C0700_BoatWinch",
+   "fbx": null
+  },
+  {
+   "name": "WinchMount2",
+   "component": "WinchMount2_GEN_VARIABLE",
+   "kind": "winch",
+   "loc": [
+    1200,
+    1190.2,
+    315
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "slot": "Crane2",
+   "holder": "/Game/Vehicles/Drones/Falcon1/FullSet",
+   "socket": [
+    9.8319,
+    -15.0881,
+    8.3672
+   ],
+   "holder_size": [
+    29,
+    32,
+    11
+   ],
+   "winch": "boat",
+   "part": "C0700_BoatWinch",
+   "fbx": null
+  },
+  {
+   "name": "LoungeSeatZone",
+   "component": "LoungeSeatZone_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    2365,
+    0,
+    425
+   ],
+   "fbx": "fit/SM_Coaster_SeatZone.fbx",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Coaster/SM_Coaster_SeatZone",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "GangwayStbd",
+   "component": "GangwayStbd_GEN_VARIABLE",
+   "kind": "component",
+   "loc": [
+    600,
+    1255,
+    360
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "GangwayPort",
+   "component": "GangwayPort_GEN_VARIABLE",
+   "kind": "component",
+   "loc": [
+    600,
+    -1255,
+    360
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "DoorBridgeAft",
+   "component": "DoorBridgeAft_GEN_VARIABLE",
+   "kind": "door",
+   "loc": [
+    2096,
+    -468,
+    789.5
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "DoorLoungeAft",
+   "component": "DoorLoungeAft_GEN_VARIABLE",
+   "kind": "door",
+   "loc": [
+    1796,
+    592,
+    469.5
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "QX_Radar",
+   "component": "QX_Radar_GEN_VARIABLE",
+   "kind": "radar",
+   "loc": [
+    2600,
+    0,
+    1300
+   ],
+   "fbx": "fit/SM_Ferry_Radar.fbx",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_Radar",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "RudderPort",
+   "component": "RudderPort_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    -2980,
+    -900,
+    -175
+   ],
+   "fbx": "fit/SM_Ferry_Rudder.fbx",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_Rudder",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "RudderStbd",
+   "component": "RudderStbd_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    -2980,
+    900,
+    -175
+   ],
+   "fbx": "fit/SM_Ferry_Rudder.fbx",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_Rudder",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "Beacon0",
+   "component": "Beacon0_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    2505,
+    -627,
+    740
+   ],
+   "fbx": "fit/SM_Ferry_NavRed.fbx",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_NavRed",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "Beacon3",
+   "component": "Beacon3_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    2505,
+    627,
+    740
+   ],
+   "fbx": "fit/SM_Ferry_NavGreen.fbx",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_NavGreen",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "PropSpinR",
+   "component": "PropSpinR_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    -2800,
+    900,
+    -195
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_R",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "PropSpinL",
+   "component": "PropSpinL_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    -2800,
+    -900,
+    -195
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_L",
+   "enabled": true,
+   "removable": true
+  },
+  {
+   "name": "RampPanel",
+   "component": "RampPanel_GEN_VARIABLE",
+   "kind": "panel",
+   "loc": [
+    2169.53,
+    60,
+    750.09
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "stand": "RampPanelSeat_GEN_VARIABLE",
+   "label": "Ramp +6 more",
+   "controls": [
+    "Ramp",
+    "Ramp Fold",
+    "Ramp Unfold",
+    "Left stairs up",
+    "Left stairs down",
+    "Right stairs up",
+    "Right stairs down"
+   ],
+   "box": [
+    26.8,
+    23.2,
+    28.4
+   ],
+   "box_off": [
+    10.4,
+    -2.9,
+    0.3
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "name": "HeadLight_Left",
+   "component": "HeadLight_Left_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2916,
+    -400,
+    620
+   ],
+   "rot": [
+    -4,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "HeadLight_Right",
+   "component": "HeadLight_Right_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2916,
+    400,
+    620
+   ],
+   "rot": [
+    -4,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "ReverseLight_01",
+   "component": "ReverseLight_01_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    -3155,
+    -1135,
+    830
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "ReverseLight_02",
+   "component": "ReverseLight_02_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    -3155,
+    1135,
+    830
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "FrontDomeLightSlot",
+   "component": "FrontDomeLightSlot_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2475,
+    0,
+    975
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "LoungeSeatZone",
+   "component": "LoungeSeatZone_GEN_VARIABLE",
+   "role": "seats",
+   "loc": [
+    2365,
+    0,
+    425
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Coaster/SM_Coaster_SeatZone",
+   "fbx": "fit/SM_Coaster_SeatZone.fbx"
+  },
+  {
+   "name": "GangwayStbdLower",
+   "component": "GangwayStbdLower_GEN_VARIABLE",
+   "role": "other",
+   "loc": [
+    0,
+    263.2,
+    -264
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_GangwayStbdLower",
+   "fbx": "fit/SM_Ferry_GangwayStbdLower.fbx"
+  },
+  {
+   "name": "GangwayPortLower",
+   "component": "GangwayPortLower_GEN_VARIABLE",
+   "role": "other",
+   "loc": [
+    0,
+    -263.2,
+    -264
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_GangwayPortLower",
+   "fbx": "fit/SM_Ferry_GangwayPortLower.fbx"
+  },
+  {
+   "name": "QX_Radar",
+   "component": "QX_Radar_GEN_VARIABLE",
+   "role": "radar",
+   "loc": [
+    2600,
+    0,
+    1300
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_Radar",
+   "fbx": "fit/SM_Ferry_Radar.fbx"
+  },
+  {
+   "name": "RudderPort",
+   "component": "RudderPort_GEN_VARIABLE",
+   "role": "props",
+   "loc": [
+    -2980,
+    -900,
+    -175
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_Rudder",
+   "fbx": "fit/SM_Ferry_Rudder.fbx"
+  },
+  {
+   "name": "RudderStbd",
+   "component": "RudderStbd_GEN_VARIABLE",
+   "role": "props",
+   "loc": [
+    -2980,
+    900,
+    -175
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_Rudder",
+   "fbx": "fit/SM_Ferry_Rudder.fbx"
+  },
+  {
+   "name": "QX_DeckLight1",
+   "component": "QX_DeckLight1_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    1785,
+    -800,
+    655
+   ],
+   "rot": [
+    -32,
+    180,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight1",
+   "component": "QX_CabinLight1_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2475,
+    0,
+    974
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight2",
+   "component": "QX_CabinLight2_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2000,
+    0,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight3",
+   "component": "QX_CabinLight3_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2300,
+    0,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight4",
+   "component": "QX_CabinLight4_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2550,
+    0,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight5",
+   "component": "QX_CabinLight5_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2060,
+    -700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight6",
+   "component": "QX_CabinLight6_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2060,
+    700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight7",
+   "component": "QX_CabinLight7_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2400,
+    -700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_CabinLight8",
+   "component": "QX_CabinLight8_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2400,
+    700,
+    649
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_DeckLight2",
+   "component": "QX_DeckLight2_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    1785,
+    50,
+    655
+   ],
+   "rot": [
+    -32,
+    180,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_DeckLight3",
+   "component": "QX_DeckLight3_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    1785,
+    800,
+    655
+   ],
+   "rot": [
+    -32,
+    180,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_DeckLight4",
+   "component": "QX_DeckLight4_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    -3100,
+    -1120,
+    895
+   ],
+   "rot": [
+    -38,
+    18,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_DeckLight5",
+   "component": "QX_DeckLight5_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    -3100,
+    1120,
+    895
+   ],
+   "rot": [
+    -38,
+    -18,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "Beacon0",
+   "component": "Beacon0_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2505,
+    -627,
+    740
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_NavRed",
+   "fbx": "fit/SM_Ferry_NavRed.fbx"
+  },
+  {
+   "name": "Beacon3",
+   "component": "Beacon3_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2505,
+    627,
+    740
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Ferry/SM_Ferry_NavGreen",
+   "fbx": "fit/SM_Ferry_NavGreen.fbx"
+  },
+  {
+   "name": "QX_BeaconLight1",
+   "component": "QX_BeaconLight1_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2505,
+    -652,
+    740
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "QX_BeaconLight7",
+   "component": "QX_BeaconLight7_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    2505,
+    652,
+    740
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "PropSpinR",
+   "component": "PropSpinR_GEN_VARIABLE",
+   "role": "props",
+   "loc": [
+    -2800,
+    900,
+    -195
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_R",
+   "fbx": null
+  },
+  {
+   "name": "PropSpinL",
+   "component": "PropSpinL_GEN_VARIABLE",
+   "role": "props",
+   "loc": [
+    -2800,
+    -900,
+    -195
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_L",
+   "fbx": null
+  }
+ ],
+ "suspension": {
+  "curb_kg": 700000,
+  "front_share": null,
+  "drive": null,
+  "engine_pos": null,
+  "engine": null,
+  "stiffness": 1,
+  "ride_adj_cm": [
+   0,
+   0
+  ],
+  "axles": {
+   "front": {
+    "SpringK": 9000000,
+    "SpringBoundDamping": 120000,
+    "SpringReboundDamping": 800000,
+    "SpringLength": 1
+   },
+   "rear": {
+    "SpringK": 9000000,
+    "SpringBoundDamping": 120000,
+    "SpringReboundDamping": 800000,
+    "SpringLength": 1
+   }
+  },
+  "wheels": {},
+  "arch": {},
+  "com": {
+   "mode": "auto",
+   "loc": [
+    -75,
+    0,
+    110
+   ]
+  },
+  "engine_loc": null
+ },
+ "notes": "",
+ "derived_from": {
+  "vehicles": "vehicles_boats.json C0715_CarFerry",
+  "fbx": "dc_work/factory/ferry/SM_Ferry.fbx",
+  "car_dash": null,
+  "at": "2026-11-26 23:23"
+ },
+ "view": {
+  "groups": {},
+  "slots": {},
+  "parts": {}
+ },
+ "overrides": {
+  "DriverSeat_GEN_VARIABLE": {
+   "loc": [
+    2679.97,
+    0,
+    747.34
+   ]
+  },
+  "CockpitCamera": {
+   "loc": [
+    2674.67,
+    0,
+    828.62
+   ]
+  },
+  "DriverSeatInteractionSphere": {
+   "loc": [
+    2704.97,
+    0,
+    771.04
+   ]
+  },
+  "MTVehicleCargoSpace_GEN_VARIABLE": {
+   "loc": [
+    -709.43,
+    0,
+    660
+   ],
+   "size_m": [
+    49,
+    23,
+    6
+   ],
+   "type": "CarCarrier"
+  },
+  "PassengerSeat1_GEN_VARIABLE": {
+   "loc": [
+    1960.0,
+    -1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  "PassengerSeat2_GEN_VARIABLE": {
+   "loc": [
+    2080.0,
+    -1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  "LoungeSeat3_GEN_VARIABLE": {
+   "loc": [
+    2230.0,
+    -1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  "LoungeSeat4_GEN_VARIABLE": {
+   "loc": [
+    2350.0,
+    -1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  "LoungeSeat5_GEN_VARIABLE": {
+   "loc": [
+    1960.0,
+    1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  "LoungeSeat6_GEN_VARIABLE": {
+   "loc": [
+    2080.0,
+    1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  "LoungeSeat7_GEN_VARIABLE": {
+   "loc": [
+    2230.0,
+    1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  "LoungeSeat8_GEN_VARIABLE": {
+   "loc": [
+    2350.0,
+    1086.03,
+    403.34
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  "LoungeSeat9_GEN_VARIABLE": {
+   "loc": [
+    2591.97,
+    -180.0,
+    433.34
+   ]
+  },
+  "LoungeSeat10_GEN_VARIABLE": {
+   "loc": [
+    2591.97,
+    -60.0,
+    433.34
+   ]
+  },
+  "LoungeSeat11_GEN_VARIABLE": {
+   "loc": [
+    2591.97,
+    60.0,
+    433.34
+   ]
+  },
+  "LoungeSeat12_GEN_VARIABLE": {
+   "loc": [
+    2591.97,
+    180.0,
+    433.34
+   ]
+  },
+  "BridgeMate_GEN_VARIABLE": {
+   "loc": [
+    2679.97,
+    -240.0,
+    747.34
+   ]
+  },
+  "BoothSeat1_GEN_VARIABLE": {
+   "loc": [
+    2032.97,
+    -660.0,
+    403.34
+   ]
+  },
+  "BoothSeat2_GEN_VARIABLE": {
+   "loc": [
+    2167.03,
+    -660.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat3_GEN_VARIABLE": {
+   "loc": [
+    2032.97,
+    -340.0,
+    403.34
+   ]
+  },
+  "BoothSeat4_GEN_VARIABLE": {
+   "loc": [
+    2167.03,
+    -340.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat5_GEN_VARIABLE": {
+   "loc": [
+    2032.97,
+    340.0,
+    403.34
+   ]
+  },
+  "BoothSeat6_GEN_VARIABLE": {
+   "loc": [
+    2167.03,
+    340.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat7_GEN_VARIABLE": {
+   "loc": [
+    2032.97,
+    660.0,
+    403.34
+   ]
+  },
+  "BoothSeat8_GEN_VARIABLE": {
+   "loc": [
+    2167.03,
+    660.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat9_GEN_VARIABLE": {
+   "loc": [
+    2292.97,
+    -660.0,
+    403.34
+   ]
+  },
+  "BoothSeat10_GEN_VARIABLE": {
+   "loc": [
+    2427.03,
+    -660.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat11_GEN_VARIABLE": {
+   "loc": [
+    2292.97,
+    -340.0,
+    403.34
+   ]
+  },
+  "BoothSeat12_GEN_VARIABLE": {
+   "loc": [
+    2427.03,
+    -340.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat13_GEN_VARIABLE": {
+   "loc": [
+    2292.97,
+    340.0,
+    403.34
+   ]
+  },
+  "BoothSeat14_GEN_VARIABLE": {
+   "loc": [
+    2427.03,
+    340.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "BoothSeat15_GEN_VARIABLE": {
+   "loc": [
+    2292.97,
+    660.0,
+    403.34
+   ]
+  },
+  "BoothSeat16_GEN_VARIABLE": {
+   "loc": [
+    2427.03,
+    660.0,
+    403.34
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  }
+ },
+ "saved_at": "2026-12-01 20:07:23"
+}

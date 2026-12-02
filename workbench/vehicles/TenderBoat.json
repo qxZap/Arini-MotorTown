@@ -1,0 +1,509 @@
+{
+ "schema": 1,
+ "vehicle": "TenderBoat",
+ "vehicle_id": "C0702_TenderBoat",
+ "kit": "factory/smallboats",
+ "display": "Harbor Tender",
+ "kind": "boat",
+ "frame": "unreal_cm_x_forward_y_right_z_up",
+ "rotation_order": "pitch_yaw_roll_deg",
+ "frame_shift_cm": [
+  0,
+  0,
+  0
+ ],
+ "mesh": {
+  "fbx": "SM_TenderBoat.fbx",
+  "scale": 1,
+  "up": "y",
+  "mirror_y": false
+ },
+ "steering_wheel": {
+  "loc": [
+   -39.6,
+   0,
+   82.9
+  ],
+  "rot": [
+   -43.39,
+   0,
+   0
+  ],
+  "centre": [
+   -39.6,
+   0,
+   82.9
+  ],
+  "tilt_deg": -43.39,
+  "radius": 18,
+  "own_mesh": true,
+  "show": true,
+  "source": "hull SteeringWheel socket",
+  "flag": {
+   "ring": null,
+   "mesh": null,
+   "material_slots": [],
+   "faces": {},
+   "bbox": null,
+   "fbx_stamp": null
+  }
+ },
+ "dashboard": {
+  "loc": [
+   -0.66,
+   -4.05,
+   0
+  ],
+  "tilt": 3.95,
+  "anchor": {
+   "socket": "DC_Dash",
+   "loc": [
+    -12.7,
+    4.05,
+    79.3
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "from": "cooked hull"
+  },
+  "socket": null,
+  "car_dash": {
+   "plane_x": -0.6,
+   "panel": [
+    -18.5,
+    18.5,
+    1.6,
+    14.4
+   ],
+   "pods": [
+    [
+     -11.6,
+     8,
+     5.2
+    ],
+    [
+     0,
+     8,
+     5.2
+    ],
+    [
+     11.6,
+     8,
+     5.2
+    ]
+   ],
+   "gauges": {
+    "RPM": [
+     -11.6,
+     8,
+     5
+    ],
+    "Speed": [
+     0,
+     8,
+     5
+    ],
+    "Fuel": [
+     11.6,
+     10.5,
+     2.3
+    ],
+    "Temp": [
+     11.6,
+     5.5,
+     2.3
+    ]
+   },
+   "cfg": {
+    "RPM.MaxValue": 7,
+    "Speed.MaxValue": 240
+   },
+   "needle_scale": {
+    "RPM": 0.92,
+    "Speed": 0.92
+   },
+   "ref": "19 Nov 2026 (user: own dashboard on the small boats): Biceps' three-pod binnacle, in the boat's own SteeringWheel frame (hull socket at the cut-out wheel's hub)",
+   "_r2": "19 Nov 2026 (user): on the console's front panel where the pack's two dials were (hull socket DC_Dash), upright",
+   "screens": {},
+   "_designer": {
+    "pods": [
+     {
+      "uid": 1
+     },
+     {
+      "uid": 2
+     },
+     {
+      "uid": 3
+     }
+    ],
+    "meta": {
+     "panel": {}
+    },
+    "order": [
+     "pod:1",
+     "pod:2",
+     "pod:3",
+     "gauge:RPM",
+     "gauge:Speed",
+     "gauge:Fuel",
+     "gauge:Temp"
+    ]
+   }
+  },
+  "sockets": {
+   "SteeringWheel": {
+    "loc": [
+     -39.6,
+     0,
+     82.9
+    ],
+    "rot": [
+     -43.39,
+     0,
+     0
+    ]
+   },
+   "DC_Dash": {
+    "loc": [
+     -12.7,
+     4.05,
+     79.3
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "mesh": "/Game/DC/Vehicles/TenderBoat/SM_TenderBoat_Dash"
+ },
+ "room_mirror": null,
+ "side_mirrors": {},
+ "exhausts": [],
+ "seats": [
+  {
+   "name": "driver",
+   "socket": "DriverSeat_GEN_VARIABLE",
+   "bum": [
+    -95.8,
+    0,
+    49.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -103.8,
+    0,
+    111.95
+   ],
+   "knee_l": [
+    -50.8,
+    -12,
+    61.95
+   ],
+   "knee_r": [
+    -50.8,
+    12,
+    61.95
+   ],
+   "foot_l": [
+    -10.8,
+    -12,
+    27.95
+   ],
+   "foot_r": [
+    -10.8,
+    12,
+    27.95
+   ],
+   "pov": [
+    -125,
+    0,
+    140
+   ]
+  },
+  {
+   "name": "PassengerSeat1",
+   "socket": "PassengerSeat1_GEN_VARIABLE",
+   "bum": [
+    53.2,
+    0,
+    47.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    45.2,
+    0,
+    109.95
+   ],
+   "knee_l": [
+    98.2,
+    -12,
+    59.95
+   ],
+   "knee_r": [
+    98.2,
+    12,
+    59.95
+   ],
+   "foot_l": [
+    138.2,
+    -12,
+    25.95
+   ],
+   "foot_r": [
+    138.2,
+    12,
+    25.95
+   ]
+  }
+ ],
+ "interior_lights": [],
+ "spotlights": [],
+ "custom_sockets": [],
+ "cargo_spaces": [],
+ "components": [
+  {
+   "name": "DriverSeatInteractionSphere",
+   "component": "DriverSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    0,
+    -140,
+    60
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": false
+  },
+  {
+   "name": "PassengerSeatInteractionSphere",
+   "component": "PassengerSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    0,
+    140,
+    60
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null,
+   "enabled": true,
+   "removable": false
+  },
+  {
+   "name": "WinchMount0",
+   "component": "WinchMount0_GEN_VARIABLE",
+   "kind": "winch",
+   "loc": [
+    536.6,
+    0,
+    -149.6
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "slot": "Crane0",
+   "holder": "/Game/Cars/Models/Brutus/Wrecker_CraneArm",
+   "socket": [
+    -341.6,
+    0,
+    209.6
+   ],
+   "holder_size": [
+    147,
+    19,
+    19
+   ],
+   "winch": "boat",
+   "part": "C0700_BoatWinch",
+   "fbx": null
+  },
+  {
+   "name": "PropSpinR",
+   "component": "PropSpinR_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    -219.5,
+    0,
+    -33
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_R",
+   "enabled": true,
+   "removable": true
+  }
+ ],
+ "parts": [
+  {
+   "name": "PropSpinR",
+   "component": "PropSpinR_GEN_VARIABLE",
+   "role": "props",
+   "loc": [
+    -219.5,
+    0,
+    -33
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_R",
+   "fbx": null
+  }
+ ],
+ "suspension": {
+  "curb_kg": 1100,
+  "front_share": null,
+  "drive": null,
+  "engine_pos": null,
+  "engine": null,
+  "stiffness": 1,
+  "ride_adj_cm": [
+   0,
+   0
+  ],
+  "axles": {
+   "front": {
+    "SpringK": 650000,
+    "SpringBoundDamping": 9000,
+    "SpringReboundDamping": 60000,
+    "SpringLength": 1
+   },
+   "rear": {
+    "SpringK": 650000,
+    "SpringBoundDamping": 9000,
+    "SpringReboundDamping": 60000,
+    "SpringLength": 1
+   }
+  },
+  "wheels": {},
+  "arch": {},
+  "com": {
+   "mode": "auto",
+   "loc": [
+    0,
+    0,
+    5
+   ]
+  },
+  "engine_loc": null
+ },
+ "notes": "",
+ "derived_from": {
+  "vehicles": "vehicles_boats.json C0702_TenderBoat",
+  "fbx": "dc_work/factory/smallboats/SM_TenderBoat.fbx",
+  "car_dash": "dc_work/car_dash.json",
+  "at": "2026-12-01 20:03"
+ },
+ "view": {
+  "groups": {},
+  "slots": {},
+  "parts": {}
+ },
+ "overrides": {
+  "Dashboard": {
+   "loc": [
+    -0.66,
+    -4.05,
+    0
+   ],
+   "tilt": 3.95
+  },
+  "DashboardContent": {
+   "car_dash": {
+    "plane_x": -0.6,
+    "panel": [
+     -18.5,
+     18.5,
+     1.6,
+     14.4
+    ],
+    "pods": [
+     [
+      -11.6,
+      8,
+      5.2
+     ],
+     [
+      0,
+      8,
+      5.2
+     ],
+     [
+      11.6,
+      8,
+      5.2
+     ]
+    ],
+    "gauges": {
+     "RPM": [
+      -11.6,
+      8,
+      5
+     ],
+     "Speed": [
+      0,
+      8,
+      5
+     ],
+     "Fuel": [
+      11.6,
+      10.5,
+      2.3
+     ],
+     "Temp": [
+      11.6,
+      5.5,
+      2.3
+     ]
+    },
+    "cfg": {
+     "RPM.MaxValue": 7,
+     "Speed.MaxValue": 240
+    },
+    "needle_scale": {
+     "RPM": 0.92,
+     "Speed": 0.92
+    },
+    "ref": "19 Nov 2026 (user: own dashboard on the small boats): Biceps' three-pod binnacle, in the boat's own SteeringWheel frame (hull socket at the cut-out wheel's hub)",
+    "screens": {}
+   }
+  }
+ },
+ "saved_at": "2026-12-01 20:03:52"
+}

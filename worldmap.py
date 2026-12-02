@@ -334,7 +334,9 @@ def cutout(src: str = "static_meshes_parts/map.png",
         if blk.any():
             outer = _reaches_border(blk)          # not `out` - that is the filename
             alpha[outer] = 0
-            gaps = blk & ~outer
+            # A see-through gap is pure black (<3). Deep shadow reads 3-7: the Ela canyon
+            # inpainted as a "gap" became horizontal streaks on the map (22 Nov 2026).
+            gaps = blk & ~outer & (im.max(axis=2) < 3)
             print(f"    background past the water's edge -> {outer.mean():6.2%}")
             if gaps.any():
                 print(f"    terrain gaps -> {gaps.sum():,} px ({gaps.mean():.2%}), "
@@ -651,18 +653,21 @@ def write_tiles(content: pathlib.Path, png: str = "T_WorldMap_Jeju.png",
         set2(tl["WorldMax"], nx0 + (X + 1) * s, ny0 + (Y + 1) * s)
         levels.setdefault(L, []).append(tl)
 
+    from build_jobs import pmap, workers
     n = 0
     for L, group in sorted(levels.items()):
         px, g = group[0]["StoredPixels"]["Value"], group[0]["Gutter"]["Value"]
         inner, N = px - 2 * g, 2 ** (L + 1)
         canvas = np.pad(np.asarray(img.resize((N * inner, N * inner), Image.LANCZOS)),
                         ((g, g), (g, g), (0, 0)), mode="edge")
-        for tl in group:
+        def write_tile(tl):             # its own file, a read-only view of the canvas
             X, Y = tl["X"]["Value"], tl["Y"]["Value"]
             r = _soft(tl["Texture"]).removeprefix("/Game/") + ".uasset"
             _write_texture(GAME_CONTENT / r, content / r,
                            canvas[Y * inner:Y * inner + px, X * inner:X * inner + px])
-            n += 1
+
+        pmap(write_tile, group, workers(0.2))
+        n += len(group)
         print(f"    level {L}: {len(group)} tiles")
     ov = _soft(m["Overview"]).removeprefix("/Game/") + ".uasset"
     opx = next(p["Value"] for p in m["OverviewLayout"]["Value"] if p["Name"] == "Width")
@@ -920,6 +925,22 @@ def expand(island: str = "static_meshes_parts/map_cutout.png",
     # derived from it.
     nx0, nx1 = min(MAP_MIN_X, iw0), max(MAP_MAX_X, iw1)
     ny0, ny1 = min(MAP_MIN_Y, ih0), max(MAP_MAX_Y, ih1)
+    # worldmap_extra.json (19 Nov 2026, the Hoard: a treasure area east of every map edge): "frame" = extra game-space
+    # rectangles [x0, y0, x1, y1] the map must take in; "islets" = polygons painted on afterwards (they are not in the
+    # editor level, so the capture cannot show them)
+    extra_p = pathlib.Path("worldmap_extra.json")
+    extra = json.loads(extra_p.read_text(encoding="utf-8")) if extra_p.is_file() else {}
+    mangalia = None
+    if extra.get("mangalia"):
+        # 1 Dec 2026: the city island (dc_work/metropolis) is not in the editor level: its frame and its drawing come
+        # from its own layout (map_paint.py), so every build's map carries it
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "dc_work" / "metropolis"))
+        import map_paint as mangalia
+        extra.setdefault("frame", []).append(mangalia.frame())
+    for r in extra.get("frame", []):
+        nx0, nx1 = min(nx0, r[0], r[2]), max(nx1, r[0], r[2])
+        ny0, ny1 = min(ny0, r[1], r[3]), max(ny1, r[1], r[3])
+        print(f"  frame takes in {r} (worldmap_extra.json)")
     span = max(nx1 - nx0, ny1 - ny0)
     cx, cy = (nx0 + nx1) / 2.0, (ny0 + ny1) / 2.0
     nx0, nx1 = cx - span / 2.0, cx + span / 2.0
@@ -989,6 +1010,25 @@ def expand(island: str = "static_meshes_parts/map_cutout.png",
     print(f"  island placed at ({ix0:.0f},{iy_a:.0f}) size {iw}x{ih}"
           f"  (render was {isl.size[0]}px, scaling {iw/isl.size[0]:.3f})")
 
+    if extra.get("seabed_relief"):
+        # 20 Nov 2026: the generated seabed drawn into the open sea (dc_work/seabed_v2/map_relief.py)
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "dc_work" / "seabed_v2"))
+        import map_relief
+        arr = np.array(canvas)
+        n = map_relief.relief(arr, SEA_INNER, lambda px, py: (nx0 + px * uu_px,
+                                                               ny0 + py * uu_px if MAP_Y_DOWN else ny1 - py * uu_px))
+        canvas = Image.fromarray(arr, "RGBA")
+        print(f"  seabed relief on {n / (size * size):.1%} of the map")
+    if extra.get("islets"):
+        from PIL import ImageDraw
+        dr = ImageDraw.Draw(canvas)
+        for isl_ in extra["islets"]:
+            pts = [to_px(x, y) for x, y in isl_["poly"]]
+            dr.polygon(pts, fill=tuple(isl_.get("rgb", [150, 140, 120])) + (255,), outline=tuple(isl_.get("edge", [90, 85, 75])) + (255,))
+            print(f"  islet painted: {isl_.get('name', '?')} ({len(pts)} points)")
+    if mangalia:
+        n = mangalia.paint(canvas, to_px, uu_px)
+        print(f"  Mangalia painted: {n} shapes (dc_work/metropolis/map_paint.py)")
     od = pathlib.Path(out_dir)
     od.mkdir(parents=True, exist_ok=True)
     # The game's own name, so it can be cooked straight over the original with

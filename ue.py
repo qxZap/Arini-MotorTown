@@ -196,6 +196,11 @@ def _read_comp_settings(comp, static_mesh, mesh_name):
 
 def export_static_meshes_to_shards(out_dir):
     actors = unreal.EditorLevelLibrary.get_all_level_actors()
+    # 19 Nov 2026: the "Seabed" outliner folder is a VIEW of generated content (dc_work/editor/seabed_place.py places
+    # it from the sbsm_*/sbfol_* shards, which stay the source); exporting it too would ship the seabed twice
+    # 1 Dec 2026: the whole "Metropolis" folder too -- Mangalia ships from its shards (dc_work/metropolis/city_shard.py),
+    # and what was placed there earlier is the superseded Constanta/Agigea preview at older coordinates
+    actors = [a for a in actors if not str(a.get_folder_path()).startswith(("Seabed", "Metropolis"))]   # views / previews
     # Two shard sets so a build can drop foliage: placed StaticMeshActors go
     # to sm_*.jsonl, HISM foliage instances to fol_*.jsonl. import_meshes can
     # skip the fol_* set (MTMI_SKIP_FOLIAGE=1 / --skip-foliage).
@@ -537,9 +542,12 @@ def export_road_tiles(out_dir):
     placement's world transform. road_tiles.py turns it into roads_auto.json."""
     meshes, places = {}, []
     for actor in unreal.EditorLevelLibrary.get_all_level_actors():
+        # Details > Actor > Tags "NoRoad": a road-textured mesh that is scenery, not a road (user, 9 Nov 2026)
+        if any(str(t) == "NoRoad" for t in actor.tags):
+            continue
         for comp in actor.get_components_by_class(unreal.StaticMeshComponent):
             m = comp.static_mesh
-            if not m:
+            if not m or any(str(t) == "NoRoad" for t in comp.component_tags):
                 continue
             p = m.get_path_name()
             if not any(k in p for k in ROAD_TILE_PATHS):

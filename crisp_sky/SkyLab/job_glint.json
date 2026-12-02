@@ -1,0 +1,132 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "warmup": 60,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -1.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureMiddleGreyBias": -1.0,
+   "BloomIntensity": 0.6,
+   "VignetteIntensity": 0.3,
+   "AmbientOcclusionIntensity": 0.6,
+   "LocalExposureHighlightContrastScale": 0.8,
+   "LocalExposureShadowContrastScale": 1.0,
+   "FilmSlope": 0.8,
+   "FilmToe": 0.6,
+   "FilmShoulder": 0.3,
+   "WhiteTemp": 6300.0,
+   "FilmGrainIntensity": 0.12,
+   "SceneFringeIntensity": 0.15,
+   "LumenReflectionQuality": 2.0,
+   "LumenMaxRoughnessToTraceReflections": 0.6
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0,
+   "WaterStars": 1.0,
+   "DarkExposure": 1.667
+  },
+  "sky": {
+   "AerialPespectiveViewDistanceScale": 1.8,
+   "MieScatteringScale": 0.006
+  },
+  "sun": {
+   "LightSourceAngle": 2.0,
+   "ContactShadowLength": 0.03
+  }
+ },
+ "times": [
+  {
+   "name": "night",
+   "sun": [
+    25,
+    135
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "h000",
+   "loc": [
+    24000,
+    -10000,
+    -342
+   ],
+   "rot": [
+    -13,
+    0
+   ],
+   "fov": 75,
+   "torch": true
+  },
+  {
+   "name": "h000_steep",
+   "loc": [
+    24000,
+    -10000,
+    -342
+   ],
+   "rot": [
+    -35,
+    0
+   ],
+   "fov": 75,
+   "torch": true
+  },
+  {
+   "name": "h270",
+   "loc": [
+    24000,
+    -10000,
+    -342
+   ],
+   "rot": [
+    -13,
+    270
+   ],
+   "fov": 75,
+   "torch": true
+  }
+ ],
+ "variants": [
+  {
+   "name": "A_vanilla"
+  },
+  {
+   "name": "A_vanilla_torchx20",
+   "torch_intensity": 100000
+  },
+  {
+   "name": "X_rough60",
+   "water": {
+    "Water Roughness": 0.6
+   }
+  },
+  {
+   "name": "X_rough60_torchx20",
+   "water": {
+    "Water Roughness": 0.6
+   },
+   "torch_intensity": 100000
+  },
+  {
+   "name": "Y_fres_all",
+   "water": {
+    "Water Fresnel Roughness": 0.6,
+    "Water Fresnel  Exponenth": 1.0
+   },
+   "torch_intensity": 100000
+  }
+ ]
+}

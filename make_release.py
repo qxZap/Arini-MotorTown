@@ -15,7 +15,7 @@ OUT = Path.home() / "Downloads" / "Arini"
 # The server pak is deployed into the DEDICATED SERVER install, not the game's,
 # because the two are separate targets with separate Paks folders.
 SERVER_PAKDIR = (Path(_cfg("MT_SERVER_DIR", "") or "") / "MotorTown" / "Content" / "Paks")
-BASE = "Arini_P.pak"
+BASE = "qxZap_Arini_P.pak"          # 18 Nov 2026 (user): was Arini_P.pak
 
 INSTALL = """HOW TO INSTALL
 --------------
@@ -30,7 +30,7 @@ DO NOT RENAME THE FILES. Unreal decides which pak wins by the digits right
 before the _P suffix -- a patch index -- and falls back to filename order only
 between paks with the same index. The names are chosen for both:
 
-  Arini_P                          the island: index 0, no z's -- every mod it
+  qxZap_Arini_P                    the island: index 0 -- every mod it
                                    overlaps has its own compat on top
   zzzz_Arini_z..._P / zzzzz_..._P  the economy compats: sorting after the island
   zzzzzzz_Arini_Atlas_2_P          index 2: above Atlas 8x8's own index-1 copy
@@ -39,8 +39,8 @@ Rename one and it silently stops working -- everything loads, nothing errors,
 and the changes just are not there.
 
 UPGRADING FROM AN EARLIER DOWNLOAD
-Copy these over the old files: Arini_P.pak and Arini_Server_P.pak keep their
-names and are simply replaced. If you have a zzzz_Arini_P.pak or
+The island is now qxZap_Arini_P.pak: DELETE any old Arini_P.pak, or the island
+loads twice. Arini_Server_P.pak keeps its name. If you have a zzzz_Arini_P.pak or
 zzzz_Arini_Server_P.pak from a test build, delete it -- next to the new file it
 loads the island twice.
 """

@@ -141,3 +141,59 @@ this version. Every mod needs rebuilding on it: re-extract vanilla, new `.usmap`
   - Concrete factories split Sand / Fine Sand.
 - Telemetry over UDP now reports road distance to destination -- a free way to read the road km
   of a job without the job board.
+
+## 7. To do: a realistic, world-wide sky for Arini (user, 6 Nov 2026)
+
+The goal is a sky over the whole map, not just the island, that changes with the time of day and isn't
+distracting:
+- realistic sky with dynamic clouds that cost barely any performance;
+- the sun and moon at believable sizes, with sun rays (light shafts);
+- night sky with stars and the occasional shooting star;
+- everything in sync with the game's clock and weather, on every client.
+
+Start from what exists:
+- **mt-crew/mt-sky** (STATUS.md, access via the qxZap token): a runtime VolumetricCloud with a volume
+  material DOES render if the material carries the `used_with_volumetric_cloud` usage flag.
+- **MTEnv rewrites the fog values every frame.** So any sky or fog change has to go through what MTEnv
+  drives, or be re-applied after it each frame. Static level values get overwritten.
+- **AGENTS.md "Fog: what does not work"**: LocalFogVolume is cooked out and volume-domain mesh materials
+  never rendered. Don't retry those.
+
+Open questions to settle first:
+- Which actors own the sky in Jeju_World (SkyAtmosphere, SkyLight, DirectionalLight sun/moon, cloud
+  layer), and what MTEnv exposes (sun and moon size, cloud coverage, time of day).
+- Whether a sky edit can ship as level and material changes only, or needs the CapEcon-style DLL to
+  hook the per-frame update.
+- The performance budget. Measure first: VolumetricCloud is expensive at default quality, so use a low
+  sample count, a 2D cloud layer far out, or both.
+
+## 8. Coming: native boat systems, `mh.boat.*` cvars (user screenshot, 1 Dec 2026)
+
+The next game version adds console variables for boats. Our Boater Town plugin and Crisp Sky do several of
+these jobs today. When we move to that version, prefer the game's own system and drop or slim ours.
+
+| Cvar | Type, default | What it does |
+|---|---|---|
+| `mh.boat.debug.drive` | bool, 0 | Drive diagnostics and graphs: input, command, effective throttle, engine RPM, thrust N, estimated water load Nm, speed km/h, submerged |
+| `mh.boat.debug.driveGraphPage` | int, 0 | Graph page: 0 throttle, 1 RPM/thrust/load, 2 speed/submerged |
+| `mh.boat.debug.driveLog` | bool, 0 | Logs drive samples at 10 Hz |
+| `mh.boat.debug.propulsion` | bool, 0 | Draws the propulsion point, force (green, 100 cm per kN, capped at 500 cm), centre of mass, and the thrust axis (cyan) |
+| `mh.boat.wake.enabled` | bool, 0 | Native boat wake ("0 while tuning the water jet") |
+| `mh.boat.wake.height` | float, 3 | Wake height above water in cm, -100..200 |
+| `mh.boat.wake.minSpeed` | float, 80 | Minimum speed for a wake in cm/s |
+| `mh.boat.wake.scale` | float, 1 | Wake size multiplier, 0..5 |
+| `mh.boat.waterJet.enabled` | bool, 1 | Water-jet effect |
+| `mh.boat.waterJet.amount` | float, 2 | WaterAmount multiplier, 0..10 |
+| `mh.boat.waterJet.height` | float, 8 | Jet height above water in cm |
+| `mh.boat.waterJet.pitch` | float, 8.5 | Jet elevation in degrees; reverse uses the opposite elevation |
+| `mh.boat.waterJet.scale` | float, 1.5 | Jet size multiplier, 0..5 |
+
+What to do when the update lands:
+- **Thrust and propulsion:** the game now models thrust, water load and a propulsion point natively. Check our
+  plugin's boat-drive code in boats.cpp against it before keeping ours; the debug draw is a free tuning tool for
+  our boats (masses, propulsion points).
+- **Wakes:** the game gets native wake and water-jet effects. Decide whether ours (Crisp material plus the plugin
+  wake feed) replaces, layers over, or switches off theirs. Avoid drawing two wakes. The cvars can be set from
+  our merged ini (merge_config.py) without code.
+- **Workflow:** dump the new usmap and diff the boat classes for new properties. The boat vehicle rows may need
+  new propulsion or water-jet fields.

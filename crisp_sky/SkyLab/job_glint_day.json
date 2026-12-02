@@ -1,0 +1,118 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "warmup": 60,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -1.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureMiddleGreyBias": -1.0,
+   "BloomIntensity": 0.6,
+   "VignetteIntensity": 0.3,
+   "AmbientOcclusionIntensity": 0.6,
+   "LocalExposureHighlightContrastScale": 0.8,
+   "LocalExposureShadowContrastScale": 1.0,
+   "FilmSlope": 0.8,
+   "FilmToe": 0.6,
+   "FilmShoulder": 0.3,
+   "WhiteTemp": 6300.0,
+   "FilmGrainIntensity": 0.12,
+   "SceneFringeIntensity": 0.15,
+   "LumenReflectionQuality": 2.0,
+   "LumenMaxRoughnessToTraceReflections": 0.6
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0,
+   "WaterStars": 1.0,
+   "DarkExposure": 1.667
+  },
+  "sky": {
+   "AerialPespectiveViewDistanceScale": 1.8,
+   "MieScatteringScale": 0.006
+  },
+  "sun": {
+   "LightSourceAngle": 2.0,
+   "ContactShadowLength": 0.03
+  }
+ },
+ "times": [
+  {
+   "name": "noon",
+   "sun": [
+    -55,
+    135
+   ]
+  },
+  {
+   "name": "golden",
+   "sun": [
+    -9,
+    250
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "tosun",
+   "loc": [
+    24000,
+    -10000,
+    -342
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "sun_rel": 0,
+   "fov": 75
+  },
+  {
+   "name": "away",
+   "loc": [
+    24000,
+    -10000,
+    -342
+   ],
+   "rot": [
+    -8,
+    0
+   ],
+   "sun_rel": 180,
+   "fov": 75
+  }
+ ],
+ "variants": [
+  {
+   "name": "A_vanilla"
+  },
+  {
+   "name": "B_rough12",
+   "water": {
+    "Water Roughness": 0.12
+   }
+  },
+  {
+   "name": "C_rough30",
+   "water": {
+    "Water Roughness": 0.3
+   }
+  },
+  {
+   "name": "D_rough60",
+   "water": {
+    "Water Roughness": 0.6
+   }
+  }
+ ]
+}

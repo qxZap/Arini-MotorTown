@@ -1,0 +1,665 @@
+{
+ "schema": 1,
+ "vehicle": "FishingBoat",
+ "vehicle_id": "C0703_FishingBoat",
+ "kit": "factory/smallboats",
+ "display": "Fishing Boat",
+ "kind": "boat",
+ "frame": "unreal_cm_x_forward_y_right_z_up",
+ "rotation_order": "pitch_yaw_roll_deg",
+ "frame_shift_cm": [
+  0,
+  0,
+  0
+ ],
+ "mesh": {
+  "fbx": "SM_FishingBoat.fbx",
+  "scale": 1,
+  "up": "y",
+  "mirror_y": false
+ },
+ "steering_wheel": {
+  "loc": [
+   212.2,
+   59.2,
+   136.5
+  ],
+  "rot": [
+   -16.81,
+   0,
+   0
+  ],
+  "centre": [
+   212.2,
+   59.2,
+   136.5
+  ],
+  "tilt_deg": -16.81,
+  "radius": 18,
+  "own_mesh": true,
+  "show": true,
+  "source": "hull SteeringWheel socket",
+  "flag": {
+   "ring": null,
+   "mesh": null,
+   "material_slots": [],
+   "faces": {},
+   "bbox": null,
+   "fbx_stamp": null
+  }
+ },
+ "dashboard": {
+  "loc": [
+   -21.48,
+   7.65,
+   -22.21
+  ],
+  "tilt": 11.25,
+  "socket": [
+   270,
+   59,
+   163.7
+  ],
+  "car_dash": {
+   "plane_x": -0.6,
+   "panel": [
+    -18.5,
+    18.5,
+    19.6,
+    32.4
+   ],
+   "pods": [
+    [
+     -11.6,
+     26,
+     5.2
+    ],
+    [
+     0,
+     26,
+     5.2
+    ],
+    [
+     11.6,
+     26,
+     5.2
+    ]
+   ],
+   "gauges": {
+    "RPM": [
+     -11.6,
+     26,
+     5
+    ],
+    "Speed": [
+     0,
+     26,
+     5
+    ],
+    "Fuel": [
+     11.6,
+     28.5,
+     2.3
+    ],
+    "Temp": [
+     11.6,
+     23.5,
+     2.3
+    ]
+   },
+   "cfg": {
+    "RPM.MaxValue": 7,
+    "Speed.MaxValue": 240
+   },
+   "needle_scale": {
+    "RPM": 0.92,
+    "Speed": 0.92
+   },
+   "ref": "19 Nov 2026 (user: the fishing boat has no dashboard): Biceps' three-pod binnacle in the boat's SteeringWheel frame (right-hand helm)",
+   "tablet": {
+    "centre": [
+     -8,
+     0,
+     8.5
+    ],
+    "w": 26,
+    "h": 17,
+    "lean": 25,
+    "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+    "size": [
+     1024,
+     640
+    ],
+    "housing": true
+   },
+   "_r47": "20 Nov 2026 (user: a minimap on the dash, which sits higher): the nav tablet beside the dials on the window side",
+   "_r48": "20 Nov 2026 (user: the minimap right above the wheel, the dials above that, inside the cabin): on its own DC_Dash socket on the console top (270, 59, 163.7); tablet standing on the top leaning 25 deg back, dials 18 cm higher at the windscreen base",
+   "screens": {},
+   "_designer": {
+    "pods": [
+     {
+      "uid": 1
+     },
+     {
+      "uid": 2
+     },
+     {
+      "uid": 3
+     }
+    ],
+    "meta": {
+     "panel": {}
+    },
+    "order": [
+     "pod:1",
+     "pod:2",
+     "pod:3",
+     "gauge:RPM",
+     "gauge:Speed",
+     "gauge:Fuel",
+     "gauge:Temp",
+     "tablet"
+    ]
+   },
+   "panel_shape": "rounded"
+  },
+  "sockets": {
+   "SteeringWheel": {
+    "loc": [
+     212.2,
+     59.2,
+     136.5
+    ],
+    "rot": [
+     -16.81,
+     0,
+     0
+    ]
+   },
+   "DC_Dash": {
+    "loc": [
+     270,
+     59,
+     163.7
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "mesh": "/Game/DC/Vehicles/FishingBoat/SM_FishingBoat_Dash",
+  "anchor": {
+   "socket": "DC_Dash",
+   "loc": [
+    270,
+    59,
+    163.7
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "from": "cooked hull"
+  }
+ },
+ "room_mirror": null,
+ "side_mirrors": {},
+ "exhausts": [],
+ "seats": [
+  {
+   "name": "driver",
+   "socket": "DriverSeat_GEN_VARIABLE",
+   "bum": [
+    166.99,
+    59.26,
+    106.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    158.99,
+    59.26,
+    168.95
+   ],
+   "knee_l": [
+    211.99,
+    47.26,
+    118.95
+   ],
+   "knee_r": [
+    211.99,
+    71.26,
+    118.95
+   ],
+   "foot_l": [
+    199.14,
+    47.26,
+    84.95
+   ],
+   "foot_r": [
+    200.79,
+    71.26,
+    84.95
+   ],
+   "pov": [
+    152.79,
+    59.26,
+    190
+   ]
+  },
+  {
+   "name": "PassengerSeat1",
+   "socket": "PassengerSeat1_GEN_VARIABLE",
+   "bum": [
+    169.52,
+    -59.22,
+    106.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    161.52,
+    -59.22,
+    168.95
+   ],
+   "knee_l": [
+    214.52,
+    -71.22,
+    118.95
+   ],
+   "knee_r": [
+    214.52,
+    -47.22,
+    118.95
+   ],
+   "foot_l": [
+    200.5,
+    -71.22,
+    84.95
+   ],
+   "foot_r": [
+    200.2,
+    -47.22,
+    84.95
+   ]
+  }
+ ],
+ "interior_lights": [],
+ "spotlights": [
+  {
+   "name": "HeadLight_Left",
+   "kind": "lamp",
+   "component": "HeadLight_Left_GEN_VARIABLE",
+   "loc": [
+    206,
+    -104.71,
+    244
+   ],
+   "rot": [
+    -6,
+    -12,
+    0
+   ],
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 70,
+   "range": 7000,
+   "role": "headlight",
+   "roles": [
+    "headlight",
+    "highbeam"
+   ],
+   "high_beam": {
+    "range": 20000,
+    "angle_deg": 80,
+    "inner_deg": null,
+    "intensity_ue": null
+   }
+  },
+  {
+   "name": "HeadLight_Right",
+   "kind": "lamp",
+   "component": "HeadLight_Right_GEN_VARIABLE",
+   "loc": [
+    206,
+    104.41,
+    244
+   ],
+   "rot": [
+    -6,
+    12,
+    0
+   ],
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 70,
+   "range": 7000,
+   "role": "headlight",
+   "roles": [
+    "headlight",
+    "highbeam"
+   ],
+   "high_beam": {
+    "range": 20000,
+    "angle_deg": 80,
+    "inner_deg": null,
+    "intensity_ue": null
+   }
+  },
+  {
+   "name": "FrontDomeLightSlot",
+   "kind": "lamp",
+   "component": "FrontDomeLightSlot_GEN_VARIABLE",
+   "loc": [
+    121.36,
+    0,
+    253.65
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": null,
+   "range": null,
+   "role": "cabin",
+   "roles": [
+    "cabin"
+   ]
+  }
+ ],
+ "custom_sockets": [],
+ "cargo_spaces": [
+  {
+   "name": "MTVehicleCargoSpace",
+   "component": "MTVehicleCargoSpace_GEN_VARIABLE",
+   "loc": [
+    -116.75,
+    0,
+    127.83
+   ],
+   "size_m": [
+    2.9,
+    1.85,
+    2.15
+   ],
+   "type": "Default"
+  }
+ ],
+ "suspension": {
+  "curb_kg": 10000,
+  "front_share": null,
+  "drive": null,
+  "engine_pos": null,
+  "engine": null,
+  "stiffness": 1,
+  "ride_adj_cm": [
+   0,
+   0
+  ],
+  "axles": {
+   "front": {
+    "SpringK": 650000,
+    "SpringBoundDamping": 9000,
+    "SpringReboundDamping": 60000,
+    "SpringLength": 1
+   },
+   "rear": {
+    "SpringK": 650000,
+    "SpringBoundDamping": 9000,
+    "SpringReboundDamping": 60000,
+    "SpringLength": 1
+   }
+  },
+  "wheels": {},
+  "arch": {},
+  "com": {
+   "mode": "auto",
+   "loc": [
+    76.5,
+    0,
+    19.5
+   ]
+  },
+  "engine_loc": null
+ },
+ "notes": "",
+ "derived_from": {
+  "vehicles": "vehicles_boats.json C0703_FishingBoat",
+  "fbx": "dc_work/factory/smallboats/SM_FishingBoat.fbx",
+  "car_dash": "dc_work/car_dash.json",
+  "at": "2026-11-23 20:28"
+ },
+ "view": {
+  "groups": {
+   "seats": true
+  },
+  "slots": {},
+  "parts": {}
+ },
+ "saved_at": "2026-11-24 12:44:59",
+ "components": [
+  {
+   "name": "DriverSeatInteractionSphere",
+   "component": "DriverSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    0,
+    -190,
+    120
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null
+  },
+  {
+   "name": "PassengerSeatInteractionSphere",
+   "component": "PassengerSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    0,
+    190,
+    120
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null
+  },
+  {
+   "name": "WinchMount0",
+   "component": "WinchMount0_GEN_VARIABLE",
+   "kind": "winch",
+   "loc": [
+    803.29,
+    0,
+    -62.32
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "slot": "Crane0",
+   "holder": "/Game/Cars/Models/Brutus/Wrecker_CraneArm",
+   "socket": [
+    -341.6,
+    0,
+    209.6
+   ],
+   "holder_size": [
+    147,
+    19,
+    19
+   ],
+   "winch": "boat",
+   "part": "C0700_BoatWinch",
+   "fbx": null
+  },
+  {
+   "name": "QX_BoatRadar",
+   "component": "QX_BoatRadar_GEN_VARIABLE",
+   "kind": "radar",
+   "loc": [
+    254.09,
+    32.28,
+    159.33
+   ],
+   "fbx": "fit/SM_BT_Radar_Fisher.fbx",
+   "rot": [
+    9,
+    6,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Radar/SM_BT_Radar_Fisher"
+  },
+  {
+   "name": "QX_Radar",
+   "component": "QX_Radar_GEN_VARIABLE",
+   "kind": "radar",
+   "loc": [
+    155,
+    0,
+    308
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": "/Game/DC/BoaterTown/Details/SM_BTD_Radar"
+  }
+ ],
+ "overrides": {
+  "DriverSeat_GEN_VARIABLE": {
+   "loc": [
+    162.79,
+    59.26,
+    105.0
+   ]
+  },
+  "PassengerSeat1_GEN_VARIABLE": {
+   "loc": [
+    165.32,
+    -59.22,
+    105.0
+   ]
+  },
+  "CockpitCamera": {
+   "loc": [
+    152.79,
+    59.26,
+    190
+   ]
+  },
+  "HeadLight_Left_GEN_VARIABLE": {
+   "loc": [
+    206,
+    -104.71,
+    244
+   ],
+   "rot": [
+    -6,
+    -12,
+    0
+   ],
+   "high_beam": {
+    "range": 20000,
+    "angle_deg": 80,
+    "inner_deg": null,
+    "intensity_ue": null
+   }
+  },
+  "HeadLight_Right_GEN_VARIABLE": {
+   "loc": [
+    206,
+    104.41,
+    244
+   ],
+   "rot": [
+    -6,
+    12,
+    0
+   ],
+   "high_beam": {
+    "range": 20000,
+    "angle_deg": 80,
+    "inner_deg": null,
+    "intensity_ue": null
+   }
+  },
+  "FrontDomeLightSlot_GEN_VARIABLE": {
+   "loc": [
+    121.36,
+    0,
+    253.65
+   ]
+  },
+  "WinchMount0_GEN_VARIABLE": {
+   "loc": [
+    803.29,
+    0,
+    -62.32
+   ]
+  },
+  "QX_BoatRadar_GEN_VARIABLE": {
+   "loc": [
+    254.09,
+    32.28,
+    159.33
+   ],
+   "rot": [
+    9,
+    6,
+    0
+   ]
+  },
+  "MTVehicleCargoSpace_GEN_VARIABLE": {
+   "loc": [
+    -116.75,
+    0,
+    127.83
+   ],
+   "size_m": [
+    2.9,
+    1.85,
+    2.15
+   ],
+   "type": "Default"
+  },
+  "Dashboard": {
+   "loc": [
+    -21.48,
+    7.65,
+    -22.21
+   ],
+   "tilt": 11.25
+  },
+  "HighBeam_GEN_VARIABLE": {
+   "removed": true
+  }
+ }
+}

@@ -139,6 +139,22 @@
         ]
       },
       "_": "The 17,116 SM_DarkDirtLowHillA patches. MI_Grass2 declares NO PhysMaterial and its parent M_BaseColor declares none either, so it fell through to the ENGINE DEFAULT -- friction 0.7, not offroad, no digging. That is why grass drove like asphalt. Depth matches Arini_DirtBase (4.58;18.3), the wild dirt, because these are wild hills. Built from PM_Dirt and not PM_Grass deliberately: PM_Grass has RollingResistance 20 against dirt's 7, so grass-plus-digging would be the slowest surface on the island. Set RollingResistance 20 here if it should drag like grass after all. SurfaceType2 comes with PM_Dirt and gives dirt wheel spray via fx_map_entries. TEMPLATE, not 'existing': MI_Grass2 is a VANILLA asset, so wiring a physmat onto it in place would change grass for the whole game; this derives a new instance beside it and repoints the one mesh using it. keep_params because the parent here is MI_Grass2's OWN parent -- the template's parameter values are exactly what make it look like grass, and the default drop left a bare master material. Do NOT set parent to MI_Grass2 itself: rename-package rewrites every name ending in /MI_Grass2 before Link() runs, so the parent import lands on OUR package and resolves to nothing."
+    },
+    {
+      "key": "Arini_GravelTrap",
+      "physmat": {
+        "from": "Physics/PM_Sand",
+        "to": "DC/Physics/PM_Arini_GravelTrap",
+        "set": {
+          "Friction": 0.8,
+          "DiggingDepth": "(2;12)",
+          "DiggingResistForceMultiplier": 3
+        }
+      },
+      "material": {
+        "existing": "DC/Materials/MI_DC_GravelTrap"
+      },
+      "_": "2 Dec 2026: the racetracks' gravel traps (and the sand paths/lots) drove like asphalt: their pack material declared no PhysMaterial. MI_DC_GravelTrap is MI_DC_DirtBase in a gravel colour (dc_work/racetrack/design/w_gravel_mi.py); its surface is vanilla PM_Sand unchanged (RollingResistance 15, friction 0.4, digging 5-35) -- a clone only because the physmat must live at our own path. 2 Dec review: a stuck car could not crawl out (friction 0.4, digging 5-35 at resistance 6): friction 0.8, digging 2-12 at resistance 3; RollingResistance 15 still slows."
     }
   ],
   "fx_map_entries": [

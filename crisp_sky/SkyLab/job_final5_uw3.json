@@ -1,0 +1,315 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "warmup": 90,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -1.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 50.0,
+   "AutoExposureSpeedDown": 30.0,
+   "LocalExposureMiddleGreyBias": -1.0,
+   "BloomIntensity": 0.6,
+   "VignetteIntensity": 0.3,
+   "AmbientOcclusionIntensity": 0.6,
+   "LocalExposureHighlightContrastScale": 0.8,
+   "LocalExposureShadowContrastScale": 1.0,
+   "FilmSlope": 0.8,
+   "FilmToe": 0.6,
+   "FilmShoulder": 0.3,
+   "WhiteTemp": 6300.0,
+   "FilmGrainIntensity": 0.12,
+   "SceneFringeIntensity": 0.15,
+   "LumenReflectionQuality": 2.0,
+   "LumenMaxRoughnessToTraceReflections": 0.6
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0,
+   "WaterStars": 1.0,
+   "DarkExposure": 1.667
+  },
+  "sky": {
+   "AerialPespectiveViewDistanceScale": 1.8,
+   "MieScatteringScale": 0.006
+  },
+  "sun": {
+   "LightSourceAngle": 2.0,
+   "ContactShadowLength": 0.03,
+   "Intensity": 80371.0
+  },
+  "water": {
+   "Water Roughness": 0.6,
+   "Water Roughness Night": 0.3,
+   "Absorption Night Scale": 1,
+   "Scattering Night Scale": 1,
+   "Lamp Diffuse Night": 0.06
+  }
+ },
+ "times": [
+  {
+   "name": "noon",
+   "sun": [
+    -55,
+    135
+   ]
+  },
+  {
+   "name": "night",
+   "sun": [
+    25,
+    135
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "uw5_sub",
+   "loc": [
+    29500,
+    0,
+    -1012
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -1042
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -1042
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ]
+  },
+  {
+   "name": "uw20_sub",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ]
+  },
+  {
+   "name": "uw50_sub",
+   "loc": [
+    29500,
+    0,
+    -5512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -5542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -5542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ]
+  },
+  {
+   "name": "uw50_down_sub",
+   "loc": [
+    29500,
+    0,
+    -5512
+   ],
+   "rot": [
+    -45,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -5542
+     ],
+     "rot": [
+      -45,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -5542
+     ],
+     "rot": [
+      -45,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ]
+  },
+  {
+   "name": "uw20_torch",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -20,
+    0
+   ],
+   "fov": 75,
+   "torch": true,
+   "lamps": false
+  }
+ ],
+ "variants": [
+  {
+   "name": "f5_vanilla"
+  },
+  {
+   "name": "f5_new",
+   "underwater": "/Game/Env/Materials/Water_UnderWater_PostProcess_Volume",
+   "uw": {
+    "Murk Visibility": 150,
+    "Murk Depth": 150,
+    "Murk Dark Depth": 120,
+    "Murk Night": 0.5,
+    "Murk Lamp": 0.25
+   }
+  },
+  {
+   "name": "f5_vanilla_dim50",
+   "sun": {
+    "Intensity": 7233.389999999999
+   }
+  },
+  {
+   "name": "f5_new_dim50",
+   "sun": {
+    "Intensity": 7233.389999999999
+   },
+   "underwater": "/Game/Env/Materials/Water_UnderWater_PostProcess_Volume",
+   "uw": {
+    "Murk Visibility": 150,
+    "Murk Depth": 150,
+    "Murk Dark Depth": 120,
+    "Murk Night": 0.5,
+    "Murk Lamp": 0.25
+   }
+  }
+ ],
+ "lamps": []
+}

@@ -1,0 +1,65 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -2.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureHighlightContrastScale": 0.5,
+   "LocalExposureShadowContrastScale": 0.9,
+   "LocalExposureMiddleGreyBias": -1.0
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0
+  },
+  "sky": {},
+  "sun": {
+   "LightSourceAngle": 3.0,
+   "ContactShadowLength": 0.0
+  }
+ },
+ "times": [
+  {
+   "name": "noon",
+   "sun": [
+    -55,
+    135
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "water",
+   "loc": [
+    0,
+    -9000,
+    400
+   ],
+   "rot": [
+    -4,
+    -90
+   ],
+   "fov": 80
+  }
+ ],
+ "variants": [
+  {
+   "name": "mic",
+   "mi": {
+    "asset": "/Game/Lab/MI_LabDebug"
+   }
+  }
+ ],
+ "warmup": 10
+}

@@ -13,7 +13,7 @@ back (MTBPInjector raw-export). Vanilla nodes are kept byte for byte (2 Nov 2026
 """
 from __future__ import annotations
 
-import json
+import json, math
 import os
 import struct
 import subprocess
@@ -36,6 +36,9 @@ FMT = {"Road": "i", "SplineDistance": "f", "NodeIndex": "i", "LateralDistance": 
 LANE = 300.0            # cm either side of the centre line, vanilla's most common
 SPEED = 60 / 3.6 * 100  # cm/s, vanilla's 1666.67 = 60 km/h
 CLONE = "MotorTownRoad_1120_MOD_"   # clone_bp_actors' name for road n
+# node Flags: the road's RoadFlags (low 5 bits) shifted up 7, plus 1 at a lane's first
+# node and 2 at its last -- read off vanilla, e.g. RoadFlags 3 -> 384 (2 Nov 2026)
+START, END = 1, 2
 LINK = 25000.0          # cm: a dead end this close to a vanilla road is joined to it (the bridge lands ~181 m short)
 
 
@@ -142,7 +145,10 @@ def road_points(r, offset):
     return np.array([p[:3] for p in r["points"]], float) + o
 
 
-def build_nodes(roads, road_exports, first_index, first_island, offset=(0, 0, 0)):
+LANE_CHANGES = []
+
+
+def build_nodes(roads, road_exports, first_index, first_island, offset=(0, 0, 0), first_crossroad=None):
     """Two lanes per road; lane chains plus junction edges between road ends that share a point."""
     nodes, lanes = [], []    # lanes: (road n, lane, [node indices]) in travel order
     for n, r in enumerate(roads):
@@ -153,36 +159,77 @@ def build_nodes(roads, road_exports, first_index, first_island, offset=(0, 0, 0)
         fwd /= np.maximum(np.linalg.norm(fwd, axis=1), 1e-6)[:, None]
         right = np.c_[-fwd[:, 1], fwd[:, 0], np.zeros(len(pts))]
         right /= np.maximum(np.linalg.norm(right, axis=1), 1e-6)[:, None]
-        for lane, order in ((1, range(len(pts))), (-1, range(len(pts) - 1, -1, -1))):
+        st = r.get("settings", {})
+        rf = (int(st.get("RoadFlags", 0)) & 0x1F) << 7
+        # 1 Dec 2026 (Mangalia): a road with LaneWidth gets NumForwardLanes + NumBackwardLanes lanes, each at its own
+        # lateral offset (forward on the right), with lane-change edges between neighbours. Without LaneWidth: one lane
+        # each way at LANE, exactly as before.
+        lw = st.get("LaneWidth")
+        nf, nb = (int(st.get("NumForwardLanes", 1)), int(st.get("NumBackwardLanes", 1))) if lw else (1, 1)
+        med = float(st.get("MedianWidth", 0.0)) * 100 / 2 if lw else 0.0
+        spd = float(st["SpeedLimitKPH"]) / 3.6 * 100 if "SpeedLimitKPH" in st else SPEED
+        offs = lambda k: (med + (k - 0.5) * float(lw) * 100) if lw else LANE
+        mine = []
+        for lane, order in [(k, range(len(pts))) for k in range(1, nf + 1)] + [(-k, range(len(pts) - 1, -1, -1)) for k in range(1, nb + 1)]:
+            sgn = 1 if lane > 0 else -1
             ids = []
-            for i in order:
+            for k, i in enumerate(order):
                 ids.append(first_index + len(nodes))
                 nodes.append({"Road": road_exports[n], "SplineDistance": float(sd[i]),
-                              "AbsoluteLocation": tuple(pts[i] + right[i] * LANE * lane),
-                              "Direction": tuple(fwd[i] * lane), "RightVector": tuple(right[i] * lane),
-                              "NodeIndex": ids[-1], "LateralDistance": LANE * lane, "Lane": lane,
-                              "SplinePointIndex": i, "Flags": 0, "AutoConnectDistance": -1.0, "Edges": [],
-                              "SpeedLimit": SPEED, "IslandId": 0, "CrossroadId": -1,
+                              "AbsoluteLocation": tuple(pts[i] + right[i] * offs(abs(lane)) * sgn),
+                              "Direction": tuple(fwd[i] * sgn), "RightVector": tuple(right[i] * sgn),
+                              "NodeIndex": ids[-1], "LateralDistance": offs(abs(lane)) * sgn, "Lane": lane,
+                              "SplinePointIndex": i,
+                              "Flags": rf | (START if k == 0 else 0) | (END if k == len(pts) - 1 else 0), "AutoConnectDistance": -1.0, "Edges": [],
+                              "SpeedLimit": spd, "IslandId": 0, "CrossroadId": -1,
                               "RightSideClearance": -1.0, "RightSideShoulderDrop": -1.0})
             lanes.append((n, lane, ids))
+            mine.append((lane, ids))
+        LANE_CHANGES.extend((a_ids, b_ids) for la, a_ids in mine for lb, b_ids in mine if abs(la - lb) == 1 and la * lb > 0)
     node = lambda i: nodes[i - first_index]
     dist = lambda a, b: float(np.linalg.norm(np.subtract(node(a)["AbsoluteLocation"], node(b)["AbsoluteLocation"])))
     for _, _, ids in lanes:
         for a, b in zip(ids, ids[1:]):
             node(a)["Edges"].append({"NodeIndex": b, "Cost": 0.0, "Distance": dist(a, b), "Flags": 0})
+    for a_ids, b_ids in LANE_CHANGES:            # change lanes: from a node to the neighbour lane's next node
+        for a, b in zip(a_ids, b_ids[1:]):
+            node(a)["Edges"].append({"NodeIndex": b, "Cost": 0.0, "Distance": dist(a, b), "Flags": 0})
+    LANE_CHANGES.clear()
     # junctions: a lane ends where another starts at the same road end
     key = lambda p: (round(p[0]), round(p[1]))
     starts, ends = {}, {}
     for n, lane, ids in lanes:
         pts = road_points(roads[n], offset)
-        a, b = (pts[0], pts[-1]) if lane == 1 else (pts[-1], pts[0])
+        a, b = (pts[0], pts[-1]) if lane > 0 else (pts[-1], pts[0])   # 2 Dec 2026: was lane == 1 -- every second forward lane ran into nothing
         starts.setdefault(key(a), []).append((n, ids[0]))
         ends.setdefault(key(b), []).append((n, ids[-1]))
+    # 2 Dec 2026: a meeting of 3+ roads is a CROSSROAD for the AI, as vanilla bakes it: the lane ends and starts there share
+    # a CrossroadId and node flag 4, and each edge across it carries EF_CrossRoad (1) plus Turn (4) with Left (8) / Right
+    # (16), LowPriority (2) when it comes from a road below the junction's best (vanilla's 15/21/23), UTurn (64) alone.
+    prio = lambda n: (lambda st: int(st.get("NumForwardLanes", 1)) + int(st.get("NumBackwardLanes", 1)) + float(st.get("SpeedLimitKPH", 50)) / 100)(roads[n].get("settings", {}))
+    cid = first_crossroad
     for k, ins in ends.items():
+        outs = starts.get(k, [])
+        cross = cid is not None and len({n for n, _ in ins} | {n for n, _ in outs}) >= 3
+        best = max([prio(n) for n, _ in ins + outs], default=0)
         for n_in, last in ins:
-            for n_out, first in starts.get(k, []):
-                if n_out != n_in:
-                    node(last)["Edges"].append({"NodeIndex": first, "Cost": 0.0, "Distance": dist(last, first), "Flags": 0})
+            for n_out, first in outs:
+                if n_out == n_in:
+                    continue
+                fl = 0
+                if cross:
+                    di, do = np.array(node(last)["Direction"][:2]), np.array(node(first)["Direction"][:2])
+                    ang = math.degrees(math.atan2(di[0] * do[1] - di[1] * do[0], float(di @ do)))   # + = right (UE: +Y is right)
+                    if abs(ang) > 150:
+                        fl = 64
+                    else:
+                        fl = 1 | (2 if prio(n_in) < best else 0) | (0 if abs(ang) < 30 else (4 | (16 if ang > 0 else 8)))
+                node(last)["Edges"].append({"NodeIndex": first, "Cost": 0.0, "Distance": dist(last, first), "Flags": fl})
+        if cross:
+            for _, i in ins + outs:
+                node(i)["CrossroadId"] = cid
+                node(i)["Flags"] |= 4
+            cid += 1
     # islands: one id per connected set of nodes
     parent = {}
 
@@ -253,7 +300,7 @@ def link(vanilla, ours, roads, offset=(0, 0, 0)):
 def main(umap):
     from mt_paths import STATIC_MESHES_DIR, IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z, MAPPINGS
     roads = []
-    for p in ("roads.json", "roads_auto.json"):   # clone_bp_actors' order, so MOD_n is roads[n]
+    for p in ("roads.json", "roads_auto.json", "roads_metropolis.json"):   # clone_bp_actors' order, so MOD_n is roads[n]
         f = STATIC_MESHES_DIR / p
         if f.is_file():
             roads += json.loads(f.read_text(encoding="utf-8"))
@@ -276,7 +323,16 @@ def main(umap):
     if missing:
         sys.exit(f"road_nav: road clones missing from the map: {missing[:10]}")
     tmp = Path(tempfile.mkdtemp())
-    run("raw-export", "--name", "MotorTownNavigation_1", "--dump", str(tmp / "nav.bin"))
+    try:
+        run("raw-export", "--name", "MotorTownNavigation_1", "--dump", str(tmp / "nav.bin"))
+    except subprocess.CalledProcessError as e:
+        # The server map's navigation export parses as properties, not raw bytes,
+        # so there is no graph blob to append to. Skip rather than fail the build.
+        if "NormalExport" in (e.stdout or "") + (e.stderr or ""):
+            print("road_nav: WARNING: MotorTownNavigation_1 is not a raw export in this map "
+                  "(server extract) -- island roads NOT added to its GPS graph")
+            return 0
+        raise
     d = (tmp / "nav.bin").read_bytes()
     head, vanilla, raw, bounds, tail = split(d)
     keep = sum(1 for n in vanilla if n.get("Road") not in found.values())
@@ -289,7 +345,8 @@ def main(umap):
         print(f"road_nav: replacing the {len(found)} roads already in the graph")
     island = max(n.get("IslandId", 0) for n in vanilla) + 1
     offset = (IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z)
-    ours, islands = build_nodes(roads, [found[n] for n in range(len(roads))], len(vanilla), island, offset)
+    first_cross = max(n.get("CrossroadId", -1) for n in vanilla) + 1
+    ours, islands = build_nodes(roads, [found[n] for n in range(len(roads))], len(vanilla), island, offset, first_cross)
     for t in link(vanilla, ours, roads, offset):
         raw[t] = write_struct(vanilla[t], NODE)
     pos = np.array([n["AbsoluteLocation"] for n in ours])
@@ -326,6 +383,9 @@ def self_test():
     b_bwd_last = nodes[7]
     assert [e["NodeIndex"] for e in b_bwd_last["Edges"]] == [102], b_bwd_last["Edges"]   # into a backward
     assert nodes[0]["AbsoluteLocation"][1] == LANE and nodes[2]["AbsoluteLocation"][1] == -LANE
+    a["settings"] = {"RoadFlags": 3}
+    f = [x["Flags"] for x in build_nodes([a], [11], 0, 0)[0]]
+    assert f == [384 | START, 384 | END, 384 | START, 384 | END], f
     # a dead end 100 m from a two-lane vanilla road joins both lanes both ways, and takes island 0
     van = [{"Road": 50, "Lane": 1, "AbsoluteLocation": (20000.0, -300.0, 0.0), "Edges": [{"NodeIndex": 1}]},
            {"Road": 50, "Lane": 1, "AbsoluteLocation": (20000.0, 5000.0, 0.0)},
@@ -337,6 +397,15 @@ def self_test():
     assert [e["NodeIndex"] for e in fwd_end["Edges"]] == [0, 2]
     assert van[0]["Edges"][-1]["NodeIndex"] == bwd_start["NodeIndex"] and van[2]["Edges"][0]["NodeIndex"] == 5
     assert all(n["IslandId"] == 0 for n in ours)
+    # 1 Dec 2026: a two-plus-two road with a 3 m median: four lanes at 1.5+1.75 and 1.5+5.25 m, lane changes both sides
+    d = {"X": 0, "Y": 0, "Z": 0, "points": [[0, 0, 0], [1000, 0, 0], [2000, 0, 0]],
+         "settings": {"LaneWidth": 3.5, "NumForwardLanes": 2, "NumBackwardLanes": 2, "MedianWidth": 3.0, "SpeedLimitKPH": 70}}
+    dn, _ = build_nodes([d], [14], 0, 0)
+    assert len(dn) == 12, len(dn)
+    assert sorted({round(x["LateralDistance"]) for x in dn}) == [-675, -325, 325, 675], {x["LateralDistance"] for x in dn}
+    assert all(abs(x["SpeedLimit"] - 70 / 3.6 * 100) < 1e-6 for x in dn)
+    lane1_first = dn[0]                                   # lane 1, point 0: its own next node and lane 2's next node
+    assert sorted(e["NodeIndex"] for e in lane1_first["Edges"]) == [1, 4], lane1_first["Edges"]
     print("self-test ok")
 
 

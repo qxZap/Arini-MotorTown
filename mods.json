@@ -124,7 +124,8 @@
       "mod_name": "Arini_P",
       "_": "The base release. Sees the stock game and nothing else. No prefix: at patch index 0 it has nothing of its own to beat. Its overlaps with other mods -- Capitalist Economy's cargo and vehicle tables and UserEngine.ini, MTNet's UserEngine.ini, Atlas 8x8's Vehicles_Truck -- are each settled by that mod's compat, which mounts after it. It carried zzzz_ only while it edited Golima's Semi_Body over MajasMnTrailerworks' copy; those winch mounts left vehicles.json on 11 Sep 2026.",
       "delta": false,
-      "pak_prefix": ""
+      "pak_prefix": "qxZap_",
+      "_pak_name": "18 Nov 2026 (user): ships as qxZap_Arini_P.pak, not plain Arini_P.pak; still patch index 0"
     },
     "capitalist": {
       "skip": [

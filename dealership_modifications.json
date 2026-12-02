@@ -13,6 +13,34 @@
                 "Yaw": 0.0,
                 "world_coords": false
             }
+        ],
+        "biceps": [
+            {
+                "vehicle_path": "/Game/Cars/Models/Muscle_01/V519CD4",
+                "vehicle_key": "V519CD4",
+                "X": -184975.0,
+                "Y": -799590.0,
+                "Z": 865.0,
+                "Pitch": 0.0,
+                "Roll": 0.0,
+                "Yaw": 179.87,
+                "world_coords": false,
+                "_": "Biceps (separate mod Biceps_P.pak). Soft link: resolves to nothing when Biceps is not installed. 6.5 m west (-Y) of Spawn_Vista_GTR."
+            }
+        ],
+        "_test_stinger_removed_2026-12-01": [
+            {
+                "vehicle_path": "/Game/Cars/Models/Muscle_01/Stinger",
+                "vehicle_key": "Stinger",
+                "X": -184975.0,
+                "Y": -800240.0,
+                "Z": 865.0,
+                "Pitch": 0.0,
+                "Roll": 0.0,
+                "Yaw": 179.87,
+                "world_coords": false,
+                "_": "TEST 3 Nov: vanilla Stinger at an injected bay, 13 m west of the GTR, to isolate the Biceps no-spawn. Remove after."
+            }
         ]
     }
 }

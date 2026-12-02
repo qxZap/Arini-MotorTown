@@ -26,6 +26,7 @@ import json
 import shutil
 import subprocess
 import sys
+from mt_paths import effective_pak_entries
 from pathlib import Path
 
 from mt_paths import MAPPINGS, effective_asset
@@ -93,8 +94,35 @@ def main() -> int:
             print("    " + line.strip())
     if r.returncode != 0:
         return r.returncode
+    # 18 Nov 2026: DataTableFramework must ship GameResource (it also points the Decals table at its composite) and loads
+    # after us, so the game takes ITS map bounds. DTF reads them from this patch file; keep it in step with the image.
+    patch = Path("dtf_patches/gameresource_worldmap.json")
+    want = {"WorldMapLocation": {"X": round(cx), "Y": round(cy)}, "WorldMapSize": round(size)}
+    try:
+        have = json.loads(patch.read_text(encoding="utf-8"))
+    except Exception:
+        have = None
+    if have != want and not dry:
+        patch.parent.mkdir(exist_ok=True)
+        patch.write_text(json.dumps(want, indent=1) + chr(10), encoding="utf-8")
+        # 19 Nov 2026 (MoreTuning 7adab3513): the framework ships no GameResource any more -- Arini's own carries the
+        # bounds -- so this file is informational; the pak-index check below still names anyone who outranks us
+        print(f"  map bounds changed -> {patch} rewritten (informational: Arini's GameResource carries them)")
     verb = "would set" if dry else "set"
     print(f"  {verb} map bounds: centre ({cx:.0f}, {cy:.0f}) size {size:.0f}")
+    # 18 Nov 2026: DataTableFramework (index 99) shipped a GameResource with the OLD bounds and won over ours (index 0):
+    # the picture and the roads drawn on it no longer lined up. The game reads the patch index first, then the name.
+    import re
+    from mt_paths import DEPLOY_PAK_NAME
+    def index(n):
+        m = re.search(r"_(\d+)_P\.pak$", n, re.I)
+        return int(m.group(1)) if m else 0
+    mine = index(DEPLOY_PAK_NAME)
+    rel = "MotorTown/Content/" + GAME_RESOURCE.replace("\\", "/")
+    for name, _ in effective_pak_entries(rel):
+        if index(name) > mine:          # shortcut: same-index paks that sort later by name are not caught
+            print(f"  note: {name} also ships {GAME_RESOURCE} and loads after {DEPLOY_PAK_NAME}: the game uses ITS map"
+                  f" bounds, which it takes from dtf_patches/gameresource_worldmap.json (kept in step below)", file=sys.stderr)
     if tiled and not dry:
         # GameResource names BOTH the tile manifest and T_WorldMap_Jeju, so ship
         # both from the same image and bounds. Dropping the texture (28 Oct) left

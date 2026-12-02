@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UAssetAPI;
@@ -73,6 +74,7 @@ internal static class Program
                 "reencode-foliage" => ReencodeFoliage(args.Skip(1).ToArray()),
                 "inject-foliage-probe" => InjectFoliageProbe(args.Skip(1).ToArray()),
                 "make-foliage-cell" => MakeFoliageCell(args.Skip(1).ToArray()),
+                "foliage-refs" => FoliageRefs(args.Skip(1).ToArray()),
                 "make-stringtable" => MakeStringTable(args.Skip(1).ToArray()),
                 "make-material-instance" => MakeMaterialInstance(args.Skip(1).ToArray()),
                 "rename-package" => RenamePackageCmd(args.Skip(1).ToArray()),
@@ -88,6 +90,8 @@ internal static class Program
                 "inspect-export" => InspectExport(args.Skip(1).ToArray()),
                 "inspect-imports" => InspectImports(args.Skip(1).ToArray()),
                 "inspect-by-class" => InspectByClass(args.Skip(1).ToArray()),
+                "check-extras" => CheckExtras(args.Skip(1).ToArray()),
+                "level-has-actors" => LevelHasActors(args.Skip(1).ToArray()),
                 "check-spline-reparam" => CheckSplineReparam(args.Skip(1).ToArray()),
                 "find-cell-wp" => FindCellWP(args.Skip(1).ToArray()),
                 "find-cells-batch" => FindCellsBatch(args.Skip(1).ToArray()),
@@ -115,6 +119,8 @@ internal static class Program
                 "vehicle-awd" => VehicleAllWheelDrive(args.Skip(1).ToArray()),
                 "vehicle-ride-height" => VehicleRideHeight(args.Skip(1).ToArray()),
                 "copy-cdo-prop" => CopyCdoProp(args.Skip(1).ToArray()),
+                "set-dp-storage" => SetDpStorage(args.Skip(1).ToArray()),
+                "set-dp-demand" => SetDpDemand(args.Skip(1).ToArray()),
                 "set-diff-lockings" => SetDiffLockings(args.Skip(1).ToArray()),
                 "set-lift-axles" => SetLiftAxles(args.Skip(1).ToArray()),
                 "vehicle-fuel-pump" => VehicleFuelPump(args.Skip(1).ToArray()),
@@ -150,8 +156,13 @@ internal static class Program
                 "vehicle-gauges" => VehicleGauges(args.Skip(1).ToArray()),
                 "vehicle-donor-component" => VehicleDonorComponent(args.Skip(1).ToArray()),
                 "set-component-props" => SetComponentProps(args.Skip(1).ToArray()),
+                "set-collision" => SetCollision(args.Skip(1).ToArray()),
                 "move-scs-node" => MoveScsNode(args.Skip(1).ToArray()),
+                "shift-root-children" => ShiftRootChildren(args.Skip(1).ToArray()),
                 "set-export-prop" => SetExportProp(args.Skip(1).ToArray()),
+                "water-zone" => WaterZoneCmd(args.Skip(1).ToArray()),
+                "world-bounds" => WorldBoundsCmd(args.Skip(1).ToArray()),
+                "set-mi-vector" => SetMiVector(args.Skip(1).ToArray()),
                 "raw-export" => RawExportIO(args.Skip(1).ToArray()),
                 "run-chain" => RunChain(args.Skip(1).ToArray()),
                 _ => Fail($"Unknown command: {args[0]}"),
@@ -475,7 +486,7 @@ internal static class Program
             case UAssetAPI.PropertyTypes.Objects.ObjectPropertyData op:
                 Console.WriteLine($"{indent}{field.Name}: -> {op.Value?.Index}"); break;
             case UAssetAPI.PropertyTypes.Objects.SoftObjectPropertyData sop:
-                Console.WriteLine($"{indent}{field.Name}: <SoftObject>"); break;
+                Console.WriteLine($"{indent}{field.Name}: {sop.Value.AssetPath.PackageName}.{sop.Value.AssetPath.AssetName}"); break;
             case UAssetAPI.PropertyTypes.Objects.TextPropertyData tp:
                 Console.WriteLine($"{indent}{field.Name}: Text hist={tp.HistoryType} flags={tp.Flags} ns={tp.Namespace} val={tp.Value} table={tp.TableId} cinv={tp.CultureInvariantString}");
                 break;
@@ -554,15 +565,20 @@ internal static class Program
         var mappings = LoadMappings(f["mappings"]);
         var asset = new UAsset(mainPath, EngineVer, mappings);
         var spec = Newtonsoft.Json.Linq.JArray.Parse(File.ReadAllText(specPath));
+        int jobs = f.TryGetValue("jobs", out var js) ? Math.Max(1, int.Parse(js)) : 1;
+        var batch = new RegisterBatch { Deferred = true };
         int n = 0;
         foreach (var entry in spec)
         {
             var flags = new Dictionary<string, string>();
             foreach (var prop in ((Newtonsoft.Json.Linq.JObject)entry).Properties())
                 flags[prop.Name] = prop.Value.ToString();
-            RegisterOneCell(asset, flags);
+            RegisterOneCell(asset, flags, batch);
             n++;
         }
+        // Plain file work, no UAssetAPI in it. A failure throws out of here, before the map is written.
+        Parallel.ForEach(batch.Seeds, new ParallelOptions { MaxDegreeOfParallelism = jobs },
+            c => SeedCellContent(c.CellsDir, c.Tpl, c.ModDir, c.NewCell));
         asset.Write(outPath);
         Console.WriteLine($"  Wrote {outPath} ({n} cells registered)");
         return 0;
@@ -570,8 +586,9 @@ internal static class Program
 
     // Body of register-new-cell, reusable against an already-loaded asset so
     // a batch command can register N cells in one save.
-    private static void RegisterOneCell(UAsset asset, Dictionary<string, string> f)
+    private static void RegisterOneCell(UAsset asset, Dictionary<string, string> f, RegisterBatch? batch = null)
     {
+        batch ??= new RegisterBatch();
         string tplCell  = f["template-cell"];       // e.g. 0W5HFJERQNYIKT4TIFEZBU4PD
         string newCell  = f["new-cell-name"];       // e.g. MODCELLISLAND000000000000
         double tx = double.Parse(f["x"], System.Globalization.CultureInfo.InvariantCulture);
@@ -584,13 +601,21 @@ internal static class Program
         string modCellsDir = f["mod-cells-dir"]; // output _Generated_ dir in mod
 
         // Find the 3 template exports by name
-        int tplCellIdx = -1, tplLevelStreamIdx = -1;
-        for (int i = 0; i < asset.Exports.Count; i++)
+        // Found once per template: exports are only appended while a batch runs, and a new cell never takes a
+        // template's name. Scanning every export for every cell was 10k x 100k name builds.
+        if (!batch.Templates.TryGetValue(tplCell, out var found))
         {
-            var nm = asset.Exports[i].ObjectName.ToString();
-            if (nm == tplCell) tplCellIdx = i;
-            else if (nm == "WorldPartitionLevelStreaming_" + tplCell) tplLevelStreamIdx = i;
+            found = (-1, -1);
+            string lsName = "WorldPartitionLevelStreaming_" + tplCell;
+            for (int i = 0; i < asset.Exports.Count; i++)
+            {
+                var nm = asset.Exports[i].ObjectName.ToString();
+                if (nm == tplCell) found.Cell = i;
+                else if (nm == lsName) found.Ls = i;
+            }
+            batch.Templates[tplCell] = found;
         }
+        int tplCellIdx = found.Cell, tplLevelStreamIdx = found.Ls;
         if (tplCellIdx < 0 || tplLevelStreamIdx < 0)
             throw new InvalidOperationException($"Template cell '{tplCell}' registration exports not found in main map");
         var tplCellExp = (NormalExport)asset.Exports[tplCellIdx];
@@ -758,12 +783,13 @@ internal static class Program
 
         // Append to StreamingGrids[0].GridLevels[gridLevelsIndex].LayerCells
         // + mapping entry key = (gridX + 524800) + gridY * 1024
-        int hashIdx = -1;
-        for (int i = 0; i < asset.Exports.Count; i++)
+        int hashIdx = batch.HashIdx;
+        for (int i = 0; hashIdx < 0 && i < asset.Exports.Count; i++)
         {
             var cls = asset.Exports[i].ClassIndex.IsImport() ? asset.Exports[i].ClassIndex.ToImport(asset).ObjectName.ToString() : "";
-            if (cls == "WorldPartitionRuntimeSpatialHash") { hashIdx = i; break; }
+            if (cls == "WorldPartitionRuntimeSpatialHash") hashIdx = i;
         }
+        batch.HashIdx = hashIdx;
         if (hashIdx < 0) throw new InvalidOperationException("No RuntimeSpatialHash export");
         var hash = (NormalExport)asset.Exports[hashIdx];
         // Mark new cell export as dep of hash (CBSD chain)
@@ -850,19 +876,42 @@ internal static class Program
         // Also copy template cell content .umap + .uexp to new name in mod dir,
         // then rewrite its internal FolderName so UE's package identity matches
         // the new filename (otherwise streaming crashes with EXCEPTION_ACCESS_VIOLATION).
-        string srcBase = Path.Combine(cellsDir, tplCell);
-        string dstBase = Path.Combine(modCellsDir, newCell);
-        Directory.CreateDirectory(modCellsDir);
-        if (File.Exists(srcBase + ".umap")) File.Copy(srcBase + ".umap", dstBase + ".umap", true);
-        if (File.Exists(srcBase + ".uexp")) File.Copy(srcBase + ".uexp", dstBase + ".uexp", true);
-        // Raw byte-replace the template cell name with the new cell name in
-        // both .umap and .uexp. Both names are 25 chars (our make_cell_name
-        // produces 25-char base32-ish IDs), so the file layout is preserved
-        // without UAssetAPI re-serialization (which corrupts offsets).
         if (newCell.Length != tplCell.Length)
             throw new InvalidOperationException(
                 $"Cell name length mismatch: tpl '{tplCell}' ({tplCell.Length}) vs new '{newCell}' ({newCell.Length}). " +
                 "Byte-replace requires equal length.");
+        Directory.CreateDirectory(modCellsDir);
+        // seed-content=0: the caller puts the finished cell there itself (the foliage delta cache).
+        if (f.TryGetValue("seed-content", out var sc) && sc == "0") return;
+        if (batch.Deferred) batch.Seeds.Add((cellsDir, tplCell, modCellsDir, newCell));
+        else SeedCellContent(cellsDir, tplCell, modCellsDir, newCell);
+    }
+
+    private sealed class RegisterBatch
+    {
+        public readonly Dictionary<string, (int Cell, int Ls)> Templates = new();
+        public readonly List<(string CellsDir, string Tpl, string ModDir, string NewCell)> Seeds = new();
+        public int HashIdx = -1;
+        // true = the caller writes Seeds itself, once every cell is registered.
+        public bool Deferred;
+    }
+
+    private static void SeedCellContent(string cellsDir, string tplCell, string modCellsDir, string newCell)
+    {
+        string srcBase = Path.Combine(cellsDir, tplCell);
+        string dstBase = Path.Combine(modCellsDir, newCell);
+        // Delete, never overwrite: a cell left by the last build is a hard link into .foliage_cache, and writing
+        // through it would replace the cached cell with this empty template.
+        foreach (var ext in new[] { ".umap", ".uexp" })
+        {
+            if (!File.Exists(srcBase + ext)) continue;
+            File.Delete(dstBase + ext);
+            File.Copy(srcBase + ext, dstBase + ext, true);
+        }
+        // Raw byte-replace the template cell name with the new cell name in
+        // both .umap and .uexp. Both names are 25 chars (our make_cell_name
+        // produces 25-char base32-ish IDs), so the file layout is preserved
+        // without UAssetAPI re-serialization (which corrupts offsets).
         foreach (var ext in new[] { ".umap", ".uexp" })
         {
             var path = dstBase + ext;
@@ -958,6 +1007,160 @@ internal static class Program
             }
         asset.Write(f["output"]);
         Console.WriteLine($"{f["name"]}: {re.Data.Length} bytes, CBSD {ex.CreateBeforeSerializationDependencies.Count} -> {f["output"]}");
+        return 0;
+    }
+
+    // Set one vector parameter on a MaterialInstanceConstant (it must already override it): the boats' red and
+    // green nav lights are copies of vanilla M_SideMarkerLight_White with another "Light Color" (11 Nov 2026).
+    //     set-mi-vector --uasset X.uasset --mappings M --param "Light Color" --rgba 1,0,0,1 [--output Y.uasset]
+    private static int SetMiVector(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        var c = f["rgba"].Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        int hit = 0;
+        foreach (var ne in asset.Exports.OfType<NormalExport>())
+            foreach (var arr in ne.Data.OfType<ArrayPropertyData>().Where(a => a.Name.ToString() == "VectorParameterValues"))
+                foreach (var v in arr.Value.OfType<StructPropertyData>())
+                {
+                    var info = v.Value.OfType<StructPropertyData>().FirstOrDefault(x => x.Name.ToString() == "ParameterInfo");
+                    var pn = info?.Value.OfType<NamePropertyData>().FirstOrDefault(x => x.Name.ToString() == "Name");
+                    if (pn?.Value?.ToString() != f["param"]) continue;
+                    var pv = v.Value.OfType<StructPropertyData>().FirstOrDefault(x => x.Name.ToString() == "ParameterValue");
+                    if (pv?.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.LinearColorPropertyData lc)
+                    { lc.Value = new UAssetAPI.UnrealTypes.FLinearColor(c[0], c[1], c[2], c[3]); hit++; }
+                }
+        if (hit == 0) { Console.Error.WriteLine($"  no overridden vector parameter '{f["param"]}'"); return 1; }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {f["param"]} = ({f["rgba"]}) x{hit}");
+        return 0;
+    }
+
+    // 18 Nov 2026 (user: "the moment I go outside the map bounds, water is flat"): the ocean's waves are drawn only inside
+    // its WaterZone's ZoneExtent (a Vector2D, cm, centred on the zone's WaterMesh); beyond it the WaterMesh's flat far-distance
+    // mesh takes over. Lists every WaterZone (label from its actor Extras, extent, centre); --label L --extent X,Y sets one.
+    //     water-zone --cell Jeju_World.umap --mappings M [--label WaterZone --extent 4000000,4000000 --output out.umap]
+    private static int WaterZoneCmd(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        string? want = f.GetValueOrDefault("label", null);
+        double[]? ext = f.TryGetValue("extent", out var es) ? es.Split(',').Select(v => double.Parse(v, ic)).ToArray() : null;
+        int changed = 0;
+        foreach (var ex in asset.Exports)
+        {
+            if (ex.GetExportClassType()?.Value?.Value != "WaterZone" || ex is not NormalExport ne) continue;
+            string label = ex.ObjectName.ToString();
+            var x = ne.Extras;
+            if (x != null && x.Length > 8) { int n = BitConverter.ToInt32(x, 4); if (n > 1 && 8 + n <= x.Length) label = System.Text.Encoding.UTF8.GetString(x, 8, n - 1); }
+            var sp = ne.Data.FirstOrDefault(p => p.Name.ToString() == "ZoneExtent") as StructPropertyData;
+            var v2 = sp?.Value?.FirstOrDefault() as UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData;
+            string centre = "";
+            if (ne.Data.FirstOrDefault(p => p.Name.ToString() == "WaterMesh") is ObjectPropertyData wm && wm.Value.IsExport()
+                && wm.Value.ToExport(asset) is NormalExport mc
+                && mc.Data.FirstOrDefault(p => p.Name.ToString() == "RelativeLocation") is StructPropertyData rl
+                && rl.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.VectorPropertyData vl)
+                centre = $" centre ({vl.Value.X:F0}, {vl.Value.Y:F0}, {vl.Value.Z:F0})";
+            Console.WriteLine($"  {label}: extent {(v2 == null ? "(class default)" : $"{v2.Value.X:F0} x {v2.Value.Y:F0}")}{centre}");
+            if (want != null && ext != null && label == want)
+            {
+                if (v2 == null) { Console.Error.WriteLine("  no ZoneExtent on that zone (class default) -- not handled"); return 1; }
+                v2.Value = new FVector2D(ext[0], ext[1]);
+                Console.WriteLine($"  -> {label} extent set to {ext[0]:F0} x {ext[1]:F0}");
+                changed++;
+                // 18 Nov 2026 (user: performance tanked once the zone grew to 60 km): local-only tessellation builds the
+                // water quadtree in a window that follows the view, so its cost is the window's, not the zone's
+                if (f.TryGetValue("local-tess", out var lt))
+                {
+                    var lv = lt.Split(',').Select(v => double.Parse(v, ic)).ToArray();
+                    EnsureName(asset, "bEnableLocalOnlyTessellation"); EnsureName(asset, "LocalTessellationExtent"); EnsureName(asset, "Vector");
+                    ne.Data.RemoveAll(p => p.Name.ToString() is "bEnableLocalOnlyTessellation" or "LocalTessellationExtent");
+                    ne.Data.Add(new BoolPropertyData(FName.FromString(asset, "bEnableLocalOnlyTessellation")) { Value = true });
+                    ne.Data.Add(new StructPropertyData(FName.FromString(asset, "LocalTessellationExtent"), FName.FromString(asset, "Vector"))
+                    {
+                        Value = new List<PropertyData> { new UAssetAPI.PropertyTypes.Structs.VectorPropertyData(FName.FromString(asset, "LocalTessellationExtent"))
+                            { Value = new FVector(lv[0], lv[1], lv[2]) } }
+                    });
+                    Console.WriteLine($"  -> {label} local-only tessellation, window {lv[0]:F0} x {lv[1]:F0} x {lv[2]:F0}");
+                }
+            }
+        }
+        // --ocean: the ocean body's own extents follow the zone (OceanExtents, CollisionExtents and its collision box), so the
+        // wider zone has an ocean under it rather than tiles the body says are dry
+        if (want != null && ext != null && f.ContainsKey("ocean"))
+            foreach (var ex in asset.Exports)
+            {
+                if (ex is not NormalExport oe) continue;
+                string c = ex.GetExportClassType()?.Value?.Value ?? "";
+                foreach (var p in oe.Data)
+                {
+                    string n = p.Name.ToString();
+                    if (c == "WaterBodyOceanComponent" && n == "OceanExtents" && p is StructPropertyData o2
+                        && o2.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData ov)
+                    { Console.WriteLine($"  -> OceanExtents {ov.Value.X:F0} x {ov.Value.Y:F0} -> {ext[0]:F0} x {ext[1]:F0}"); ov.Value = new FVector2D(ext[0], ext[1]); }
+                    if ((c == "WaterBodyOceanComponent" && n == "CollisionExtents") || (ex.ObjectName.ToString().StartsWith("OceanCollisionBoxComponent") && n == "BoxExtent"))
+                        if (p is StructPropertyData o3 && o3.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.VectorPropertyData vv)
+                        { double dz = f.TryGetValue("ocean-depth", out var ods) ? double.Parse(ods, System.Globalization.CultureInfo.InvariantCulture) : vv.Value.Z;
+                          Console.WriteLine($"  -> {ex.ObjectName}.{n} {vv.Value.X:F0} x {vv.Value.Y:F0} x {vv.Value.Z:F0} -> {ext[0]:F0} x {ext[1]:F0} x {dz:F0}"); vv.Value = new FVector(ext[0], ext[1], dz); }
+                }
+            }
+        // 18 Nov 2026 (user: holes, and the low flat sheet, outside the old box): the ocean writes its height into the water
+        // info texture through a COOKED water info mesh (+ a dilated twin) sized to vanilla's 1.6M x 2.2M box; outside it the
+        // waves have no water to draw. The ocean's spline is a 200 m square, so the mesh is a plain rectangle. Scaling the
+        // info meshes themselves does nothing: AWaterBody re-attaches them with SnapToTargetIncludingScale on load, wiping
+        // their relative scale. So the OCEAN COMPONENT is scaled (base size from the info mesh's cooked bounds in Extras:
+        // centre xyz, half-extent xyz as doubles from byte 8). The engine is built for that: OceanExtents and the collision
+        // are divided by the component scale; only the cooked collision box, a child, needs its extent divided here.
+        if (want != null && ext != null && f.ContainsKey("ocean"))
+        {
+            NormalExport? ocean = null; FVector sc = default;
+            foreach (var ex in asset.Exports)
+            {
+                string c = ex.GetExportClassType()?.Value?.Value ?? "";
+                if (c != "WaterBodyInfoMeshComponent" || ex is not NormalExport me || me.Extras == null || me.Extras.Length < 48) continue;
+                if (me.Data.FirstOrDefault(p => p.Name.ToString() == "AttachParent") is not ObjectPropertyData ap || !ap.Value.IsExport()
+                    || ap.Value.ToExport(asset) is not NormalExport oc || oc.GetExportClassType()?.Value?.Value != "WaterBodyOceanComponent") continue;
+                me.Data.RemoveAll(p => p.Name.ToString() is "RelativeScale3D" or "bComputedBoundsOnceForGame");
+                double bx = BitConverter.ToDouble(me.Extras, 32) * 2, by = BitConverter.ToDouble(me.Extras, 40) * 2;
+                if (bx < 1000 || by < 1000) { Console.Error.WriteLine($"  {ex.ObjectName}: unreadable cooked bounds -- not scaled"); return 1; }
+                ocean = oc; sc = new FVector(ext[0] / bx, ext[1] / by, 1.0);
+            }
+            if (ocean == null) { Console.Error.WriteLine("  no ocean water info mesh found -- ocean not scaled"); return 1; }
+            EnsureName(asset, "RelativeScale3D"); EnsureName(asset, "Vector");
+            ocean.Data.RemoveAll(p => p.Name.ToString() == "RelativeScale3D");
+            ocean.Data.Add(new StructPropertyData(FName.FromString(asset, "RelativeScale3D"), FName.FromString(asset, "Vector"))
+            { Value = new List<PropertyData> { new UAssetAPI.PropertyTypes.Structs.VectorPropertyData(FName.FromString(asset, "RelativeScale3D")) { Value = sc } } });
+            Console.WriteLine($"  -> {ocean.ObjectName} scale {sc.X:F3} x {sc.Y:F3} (water info mesh now covers {ext[0]:F0} x {ext[1]:F0})");
+            foreach (var ex in asset.Exports)
+            {
+                if (ex is not NormalExport be || !ex.ObjectName.ToString().StartsWith("OceanCollisionBoxComponent")) continue;
+                if (be.Data.FirstOrDefault(p => p.Name.ToString() == "AttachParent") is not ObjectPropertyData bp || !bp.Value.IsExport()
+                    || bp.Value.ToExport(asset) != ocean) continue;
+                if (be.Data.FirstOrDefault(p => p.Name.ToString() == "BoxExtent") is StructPropertyData bs
+                    && bs.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.VectorPropertyData bv)
+                {
+                    // 20 Nov 2026 (user: "the 3D water cancels out" 215 m down): the box is the underwater volume, half-height Z
+                    // centred Z under the surface (vanilla 10000 at -10000: 0..200 m). --ocean-depth D keeps that shape, 2D deep.
+                    double bz = bv.Value.Z;
+                    if (f.TryGetValue("ocean-depth", out var obs))
+                    {
+                        bz = double.Parse(obs, System.Globalization.CultureInfo.InvariantCulture);
+                        if (be.Data.FirstOrDefault(p => p.Name.ToString() == "RelativeLocation") is StructPropertyData bl
+                            && bl.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.VectorPropertyData blv)
+                        { blv.Value = new FVector(blv.Value.X, blv.Value.Y, -bz); }
+                        else { Console.Error.WriteLine("  ocean collision box has no RelativeLocation -- depth not set"); return 1; }
+                    }
+                    bv.Value = new FVector(ext[0] / sc.X, ext[1] / sc.Y, bz);
+                    Console.WriteLine($"  -> {ex.ObjectName}.BoxExtent {bv.Value.X:F0} x {bv.Value.Y:F0} x {bz:F0} local ({ext[0]:F0} x {ext[1]:F0} world, {2 * bz / 100:F0} m deep)");
+                }
+            }
+        }
+        if (want != null && ext != null)
+        {
+            if (changed == 0) { Console.Error.WriteLine($"  no WaterZone labelled '{want}'"); return 1; }
+            asset.Write(f.GetValueOrDefault("output", f["cell"]));
+        }
         return 0;
     }
 
@@ -1441,6 +1644,10 @@ private static int RemoveScsBySlot(string[] args)
             string comp = parts.Length > 1 ? parts[1].Trim() : "";
             string label = parts.Length > 2 ? parts[2].Trim() : "";
             string key = parts.Length > 3 ? parts[3].Trim() : "";
+            // 5th field "door+" / "door-" (23 Nov 2026, Boater Town door panels): the control becomes ControlType Door
+            // driving the MTVehicleDoorComponent named in field 2 with DoorControl +1 / -1 -- vanilla Brutus_FireEngine's
+            // water-cannon controls (doors driven from a panel), whose labels are string-table texts the picker cannot match
+            string door = parts.Length > 4 ? parts[4].Trim() : "";
             var srcCtl = dcontrols.Value.OfType<StructPropertyData>().FirstOrDefault(c => Label(c) == from);
             if (srcCtl == null)
             {
@@ -1477,6 +1684,19 @@ private static int RemoveScsBySlot(string[] args)
                 int kv = int.Parse(key);
                 if (c.Value.OfType<IntPropertyData>().FirstOrDefault(x => x.Name.ToString() == "KeyMapping") is IntPropertyData ip) ip.Value = kv;
                 else { EnsureName(asset, "KeyMapping"); c.Value.Add(new IntPropertyData(FName.FromString(asset, "KeyMapping")) { Value = kv }); }
+            }
+            if (door.Length > 0)
+            {
+                if (door is not ("door+" or "door-")) { Console.Error.WriteLine($"  pick '{pick}': 5th field must be door+ or door-"); return 1; }
+                var ct = c.Value.OfType<EnumPropertyData>().FirstOrDefault(x => x.Name.ToString() == "ControlType");
+                if (ct == null) { Console.Error.WriteLine($"  control '{from}' has no ControlType to turn into Door"); return 1; }
+                string cur = ct.Value?.ToString() ?? "";
+                string val = cur.Contains("::") ? cur[..(cur.IndexOf("::") + 2)] + "Door" : "Door";
+                EnsureName(asset, val);
+                ct.Value = FName.FromString(asset, val);
+                float dv = door == "door+" ? 1f : -1f;
+                if (c.Value.OfType<FloatPropertyData>().FirstOrDefault(x => x.Name.ToString() == "DoorControl") is FloatPropertyData fp) fp.Value = dv;
+                else { EnsureName(asset, "DoorControl"); c.Value.Add(new FloatPropertyData(FName.FromString(asset, "DoorControl")) { Value = dv }); }
             }
             picked.Add(c);
         }
@@ -1527,6 +1747,85 @@ private static int RemoveScsBySlot(string[] args)
     // Written for Crany's booms, which carry no mass override: once a joint makes
     // them simulate, their mass comes from their collision volume, and hydraulics
     // borrowed from GolimaRotator (tuned for 1000-1500 kg pieces) cannot lift that.
+    // A component's collision, channel by channel (12 Nov 2026, Boater Town). The boats' physics hull must not block the
+    // player (its dozen coarse hulls would wall off every room) while it still blocks vehicles and cargo; the detailed walk
+    // mesh must block the player and wheel rays but take no part in the simulation (QueryOnly: no contact pairs when two
+    // boats touch). Neither is a named profile, so: profile Custom, the object type, CollisionEnabled, and every listed
+    // channel's response. A BodyInstance without a CollisionResponses struct gets one cloned from --like <export>.
+    //   set-collision --export Mesh --like CargoSpace_GEN_VARIABLE --enabled QueryAndPhysics --object-type ECC_Vehicle
+    //                 --responses "Pawn=Ignore,WorldStatic=Block,..."
+    private static int SetCollision(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        NormalExport? Find(string n) => asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == n);
+        var comp = Find(f["export"]);
+        if (comp == null) { Console.Error.WriteLine($"  no export {f["export"]}"); return 1; }
+        StructPropertyData? BI(NormalExport e) => e.Data.FirstOrDefault(x => x.Name.ToString() == "BodyInstance") as StructPropertyData;
+        var bi = BI(comp);
+        var like = f.TryGetValue("like", out var ln) ? Find(ln) : null;
+        if (bi == null)
+        {
+            var lb = like != null ? BI(like) : null;
+            if (lb == null) { Console.Error.WriteLine("  no BodyInstance on the export, and no --like export carrying one"); return 1; }
+            bi = (StructPropertyData)DeepCloneProp(lb); comp.Data.Add(bi);
+        }
+        bi.Value ??= new List<PropertyData>();
+        string Swap(string cur, string leaf) => cur.Contains("::") ? cur[..(cur.LastIndexOf("::") + 2)] + leaf : leaf;
+        void SetEnum(string prop, string enumType, string leaf)
+        {
+            var e = bi!.Value.FirstOrDefault(x => x.Name.ToString() == prop) as EnumPropertyData;
+            if (e == null)
+            {
+                EnsureName(asset, prop); EnsureName(asset, enumType);
+                e = new EnumPropertyData(FName.FromString(asset, prop)) { EnumType = FName.FromString(asset, enumType) };
+                bi.Value.Insert(0, e);
+            }
+            var nv = e.Value == null ? enumType + "::" + leaf : Swap(e.Value.ToString(), leaf);
+            EnsureName(asset, nv); e.Value = FName.FromString(asset, nv);
+        }
+        if (f.TryGetValue("enabled", out var en)) SetEnum("CollisionEnabled", "ECollisionEnabled", en);
+        if (f.TryGetValue("object-type", out var ot)) SetEnum("ObjectType", "ECollisionChannel", ot);
+        EnsureName(asset, "CollisionProfileName"); EnsureName(asset, "Custom");
+        bi.Value.RemoveAll(x => x.Name.ToString() == "CollisionProfileName");
+        bi.Value.Add(new NamePropertyData(FName.FromString(asset, "CollisionProfileName")) { Value = FName.FromString(asset, f.GetValueOrDefault("profile", "Custom")) });
+        if (f.TryGetValue("responses", out var rs))
+        {
+            var cr = bi.Value.FirstOrDefault(x => x.Name.ToString() == "CollisionResponses") as StructPropertyData;
+            if (cr == null)
+            {
+                var lb = like != null ? BI(like) : null;
+                var lcr = lb?.Value?.FirstOrDefault(x => x.Name.ToString() == "CollisionResponses");
+                if (lcr == null) { Console.Error.WriteLine("  no CollisionResponses here, and no --like export carrying one"); return 1; }
+                cr = (StructPropertyData)DeepCloneProp(lcr); bi.Value.Add(cr);
+            }
+            var arr = cr.Value.OfType<ArrayPropertyData>().First();
+            var list = (arr.Value ?? Array.Empty<PropertyData>()).ToList();
+            if (list.Count == 0) { Console.Error.WriteLine("  ResponseArray is empty: nothing to clone an entry from"); return 1; }
+            foreach (var kv in rs.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var (ch, resp) = (kv.Split('=')[0].Trim(), "ECR_" + kv.Split('=')[1].Trim());
+                var entry = list.OfType<StructPropertyData>().FirstOrDefault(c =>
+                    c.Value.Any(q => q.Name.ToString() == "Channel" && q is NamePropertyData np && np.Value.ToString() == ch));
+                if (entry == null)
+                {
+                    entry = (StructPropertyData)DeepCloneProp(list[0]);
+                    EnsureName(asset, ch);
+                    foreach (var q in entry.Value) if (q.Name.ToString() == "Channel" && q is NamePropertyData np) np.Value = FName.FromString(asset, ch);
+                    entry.Name = FName.FromString(asset, list.Count.ToString()); EnsureName(asset, list.Count.ToString());
+                    list.Add(entry);
+                }
+                foreach (var q in entry.Value)
+                    if (q.Name.ToString() == "Response" && q is EnumPropertyData re)
+                    { var nv = Swap(re.Value?.ToString() ?? "ECollisionResponse::ECR_Block", resp); EnsureName(asset, nv); re.Value = FName.FromString(asset, nv); }
+            }
+            arr.Value = list.ToArray();
+        }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {comp.ObjectName}: collision {f.GetValueOrDefault("profile", "Custom")} {f.GetValueOrDefault("enabled", "")} {f.GetValueOrDefault("object-type", "")} [{f.GetValueOrDefault("responses", "")}]");
+        return 0;
+    }
+
     private static int SetComponentProps(string[] args)
     {
         var f = ParseFlags(args);
@@ -1572,7 +1871,7 @@ private static int RemoveScsBySlot(string[] args)
     // missing struct on the way is an error, never guessed. Returns null or why not.
     private static string? ApplyPathEdits(UAsset asset, List<PropertyData> data, Dictionary<string, string> f)
     {
-        foreach (var kind in new[] { "drop", "bool", "float", "int", "vec", "vec2", "rotator", "object", "names", "fname", "enum", "enums", "textkey" })
+        foreach (var kind in new[] { "drop", "keep", "bool", "float", "int", "vec", "vec2", "rotator", "object", "names", "fname", "enum", "enums", "textkey", "text" })
             foreach (var entry in (f.GetValueOrDefault(kind, "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
             {
                 int eq = entry.IndexOf('=');
@@ -1591,6 +1890,14 @@ private static int RemoveScsBySlot(string[] args)
         var list = root;
         for (int i = 0; i < parts.Length - 1; i++)
         {
+            // an array of structs by index: Configs.0.CargoKey (19 Nov 2026, the treasure spawners' cargo)
+            if (i + 1 < parts.Length - 1 && int.TryParse(parts[i + 1], out int ai)
+                && list.OfType<ArrayPropertyData>().FirstOrDefault(x => x.Name.ToString() == parts[i]) is ArrayPropertyData arr)
+            {
+                if (arr.Value == null || ai < 0 || ai >= arr.Value.Length || arr.Value[ai] is not StructPropertyData el || el.Value == null) return false;
+                list = el.Value; i++;
+                continue;
+            }
             var sp = list.OfType<StructPropertyData>().FirstOrDefault(x => x.Name.ToString() == parts[i]);
             if (sp?.Value == null) return false;
             list = sp.Value;
@@ -1604,6 +1911,30 @@ private static int RemoveScsBySlot(string[] args)
         {
             case "drop":
                 return list.RemoveAll(x => x.Name.ToString() == leaf) > 0;
+            case "keep":      // an object array cut down to the elements naming these exports (Wheels=Wheel2:Wheel3)
+                if (hit is not ArrayPropertyData ap) return false;
+                var names = raw.Split(':').ToHashSet();
+                var kept = ap.Value.OfType<UAssetAPI.PropertyTypes.Objects.ObjectPropertyData>()
+                    .Where(o => o.Value.Index > 0 && names.Contains(asset.Exports[o.Value.Index - 1].ObjectName.ToString())).ToList();
+                if (kept.Count != names.Count) return false;
+                for (int k = 0; k < kept.Count; k++) { EnsureName(asset, k.ToString()); kept[k].Name = FName.FromString(asset, k.ToString()); }
+                ap.Value = kept.Cast<PropertyData>().ToArray();
+                return true;
+            case "text":      // Namespace|Key|Source: a Base text, shown by its source string when no culture has the key
+            {                 // (2 Dec 2026: a race course's map name; vanilla course names are Base texts in "Courses")
+                var tparts = raw.Split('|');
+                if (tparts.Length != 3) return false;
+                var tpd = hit as TextPropertyData;
+                if (hit != null && tpd == null) return false;
+                if (tpd == null) { tpd = new TextPropertyData(fn); list.Add(tpd); }
+                tpd.HistoryType = TextHistoryType.Base;
+                tpd.Flags = 0;
+                tpd.TableId = null;
+                tpd.Namespace = new FString(tparts[0]);
+                tpd.Value = new FString(tparts[1]);
+                tpd.CultureInvariantString = new FString(tparts[2]);
+                return true;
+            }
             case "textkey":   // re-key an existing StringTable text, same table (LSDSlotName RearLSD -> FrontLSD)
                 if (hit is TextPropertyData tp && tp.TableId != null) { tp.Value = new FString(raw); return true; }
                 return false;
@@ -1659,6 +1990,15 @@ private static int RemoveScsBySlot(string[] args)
             case "object":
                 // /Game/Pkg/Asset or /Game/Pkg/Asset@Class (default StaticMesh): repoint an object
                 // reference, adding the package + object imports when the asset is new to this file.
+                // "None": a null reference -- the Zero bike's spare wheels carry StaticMesh None, which is
+                // how a wheel component exists for physics without being a fittable wheel (15 Nov 2026)
+                if (raw.Equals("None", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (hit is ObjectPropertyData nop) { nop.Value = new FPackageIndex(0); return true; }
+                    if (hit != null) return false;
+                    list.Add(new ObjectPropertyData(fn) { Value = new FPackageIndex(0) });
+                    return true;
+                }
                 string cls = "StaticMesh", opath = raw;
                 if (raw.Contains('@')) { opath = raw[..raw.IndexOf('@')]; cls = raw[(raw.IndexOf('@') + 1)..]; }
                 int odot = opath.IndexOf('.', opath.LastIndexOf('/'));
@@ -1699,6 +2039,15 @@ private static int RemoveScsBySlot(string[] args)
             case "enum":
                 // one enum value, keeping the existing Type:: prefix (a tail light's TailLightType
                 // LeftBlinker -> None makes it a plain tail lamp: European blinkers are separate)
+                if (hit == null && raw.Contains("::"))
+                {
+                    // absent (still at the class default): add it, "EnumType::Value" (13 Nov 2026: a seat's
+                    // SeatExitType=EMTSeatExitType::StandUp, so you get out where you sit, not beside the hull)
+                    string et = raw[..raw.IndexOf("::")], evv = raw[(raw.IndexOf("::") + 2)..];
+                    EnsureName(asset, et); EnsureName(asset, evv);
+                    list.Add(new EnumPropertyData(fn) { EnumType = FName.FromString(asset, et), Value = FName.FromString(asset, evv) });
+                    return true;
+                }
                 if (hit is not EnumPropertyData ev) return false;
                 string evcur = ev.Value?.ToString() ?? "";
                 string evfull = raw.Contains("::") || !evcur.Contains("::") ? raw : evcur[..(evcur.LastIndexOf("::") + 2)] + raw;
@@ -1765,6 +2114,64 @@ private static int RemoveScsBySlot(string[] args)
     // construction script adds: the node goes into that node's ChildNodes. Written for the
     // Atlas garbage-truck crane: its rear standing seats hang off the garbage footsteps,
     // which the conversion removes, so the seats are re-homed onto the truck first.
+    // Move a vehicle's actor origin without touching any mesh (15 Nov 2026: MT drops a vehicle's interactables
+    // more than ~20 m from the actor origin, so the 145 m ship's tower could not be used): every component hanging
+    // directly under the root (native ones by AttachParent, SCS root nodes with no parent or the root as parent)
+    // and the root's own BottomLocations move by --by dx,dy,dz. Everything keeps its place relative to the hull;
+    // only the origin moves. Run it LAST, so every earlier op keeps hull-space coordinates.
+    //   shift-root-children --uasset X --mappings M --by dx,dy,dz [--root Body]
+    private static int ShiftRootChildren(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        var d = f["by"].Split(',').Select(x => double.Parse(x, ic)).ToArray();
+        string rootName = f.GetValueOrDefault("root", "Body") ?? "Body";
+        int cdoIdx = asset.Exports.FindIndex(e => e.ObjectName.ToString().StartsWith("Default__")) + 1;
+        int rootIdx = asset.Exports.FindIndex(e => e.ObjectName.ToString() == rootName && e.OuterIndex.Index == cdoIdx) + 1;
+        if (cdoIdx == 0 || rootIdx == 0) { Console.Error.WriteLine($"  no CDO or no root '{rootName}' under it"); return 1; }
+        var moved = new List<string>();
+        void Shift(NormalExport ne)
+        {
+            var hit = ne.Data.FirstOrDefault(p => p.Name.ToString() == "RelativeLocation") as StructPropertyData;
+            var v = hit?.Value?.FirstOrDefault() as VectorPropertyData;
+            if (v != null) v.Value = new FVector(v.Value.X + d[0], v.Value.Y + d[1], v.Value.Z + d[2]);
+            else
+            {
+                var cls = ne.GetExportClassType()?.Value?.Value ?? "";
+                if (asset.Mappings == null || !asset.Mappings.GetAllProperties(cls, null, asset).Any(q => q.Name == "RelativeLocation"))
+                { moved.Add(ne.ObjectName + "(skipped: " + cls + " is not a scene component)"); return; }
+                if (hit != null) ne.Data.Remove(hit);
+                EnsureName(asset, "RelativeLocation"); EnsureName(asset, "Vector");
+                ne.Data.Add(new StructPropertyData(FName.FromString(asset, "RelativeLocation"), FName.FromString(asset, "Vector"))
+                { Value = new List<PropertyData> { new VectorPropertyData(FName.FromString(asset, "RelativeLocation")) { Value = new FVector(d[0], d[1], d[2]) } } });
+            }
+            moved.Add(ne.ObjectName.ToString() + (v == null ? "(was 0)" : ""));
+        }
+        foreach (var ne in asset.Exports.OfType<NormalExport>())
+            if (ne.Data.FirstOrDefault(p => p.Name.ToString() == "AttachParent") is ObjectPropertyData ap && ap.Value.Index == rootIdx)
+                Shift(ne);
+        var scs = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString().StartsWith("SimpleConstructionScript"));
+        var roots = scs?.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "RootNodes");
+        foreach (var r in roots?.Value ?? Array.Empty<PropertyData>())
+        {
+            if (r is not ObjectPropertyData rp || !rp.Value.IsExport() || rp.Value.ToExport(asset) is not NormalExport node) continue;
+            var par = node.Data.FirstOrDefault(p => p.Name.ToString() == "ParentComponentOrVariableName") as NamePropertyData;
+            if (par != null && par.Value.ToString() != rootName) continue;
+            var tr = node.Data.OfType<ObjectPropertyData>().FirstOrDefault(p => p.Name.ToString() == "ComponentTemplate");
+            if (tr != null && tr.Value.IsExport() && tr.Value.ToExport(asset) is NormalExport tpl) Shift(tpl);
+        }
+        // the root sphere's own bottom contact points
+        var root = (NormalExport)asset.Exports[rootIdx - 1];
+        if (root.Data.FirstOrDefault(p => p.Name.ToString() == "BottomLocations") is ArrayPropertyData bl)
+            foreach (var e in bl.Value ?? Array.Empty<PropertyData>())
+                if (e is StructPropertyData sp && sp.Value?.FirstOrDefault() is VectorPropertyData bv)
+                    bv.Value = new FVector(bv.Value.X + d[0], bv.Value.Y + d[1], bv.Value.Z + d[2]);
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  shifted {moved.Count} root children by ({f["by"]}): {string.Join(", ", moved)}");
+        return 0;
+    }
+
     private static int MoveScsNode(string[] args)
     {
         var f = ParseFlags(args);
@@ -1848,7 +2255,7 @@ private static int RemoveScsBySlot(string[] args)
     // places its actor that far below where the mesh appears to sit -- the
     // reason identically-placed delivery points land at different heights.
     //   --list <file of .uasset paths> --mappings <usmap>
-    // Prints "<path>	<originZ>	<extentZ>".
+    // Prints "<path>	<originZ>	<extentZ>" (--xyz: the whole origin and extent too).
     private static int DumpMeshBounds(string[] args)
     {
         var f = ParseFlags(args);
@@ -1857,7 +2264,7 @@ private static int RemoveScsBySlot(string[] args)
         {
             var path = line.Trim();
             if (path.Length == 0) continue;
-            double oz = 0, ez = 0;
+            double oz = 0, ez = 0; FVector? o3 = null, e3 = null;
             try
             {
                 var asset = new UAsset(path, EngineVer, mappings);
@@ -1874,20 +2281,20 @@ private static int RemoveScsBySlot(string[] args)
                                 foreach (var v in inner.Value ?? new List<PropertyData>())
                                     if (v is VectorPropertyData vp)
                                     {
-                                        if (n == "Origin") oz = vp.Value.Z;
-                                        if (n == "BoxExtent") ez = vp.Value.Z;
+                                        if (n == "Origin") { oz = vp.Value.Z; o3 = vp.Value; }
+                                        if (n == "BoxExtent") { ez = vp.Value.Z; e3 = vp.Value; }
                                     }
                             if (sub is VectorPropertyData dvp)
                             {
-                                if (n == "Origin") oz = dvp.Value.Z;
-                                if (n == "BoxExtent") ez = dvp.Value.Z;
+                                if (n == "Origin") { oz = dvp.Value.Z; o3 = dvp.Value; }
+                                if (n == "BoxExtent") { ez = dvp.Value.Z; e3 = dvp.Value; }
                             }
                         }
                     }
                 }
             }
             catch (Exception ex) { Console.Error.WriteLine($"  {path}: {ex.Message}"); }
-            Console.WriteLine($"{path}	{oz}	{ez}");
+            Console.WriteLine($"{path}	{oz}	{ez}" + (f.ContainsKey("xyz") && o3 != null && e3 != null ? $"	origin {o3.Value.X:0.#},{o3.Value.Y:0.#},{o3.Value.Z:0.#} extent {e3.Value.X:0.#},{e3.Value.Y:0.#},{e3.Value.Z:0.#}" : ""));
         }
         return 0;
     }
@@ -2164,10 +2571,18 @@ private static int RemoveScsBySlot(string[] args)
             if (e is UAssetAPI.ExportTypes.DataTableExport dte) { table = dte; break; }
         if (table == null) { Console.Error.WriteLine("  no DataTableExport"); return 1; }
 
-        // A donor: any row in this table that already carries a query.
+        // A donor: any row in this table that already carries a query -- or, with --donor <table.uasset>, in that one
+        // (a mod's own table of two boats has none to clone; 12 Nov 2026)
         PropertyData? donorKey = null, donorVal = null;
         UAssetAPI.PropertyTypes.Objects.MapPropertyData? donorMap = null;
-        foreach (var row in table.Table.Data)
+        var donorTable = table;
+        bool foreign = f.ContainsKey("donor");
+        if (foreign)
+        {
+            var da = new UAsset(f["donor"], EngineVer, LoadMappings(f["mappings"]));
+            donorTable = da.Exports.OfType<UAssetAPI.ExportTypes.DataTableExport>().First();
+        }
+        foreach (var row in donorTable.Table.Data)
         {
             foreach (var p in row.Value)
                 if (p.Name.ToString() == FIELD &&
@@ -2194,7 +2609,7 @@ private static int RemoveScsBySlot(string[] args)
             {
                 cur = new UAssetAPI.PropertyTypes.Objects.MapPropertyData(
                         FName.FromString(asset, FIELD))
-                { KeyType = donorMap!.KeyType, ValueType = donorMap.ValueType };
+                { KeyType = FName.FromString(asset, donorMap!.KeyType.ToString()), ValueType = FName.FromString(asset, donorMap.ValueType.ToString()) };
                 var old = row.Value.FirstOrDefault(p => p.Name.ToString() == FIELD);
                 if (old != null) row.Value.Remove(old);
                 row.Value.Add(cur);
@@ -2216,10 +2631,12 @@ private static int RemoveScsBySlot(string[] args)
                 EnsureName(asset, tag);
 
                 var key = (UAssetAPI.PropertyTypes.Objects.EnumPropertyData)DeepCloneProp(donorKey!);
+                var valClone = DeepCloneProp(donorVal);
+                if (foreign) { RebindNames(key, asset); RebindNames(valClone, asset); }
                 key.EnumType = FName.FromString(asset, "EMTVehiclePartSlot");
                 key.Value = FName.FromString(asset, slot);
 
-                var val = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)DeepCloneProp(donorVal);
+                var val = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)valClone;
                 RewriteTagQuery(asset, val, tag, code, expr.ToUpperInvariant());
 
                 bool replaced = false;
@@ -2288,6 +2705,66 @@ private static int RemoveScsBySlot(string[] args)
     // Duro's DiffLockings (2WD / 4H / 4L / 4L-Lock: per-differential lock states and the low-range
     // ratio) is plain data naming differentials by component name, so it carries over to any car
     // whose differentials have the same names. Object references cannot cross packages and are refused.
+    // A delivery point's storage caps on its CDO (user 15 Nov 2026: the Harbor Depot held 6 coils / 10 pallets).
+    // set-dp-storage --uasset X --mappings M [--max N] --cargo Key=N,Key=N : writes MaxStorage and StorageConfigs
+    // (one FMTDeliveryStorageConfig per cargo key), replacing whatever the CDO had.
+    private static int SetDpStorage(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        var cdo = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString().StartsWith("Default__"));
+        if (cdo == null) { Console.Error.WriteLine("  no CDO"); return 1; }
+        var pairs = f.GetValueOrDefault("cargo", "")!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split('=')).ToList();
+        if (pairs.Count == 0 || pairs.Any(x => x.Length != 2 || !int.TryParse(x[1], out _))) { Console.Error.WriteLine("  want --cargo Key=N,Key=N"); return 1; }
+        foreach (var n in new[] { "MaxStorage", "StorageConfigs", "MTDeliveryStorageConfig", "CargoKey", "StructProperty" }) EnsureName(asset, n);
+        cdo.Data.RemoveAll(p => p.Name.ToString() is "StorageConfigs");
+        var items = pairs.Select(x => { EnsureName(asset, x[0]); return (PropertyData)new StructPropertyData(FName.FromString(asset, "StorageConfigs"), FName.FromString(asset, "MTDeliveryStorageConfig"))
+        {
+            Value = new List<PropertyData> {
+                new NamePropertyData(FName.FromString(asset, "CargoKey")) { Value = FName.FromString(asset, x[0]) },
+                new IntPropertyData(FName.FromString(asset, "MaxStorage")) { Value = int.Parse(x[1]) } }
+        }; }).ToArray();
+        cdo.Data.Add(new ArrayPropertyData(FName.FromString(asset, "StorageConfigs")) { ArrayType = FName.FromString(asset, "StructProperty"), Value = items });
+        if (f.TryGetValue("max", out var mx) && int.TryParse(mx, out int max))
+        {
+            cdo.Data.RemoveAll(p => p.Name.ToString() == "MaxStorage");
+            cdo.Data.Add(new IntPropertyData(FName.FromString(asset, "MaxStorage")) { Value = max });
+        }
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {cdo.ObjectName}: StorageConfigs {string.Join(",", pairs.Select(x => x[0] + "=" + x[1]))}" + (f.ContainsKey("max") ? $", MaxStorage {f["max"]}" : ""));
+        return 0;
+    }
+
+    // A delivery point's demand list (17 Nov 2026, user: the harbour takes every cargo there is). The CDO's
+    // DemandConfigs must already hold one entry (copy-cdo-prop from a vanilla factory): it is the template, cloned once
+    // per cargo with its CargoKey and MaxStorage set; the list is replaced.
+    // set-dp-demand --uasset X --mappings M --cargo Key=N,Key=N
+    private static int SetDpDemand(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        var cdo = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString().StartsWith("Default__"));
+        var arr = cdo?.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "DemandConfigs");
+        if (arr?.Value == null || arr.Value.Length == 0 || arr.Value[0] is not StructPropertyData tmpl) { Console.Error.WriteLine("  no DemandConfigs entry to clone (copy-cdo-prop first)"); return 1; }
+        var pairs = f.GetValueOrDefault("cargo", "")!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split('=')).ToList();
+        if (pairs.Count == 0 || pairs.Any(x => x.Length != 2 || !int.TryParse(x[1], out _))) { Console.Error.WriteLine("  want --cargo Key=N,Key=N"); return 1; }
+        if (!tmpl.Value.Any(p => p is NamePropertyData && p.Name.ToString() == "CargoKey")) { Console.Error.WriteLine("  template has no CargoKey"); return 1; }
+        EnsureName(asset, "MaxStorage");
+        arr.Value = pairs.Select(x =>
+        {
+            EnsureName(asset, x[0]);
+            var c = (StructPropertyData)DeepCloneProp(tmpl);
+            foreach (var q in c.Value)
+                if (q is NamePropertyData np && q.Name.ToString() == "CargoKey") np.Value = FName.FromString(asset, x[0]);
+            c.Value.RemoveAll(q => q.Name.ToString() == "MaxStorage");
+            c.Value.Add(new IntPropertyData(FName.FromString(asset, "MaxStorage")) { Value = int.Parse(x[1]) });
+            return (PropertyData)c;
+        }).ToArray();
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine($"  {cdo!.ObjectName}: DemandConfigs {pairs.Count} cargo(s)");
+        return 0;
+    }
+
     private static int CopyCdoProp(string[] args)
     {
         var f = ParseFlags(args);
@@ -2324,6 +2801,13 @@ private static int RemoveScsBySlot(string[] args)
             }
         }
         Ren(c);
+        // --drop-first N: drop the array's first N entries (Duro's DiffLockings starts with 2WD; an off-roader that is
+        // always four-wheel driven keeps only 4H / 4L / 4L-Lock, user 13 Nov 2026)
+        if (int.TryParse(f.GetValueOrDefault("drop-first", "0"), out int dropN) && dropN > 0 && c is ArrayPropertyData dap && dap.Value != null)
+        {
+            dap.Value = dap.Value.Skip(dropN).ToArray();
+            Console.WriteLine($"  {prop}: first {dropN} entr(ies) dropped, {dap.Value.Length} left");
+        }
         // --clone-key A>B: in every map, a copy of key A's entry under key B (a 6x6's middle differential follows
         // the rear one in each drive mode, so 2WD drives the four rear wheels; user 6 Nov night)
         foreach (var spec in f.GetValueOrDefault("clone-key", "")!.Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -2660,6 +3144,10 @@ private static int RemoveScsBySlot(string[] args)
     //     edit-row-map --uasset Vehicles_Truck.uasset --row Golima_Semi
     //         --field Parts --remove EMTVehiclePartSlot::Utility0,EMTVehiclePartSlot::Utility1
     //
+    // --set "key=value" adds an entry, the value's type taken from the map:
+    // Parts is enum->name, LevelRequirementToDrive (the skill level a vehicle
+    // asks for) is enum->int.
+    //
     // The row's Parts map is the FACTORY BUILD -- which part is fitted to each
     // slot when the vehicle is made. Golima arrives with Utility0 and Utility1
     // already holding its two cab boxes, and it is the only truck tested that
@@ -2722,17 +3210,31 @@ private static int RemoveScsBySlot(string[] args)
                 string k = kvs[0].Trim(), v = kvs[1].Trim();
                 PropertyData? dk = null, dv = null;
                 foreach (var kv in map.Value)
-                    if (kv.Key is UAssetAPI.PropertyTypes.Objects.EnumPropertyData
-                        && kv.Value is UAssetAPI.PropertyTypes.Objects.NamePropertyData)
+                    if (kv.Key is UAssetAPI.PropertyTypes.Objects.EnumPropertyData)
                     { dk = kv.Key; dv = kv.Value; break; }
                 if (dk == null)
-                { Console.Error.WriteLine($"  no enum->name entry in {field} to clone from"); return 1; }
+                { Console.Error.WriteLine($"  no enum-keyed entry in {field} to clone from"); return 1; }
                 EnsureEnumMember(asset, k);
-                EnsureName(asset, k); EnsureName(asset, v);
+                EnsureName(asset, k);
                 var nk = (UAssetAPI.PropertyTypes.Objects.EnumPropertyData)DeepCloneProp(dk);
                 nk.Value = FName.FromString(asset, k);
-                var nv = (UAssetAPI.PropertyTypes.Objects.NamePropertyData)DeepCloneProp(dv!);
-                nv.Value = FName.FromString(asset, v);
+                // the value's type follows the map: Parts is enum->name, LevelRequirementToDrive enum->int
+                PropertyData nv;
+                if (dv is UAssetAPI.PropertyTypes.Objects.IntPropertyData dvInt)
+                {
+                    if (!int.TryParse(v, out var iv))
+                    { Console.Error.WriteLine($"  {field}[{k}]: '{v}' is not an int"); return 1; }
+                    var ni = (UAssetAPI.PropertyTypes.Objects.IntPropertyData)DeepCloneProp(dvInt);
+                    ni.Value = iv;
+                    nv = ni;
+                }
+                else
+                {
+                    EnsureName(asset, v);
+                    var nn = (UAssetAPI.PropertyTypes.Objects.NamePropertyData)DeepCloneProp(dv!);
+                    nn.Value = FName.FromString(asset, v);
+                    nv = nn;
+                }
                 foreach (var kv in map.Value.ToList())
                     if (kv.Key is UAssetAPI.PropertyTypes.Objects.EnumPropertyData ek
                         && ek.Value.ToString() == k)
@@ -2797,7 +3299,7 @@ private static int RemoveScsBySlot(string[] args)
         var f = ParseFlags(args);
         var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
         string from = f.GetValueOrDefault("from", "Body_1") ?? "Body_1";
-        var specs = f["add"].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).ToList();
+        var specs = f["add"].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x != "-").ToList();     // "-": none (with --only 1, clears the map)
         var cdo = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString().StartsWith("Default__"));
         var map = cdo?.Data.OfType<UAssetAPI.PropertyTypes.Objects.MapPropertyData>().FirstOrDefault(p => p.Name.ToString() == "ColorSlots");
         if (map == null) { Console.Error.WriteLine("  no ColorSlots map on the CDO"); return 1; }
@@ -2832,6 +3334,15 @@ private static int RemoveScsBySlot(string[] args)
             }
             map.Value.Add(nk, nv);
             Console.WriteLine($"  ColorSlots[{key}] = \"{label}\" ({string.Join(",", rgb)})");
+        }
+        // --only 1: drop every slot not in --add (a boat on a truck base: the truck's Body_01..Window slots
+        // named nothing on the hull and showed as dead "Paint 1..7"; user round 7, 13 Nov 2026)
+        if (f.GetValueOrDefault("only") == "1")
+        {
+            var keep = specs.Select(sp => sp.Split('=')[0]).ToHashSet();
+            foreach (var kv in map.Value.ToList())
+                if (kv.Key is UAssetAPI.PropertyTypes.Objects.NamePropertyData kn && !keep.Contains(kn.Value.ToString()))
+                { map.Value.Remove(kv.Key); Console.WriteLine($"  ColorSlots[{kn.Value}] removed"); }
         }
         asset.Write(f.GetValueOrDefault("output", f["uasset"]));
         return 0;
@@ -5385,11 +5896,43 @@ private static int RemoveScsBySlot(string[] args)
                         bp.Value = (bool)value!;
                         Console.WriteLine($"  {fieldName}={bp.Value} {label}");
                         return true;
+                    // a Vector2D range as [min, max] (19 Nov 2026: WeightRange, the heavy treasure a diver cannot carry)
+                    case UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData v2d when value is JArray v2b && v2b.Count == 2:
+                        v2d.Value = new UAssetAPI.UnrealTypes.FVector2D((double)v2b[0], (double)v2b[1]);
+                        Console.WriteLine($"  {fieldName}=({v2b[0]}, {v2b[1]}) {label}");
+                        return true;
+                    case StructPropertyData v2s when value is JArray v2a && v2a.Count == 2
+                                                   && v2s.Value?.FirstOrDefault() is UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData v2:
+                        v2.Value = new UAssetAPI.UnrealTypes.FVector2D((double)v2a[0], (double)v2a[1]);
+                        Console.WriteLine($"  {fieldName}=({v2a[0]}, {v2a[1]}) {label}");
+                        return true;
+                    // the same range when the source row holds (0, 0): unversioned stores it in the zero mask, so it reads
+                    // back as an empty Vector2D struct (MilitarySupplyBox_01.WeightRange, 19 Nov 2026 -- the heavy treasure)
+                    case StructPropertyData v2e when value is JArray v2c && v2c.Count == 2 && v2e.StructType?.Value?.ToString() == "Vector2D"
+                                                   && (v2e.Value == null || v2e.Value.Count == 0):
+                        v2e.Value = new List<PropertyData> { new UAssetAPI.PropertyTypes.Structs.Vector2DPropertyData(v2e.Name)
+                            { Value = new UAssetAPI.UnrealTypes.FVector2D((double)v2c[0], (double)v2c[1]) } };
+                        v2e.IsZero = false;
+                        Console.WriteLine($"  {fieldName}=({v2c[0]}, {v2c[1]}) {label}");
+                        return true;
                     case NamePropertyData np:
                         EnsureName(asset, (string)value!);
                         np.Value = FName.FromString(asset, (string)value!);
                         Console.WriteLine($"  {fieldName}={np.Value} {label}");
                         return true;
+                    // a soft class/object path as "/Game/Pkg/Name.Name_C" (19 Nov 2026: ActorClass, each treasure's own mesh actor)
+                    case UAssetAPI.PropertyTypes.Objects.SoftObjectPropertyData sop when value!.Type == JTokenType.String:
+                    {
+                        string full = (string)value!;
+                        int dot = full.LastIndexOf('.');
+                        if (dot < 0) { Console.Error.WriteLine($"  WARN: {fieldName} '{full}' needs Package.Asset"); return false; }
+                        string pkg = full[..dot], an = full[(dot + 1)..];
+                        EnsureName(asset, pkg); EnsureName(asset, an);
+                        sop.Value = new UAssetAPI.PropertyTypes.Objects.FSoftObjectPath(
+                            FName.FromString(asset, pkg), FName.FromString(asset, an), sop.Value.SubPathString);
+                        Console.WriteLine($"  {fieldName}={full} {label}");
+                        return true;
+                    }
                     // CargoType is an enum, and a delivery point that accepts a
                     // TYPE takes every row wearing it -- 20 Jeju points accept
                     // LargePackage. Clearing the type is how a cargo is kept to
@@ -6021,6 +6564,42 @@ private static int RemoveScsBySlot(string[] args)
         Set("ServerStreamingOutMode", "EWorldPartitionServerStreamingOutMode", outMode);
     }
 
+    // AActor::CheckStillInWorld destroys any actor whose bounds leave +-HALF_WORLD_MAX
+    // (1,048,576 cm, 10.5 km) while WorldSettings.bEnableWorldBoundsChecks is on (its
+    // default). Arini's water reaches past that, so ships vanished at vanilla's water
+    // edge (19 Nov 2026). --show only prints.
+    //   world-bounds --umap <map> --mappings <usmap> [--checks 0|1] [--show]
+    private static int WorldBoundsCmd(string[] args)
+    {
+        var f = ParseFlags(args);
+        var path = f["umap"];
+        var asset = new UAsset(path, EngineVer, LoadMappings(f["mappings"]));
+        NormalExport ws = null;
+        for (int i = 0; i < asset.Exports.Count; i++)
+        {
+            var ci = asset.Exports[i].ClassIndex;
+            var cls = ci.IsImport() ? ci.ToImport(asset).ObjectName.ToString() : "";
+            if (asset.Exports[i] is NormalExport ne && ne.Data.Any(p => p.Name.ToString() == "KillZ"
+                    || cls.EndsWith("WorldSettings")))
+            {
+                Console.WriteLine($"  export {i + 1} {ne.ObjectName} class={cls}");
+                foreach (var p in ne.Data.Where(p => p.Name.ToString() is "KillZ" or "bEnableWorldBoundsChecks"))
+                    Console.WriteLine($"    {p.Name} = {p.RawValue}");
+                ws ??= ne;
+            }
+        }
+        if (ws == null) { Console.Error.WriteLine("FAIL: no WorldSettings export"); return 1; }
+        if (f.ContainsKey("show")) return 0;
+        bool on = f.GetValueOrDefault("checks", "0") == "1";
+        EnsureName(asset, "bEnableWorldBoundsChecks");
+        var b = ws.Data.OfType<BoolPropertyData>().FirstOrDefault(p => p.Name.ToString() == "bEnableWorldBoundsChecks");
+        if (b == null) { b = new BoolPropertyData(FName.FromString(asset, "bEnableWorldBoundsChecks")); ws.Data.Add(b); }
+        b.Value = on;
+        Console.WriteLine($"  {ws.ObjectName}.bEnableWorldBoundsChecks = {on}");
+        asset.Write(f.GetValueOrDefault("output", path));
+        return 0;
+    }
+
     private static int SetServerStreamingCmd(string[] args)
     {
         var f = ParseFlags(args);
@@ -6280,12 +6859,13 @@ private static int RemoveScsBySlot(string[] args)
                 double lr = (double)cfg["loading-range"]!;
                 if (lr > 0) SetGridLoadingRange(asset, "MainGrid", (float)lr);
             }
+            var batch = new RegisterBatch();        // the scans once; content is seeded cell by cell, as before
             foreach (var entry in reg)
             {
                 var flags = new Dictionary<string, string>();
                 foreach (var prop in ((JObject)entry).Properties())
                     flags[prop.Name] = prop.Value.ToString();
-                RegisterOneCell(asset, flags);
+                RegisterOneCell(asset, flags, batch);
             }
             asset.Write(mainOut);
             Console.WriteLine($"  Wrote {mainOut} ({reg.Count} cells registered)");
@@ -6368,9 +6948,16 @@ private static int RemoveScsBySlot(string[] args)
         int dstLevelNum = dstLevelIdx + 1;
 
         var replaceOps = new List<(int slot, int newActorNum)>();
+        // Export names for the unique-label check, synced with exports appended since (22 Nov 2026): scanning every
+        // export per suffix try made a batch of N same-source clones O(N^2 x exports) -- 1,200 treasure spawners, 68 min.
+        var exportNames = new HashSet<string>(); int namesSynced = 0;
         // Bus stops asking to be wired to a terminal -- resolved after the
         // loop, when every stop's export index is known.
         var busLinks = new List<(int actorNum, string terminal)>();
+        // InputInventoryShare (17 Nov 2026): a point lists the sibling points whose INPUT stock it draws on -- the vanilla
+        // steel mill carries [its three drops]. Specs name each other by "share_key" within this batch.
+        var shareKeys = new Dictionary<string, int>();
+        var shareLinks = new List<(int actorNum, List<string> targets)>();
 
         for (int idx = 0; idx < specArr.Count; idx++)
         {
@@ -6462,6 +7049,10 @@ private static int RemoveScsBySlot(string[] args)
             int newActorNum = dst.Exports.Count + 1;
             if ((string?)s["bus_link"] is string blTerm && blTerm.Length > 0)
                 busLinks.Add((newActorNum, blTerm));
+            if ((string?)s["share_key"] is string shKey && shKey.Length > 0)
+                shareKeys[shKey] = newActorNum;
+            if (s["inventory_share"] is JArray shArr && shArr.Count > 0)
+                shareLinks.Add((newActorNum, shArr.Select(t => (string)t!).ToList()));
             // Assign new indices in cloneSet order. cloneSet[0] = actor.
             var idxMap = new Dictionary<int, int>();  // 1-based src -> 1-based dst
             for (int k = 0; k < cloneSet.Count; k++)
@@ -6559,6 +7150,12 @@ private static int RemoveScsBySlot(string[] args)
                         mpd.KeyType   = RebaseName(mpd.KeyType);
                         mpd.ValueType = RebaseName(mpd.ValueType);
                         break;
+                    // own copies (a clone shares the source's array, and the remap would hit the source too) with
+                    // the bound function's name rebased into dst
+                    case MulticastDelegatePropertyData mdd when mdd.Value != null:
+                        mdd.Value = mdd.Value.Select(x => new FDelegate(x.Object, RebaseName(x.Delegate))).ToArray(); break;
+                    case DelegatePropertyData ddp when ddp.Value != null:
+                        ddp.Value = new FDelegate(ddp.Value.Object, RebaseName(ddp.Value.Delegate)); break;
                 }
                 if (c is StructPropertyData scp && scp.Value != null)
                     scp.Value = scp.Value.Select(DeepCloneProp).ToList();
@@ -6621,6 +7218,15 @@ private static int RemoveScsBySlot(string[] args)
                     foreach (var inner in ap.Value) RemapPropRefs(inner);
                 else if (p is StructPropertyData sp2 && sp2.Value != null)
                     foreach (var inner in sp2.Value) RemapPropRefs(inner);
+                else if (p is MapPropertyData mp2 && mp2.Value != null)
+                    foreach (var kv in mp2.Value) { RemapPropRefs(kv.Key); RemapPropRefs(kv.Value); }
+                // Event bindings (20 Nov 2026, learnt from XeX-ObliViion's mappatch): a light's MTComponentLOD.OnUpdate
+                // names the light actor by export index; left unmapped it named whatever export had that index in the
+                // destination, and copied lights never switched on. Multicast covers the inline and sparse kinds too.
+                else if (p is MulticastDelegatePropertyData md && md.Value != null)
+                    foreach (var dg in md.Value) dg.Object = new FPackageIndex(RemapIdx(dg.Object.Index));
+                else if (p is DelegatePropertyData dp && dp.Value != null)
+                    dp.Value.Object = new FPackageIndex(RemapIdx(dp.Value.Object.Index));
             }
 
             // Clone every export in the closure. DeepClone preserves OuterIndex
@@ -6638,7 +7244,9 @@ private static int RemoveScsBySlot(string[] args)
                     newActor = cloned;
                     string label = (string?)s["label"] ?? $"{srcActor.ObjectName}_MOD";
                     int suffix = 0; string finalLabel = label;
-                    while (dst.Exports.Any(e => e.ObjectName.ToString() == finalLabel))
+                    for (; namesSynced < dst.Exports.Count; namesSynced++)
+                        exportNames.Add(dst.Exports[namesSynced].ObjectName.ToString());
+                    while (exportNames.Contains(finalLabel))
                         finalLabel = $"{label}_{++suffix}";
                     cloned.ObjectName = FName.FromString(dst, finalLabel);
                     EnsureName(dst, finalLabel);
@@ -6844,6 +7452,12 @@ private static int RemoveScsBySlot(string[] args)
                     if (exp.Extras != null && exp.Extras.Length <= 16
                         && exp.Extras.All(b => b == 0))
                         continue;
+                    // The SCS-primitive pattern holds no indices either. Its
+                    // owners are not all "*MeshComponent" by name
+                    // (MTTrafficLightComponent carries it), and the name rule
+                    // below cut that one to 4 bytes.
+                    if (exp.Extras != null && exp.Extras.SequenceEqual(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0 }))
+                        continue;
 
                     string className = exp.ClassIndex.IsImport() ? exp.ClassIndex.ToImport(dst).ObjectName.ToString() : "";
 
@@ -6858,7 +7472,11 @@ private static int RemoveScsBySlot(string[] args)
                     if (!className.EndsWith("Component", StringComparison.Ordinal))
                         continue;
 
-                    bool isPrimitive = className.Contains("MeshComponent") || className == "BoxComponent"
+                    // BoxComponent is NOT in this list: its trailing data is a
+                    // count-prefixed list (vanilla 4/60/88 bytes), so sixteen
+                    // bytes read as count 0 + 12 stray bytes -- the RaceSection
+                    // clones' "Serial size mismatch: Got 89, Expected 101".
+                    bool isPrimitive = className.Contains("MeshComponent")
                                        || className == "StaticMeshComponent" || className == "SkeletalMeshComponent"
                                        || className == "InstancedStaticMeshComponent";
                     if (isPrimitive)
@@ -6983,6 +7601,30 @@ private static int RemoveScsBySlot(string[] args)
                 string? rerr = RewriteSpline(dst, roadActor, roadSpline, splPts) ?? ApplyPathEdits(dst, roadActor.Data, edits);
                 if (rerr != null) throw new InvalidOperationException($"[{idx}] road: {rerr}");
                 Console.WriteLine($"  road: {splPts.Count} spline points" + string.Concat(edits.Select(kv => $", {kv.Value}")));
+            }
+            // Per-clone property edits on the actor (19 Nov 2026): {"fname": "Configs.0.CargoKey=X", "float": "...", ...},
+            // the same path syntax as set-component-props (ApplyPathEdits). The treasure spawners' cargo and cooldowns.
+            if (s["actor_edits"] is JObject aeObj && newActor is NormalExport aeActor)
+            {
+                var ae = aeObj.Properties().ToDictionary(pp => pp.Name, pp => (string)pp.Value!);
+                string? aerr = ApplyPathEdits(dst, aeActor.Data, ae);
+                if (aerr != null) throw new InvalidOperationException($"[{idx}] actor_edits: {aerr}");
+                Console.WriteLine($"  actor edits: " + string.Join(", ", ae.Select(kv => kv.Value)));
+            }
+            // Per-clone edits on a COMPONENT of the clone (2 Dec 2026, the race courses): {"<component name>":
+            // {"float": ..., "text": "PlaceName=Ns|Key|Source", "object": "StaticMesh=None", ...}}, same path syntax.
+            if (s["component_edits"] is JObject ceObj)
+            {
+                foreach (var cp in ceObj.Properties())
+                {
+                    var target = newChildNums.Select(n => dst.Exports[n - 1]).OfType<NormalExport>()
+                        .FirstOrDefault(x => x.ObjectName.ToString() == cp.Name);
+                    if (target == null) throw new InvalidOperationException($"[{idx}] component_edits: no component {cp.Name}");
+                    var ce = ((JObject)cp.Value).Properties().ToDictionary(pp => pp.Name, pp => (string)pp.Value!);
+                    string? cerr = ApplyPathEdits(dst, target.Data, ce);
+                    if (cerr != null) throw new InvalidOperationException($"[{idx}] component_edits {cp.Name}: {cerr}");
+                    Console.WriteLine($"  component edits {cp.Name}: " + string.Join(", ", ce.Select(kv => kv.Value)));
+                }
             }
             // Regenerate FGuid in Extras
             if (newActor.Extras != null && newActor.Extras.Length >= 44)
@@ -7518,6 +8160,31 @@ private static int RemoveScsBySlot(string[] args)
                     Console.WriteLine($"  Dropped {hidden} template scenery mesh(es) on {newActor.ObjectName}");
             }
 
+            // interaction_box (23 Nov 2026, one harbour point for trucks AND ships): the InteractionCube child is the
+            // area a vehicle has to be in (vanilla GarbageDumpSite scales its cube per instance; the VehicleBuyer sell
+            // spot is a scaled cube too). {"loc":[x,y,z], "rot":[p,y,r], "scale":[x,y,z]}, all relative to the actor root.
+            if (s["interaction_box"] is JObject ibox)
+            {
+                var cube = newChildNums.Select(n => dst.Exports[n - 1])
+                    .FirstOrDefault(c => c.ObjectName.ToString() == "InteractionCube") as NormalExport
+                    ?? throw new InvalidOperationException($"[{idx}] interaction_box: no InteractionCube child on {newActor.ObjectName}");
+                void SetStruct(string prop, string structType, PropertyData val)
+                {
+                    EnsureName(dst, prop); EnsureName(dst, structType);
+                    cube.Data.RemoveAll(p => p.Name.ToString() == prop);
+                    cube.Data.Add(new StructPropertyData(FName.FromString(dst, prop), FName.FromString(dst, structType))
+                    { Value = new List<PropertyData> { val } });
+                }
+                double[] V(string k) => ((JArray)ibox[k]!).Select(t => (double)t).ToArray();
+                if (ibox["loc"] != null) { var v = V("loc");
+                    SetStruct("RelativeLocation", "Vector", new VectorPropertyData(FName.FromString(dst, "RelativeLocation")) { Value = new FVector(v[0], v[1], v[2]) }); }
+                if (ibox["scale"] != null) { var v = V("scale");
+                    SetStruct("RelativeScale3D", "Vector", new VectorPropertyData(FName.FromString(dst, "RelativeScale3D")) { Value = new FVector(v[0], v[1], v[2]) }); }
+                if (ibox["rot"] != null) { var v = V("rot");
+                    SetStruct("RelativeRotation", "Rotator", new RotatorPropertyData(FName.FromString(dst, "RelativeRotation")) { Value = new FRotator(v[0], v[1], v[2]) }); }
+                Console.WriteLine($"  interaction_box on {newActor.ObjectName}: {ibox.ToString(Newtonsoft.Json.Formatting.None)}");
+            }
+
             Console.WriteLine($"  [{idx}] cloned '{srcActorName}' -> #{newActorNum} ({srcChildren.Count} children, {dst.Imports.Count} imports total)");
 
             int? slot = (int?)s["slot"];
@@ -7644,6 +8311,28 @@ private static int RemoveScsBySlot(string[] args)
                 if (prior != null) stopExp.Data.Remove(prior);
                 stopExp.Data.Add(arr);
                 Console.WriteLine($"  bus_link: stop #{actorNum} -> {terminal} (#{termIdx}) + {targets.Count - 1} sibling stop(s)");
+            }
+        }
+
+        if (shareLinks.Count > 0)
+        {
+            EnsureName(dst, "InputInventoryShare");
+            EnsureName(dst, "ObjectProperty");
+            foreach (var (actorNum, targets) in shareLinks)
+            {
+                var missing = targets.Where(t => !shareKeys.ContainsKey(t)).ToList();
+                if (missing.Count > 0)
+                    throw new Exception($"inventory_share: #{actorNum} names {string.Join(", ", missing)}, not cloned in this batch");
+                if (dst.Exports[actorNum - 1] is not NormalExport dpExp)
+                    throw new Exception($"inventory_share: #{actorNum} is not a NormalExport");
+                var arr = new ArrayPropertyData(FName.FromString(dst, "InputInventoryShare"))
+                { ArrayType = FName.FromString(dst, "ObjectProperty") };
+                arr.Value = targets.Select(t => (PropertyData)new ObjectPropertyData(FName.FromString(dst, "InputInventoryShare"))
+                { Value = new FPackageIndex(shareKeys[t]) }).ToArray();
+                var prior = dpExp.Data.FirstOrDefault(q => q.Name.ToString() == "InputInventoryShare");
+                if (prior != null) dpExp.Data.Remove(prior);
+                dpExp.Data.Add(arr);
+                Console.WriteLine($"  inventory_share: #{actorNum} draws on {string.Join(", ", targets.Select(t => $"{t} (#{shareKeys[t]})"))}");
             }
         }
 
@@ -8177,6 +8866,7 @@ private static int RemoveScsBySlot(string[] args)
             .First(x => x.Name.ToString() == n).Value.OfType<VectorPropertyData>().First().Value;
         var p = Pts("Position").Select(pt => new[] { V(pt, "OutVal"), V(pt, "ArriveTangent"), V(pt, "LeaveTangent") }
             .SelectMany(v => new[] { v.X, v.Y, v.Z }).ToArray()).ToArray();
+        if (f.ContainsKey("print")) foreach (var q in p) Console.WriteLine($"  point {q[0]:F0} {q[1]:F0} {q[2]:F0}");
         var ours = SplineReparamTable(p);
         var baked = Pts("ReparamTable").Select(pt => ((StructPropertyData)pt).Value.OfType<FloatPropertyData>()
             .Where(x => x.Name.ToString() is "InVal" or "OutVal").Select(x => (double)x.Value).ToArray()).ToArray();
@@ -8185,6 +8875,100 @@ private static int RemoveScsBySlot(string[] args)
                                                       Math.Abs(e.key - baked[i][1]))).Max();
         Console.WriteLine($"{ours.Count} entries, worst relative error {worst:E2}, length {ours[^1].dist:F1}");
         return worst < 1e-3 ? 0 : 1;
+    }
+
+    // Trailing export bytes ("Extras") are read by the engine, not by
+    // UAssetAPI, so a wrong length round-trips cleanly through UAssetAPI and
+    // only fails at load ("Serial size mismatch"). The check therefore judges a
+    // clone's Extras against every vanilla export of the same class: the clone
+    // must be byte-identical to one of them, or be the empty-list form of a
+    // count-prefixed layout (4 zero bytes) when vanilla uses one.
+    // --cell <file> [--cell2 ...] (comma list), --mark _MOD (clone name marker), --survey prints per-class shapes.
+    // level-has-actors --cell X --mappings M --exports 12,34: is each export in the level's Actors list (spawned at load)?
+    private static int LevelHasActors(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        var lvl = asset.Exports.OfType<LevelExport>().First();
+        var set = new HashSet<int>(lvl.Actors.Select(a => a.Index));
+        Console.WriteLine($"Actors: {lvl.Actors.Count}");
+        int miss = 0;
+        foreach (var s in f["exports"].Split(','))
+        {
+            int n = int.Parse(s); bool has = set.Contains(n);
+            if (!has) miss++;
+            Console.WriteLine($"  {n} {asset.Exports[n - 1].ObjectName}: {(has ? "in Actors" : "NOT in Actors")}");
+        }
+        return miss == 0 ? 0 : 1;
+    }
+
+    private static int CheckExtras(string[] args)
+    {
+        var f = ParseFlags(args);
+        var mappings = LoadMappings(f["mappings"]);
+        string mark = f.TryGetValue("mark", out var mk) ? mk : "_MOD";
+        bool survey = f.ContainsKey("survey");
+        int bad = 0, checkedN = 0;
+        // --ref: the vanilla source files of the clones; their component shapes count as vanilla for every --cell.
+        var refShapes = new Dictionary<string, HashSet<string>>();
+        if (f.TryGetValue("ref", out var refs))
+            foreach (var rp in refs.Split(','))
+            {
+                var ra = new UAsset(rp, EngineVer, mappings);
+                foreach (var e in ra.Exports)
+                {
+                    string c = e.ClassIndex.IsImport() ? e.ClassIndex.ToImport(ra).ObjectName.ToString() : "";
+                    if (!c.EndsWith("Component", StringComparison.Ordinal)) continue;
+                    if (!refShapes.TryGetValue(c, out var rs)) refShapes[c] = rs = new HashSet<string>();
+                    rs.Add(BitConverter.ToString(e.Extras ?? Array.Empty<byte>()));
+                }
+            }
+        foreach (var path in f["cell"].Split(','))
+        {
+            var asset = new UAsset(path, EngineVer, mappings);
+            string Cls(UAssetAPI.ExportTypes.Export e) => e.ClassIndex.IsImport() ? e.ClassIndex.ToImport(asset).ObjectName.ToString() : "";
+            bool IsMod(UAssetAPI.ExportTypes.Export e)
+            {
+                for (var x = e; x != null; x = x.OuterIndex.IsExport() ? x.OuterIndex.ToExport(asset) : null)
+                    if (x.ObjectName.ToString().Contains(mark)) return true;
+                return false;
+            }
+            var vanilla = refShapes.ToDictionary(k => k.Key, k => new HashSet<string>(k.Value));
+            var counted = new HashSet<string>();
+            var mods = new List<(int, UAssetAPI.ExportTypes.Export)>();
+            for (int i = 0; i < asset.Exports.Count; i++)
+            {
+                var e = asset.Exports[i];
+                string c = Cls(e);
+                if (!c.EndsWith("Component", StringComparison.Ordinal)) continue;
+                if (IsMod(e)) { mods.Add((i + 1, e)); continue; }
+                var ex = e.Extras ?? Array.Empty<byte>();
+                if (!vanilla.TryGetValue(c, out var set)) vanilla[c] = set = new HashSet<string>();
+                set.Add(BitConverter.ToString(ex));
+                if (ex.Length >= 4) { int n = BitConverter.ToInt32(ex, 0); if (n > 0 && n < 1000 && (ex.Length - 4) % n == 0) counted.Add(c); }
+            }
+            if (survey)
+                foreach (var kv in vanilla.OrderBy(k => k.Key))
+                {
+                    var lens = kv.Value.Select(h => h.Length == 0 ? 0 : (h.Length + 1) / 3).GroupBy(l => l).Select(g => $"{g.Key}x{g.Count()}");
+                    Console.WriteLine($"  {kv.Key}: {string.Join(" ", lens)}{(counted.Contains(kv.Key) ? " (count-prefixed)" : "")}");
+                }
+            foreach (var (num, e) in mods)
+            {
+                checkedN++;
+                string c = Cls(e);
+                var ex = e.Extras ?? Array.Empty<byte>();
+                string h = BitConverter.ToString(ex);
+                bool ok = vanilla.TryGetValue(c, out var set) && set.Contains(h);
+                if (!ok && ex.Length == 4 && ex.All(b => b == 0) && counted.Contains(c)) ok = true;
+                if (!ok && set == null) { Console.WriteLine($"  ? {Path.GetFileName(path)} #{num} {e.ObjectName} ({c}): no vanilla {c} here to compare, Extras={ex.Length}"); continue; }
+                if (ok) continue;
+                bad++;
+                Console.WriteLine($"  BAD {Path.GetFileName(path)} #{num} {e.ObjectName} ({c}) outer={e.OuterIndex.Index}: Extras={ex.Length} [{h}]");
+            }
+        }
+        Console.WriteLine($"check-extras: {checkedN} clone components, {bad} with an Extras shape no vanilla {"component"} has");
+        return bad == 0 ? 0 : 1;
     }
 
     private static int InspectByClass(string[] args)
@@ -8196,8 +8980,16 @@ private static int RemoveScsBySlot(string[] args)
         {
             var e = asset.Exports[i];
             string cls = e.ClassIndex.IsImport() ? e.ClassIndex.ToImport(asset).ObjectName.ToString() : "";
-            if (cls.Contains(needle, StringComparison.OrdinalIgnoreCase))
-                Console.WriteLine($"  {i + 1}: {e.ObjectName} ({cls}) outer={e.OuterIndex.Index}");
+            if (!cls.Contains(needle, StringComparison.OrdinalIgnoreCase)) continue;
+            string loc = "";
+            if (f.ContainsKey("loc"))   // 2 Dec 2026: where it stands, from its child component's RelativeLocation
+                for (int k = 0; k < asset.Exports.Count && loc == ""; k++)
+                    if (asset.Exports[k].OuterIndex.Index == i + 1 && asset.Exports[k] is NormalExport ne)
+                        foreach (var pd in ne.Data)
+                            if (pd.Name.ToString() == "RelativeLocation" && pd is StructPropertyData sp && sp.Value.Count > 0
+                                && sp.Value[0] is UAssetAPI.PropertyTypes.Structs.VectorPropertyData vp)
+                            { loc = $" at {vp.Value.X:F0},{vp.Value.Y:F0},{vp.Value.Z:F0}"; break; }
+            Console.WriteLine($"  {i + 1}: {e.ObjectName} ({cls}) outer={e.OuterIndex.Index}{loc}");
         }
         return 0;
     }
@@ -9318,11 +10110,173 @@ private static int RemoveScsBySlot(string[] args)
             }
         }
 
+        RepairFoliageRefs(asset);
+        var bad = FoliageRefProblems(asset);
+        if (bad.Count > 0) throw new InvalidOperationException($"unsafe references: {bad[0]}");
         asset.Write(outPath);
         if (!quiet)
             Console.WriteLine($"  {ifaName}: root=({rx},{ry},{rz}) instances={mats.Count + extraInst} "
                               + $"ifa={1 + extraIfas} -> {Path.GetFileName(outPath)}");
         return mats.Count + extraInst;
+    }
+
+    // The event-driven loader (every cooked build without IoStore) serializes an export as soon as what its preload
+    // lists name exists, and while it does, a reference resolves to whatever Imp(i).XObject holds AT THAT MOMENT
+    // (bForceSimpleIndexToObject): null, with no log line. A retargeted component still named only the template's
+    // SM_tree_01, so once that tree was in memory the component could load before its own mesh: no mesh, so nothing
+    // drawn and no body, until the cell loaded again (22 Nov 2026, the user fell through a seafloor tile).
+    private static bool IsClass(UAsset a, Export e, string cls)
+        => e.ClassIndex.IsImport() && e.ClassIndex.ToImport(a).ObjectName.ToString() == cls;
+
+    private static IEnumerable<int> ObjectRefs(IEnumerable<PropertyData>? data)
+    {
+        if (data == null) yield break;
+        foreach (var p in data)
+        {
+            if (p is ObjectPropertyData o) { if (o.Value != null && o.Value.Index != 0) yield return o.Value.Index; }
+            else if (p is ArrayPropertyData a) { foreach (var i in ObjectRefs(a.Value)) yield return i; }
+            else if (p is StructPropertyData s) { foreach (var i in ObjectRefs(s.Value)) yield return i; }
+        }
+    }
+
+    private static IEnumerable<(int Num, NormalExport Ifa, List<int> Children, List<int> Comps)> FoliageActors(UAsset a)
+    {
+        var children = new Dictionary<int, List<int>>();
+        var actors = new List<int>();
+        for (int i = 0; i < a.Exports.Count; i++)
+        {
+            var e = a.Exports[i];
+            if (IsClass(a, e, "InstancedFoliageActor")) actors.Add(i + 1);
+            if (e.OuterIndex.Index <= 0) continue;
+            if (!children.TryGetValue(e.OuterIndex.Index, out var list)) children[e.OuterIndex.Index] = list = new List<int>();
+            list.Add(i + 1);
+        }
+        foreach (var n in actors)
+        {
+            if (a.Exports[n - 1] is not NormalExport ifa) continue;
+            var kids = children.TryGetValue(n, out var k) ? k : new List<int>();
+            yield return (n, ifa, kids, kids.Where(c => IsClass(a, a.Exports[c - 1], "FoliageInstancedStaticMeshComponent")).ToList());
+        }
+    }
+
+    private static List<string> FoliageRefProblems(UAsset a)
+    {
+        var bad = new List<string>();
+        foreach (var (num, ifa, kids, comps) in FoliageActors(a))
+        {
+            foreach (var c in kids)
+                if (!a.Exports[c - 1].CreateBeforeCreateDependencies.Any(d => d.Index == num))
+                    bad.Add($"export {c}: created without waiting for its actor {num}");
+            foreach (var p in ifa.Data)
+                if (p is ArrayPropertyData arr && p.Name.ToString() == "InstanceComponents"
+                    && ObjectRefs(arr.Value).Any(x => !kids.Contains(x)))
+                    bad.Add($"export {num}: InstanceComponents name another actor's component");
+            foreach (var n in kids.Prepend(num))
+            {
+                if (a.Exports[n - 1] is not NormalExport ne) continue;
+                var waits = ne.CreateBeforeSerializationDependencies.Concat(ne.SerializationBeforeSerializationDependencies)
+                    .Concat(ne.CreateBeforeCreateDependencies).Concat(ne.SerializationBeforeCreateDependencies)
+                    .Select(d => d.Index).ToHashSet();
+                foreach (var i in ObjectRefs(ne.Data))
+                    if (!waits.Contains(i))
+                        bad.Add($"export {n}: no preload for {(i < 0 ? new FPackageIndex(i).ToImport(a).ObjectName.ToString() : "export " + i)}");
+            }
+        }
+        return bad;
+    }
+
+    // Adds what is missing and removes nothing (the actors' Extras still name the template's component).
+    private static void RepairFoliageRefs(UAsset a)
+    {
+        foreach (var (num, ifa, kids, comps) in FoliageActors(a))
+        {
+            foreach (var p in ifa.Data)
+                if (p is ArrayPropertyData arr && p.Name.ToString() == "InstanceComponents" && arr.Value is { Length: > 0 })
+                {
+                    // Fresh elements: ArrayPropertyData.Clone is shallow, so every cloned actor shared the template's
+                    // one element and all of them ended up naming the last component.
+                    var elem = arr.Value[0];
+                    arr.Value = comps.Select(c =>
+                    {
+                        var o = (ObjectPropertyData)elem.Clone();
+                        o.Value = new FPackageIndex(c);
+                        return (PropertyData)o;
+                    }).ToArray();
+                }
+            foreach (var c in kids)
+            {
+                var list = a.Exports[c - 1].CreateBeforeCreateDependencies;
+                if (!list.Any(d => d.Index == num)) list.Add(new FPackageIndex(num));
+            }
+            foreach (var n in kids.Prepend(num))
+            {
+                if (a.Exports[n - 1] is not NormalExport ne) continue;
+                var list = ne.CreateBeforeSerializationDependencies;
+                var waits = list.Concat(ne.SerializationBeforeSerializationDependencies)
+                    .Concat(ne.CreateBeforeCreateDependencies).Concat(ne.SerializationBeforeCreateDependencies)
+                    .Select(d => d.Index).ToHashSet();
+                foreach (var i in ObjectRefs(ne.Data))
+                    if (waits.Add(i)) list.Add(new FPackageIndex(i));
+            }
+        }
+    }
+
+    // foliage-refs --dir <_Generated_> --mappings M [--prefix MOD] [--out <dir>] [--fix 1]
+    // Without --fix: exit 1 if a cell could load a component before what it points at. With it: repair the cells
+    // (into --out, else in place). In place, files are replaced, never written through: they are hard links into
+    // .foliage_cache.
+    private static int FoliageRefs(string[] args)
+    {
+        var f = ParseFlags(args);
+        var mappings = LoadMappings(f["mappings"]);
+        bool fix = f.TryGetValue("fix", out var fx) && fx == "1";
+        string prefix = f.TryGetValue("prefix", out var pr) ? pr : "MOD";
+        string? outDir = f.TryGetValue("out", out var od) ? od : null;
+        if (outDir != null) Directory.CreateDirectory(outDir);
+        int cells = 0, badCells = 0, problems = 0, failed = 0, repaired = 0, comps = 0, noMeshWait = 0;
+        var floors = new HashSet<string>();
+        foreach (var path in Directory.GetFiles(f["dir"], prefix + "*.umap").OrderBy(p => p, StringComparer.Ordinal))
+        {
+            try
+            {
+                var asset = new UAsset(path, EngineVer, mappings);
+                var actors = FoliageActors(asset).ToList();
+                if (actors.Count == 0) continue;
+                cells++;
+                foreach (var c in actors.SelectMany(x => x.Comps))
+                {
+                    if (asset.Exports[c - 1] is not NormalExport ne) continue;
+                    comps++;
+                    var mesh = ne.Data.OfType<ObjectPropertyData>().FirstOrDefault(p => p.Name.ToString() == "StaticMesh")?.Value;
+                    if (mesh == null || mesh.Index == 0 || ne.CreateBeforeSerializationDependencies.Any(d => d.Index == mesh.Index)) continue;
+                    noMeshWait++;
+                    var name = mesh.IsImport() ? mesh.ToImport(asset).ObjectName.ToString() : "";
+                    if (name.StartsWith("SM_SB_Floor_")) floors.Add(name);
+                }
+                var bad = FoliageRefProblems(asset);
+                if (bad.Count == 0) continue;
+                badCells++; problems += bad.Count;
+                if (badCells <= 3) Console.WriteLine($"  {Path.GetFileName(path)}: {bad.Count} unsafe reference(s), e.g. {bad[0]}");
+                if (!fix) continue;
+                RepairFoliageRefs(asset);
+                var left = FoliageRefProblems(asset);
+                if (left.Count > 0) throw new InvalidOperationException($"still unsafe: {left[0]}");
+                string final = outDir == null ? path : Path.Combine(outDir, Path.GetFileName(path));
+                string tmpBase = Path.Combine(Path.GetDirectoryName(final)!, "_fix_" + Path.GetFileNameWithoutExtension(final));
+                asset.Write(tmpBase + ".umap");
+                foreach (var ext in new[] { ".uexp", ".umap" })
+                    File.Move(tmpBase + ext, Path.ChangeExtension(final, ext), true);
+                repaired++;
+            }
+            catch (Exception ex)
+            {
+                failed++;
+                if (failed <= 5) Console.Error.WriteLine($"  {Path.GetFileName(path)}: {ex.Message}");
+            }
+        }
+        Console.WriteLine($"  foliage-refs: {cells} cell(s), {comps} component(s); {noMeshWait} component(s) do not wait for their mesh "
+                          + $"({floors.Count} floor tile(s)); {badCells} cell(s) unsafe ({problems} reference(s)); repaired {repaired}; failed {failed}");
+        return failed > 0 || (!fix && badCells > 0) ? 1 : 0;
     }
 
     // Apply the component settings the EDITOR had for this mesh, exported by
@@ -10148,7 +11102,9 @@ private static int RemoveScsBySlot(string[] args)
                         $"StaticMeshActor_MOD_{nMeshes}", levelNum, smaClass, defaultSma,
                         EObjectFlags.RF_Transactional, false,
                         cbsd: new[] { compNum }, sbcd: new[] { smaClass, defaultSma, smc0Tpl }, cbcd: new[] { levelNum }));
-                    AddRaw(NewRaw(asset, BuildSmcData(meshImp, x, y, z, pitch, yaw, roll, sx, sy, sz),
+                    // draw_distance (cm, 0 = no limit) per entry; the blob's long-standing 1 km otherwise
+                    float drawDist = (float?)entry["draw_distance"] ?? 100000f;
+                    AddRaw(NewRaw(asset, BuildSmcData(meshImp, x, y, z, pitch, yaw, roll, sx, sy, sz, drawDist),
                         "StaticMeshComponent0", actorNum, smcClass, smc0Tpl,
                         EObjectFlags.RF_Transactional | EObjectFlags.RF_DefaultSubObject, true,
                         cbsd: new[] { meshImp }, sbcd: new[] { smcClass, smc0Tpl }, cbcd: new[] { actorNum }));
@@ -10524,7 +11480,7 @@ private static int RemoveScsBySlot(string[] args)
     }
 
     private static byte[] BuildSmcData(int meshImpRef, double x, double y, double z,
-        double pitch, double yaw, double roll, double sx, double sy, double sz)
+        double pitch, double yaw, double roll, double sx, double sy, double sz, float drawDist = 100000f)
     {
         bool hasScale = !(sx == 1.0 && sy == 1.0 && sz == 1.0);
         using var ms = new MemoryStream();
@@ -10545,7 +11501,7 @@ private static int RemoveScsBySlot(string[] args)
         // a typed NormalExport instead of extending this blob.
         bw.Write(0);                   // OverrideMaterials (empty)
         bw.Write(0);                   // padding
-        bw.Write(100000.0f);           // CachedMaxDrawDistance
+        bw.Write(drawDist);            // CachedMaxDrawDistance (0 = no limit)
         bw.Write(x); bw.Write(y); bw.Write(z);
         bw.Write(pitch); bw.Write(yaw); bw.Write(roll);
         if (hasScale) { bw.Write(sx); bw.Write(sy); bw.Write(sz); }
@@ -11557,15 +12513,15 @@ private static int RemoveScsBySlot(string[] args)
                 imp.OuterIndex.Index == outerIndex)
                 return -(i + 1);
         }
-        EnsureName(asset, objectName);
-        EnsureName(asset, classPackage);
-        EnsureName(asset, className);
+        // Split "Foo_10" into ("Foo", 11) the way UE does: a whole-string FName with number 0 is a DIFFERENT name,
+        // so the import never resolves (2 Dec 2026: SM_Bld_House_Preset_10/_11 rendered nothing, gaps in house rows).
+        FName Split(string s) { var n = FName.FromString(asset, s); EnsureName(asset, n.Value.Value); return n; }
         var newImp = new Import(
-            classPackage,
-            className,
+            Split(classPackage),
+            Split(className),
             new FPackageIndex(outerIndex),
-            objectName,
-            false, asset);
+            Split(objectName),
+            false);
         asset.Imports.Add(newImp);
         return -asset.Imports.Count;
     }

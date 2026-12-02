@@ -1,0 +1,718 @@
+{
+ "schema": 1,
+ "vehicle": "SpeedBoat",
+ "vehicle_id": "C0704_SpeedBoat",
+ "kit": "factory/smallboats",
+ "display": "Sport Speedboat",
+ "kind": "boat",
+ "frame": "unreal_cm_x_forward_y_right_z_up",
+ "rotation_order": "pitch_yaw_roll_deg",
+ "frame_shift_cm": [
+  0,
+  0,
+  0
+ ],
+ "mesh": {
+  "fbx": "SM_SpeedBoat.fbx",
+  "scale": 1,
+  "up": "y",
+  "mirror_y": false
+ },
+ "steering_wheel": {
+  "loc": [
+   37.5,
+   -42.9,
+   104.1
+  ],
+  "rot": [
+   -19.89,
+   0,
+   0
+  ],
+  "centre": [
+   37.5,
+   -42.9,
+   104.1
+  ],
+  "tilt_deg": -19.89,
+  "radius": 18,
+  "own_mesh": true,
+  "show": true,
+  "source": "hull SteeringWheel socket",
+  "flag": {
+   "ring": null,
+   "mesh": null,
+   "material_slots": [],
+   "faces": {},
+   "bbox": null,
+   "fbx_stamp": null
+  }
+ },
+ "dashboard": {
+  "loc": [
+   14.91,
+   0,
+   6.85
+  ],
+  "tilt": -4.01,
+  "anchor": {
+   "socket": "SteeringWheel",
+   "loc": [
+    37.5,
+    -42.9,
+    104.1
+   ],
+   "rot": [
+    -19.89,
+    0,
+    0
+   ],
+   "from": "cooked hull"
+  },
+  "socket": null,
+  "car_dash": {
+   "plane_x": -0.6,
+   "panel": [
+    -18.5,
+    18.5,
+    1.6,
+    14.4
+   ],
+   "pods": [
+    [
+     -11.6,
+     8,
+     5.2
+    ],
+    [
+     0,
+     8,
+     5.2
+    ],
+    [
+     11.6,
+     8,
+     5.2
+    ]
+   ],
+   "gauges": {
+    "RPM": [
+     -11.6,
+     8,
+     5
+    ],
+    "Speed": [
+     0,
+     8,
+     5
+    ],
+    "Fuel": [
+     11.6,
+     10.5,
+     2.3
+    ],
+    "Temp": [
+     11.6,
+     5.5,
+     2.3
+    ]
+   },
+   "cfg": {
+    "RPM.MaxValue": 7,
+    "Speed.MaxValue": 240
+   },
+   "needle_scale": {
+    "RPM": 0.92,
+    "Speed": 0.92
+   },
+   "ref": "19 Nov 2026 (user: own dashboard on the small boats): Biceps' three-pod binnacle, in the boat's own SteeringWheel frame (hull socket at the cut-out wheel's hub)",
+   "back": 12,
+   "_r2": "19 Nov 2026 (user): deeper box (back 12) so the binnacle reads as part of the dash; 10 cm lower"
+  },
+  "sockets": {
+   "SteeringWheel": {
+    "loc": [
+     37.5,
+     -42.9,
+     104.1
+    ],
+    "rot": [
+     -19.89,
+     0,
+     0
+    ]
+   }
+  },
+  "mesh": "/Game/DC/Vehicles/SpeedBoat/SM_SpeedBoat_Dash"
+ },
+ "room_mirror": null,
+ "side_mirrors": {},
+ "exhausts": [],
+ "seats": [
+  {
+   "name": "driver",
+   "socket": "DriverSeat_GEN_VARIABLE",
+   "bum": [
+    -1.28,
+    -40,
+    61.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -9.28,
+    -40,
+    123.95
+   ],
+   "knee_l": [
+    43.72,
+    -52,
+    79.28
+   ],
+   "knee_r": [
+    43.72,
+    -28,
+    78.6
+   ],
+   "foot_l": [
+    53.9,
+    -52,
+    45.17
+   ],
+   "foot_r": [
+    53.11,
+    -28,
+    39.95
+   ],
+   "pov": [
+    -30.48,
+    -40,
+    145
+   ]
+  },
+  {
+   "name": "PassengerSeat1",
+   "socket": "PassengerSeat1_GEN_VARIABLE",
+   "bum": [
+    -0.65,
+    40,
+    61.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -8.65,
+    40,
+    123.95
+   ],
+   "knee_l": [
+    44.35,
+    28,
+    76.75
+   ],
+   "knee_r": [
+    44.35,
+    52,
+    76.4
+   ],
+   "foot_l": [
+    54.89,
+    28,
+    39.95
+   ],
+   "foot_r": [
+    53.8,
+    52,
+    39.95
+   ]
+  },
+  {
+   "name": "PassengerSeat2",
+   "socket": "PassengerSeat2_GEN_VARIABLE",
+   "bum": [
+    -132.39,
+    -44,
+    61.95
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -132.39,
+    -52,
+    123.95
+   ],
+   "knee_l": [
+    -120.6,
+    1,
+    86.32
+   ],
+   "knee_r": [
+    -151.75,
+    1,
+    86.28
+   ],
+   "foot_l": [
+    -120.39,
+    7.56,
+    39.95
+   ],
+   "foot_r": [
+    -144.39,
+    3.75,
+    39.95
+   ]
+  },
+  {
+   "name": "BenchSeat2",
+   "socket": "BenchSeat2_GEN_VARIABLE",
+   "bum": [
+    -73.56,
+    -44,
+    61.95
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -73.56,
+    -52,
+    123.95
+   ],
+   "knee_l": [
+    -60.42,
+    1.95,
+    82.57
+   ],
+   "knee_r": [
+    -90.77,
+    1,
+    82.26
+   ],
+   "foot_l": [
+    -61.56,
+    12.31,
+    39.95
+   ],
+   "foot_r": [
+    -85.56,
+    9.41,
+    39.95
+   ]
+  },
+  {
+   "name": "BenchSeat3",
+   "socket": "BenchSeat3_GEN_VARIABLE",
+   "bum": [
+    -120.32,
+    44,
+    61.95
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -120.32,
+    52,
+    123.95
+   ],
+   "knee_l": [
+    -137.18,
+    -1,
+    79.8
+   ],
+   "knee_r": [
+    -102.27,
+    -1,
+    83
+   ],
+   "foot_l": [
+    -132.32,
+    -0.21,
+    39.95
+   ],
+   "foot_r": [
+    -108.32,
+    -2.66,
+    39.95
+   ]
+  },
+  {
+   "name": "BenchSeat4",
+   "socket": "BenchSeat4_GEN_VARIABLE",
+   "bum": [
+    -62.8,
+    44,
+    61.95
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "scale": 1,
+   "show": true,
+   "neck": [
+    -62.8,
+    52,
+    123.95
+   ],
+   "knee_l": [
+    -74.8,
+    -1,
+    82.94
+   ],
+   "knee_r": [
+    -40.88,
+    -1,
+    80.63
+   ],
+   "foot_l": [
+    -77.26,
+    -4.86,
+    39.95
+   ],
+   "foot_r": [
+    -50.8,
+    -12.59,
+    39.95
+   ]
+  }
+ ],
+ "interior_lights": [],
+ "spotlights": [
+  {
+   "name": "HeadLight_Left",
+   "kind": "lamp",
+   "component": "HeadLight_Left_GEN_VARIABLE",
+   "role": "headlight",
+   "roles": [
+    "headlight",
+    "highbeam"
+   ],
+   "loc": [
+    270,
+    0,
+    115
+   ],
+   "rot": [
+    -3,
+    0,
+    0
+   ],
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 50,
+   "inner_deg": 20,
+   "range": 8000,
+   "intensity_ue": null
+  },
+  {
+   "name": "HeadLight_Right",
+   "kind": "lamp",
+   "component": "HeadLight_Right_GEN_VARIABLE",
+   "role": "headlight",
+   "roles": [
+    "headlight",
+    "highbeam"
+   ],
+   "loc": [
+    270,
+    0,
+    115
+   ],
+   "rot": [
+    -3,
+    0,
+    0
+   ],
+   "colour": "#ffffff",
+   "intensity": 2,
+   "angle_deg": 50,
+   "inner_deg": 20,
+   "range": 8000,
+   "intensity_ue": null
+  }
+ ],
+ "custom_sockets": [],
+ "cargo_spaces": [],
+ "components": [
+  {
+   "name": "DriverSeatInteractionSphere",
+   "component": "DriverSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    -10.48,
+    -130,
+    90
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null
+  },
+  {
+   "name": "PassengerSeatInteractionSphere",
+   "component": "PassengerSeatInteractionSphere",
+   "kind": "interaction",
+   "loc": [
+    0,
+    130,
+    90
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "mesh": null
+  },
+  {
+   "name": "WinchMount0",
+   "component": "WinchMount0_GEN_VARIABLE",
+   "kind": "winch",
+   "loc": [
+    550.9,
+    0,
+    -120.13
+   ],
+   "rot": [
+    -5.27,
+    0,
+    0
+   ],
+   "slot": "Crane0",
+   "holder": "/Game/Cars/Models/Brutus/Wrecker_CraneArm",
+   "socket": [
+    -341.6,
+    0,
+    209.6
+   ],
+   "holder_size": [
+    147,
+    19,
+    19
+   ],
+   "winch": "boat",
+   "part": "C0700_BoatWinch",
+   "fbx": null
+  },
+  {
+   "name": "PropSpinR",
+   "component": "PropSpinR_GEN_VARIABLE",
+   "kind": "mesh",
+   "loc": [
+    -255,
+    0,
+    7
+   ],
+   "fbx": null,
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_R"
+  }
+ ],
+ "parts": [
+  {
+   "name": "HeadLight_Left",
+   "component": "HeadLight_Left_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    270,
+    0,
+    115
+   ],
+   "rot": [
+    -3,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "HeadLight_Right",
+   "component": "HeadLight_Right_GEN_VARIABLE",
+   "role": "lights",
+   "loc": [
+    270,
+    0,
+    115
+   ],
+   "rot": [
+    -3,
+    0,
+    0
+   ],
+   "mesh": null,
+   "fbx": null
+  },
+  {
+   "name": "PropSpinR",
+   "component": "PropSpinR_GEN_VARIABLE",
+   "role": "props",
+   "loc": [
+    -255,
+    0,
+    7
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "mesh": "/Game/DC/Vehicles/Boats/SM_DC_BoatProp_R",
+   "fbx": null
+  }
+ ],
+ "suspension": {
+  "curb_kg": 1400,
+  "front_share": null,
+  "drive": null,
+  "engine_pos": null,
+  "engine": null,
+  "stiffness": 1,
+  "ride_adj_cm": [
+   0,
+   0
+  ],
+  "axles": {
+   "front": {
+    "SpringK": 650000,
+    "SpringBoundDamping": 9000,
+    "SpringReboundDamping": 60000,
+    "SpringLength": 1
+   },
+   "rear": {
+    "SpringK": 650000,
+    "SpringBoundDamping": 9000,
+    "SpringReboundDamping": 60000,
+    "SpringLength": 1
+   }
+  },
+  "wheels": {},
+  "arch": {},
+  "com": {
+   "mode": "auto",
+   "loc": [
+    0,
+    0,
+    55
+   ]
+  },
+  "engine_loc": null
+ },
+ "notes": "",
+ "derived_from": {
+  "vehicles": "vehicles_boats.json C0704_SpeedBoat",
+  "fbx": "dc_work/factory/smallboats/SM_SpeedBoat.fbx",
+  "car_dash": "dc_work/car_dash.json",
+  "at": "2026-11-26 09:03"
+ },
+ "view": {
+  "groups": {},
+  "slots": {},
+  "parts": {}
+ },
+ "overrides": {
+  "DriverSeat_GEN_VARIABLE": {
+   "loc": [
+    -5.48,
+    -40,
+    60.0
+   ]
+  },
+  "PassengerSeat1_GEN_VARIABLE": {
+   "loc": [
+    -4.85,
+    40,
+    60.0
+   ]
+  },
+  "PassengerSeat2_GEN_VARIABLE": {
+   "loc": [
+    -136.59,
+    -44,
+    60.0
+   ]
+  },
+  "BenchSeat2_GEN_VARIABLE": {
+   "loc": [
+    -77.76,
+    -44,
+    60.0
+   ]
+  },
+  "BenchSeat3_GEN_VARIABLE": {
+   "loc": [
+    -124.52,
+    44,
+    60.0
+   ]
+  },
+  "CockpitCamera": {
+   "loc": [
+    -30.48,
+    -40,
+    145
+   ]
+  },
+  "DriverSeatInteractionSphere": {
+   "loc": [
+    -10.48,
+    -130,
+    90
+   ]
+  },
+  "WinchMount0_GEN_VARIABLE": {
+   "loc": [
+    550.9,
+    0,
+    -120.13
+   ],
+   "rot": [
+    -5.27,
+    0,
+    0
+   ]
+  },
+  "Dashboard": {
+   "loc": [
+    14.91,
+    0,
+    6.85
+   ],
+   "tilt": -4.01
+  }
+ },
+ "saved_at": "2026-11-26 09:14:02"
+}

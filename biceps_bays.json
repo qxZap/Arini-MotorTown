@@ -1,0 +1,1540 @@
+{
+ "dealerships": {
+  "biceps": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V519CD4",
+    "vehicle_key": "C0100_Biceps",
+    "X": 227251.0,
+    "Y": -187298.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "control": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/Stinger",
+    "vehicle_key": "Stinger",
+    "X": 226933.8,
+    "Y": -187446.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "exotic": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V874E55",
+    "vehicle_key": "C0101_Exotic",
+    "X": 225982.2,
+    "Y": -187890.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sedan": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V633DCF",
+    "vehicle_key": "C0102_Sedan",
+    "X": 228538.6,
+    "Y": -184381.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sedanpolice": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Zydro/V175B06C529B",
+    "vehicle_key": "C0104_SedanPolice",
+    "X": 228834.5,
+    "Y": -185015.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cargovan": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VD8FE98",
+    "vehicle_key": "C0121_CargoVan",
+    "X": 228085.5,
+    "Y": -184592.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sunroadster": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V450762",
+    "vehicle_key": "C0122_SunRoadster",
+    "X": 228381.3,
+    "Y": -185226.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ponycoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V8C6D4B",
+    "vehicle_key": "C0123_PonyCoupe",
+    "X": 228677.1,
+    "Y": -185861.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "thundercoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V0DFB09",
+    "vehicle_key": "C0124_ThunderCoupe",
+    "X": 228973.0,
+    "Y": -186495.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "crewhauler": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V6F418A",
+    "vehicle_key": "C0125_CrewHauler",
+    "X": 229426.1,
+    "Y": -186284.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "trailwagon": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V6ADC36",
+    "vehicle_key": "C0126_TrailWagon",
+    "X": 228696.0,
+    "Y": -183535.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "stepsidepickup": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VECD424",
+    "vehicle_key": "C0127_StepsidePickup",
+    "X": 225819.7,
+    "Y": -185649.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "fullsizesuv": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VA8DC09",
+    "vehicle_key": "C0128_FullSizeSUV",
+    "X": 226272.9,
+    "Y": -185437.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "wedgesupercar": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V7593AC",
+    "vehicle_key": "C0129_WedgeSupercar",
+    "X": 229583.5,
+    "Y": -185438.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "grandtourer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V474EE3",
+    "vehicle_key": "C0130_GrandTourer",
+    "X": 229149.1,
+    "Y": -183324.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "hightopvan": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V80C37C",
+    "vehicle_key": "C0131_HightopVan",
+    "X": 226726.0,
+    "Y": -185226.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "apexhatch": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VBBF980",
+    "vehicle_key": "C0300_ApexHatch",
+    "X": 228224.0,
+    "Y": -186072.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "kestrelhatch": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VCEDAD6",
+    "vehicle_key": "C0301_KestrelHatch",
+    "X": 228519.8,
+    "Y": -186707.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "emberrally": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V718FA5",
+    "vehicle_key": "C0302_EmberRally",
+    "X": 227906.8,
+    "Y": -186220.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "galestorm": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V21B16B",
+    "vehicle_key": "C0303_GaleStorm",
+    "X": 228202.6,
+    "Y": -186855.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "regalcoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V085948",
+    "vehicle_key": "C0304_RegalCoupe",
+    "X": 227589.6,
+    "Y": -186368.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ivorycoach": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V3B5604",
+    "vehicle_key": "C0305_IvoryCoach",
+    "X": 227885.4,
+    "Y": -187002.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "blazecoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VEAE028",
+    "vehicle_key": "C0306_BlazeCoupe",
+    "X": 227272.4,
+    "Y": -186516.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sandcruiser": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V0F88E4",
+    "vehicle_key": "C0307_SandCruiser",
+    "X": 227568.2,
+    "Y": -187150.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "goldsaloon": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VDEEBD9",
+    "vehicle_key": "C0308_GoldSaloon",
+    "X": 226955.2,
+    "Y": -186664.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "obsidianray": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VB1185C",
+    "vehicle_key": "C0310_ObsidianRay",
+    "X": 226638.0,
+    "Y": -186812.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "harborbrute": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VF18E09",
+    "vehicle_key": "C0312_HarborBrute",
+    "X": 226320.7,
+    "Y": -186960.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ridgerunner": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VF3AE39",
+    "vehicle_key": "C0313_RidgeRunner",
+    "X": 226616.6,
+    "Y": -187594.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "waspcoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V1ADE39",
+    "vehicle_key": "C0314_WaspCoupe",
+    "X": 226003.5,
+    "Y": -187108.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "slatehammer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V3E8AE6",
+    "vehicle_key": "C0320_SlateHammer",
+    "X": 225051.9,
+    "Y": -187551.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "midnightace": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V1987EA",
+    "vehicle_key": "C0321_MidnightAce",
+    "X": 225347.7,
+    "Y": -188186.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "crimsonbolt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V442AEE",
+    "vehicle_key": "C0322_CrimsonBolt",
+    "X": 224734.7,
+    "Y": -187699.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "saffronblade": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V8E41D9",
+    "vehicle_key": "C0323_SaffronBlade",
+    "X": 225030.5,
+    "Y": -188334.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "drakegts": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V22FD6E",
+    "vehicle_key": "C0325_DrakeGTS",
+    "X": 224713.3,
+    "Y": -188482.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "embercoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V4EA23F",
+    "vehicle_key": "C0326_EmberCoupe",
+    "X": 224100.3,
+    "Y": -187995.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ironcrestcrew": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VF85CDB",
+    "vehicle_key": "C0327_IroncrestCrew",
+    "X": 224396.1,
+    "Y": -188630.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "dunerunner": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V777BCA",
+    "vehicle_key": "C0328_DuneRunner",
+    "X": 223783.1,
+    "Y": -188143.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sherpasix": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V7FAB83",
+    "vehicle_key": "C0329_SherpaSix",
+    "X": 224078.9,
+    "Y": -188777.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sablegtx": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V8DB358",
+    "vehicle_key": "C0330_SableGTX",
+    "X": 223465.9,
+    "Y": -188291.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "shalecoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V959F1E",
+    "vehicle_key": "C0331_ShaleCoupe",
+    "X": 223761.7,
+    "Y": -188925.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "harborsport": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VBCC29C",
+    "vehicle_key": "C0332_HarborSport",
+    "X": 223148.7,
+    "Y": -188439.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "kestrelsport": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VDD96D0",
+    "vehicle_key": "C0333_KestrelSport",
+    "X": 223444.5,
+    "Y": -189073.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "solargt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VE0648D",
+    "vehicle_key": "C0334_SolarGT",
+    "X": 222831.5,
+    "Y": -188587.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "frostcoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VC849A0",
+    "vehicle_key": "C0335_FrostCoupe",
+    "X": 223127.3,
+    "Y": -189221.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ridgerally": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VD3B536",
+    "vehicle_key": "C0336_RidgeRally",
+    "X": 222514.2,
+    "Y": -188735.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "summitturbo": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VD41425",
+    "vehicle_key": "C0337_SummitTurbo",
+    "X": 222810.1,
+    "Y": -189369.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "onyxracer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VBBA16F",
+    "vehicle_key": "C0338_OnyxRacer",
+    "X": 222197.0,
+    "Y": -188883.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "torasport": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V8D5E07",
+    "vehicle_key": "C0339_ToraSport",
+    "X": 222492.9,
+    "Y": -189517.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "akitasport": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V614F48",
+    "vehicle_key": "C0340_AkitaSport",
+    "X": 221879.8,
+    "Y": -189031.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "vermilionrally": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V4C674D",
+    "vehicle_key": "C0341_VermilionRally",
+    "X": 222175.7,
+    "Y": -189665.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "nimbusgt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V81080E",
+    "vehicle_key": "C0343_NimbusGT",
+    "X": 221858.5,
+    "Y": -189813.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "gullsport": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VBFD860",
+    "vehicle_key": "C0344_GullSport",
+    "X": 221245.4,
+    "Y": -189326.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "flarerotary": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V07A44E",
+    "vehicle_key": "C0345_FlareRotary",
+    "X": 221541.3,
+    "Y": -189961.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "nightsprint": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VCA89DC",
+    "vehicle_key": "C0349_NightSprint",
+    "X": 220611.0,
+    "Y": -189622.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cindercoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V4A2467",
+    "vehicle_key": "C0350_CinderCoupe",
+    "X": 220906.8,
+    "Y": -190257.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "stiletto": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V371320",
+    "vehicle_key": "C0351_Stiletto",
+    "X": 220293.8,
+    "Y": -189770.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "auroragt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V6E5F19",
+    "vehicle_key": "C0352_AuroraGT",
+    "X": 220589.6,
+    "Y": -190405.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "quasarhybrid": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VA53FAA",
+    "vehicle_key": "C0353_QuasarHybrid",
+    "X": 219976.6,
+    "Y": -189918.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cyclonest": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V276D4C",
+    "vehicle_key": "C0354_CycloneST",
+    "X": 220272.4,
+    "Y": -190552.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "onyxapex": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VF40CBD",
+    "vehicle_key": "C0355_OnyxApex",
+    "X": 219659.4,
+    "Y": -190066.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "vespergt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VB5D4B3",
+    "vehicle_key": "C0356_VesperGT",
+    "X": 219955.2,
+    "Y": -190700.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "crimsonstrike": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V5BE384",
+    "vehicle_key": "C0357_CrimsonStrike",
+    "X": 219342.2,
+    "Y": -190214.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "shadowwedge": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VE34FF5",
+    "vehicle_key": "C0358_ShadowWedge",
+    "X": 219638.0,
+    "Y": -190848.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "scarletrush": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V379B9A",
+    "vehicle_key": "C0359_ScarletRush",
+    "X": 219025.0,
+    "Y": -190362.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "solarflare": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V3B5F42",
+    "vehicle_key": "C0361_SolarFlare",
+    "X": 218707.8,
+    "Y": -190510.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "monarchgt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V7FA6B4",
+    "vehicle_key": "C0362_MonarchGT",
+    "X": 219003.6,
+    "Y": -191144.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "phoenixx": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VBD99D4",
+    "vehicle_key": "C0363_PhoenixX",
+    "X": 218390.5,
+    "Y": -190658.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "tsunamigt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V768A54",
+    "vehicle_key": "C0364_TsunamiGT",
+    "X": 218686.4,
+    "Y": -191292.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cobaltblade": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VAE7F07",
+    "vehicle_key": "C0365_CobaltBlade",
+    "X": 218073.3,
+    "Y": -190806.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "azureedge": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VC9D7AF",
+    "vehicle_key": "C0366_AzureEdge",
+    "X": 218369.2,
+    "Y": -191440.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "goldhornet": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V02F414",
+    "vehicle_key": "C0367_GoldHornet",
+    "X": 217756.1,
+    "Y": -190953.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "redlinecoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VCEE20E",
+    "vehicle_key": "C0368_RedlineCoupe",
+    "X": 218052.0,
+    "Y": -191588.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "nightshade": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V52177F",
+    "vehicle_key": "C0369_Nightshade",
+    "X": 217438.9,
+    "Y": -191101.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "glaciergt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V81AF03",
+    "vehicle_key": "C0370_GlacierGT",
+    "X": 217734.8,
+    "Y": -191736.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "stealthblaze": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V687868",
+    "vehicle_key": "C0371_StealthBlaze",
+    "X": 217121.7,
+    "Y": -191249.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "stormhawk": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V98F653",
+    "vehicle_key": "C0372_StormHawk",
+    "X": 217417.5,
+    "Y": -191884.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "razorback": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V50A040",
+    "vehicle_key": "C0373_Razorback",
+    "X": 216804.5,
+    "Y": -191397.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "galestrike": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VF94EF1",
+    "vehicle_key": "C0374_GaleStrike",
+    "X": 217100.3,
+    "Y": -192032.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "nightember": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VF660DB",
+    "vehicle_key": "C0375_NightEmber",
+    "X": 216487.3,
+    "Y": -191545.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "obsidian": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V247696",
+    "vehicle_key": "C0376_Obsidian",
+    "X": 216783.1,
+    "Y": -192180.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "mossfury": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V343FC8",
+    "vehicle_key": "C0377_MossFury",
+    "X": 216170.1,
+    "Y": -191693.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "coralspear": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V775215",
+    "vehicle_key": "C0379_CoralSpear",
+    "X": 215852.9,
+    "Y": -191841.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ghostline": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V646D3A",
+    "vehicle_key": "C0380_Ghostline",
+    "X": 216148.7,
+    "Y": -192475.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "emeraldrush": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V9EEC46",
+    "vehicle_key": "C0381_EmeraldRush",
+    "X": 215535.7,
+    "Y": -191989.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "emberracer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VB3DB98",
+    "vehicle_key": "C0382_EmberRacer",
+    "X": 215831.5,
+    "Y": -192623.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "abyssal": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V0D92D4",
+    "vehicle_key": "C0383_Abyssal",
+    "X": 215218.5,
+    "Y": -192137.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "nightfallrs": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VB49A64",
+    "vehicle_key": "C0384_NightfallRS",
+    "X": 215514.3,
+    "Y": -192771.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "quartzhawk": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VB50C40",
+    "vehicle_key": "C0386_QuartzHawk",
+    "X": 214901.3,
+    "Y": -192285.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "staticbolt": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V5AFEE2",
+    "vehicle_key": "C0388_StaticBolt",
+    "X": 214584.1,
+    "Y": -192433.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cragcoupe": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VCA21CE",
+    "vehicle_key": "C0389_CragCoupe",
+    "X": 214879.9,
+    "Y": -193067.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "lakesidexl": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V5E177E",
+    "vehicle_key": "C0390_LakesideXL",
+    "X": 214266.8,
+    "Y": -192581.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "peakline": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V710A8A",
+    "vehicle_key": "C0391_Peakline",
+    "X": 214562.7,
+    "Y": -193215.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "highland": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V4A235A",
+    "vehicle_key": "C0392_Highland",
+    "X": 213949.6,
+    "Y": -192728.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ironmule": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V54D412",
+    "vehicle_key": "C0393_IronMule",
+    "X": 214245.5,
+    "Y": -193363.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "bastion": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V07296B",
+    "vehicle_key": "C0394_Bastion",
+    "X": 213632.4,
+    "Y": -192876.8,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "thornback": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V7BC739",
+    "vehicle_key": "C0395_Thornback",
+    "X": 213928.3,
+    "Y": -193511.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "trailhawk": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V4BEAD8",
+    "vehicle_key": "C0396_Trailhawk",
+    "X": 213315.2,
+    "Y": -193024.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "bigwood": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VFE1925",
+    "vehicle_key": "C0397_Bigwood",
+    "X": 213611.1,
+    "Y": -193659.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "apexgt3": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V663001",
+    "vehicle_key": "C0400_ApexGT3",
+    "X": 227928.2,
+    "Y": -185438.2,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "gravelstorm": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V7B664F",
+    "vehicle_key": "C0401_GravelStorm",
+    "X": 230036.6,
+    "Y": -185227.4,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "lumenlmp": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VD0BAB9",
+    "vehicle_key": "C0402_LumenLMP",
+    "X": 229602.3,
+    "Y": -183112.9,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "vortexformula": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VA08E94",
+    "vehicle_key": "C0403_VortexFormula",
+    "X": 226883.3,
+    "Y": -184380.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "ovalking": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V92355A",
+    "vehicle_key": "C0404_OvalKing",
+    "X": 226430.2,
+    "Y": -184592.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sprintkart": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V6F5118",
+    "vehicle_key": "C0405_SprintKart",
+    "X": 225977.0,
+    "Y": -184803.3,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "brooklands30": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V625D4F",
+    "vehicle_key": "C0406_Brooklands30",
+    "X": 225523.9,
+    "Y": -185014.7,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "zenkitourer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V20A358",
+    "vehicle_key": "C0500_ZenkiTourer",
+    "X": 213293.8,
+    "Y": -193807.1,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "spectrers": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/V11F07C",
+    "vehicle_key": "C0501_SpectreRS",
+    "X": 212680.8,
+    "Y": -193320.6,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "steelwedge": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VCEF914",
+    "vehicle_key": "C0502_SteelWedge",
+    "X": 212976.6,
+    "Y": -193955.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "hornetspeedster": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Muscle_01/VAE7229",
+    "vehicle_key": "C0503_HornetSpeedster",
+    "X": 212363.6,
+    "Y": -193468.5,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "highlinersleeper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Atlas/VB009150A9E098",
+    "vehicle_key": "C0504_HighlinerSleeper",
+    "X": 210570.1,
+    "Y": -194390.3,
+    "Z": -21879.0,
+    "Pitch": 0.0,
+    "Yaw": -156.9,
+    "Roll": 0.0
+   }
+  ],
+  "haulmastercx": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Atlas/V8A9F5EB6368C5",
+    "vehicle_key": "C0600_HaulmasterCX",
+    "X": 209668.6,
+    "Y": -194774.1,
+    "Z": -21890.9,
+    "Pitch": 0.0,
+    "Yaw": -156.9,
+    "Roll": 0.0
+   }
+  ],
+  "longhaulsleeper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Atlas/V9996C57C7D6A6",
+    "vehicle_key": "C0601_LonghaulSleeper",
+    "X": 208765.5,
+    "Y": -195158.6,
+    "Z": -21903.7,
+    "Pitch": 0.0,
+    "Yaw": -156.9,
+    "Roll": 0.0
+   }
+  ],
+  "metroboxvan": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/VFD75BBDBB6E505",
+    "vehicle_key": "C0603_MetroBoxVan",
+    "X": 207788.0,
+    "Y": -195602.1,
+    "Z": -21910.0,
+    "Pitch": 0.0,
+    "Yaw": -155.0,
+    "Roll": 0.0
+   }
+  ],
+  "rollbackflatbed": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kira/V38EF84B67FE0",
+    "vehicle_key": "C0604_RollbackFlatbed",
+    "X": 206747.7,
+    "Y": -196087.2,
+    "Z": -21910.0,
+    "Pitch": 0.0,
+    "Yaw": -155.0,
+    "Roll": 0.0
+   }
+  ],
+  "wanderercamper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Trailer_Small_Cage/VEF107A4B325F067B00B7",
+    "vehicle_key": "C0605_WandererCamper",
+    "X": 205496.7,
+    "Y": -196670.6,
+    "Z": -21910.0,
+    "Pitch": 0.0,
+    "Yaw": -155.0,
+    "Roll": 0.0
+   }
+  ],
+  "quarrydumper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Jemusi/V843AD3C9AD",
+    "vehicle_key": "C0606_QuarryDumper",
+    "X": 204978.9,
+    "Y": -197047.5,
+    "Z": -21916.4,
+    "Pitch": 0.0,
+    "Yaw": -147.3,
+    "Roll": 0.0
+   }
+  ],
+  "halfroundtipper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Tippa/V540A",
+    "vehicle_key": "C0607_HalfroundTipper",
+    "X": 203541.3,
+    "Y": -197970.9,
+    "Z": -21924.8,
+    "Pitch": 0.0,
+    "Yaw": -147.3,
+    "Roll": 0.0
+   }
+  ],
+  "stationpumper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Brutus/VE2ACA00B12750092",
+    "vehicle_key": "C0608_StationPumper",
+    "X": 202907.9,
+    "Y": -198378.1,
+    "Z": -21933.4,
+    "Pitch": 0.0,
+    "Yaw": -147.3,
+    "Roll": 0.0
+   }
+  ],
+  "pitlanehauler": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Atlas/V18916F8B5D3E2",
+    "vehicle_key": "C0407_PitlaneHauler",
+    "X": 202266.3,
+    "Y": -198790.5,
+    "Z": -21940.3,
+    "Pitch": 0.0,
+    "Yaw": -147.3,
+    "Roll": 0.0
+   }
+  ],
+  "paddockhauler": [
+   {
+    "vehicle_path": "/Game/Cars/Models/LoboVan/V715433",
+    "vehicle_key": "C0408_PaddockHauler",
+    "X": 200349.9,
+    "Y": -200021.4,
+    "Z": -21949.6,
+    "Pitch": 0.0,
+    "Yaw": -147.3,
+    "Roll": 0.0
+   }
+  ],
+  "pitlanetractor": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Atlas/VED55F2862199D",
+    "vehicle_key": "C0411_PitlaneTractor",
+    "X": 199932.6,
+    "Y": -200289.9,
+    "Z": -21959.3,
+    "Pitch": 0.0,
+    "Yaw": -147.3,
+    "Roll": 0.0
+   }
+  ],
+  "zapbike": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/V372",
+    "vehicle_key": "C0110_ZapBike",
+    "X": 229130.3,
+    "Y": -185650.0,
+    "Z": -21929.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "chopper": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/VE5D",
+    "vehicle_key": "C0140_Chopper",
+    "X": 212056.9,
+    "Y": -193757.4,
+    "Z": -21857.1,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cruiser": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/V4C7",
+    "vehicle_key": "C0142_Cruiser",
+    "X": 211928.1,
+    "Y": -193812.2,
+    "Z": -21859.0,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sportbike": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/V795",
+    "vehicle_key": "C0145_Sportbike",
+    "X": 211799.2,
+    "Y": -193867.1,
+    "Z": -21860.9,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "sportbikeii": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/VEB0",
+    "vehicle_key": "C0146_SportbikeII",
+    "X": 211670.3,
+    "Y": -193922.0,
+    "Z": -21862.8,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "cross": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/V174",
+    "vehicle_key": "C0147_DirtBike",
+    "X": 211541.4,
+    "Y": -193976.8,
+    "Z": -21864.7,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ],
+  "bobber": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Bike/Zero/V8E8",
+    "vehicle_key": "C0148_Bobber",
+    "X": 211412.5,
+    "Y": -194031.7,
+    "Z": -21866.6,
+    "Pitch": 0.0,
+    "Yaw": -65.0,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

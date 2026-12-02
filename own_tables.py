@@ -35,7 +35,7 @@ MT = Path(os.environ.get("MTMI_MORETUNING_DIR", r"D:\MT\MoreTuning"))
 sys.path[:0] = [str(MT / "Rebase"), str(MT / "DataTableFramework")]
 import channels  # noqa: E402  (MoreTuning's table plumbing, shared with VehicleLabs)
 from channels import framework  # noqa: E402
-from pipeline import to_json  # noqa: E402
+from pipeline import to_json, register_names  # noqa: E402
 
 VEH_DIR = "DataAsset/Vehicles"
 VEH_PACKAGE = "/Game/DataAsset/Vehicles/Vehicles_Arini"
@@ -109,7 +109,36 @@ def vehicles(mod: Path):
     if not parts:
         return
     table, rows = channels.combine([p for p in last_wins(parts) if p[1]])
-    channels.ship(framework.make_table(table, VEH_PACKAGE, rows), VEH_PACKAGE, str(mod), "Arini")
+    # the dedicated-server cook ships its tables with the asset-registry flag set and no registry data: written as is,
+    # UAssetGUI dies on the null block (T6 server build, 7 Nov 2026)
+    if table.get("AssetRegistryData") is None:
+        table["doWeHaveAssetRegistryData"] = False
+    if table.get("SavedHash") is None:     # likewise no summary hash; the writer always emits 20 bytes for UE5.5
+        table["SavedHash"] = "AAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    # rows combined from several staged tables use names only the OTHER tables' name maps carry ("FloatValues" on the
+    # server build): register every property, struct, array, enum and name value they use
+    names = set()
+    def walk(o):      # every short string: map keys, tags, enum and name values all live in different fields
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k != "$type" and isinstance(v, str) and 0 < len(v) < 128: names.add(v)
+                else: walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+    walk(rows)
+    register_names(table, sorted(n for n in names if n))
+    try:
+        channels.ship(framework.make_table(table, VEH_PACKAGE, rows), VEH_PACKAGE, str(mod), "Arini")
+    except SystemExit:
+        # The dedicated-server cook's vehicle tables do not round-trip through UAssetGUI (a null buffer on write, T6,
+        # 7 Nov 2026). Our table is generated from the same config on both sides, so the server ships the client's.
+        client = Path(__file__).parent / "Arini_P" / "MotorTown" / "Content" / VEH_DIR
+        if os.environ.get("MTMI_SERVER_CVARS") != "1" or not (client / "Vehicles_Arini.uasset").is_file():
+            raise
+        import shutil
+        for ext in (".uasset", ".uexp"):
+            shutil.copy2(client / f"Vehicles_Arini{ext}", d / f"Vehicles_Arini{ext}")
+        print("    WARNING: server tables would not write; shipped the client build's Vehicles_Arini")
 
 
 def cargos(mod: Path):

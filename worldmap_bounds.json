@@ -1,19 +1,19 @@
 {
   "image": "T_WorldMap_Jeju.png",
   "size_px": 16384,
-  "min_x": -1943605.5,
-  "max_x": 920000.0,
-  "min_y": -887811.25,
-  "max_y": 1975794.25,
-  "uu_per_px": 174.78060913085938,
+  "min_x": -2634160.616547834,
+  "max_x": 1939999.9999999998,
+  "min_y": -2252051.9529842874,
+  "max_y": 2322108.6635635467,
+  "uu_per_px": 279.1846079435934,
   "y_down": true,
   "vanilla": {
     "min_x": -1280000.0,
     "max_x": 920000.0,
     "min_y": -320000.0,
     "max_y": 1880000.0,
-    "size_px": 4096,
-    "uu_per_px": 537.109375
+    "size_px": 16128,
+    "uu_per_px": 136.40873015873015
   },
   "_note": [
     "The game maps a world position to a map pixel using ITS OWN copy",

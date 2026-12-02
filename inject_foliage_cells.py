@@ -27,11 +27,17 @@ import collections
 import json
 import os
 import random
+import hashlib
+import re
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
-from mt_paths import (CELLS_DIR, MAPPINGS, WORK_DIR, REPO_ROOT_P, MOD_CONTENT_ROOT,
+from build_jobs import pmap, workers
+
+from mesh_shards import iter_entries
+from mt_paths import (CELLS_DIR, MAPPINGS, WORK_DIR, REPO_ROOT_P, MOD_CONTENT_ROOT, MAP_WORK_MESHES_DIR,
                       IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z,
                       remap_asset_path)
 from clone_bp_actors import cell_spec, make_cell_name, register_cells_batch
@@ -99,6 +105,48 @@ COLLIDABLE_ONLY = os.environ.get("MTMI_FOLIAGE_COLLIDABLE_ONLY", "") == "1"
 # streams and the cell the server holds describe the same piece of world.
 NO_INSTANCES = os.environ.get("MTMI_FOLIAGE_NO_INSTANCES", "") == "1"
 
+# MTMI_FOLIAGE_SPLIT_COLLISION=1: physics bodies only near players.
+#
+# A colliding instance costs ~2,185 B of physics body on top of ~415 B of
+# instance data (measured in the editor, 3 Nov 2026), and foliage cells stay
+# resident out to the Landscape loading range -- so ~170k tree bodies sat in
+# RAM at any moment, almost none of them anywhere a vehicle could reach.
+#
+# With the split, the visible foliage ships NoCollision in the long-range
+# Landscape cells, and every solid mesh is repeated, hidden, in a second cell
+# per tile on MainGrid level 1 (25600 cells = our tile, 25600 loading range).
+# Bodies then exist within ~400 m of a player and nowhere else.
+SPLIT_COLLISION = os.environ.get("MTMI_FOLIAGE_SPLIT_COLLISION", "") == "1"
+
+
+def is_floor_tile(mesh):
+    """20 Nov 2026 (user: "you walk through the seafloor in places"): a seabed floor tile is ONE instance 0.5-4 km wide. A
+    collision cell streams from its instances' positions (the tile centre) + COLL_PAD, so a tile's collision was gone a few
+    hundred metres from its centre. The ~1,000 floor tiles keep their collision in the long-range render cells instead."""
+    return "/SM_SB_Floor_" in str(mesh)
+# MTMI_SEABED_SHORT_CELLS=1 (22 Nov 2026 perf pass): seabed PROPS -- everything under /DC/Seabed/ except the floor
+# tiles -- leave the Landscape render cells (resident to ~4.3 km) for one cell per tile on MainGrid level 1, the grid the
+# collision cells use: resident within the MainGrid loading range + MTMI_SEABED_CELL_PAD of their instances (~0.5 km),
+# visible AND carrying their own collision (so no hidden duplicate in the collision cell). Underwater nothing is seen
+# past ~25 m and the per-mesh culls stop every prop by 450 m, so the 4 km residency only cost RAM: worst spot measured
+# 972k resident props -> 109k. The floor tiles stay where they are (long range, their own collision).
+SEABED_SHORT = os.environ.get("MTMI_SEABED_SHORT_CELLS", "") == "1"
+SEABED_PAD = float(os.environ.get("MTMI_SEABED_CELL_PAD", "25600"))
+# MTMI_SEABED_CELL_TILES=4 (22 Nov 2026, test): one seabed prop cell per 4 x 4 tiles (1 km, MainGrid L2) instead of one per
+# tile: ~4,400 cells for ~19,300. One cell per grid square, which is what the level warning further down needs.
+SEABED_LEVELS = {1: 1, 2: 2, 4: 3}          # tiles per side -> MainGrid GridLevels index
+SEABED_TILES = int(os.environ.get("MTMI_SEABED_CELL_TILES", "1"))
+if SEABED_TILES not in SEABED_LEVELS:
+    raise SystemExit(f"MTMI_SEABED_CELL_TILES must be 1, 2 or 4, not {SEABED_TILES}")
+
+
+def is_seabed_prop(mesh):
+    return SEABED_SHORT and "/DC/Seabed/" in str(mesh) and not is_floor_tile(mesh)
+
+
+# How much earlier a collision cell streams in than its contents' own bounds.
+COLL_PAD = float(os.environ.get("MTMI_FOLIAGE_COLLISION_PAD", "12800"))
+
 # What the Landscape grid ships with when MTMI_LANDSCAPE_LOADING_RANGE is
 # unset. Foliage cells live on that grid, so this -- not MainGrid's 25600 --
 # is the distance a cell stays resident to.
@@ -110,7 +158,7 @@ LANDSCAPE_RANGE_VANILLA = 409600.0
 mesh_collision: dict[str, str] = {}
 
 
-def read_shipped_collision(mesh_paths: dict, im) -> dict:
+def read_shipped_collision(mesh_paths: dict, im, vanilla_ok=False) -> dict:
     """Ask the injector what each shipped mesh says about its own collision.
 
     One subprocess for the whole set. A mesh we cannot read is simply absent
@@ -122,6 +170,8 @@ def read_shipped_collision(mesh_paths: dict, im) -> dict:
         if not rel:
             continue
         p = MOD_CONTENT_ROOT / (rel + ".uasset")
+        if not p.is_file() and vanilla_ok:
+            p = Path(im.GAME_CONTENT) / (rel + ".uasset")      # a placed vanilla mesh is never copied into the mod
         if p.is_file():
             disk_to_asset[str(p)] = apath
     if not disk_to_asset:
@@ -244,13 +294,80 @@ def _cull_test(mesh: str, z_local: float, cull, rng) -> bool:
     return over < feather and rng.random() < (1.0 - over / feather)
 
 
-def load_tiles(mesh_filter: str | None, cull=((), None, 0.0)) -> tuple[dict, dict, dict]:
-    """Group every foliage instance by (tile, mesh). Streamed line by line —
-    the export runs to millions of entries and must never be json.load'ed
-    whole. Instances are held as bare tuples, not dicts: at 3.4M entries the
-    dict form costs several GB for no benefit."""
+# Racetrack footprints (1 Dec 2026): no foliage (and so no tree collision) on a circuit, its run-offs, pits, roads and
+# docks. dc_work/racetrack/design/foliage_exclusion.py writes the zones as discs (editor cm, radius <= 50 m) along
+# each footprint; an instance inside any disc is dropped here, at build time -- never by deleting foliage in the level.
+EXCLUDE_FILE = Path(os.environ.get("MTMI_FOLIAGE_EXCLUDE",
+                                   str(Path(__file__).resolve().parent / "dc_work" / "racetrack" / "foliage_exclusion.json")))
+_EXCL = None
+_EXCL_R = None
+# 2 Dec 2026: the island's GROUND ships as foliage too (SM_DarkDirtLowHillA patches, scale 10): culling those on the
+# footprints left the circuits floating over the bare base terrain in game
+_GROUND = ("LowHill", "Ground", "FloatingIsland", "Landscape", "Hills_")
+_NEVER = ("SM_SB_", "SM_MP_")        # 1 Dec 2026: a seabed floor TILE's pivot fell on the GPA footprint and the tile went
+
+
+def _excluded(x: float, y: float, key: str = "") -> bool:
+    """inside a racetrack exclusion: a disc of a chain, or a set cell of a raster (each optionally limited to asset
+    keys containing one of its "keys", e.g. trees and big rocks get a wider margin for their crowns)."""
+    global _EXCL, _EXCL_R
+    if _EXCL is None:
+        _EXCL, _EXCL_R = {}, []
+        if EXCLUDE_FILE.is_file():
+            data = json.load(open(EXCLUDE_FILE, encoding="utf-8"))
+            for ch in data.get("chains", []):
+                keys = tuple(ch.get("keys", ()))
+                for px, py, r in ch["pts"]:
+                    _EXCL.setdefault((int(px // 5000), int(py // 5000)), []).append((px, py, r * r, keys))
+            for rs in data.get("rasters", []):           # 1 Dec 2026: the placed meshes' exact footprints
+                import numpy as np
+                z = np.load(EXCLUDE_FILE.parent / rs["file"])
+                grid = np.unpackbits(z["bits"])[:int(z["ny"]) * int(z["nx"])].reshape(int(z["ny"]), int(z["nx"])).astype(bool)
+                _EXCL_R.append((rs["x0"], rs["y0"], rs["cell"], grid, tuple(rs.get("keys", ()))))
+    if key.startswith(_NEVER):                            # the seabed and Metropolis scatter are not ours to cull
+        return False
+    if any(g in key for g in _GROUND):                    # the ground itself: the circuits were built on it
+        return False
+    for x0, y0, cell, grid, keys in _EXCL_R:
+        if keys and not any(k in key for k in keys):
+            continue
+        i, j = int((y - y0) // cell), int((x - x0) // cell)
+        if 0 <= i < grid.shape[0] and 0 <= j < grid.shape[1] and grid[i, j]:
+            return True
+    if not _EXCL:
+        return False
+    cx, cy = int(x // 5000), int(y // 5000)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for px, py, r2, keys in _EXCL.get((cx + dx, cy + dy), ()):
+                if (x - px) ** 2 + (y - py) ** 2 < r2 and (not keys or any(k in key for k in keys)):
+                    return True
+    return False
+
+
+# Mangalia (1 Dec 2026, dc_work/metropolis): the island stands on Arini's seabed; seabed scatter under its land is dropped
+# (footprint.py) -- only while the island ships (its mp_ shard is installed), or the sea there would lose its floor props
+_MANGALIA = None
+
+
+def _under_mangalia(x: float, y: float, z: float, shard: str = "", key: str = "") -> bool:
+    """buried under its land, or a shipped seabed row its own new seabed replaces (footprint.replaced)"""
+    global _MANGALIA
+    if _MANGALIA is None:
+        _MANGALIA = False
+        if (SHARDS / "mp_Mangalia_00000.jsonl").is_file():
+            sys.path.insert(0, str(Path(__file__).resolve().parent / "dc_work" / "metropolis"))
+            import footprint
+            _MANGALIA = footprint
+    if not _MANGALIA or not shard.startswith(("sbfol", "sbsm", "zsm")) or shard.startswith("sbfol_mangalia"):
+        return False        # only the SHIPPED seabed: the island's own tiles and props sit at or under its ground by design
+    return _MANGALIA.buried(x, y, z) or _MANGALIA.replaced(shard, key, x, y)
+
+
+def parse_shards(job: tuple) -> tuple[dict, dict, dict]:
+    """(groups, culled, folders as painted) of these shards. Runs in a worker process, so it takes all it needs."""
+    shards, mesh_filter, cull = job
     groups: dict[tuple, list] = collections.defaultdict(list)
-    paths: dict[str, str] = {}
     # Fixed seed: the feather band must be reproducible, or every rebuild
     # would eat a slightly different set of trees.
     rng = random.Random(1337)
@@ -258,7 +375,7 @@ def load_tiles(mesh_filter: str | None, cull=((), None, 0.0)) -> tuple[dict, dic
     # Folders as PAINTED, before any remap — the remap guard needs to know
     # what the level actually contains, not what we rewrote it to.
     src_folders: collections.Counter = collections.Counter()
-    for shard in sorted(SHARDS.glob("fol_*.jsonl")):
+    for shard in shards:
         with open(shard, encoding="utf-8") as fh:
             for line in fh:
                 if not line.strip():
@@ -279,6 +396,12 @@ def load_tiles(mesh_filter: str | None, cull=((), None, 0.0)) -> tuple[dict, dic
                 if _cull_test(str(e.get("asset_key","")), e["Z"], cull, rng):
                     culled[str(e.get("asset_key",""))] += 1
                     continue
+                if _excluded(e["X"], e["Y"], str(e.get("asset_key", ""))):
+                    culled["racetrack:" + str(e.get("asset_key", ""))] += 1
+                    continue
+                if _under_mangalia(e["X"], e["Y"], e["Z"], Path(shard).name, str(e.get("asset_key", ""))):
+                    culled["under Mangalia:" + str(e.get("asset_key", ""))] += 1
+                    continue
                 x = e["X"] + IMPORT_OFFSET_X
                 y = e["Y"] + IMPORT_OFFSET_Y
                 z = e["Z"] + IMPORT_OFFSET_Z
@@ -290,12 +413,83 @@ def load_tiles(mesh_filter: str | None, cull=((), None, 0.0)) -> tuple[dict, dic
                 ap_raw = e.get("asset_path", "")
                 if "/" in ap_raw:
                     src_folders[ap_raw.rsplit("/", 2)[-2]] += 1
-                paths.setdefault(key, key)
+    return dict(groups), culled, src_folders
+
+
+def load_tiles(mesh_filter: str | None, cull=((), None, 0.0)) -> tuple[dict, dict, dict]:
+    """Group every foliage instance by (tile, mesh). Streamed line by line —
+    the export runs to millions of entries and must never be json.load'ed
+    whole. Instances are held as bare tuples, not dicts: at 3.4M entries the
+    dict form costs several GB for no benefit.
+
+    One worker per shard, joined in shard order, so every group and the order of the groups are the serial run's.
+    A feathered cull draws from one random stream across all shards: that one stays in a single worker."""
+    # 19 Nov 2026: sbfol_* = the seabed scatter (dc_work/seabed_v2/game), its own prefix so ue.py's export (which clears fol_*) leaves it
+    shards = sorted(list(SHARDS.glob("fol_*.jsonl")) + list(SHARDS.glob("sbfol_*.jsonl"))
+                    + list(SHARDS.glob("mpfol_*.jsonl")))   # 1 Dec 2026: Constanta's street furniture (dc_work/metropolis/city.py)
+    groups: dict[tuple, list] = collections.defaultdict(list)
+    culled, src_folders = collections.Counter(), collections.Counter()
+
+    def join(part):
+        g, c, f = part
+        for k, inst in g.items():
+            groups[k].extend(inst)
+        culled.update(c)
+        src_folders.update(f)
+
+    meshes, zmax, feather = cull
+    n = workers(0.8)
+    if n == 1 or len(shards) < 2 or (meshes and zmax is not None and feather > 0):
+        join(parse_shards((shards, mesh_filter, cull)))
+    else:
+        with ProcessPoolExecutor(min(n, len(shards))) as pool:
+            for part in pool.map(parse_shards, [([shard], mesh_filter, cull) for shard in shards]):
+                join(part)
+    paths = {key: key for _tile, key in groups}
     if culled:
         print(f"  culled {sum(culled.values()):,} instance(s) below Z={cull[1]} "
               f"(feather {cull[2]}): "
               + ", ".join(f"{k} {v:,}" for k, v in culled.most_common()))
     return groups, paths, src_folders
+
+
+def load_cell_meshes() -> tuple[dict, dict, dict]:
+    """The meshes import_meshes moved out of the map (MTMI_ROCKS_IN_CELLS / MTMI_PLACED_SIZE_TIERS). Stage 2's shards
+    decide, not the env, so the two stages cannot ship a mesh twice or not at all. World coordinates already.
+    Returns key -> instances, key -> mesh path, key -> cull end; the key differs from any painted group of that mesh."""
+    groups, paths, culls = collections.defaultdict(list), {}, {}
+    for e in iter_entries(MAP_WORK_MESHES_DIR, prefix="cellmesh"):
+        end = e.get("cull_end")
+        key = f"{e['asset_path']}#cell{end or ''}"
+        paths[key] = e["asset_path"]
+        if end:
+            culls[key] = end
+        groups[key].append(tuple(float(e[k]) for k in
+                                 ("X", "Y", "Z", "Pitch", "Yaw", "Roll", "ScaleX", "ScaleY", "ScaleZ")))
+    return groups, paths, culls
+
+
+def place_cell_meshes(by_tile: dict, cell_groups: dict, is_solid) -> tuple[dict, dict]:
+    """tile -> extra (key, instances) for its render cell, and the same for its collision cell.
+
+    One home per grid square, an existing foliage cell wherever there is one, so no second cell lands on a key:
+    render = one component per mesh per Landscape square (512 m, resident 4.1 km), collision = per MainGrid L1
+    square (256 m) by pivot. WP picks cells by grid square, not content bounds: a body is there from 256 m away
+    from its square, whatever the pads say, so only meshes far smaller than that may come here."""
+    render_home, solid_home = {}, {}
+    for t in sorted(by_tile):
+        land = [m for m, _ in by_tile[t] if not is_seabed_prop(m)]
+        if land:
+            render_home.setdefault((t[0] // 2, t[1] // 2), t)
+        if any(not is_floor_tile(m) and is_solid(m) for m in land):
+            solid_home.setdefault(t[:2], t)
+    render, solid = (collections.defaultdict(lambda: collections.defaultdict(list)) for _ in range(2))
+    for key in sorted(cell_groups):
+        for r in cell_groups[key]:
+            t = tuple(int(v // GRID) for v in r[:3])
+            render[render_home.setdefault((t[0] // 2, t[1] // 2), t)][key].append(r)
+            solid[solid_home.setdefault(t[:2], t)][key].append(r)
+    return tuple({t: list(v.items()) for t, v in d.items()} for d in (render, solid))
 
 
 def main() -> int:
@@ -355,6 +549,8 @@ def main() -> int:
             prof = SOLID_PROFILE
         out = {"collision": prof}
         cs, ce = resolve_cull(mesh, src)
+        if mesh in cell_culls:
+            cs, ce = cell_culls[mesh] * 9 // 10, cell_culls[mesh]
         out["cull_start"] = str(cs)
         out["cull_end"] = str(ce)
         mats = src.get("override_materials")
@@ -375,7 +571,12 @@ def main() -> int:
     cull = (tuple(m.strip().lower() for m in args.cull_meshes.split(",") if m.strip()),
             args.cull_zmax, args.cull_feather)
     groups, mesh_paths, src_folders = load_tiles(args.mesh_filter, cull)
-    if not groups:
+    cell_groups, cell_paths, cell_culls = ({}, {}, {}) if args.mesh_filter else load_cell_meshes()
+    if cell_groups and not SPLIT_COLLISION:
+        print("  ERROR: meshes were moved into cells, which needs MTMI_FOLIAGE_SPLIT_COLLISION=1", file=sys.stderr)
+        return 1
+    mesh_paths.update(cell_paths)
+    if not groups and not cell_groups:
         print("  no foliage entries — nothing to do")
         return 0
 
@@ -426,6 +627,9 @@ def main() -> int:
             return 1
 
     settings = load_settings()
+    for key, apath in cell_paths.items():
+        if apath in settings:
+            settings[key] = settings[apath]
     _warned_legacy: list = []
     shipped = collections.Counter()
     for key, apath in sorted(mesh_paths.items()):
@@ -441,7 +645,12 @@ def main() -> int:
     # editor snapshot in foliage_settings.json. Re-cook a tree with a new
     # collision box and the change reaches the game on the next build --
     # no scene re-export, and nothing quietly reverting your edit.
-    mesh_collision.update(read_shipped_collision(mesh_paths, im))
+    painted_paths = {k: v for k, v in mesh_paths.items() if k not in cell_paths}
+    mesh_collision.update(read_shipped_collision(painted_paths, im))
+    if cell_paths:
+        # Kept under the moved meshes' own keys: what a painted copy of the same mesh ships with must not change.
+        found = read_shipped_collision(cell_paths, im, vanilla_ok=True)
+        mesh_collision.update({key: found[p] for key, p in cell_paths.items() if p in found})
 
     empty_meshes: set[str] = set()
 
@@ -580,25 +789,144 @@ def main() -> int:
     print(f"  -> {len(by_tile):,} cell(s), one per tile "
           f"(avg {sum(len(v) for v in by_tile.values())/len(by_tile):.1f} mesh types each)")
 
+    cell_render, cell_solid = place_cell_meshes(
+        by_tile, cell_groups, lambda m: comp_settings(m)["collision"] != "NoCollision") if cell_groups else ({}, {})
+    for tile in cell_render:
+        by_tile.setdefault(tile, [])
+    if cell_groups:
+        print(f"  cell meshes: {sum(map(len, cell_groups.values())):,} instance(s) -> "
+              f"{sum(map(len, cell_render.values())):,} drawn component(s), "
+              f"{sum(map(len, cell_solid.values())):,} hidden collision component(s)")
+
     scratch = WORK_DIR / "foliage_inst"
     scratch.mkdir(parents=True, exist_ok=True)
-    for old in scratch.glob("*.jsonl"):
-        old.unlink()
+    pmap(Path.unlink, scratch.glob("*.jsonl"))
 
-    def write_jsonl(path: Path, inst: list, mesh: str = "") -> None:
+    def jsonl_bytes(inst: list, mesh: str = "", render: bool = True) -> bytes:
         # Cell registration, bounds and components are built from the full
         # instance set above; only what lands IN the cell is dropped here.
-        if NO_INSTANCES or mesh in empty_meshes:
+        # With the split, render components never collide, so collidable-only
+        # empties all of them and keeps the collision cells.
+        if NO_INSTANCES or (mesh in empty_meshes and not SPLIT_COLLISION) \
+                or (render and SPLIT_COLLISION and COLLIDABLE_ONLY):
             inst = []
-        with open(path, "w", encoding="utf-8") as fh:
-            for r in inst:
-                fh.write('{"X":%r,"Y":%r,"Z":%r,"Pitch":%r,"Yaw":%r,"Roll":%r,'
-                         '"ScaleX":%r,"ScaleY":%r,"ScaleZ":%r}\n' % r)
+        line = ('{"X":%r,"Y":%r,"Z":%r,"Pitch":%r,"Yaw":%r,"Roll":%r,'
+                '"ScaleX":%r,"ScaleY":%r,"ScaleZ":%r}' + os.linesep)        # linesep: the bytes a text-mode write gave
+        return "".join([line % r for r in inst]).encode("utf-8")
 
-    specs, jobs = [], []
+    # Delta build (19 Nov 2026, user: "only the differences, not millions of things rebuilt every time -- and keep it
+    # light"): a cell's content is a pure function of its registered template file, its job (meshes, settings) and its
+    # instances, plus the injector. Each finished cell is HARD-LINKED into .foliage_cache/<cell>/<key>.* (same disk, no
+    # second copy); a cell whose key is already there is linked back instead of rebuilt. MTMI_FOLIAGE_DELTA=0 rebuilds all.
+    # The key is worked out from the bytes in hand, BEFORE anything is written: reading 66k fresh files back took 10
+    # minutes (each open waits on the virus scanner). An unchanged cell writes no instance file and no template copy.
+    delta = os.environ.get("MTMI_FOLIAGE_DELTA", "1") != "0"
+    cache = Path(__file__).resolve().parent / ".foliage_cache"
+    # the .dll too: the .exe is only the launcher, the same bytes whatever the code does (22 Nov 2026)
+    inj_key = hashlib.sha1(Path(INJECTOR).read_bytes() + Path(INJECTOR).with_suffix(".dll").read_bytes()).hexdigest()[:12].encode()
+    tpl_files = [(CELLS_DIR / f"{FOLIAGE_TEMPLATE}{ext}") for ext in (".umap", ".uexp")]
+    tpl_files = [(f.suffix, f.read_bytes()) for f in tpl_files if f.is_file()]
+
+    def seeded(name: str) -> list:
+        """What registration leaves as <name>.umap/.uexp: the template with its own name swapped for this one."""
+        return [(ext, b.replace(FOLIAGE_TEMPLATE.encode(), name.encode())) for ext, b in tpl_files]
+
+    keys, hits, weight, writes = {}, set(), {}, []
+    io_pool = ThreadPoolExecutor(workers())
+
+    def make_job(name: str, tile: tuple, meshes: list, settings_for, render) -> dict:
+        """One cell's make-foliage-cell job: first mesh primary, the rest as extra IFAs.
+        render: bool, or mesh -> bool (the seabed cells mix render-only and colliding meshes)."""
+        rf = render if callable(render) else (lambda _m: render)
+        (mesh0, inst0), rest = meshes[0], meshes[1:]
+        jl0 = scratch / f"{name}.jsonl"
+        blobs = [(jl0, jsonl_bytes(inst0, mesh0, rf(mesh0)))]
+        job = {
+            "cell": str(gen_dir / f"{name}.umap"),
+            "tx": str(tile[0]), "ty": str(tile[1]), "tz": str(tile[2]),
+            "instances": str(jl0),
+        }
+        if mesh_paths.get(mesh0):
+            job["mesh"] = mesh_paths[mesh0]
+        job.update(settings_for(mesh0))
+        extra = []
+        for k, (mesh, inst) in enumerate(rest):
+            jlk = scratch / f"{name}_{k + 1}.jsonl"
+            blobs.append((jlk, jsonl_bytes(inst, mesh, rf(mesh))))
+            ex = {"mesh": mesh_paths.get(mesh, ""), "instances": str(jlk)}
+            ex.update(settings_for(mesh))
+            extra.append(ex)
+        if extra:
+            job["extra"] = json.dumps(extra)
+        cell = job["cell"]
+        if delta:
+            h = hashlib.sha1(inj_key)
+            for _ext, b in seeded(name):
+                h.update(b)
+            h.update(json.dumps({k: v for k, v in job.items() if k not in ("cell", "instances", "extra")}, sort_keys=True).encode())
+            h.update(blobs[0][1])
+            for ex, (_path, b) in zip(extra, blobs[1:]):
+                h.update(json.dumps({k: v for k, v in ex.items() if k != "instances"}, sort_keys=True).encode())
+                h.update(b)
+            keys[cell] = k_ = h.hexdigest()[:20]
+            if all((cache / name / f"{k_}{ext}").is_file() for ext in (".umap", ".uexp")):
+                hits.add(cell)
+                return job
+        weight[cell] = sum(len(b) for _path, b in blobs) + 20000
+        for path, b in blobs:
+            writes.append(io_pool.submit(path.write_bytes, b))
+        while len(writes) > 2000:           # bounded: the instance data of a full build is 1.3 GB
+            writes.pop(0).result()
+        return job
+
+    def add_sea_cell(sname, anchor, sea, side):
+        level = SEABED_LEVELS[side]
+        cx, cy = ((anchor[0] // side) * side + side / 2) * GRID, ((anchor[1] // side) * side + side / 2) * GRID
+        sspec = cell_spec(sname, cx, cy, gen_dir, hier_level=level - 1, grid_levels_index=level)
+        sspec["template-cell"] = FOLIAGE_TEMPLATE
+        sx = [r[0] for _, inst in sea for r in inst]
+        sy = [r[1] for _, inst in sea for r in inst]
+        sspec["cb-min-x"] = f"{min(sx) - SEABED_PAD}"; sspec["cb-max-x"] = f"{max(sx) + SEABED_PAD}"
+        sspec["cb-min-y"] = f"{min(sy) - SEABED_PAD}"; sspec["cb-max-y"] = f"{max(sy) + SEABED_PAD}"
+        specs.append(sspec)
+        # render=True for pass-through meshes, so a collidable-only (server) build empties them like render cells
+        jobs.append(make_job(sname, anchor, sea, comp_settings, lambda m: comp_settings(m)["collision"] == "NoCollision"))
+        sea_cells.append(sname)
+
+    def add_coll_cell(tile, solid):
+        cname = make_cell_name(f"folc|{tile}")
+        cx, cy = (tile[0] + 0.5) * GRID, (tile[1] + 0.5) * GRID
+        cspec = cell_spec(cname, cx, cy, gen_dir, hier_level=0, grid_levels_index=1)
+        cspec["template-cell"] = FOLIAGE_TEMPLATE
+        sx = [r[0] for _, inst in solid for r in inst]
+        sy = [r[1] for _, inst in solid for r in inst]
+        cspec["cb-min-x"] = f"{min(sx) - COLL_PAD}"; cspec["cb-max-x"] = f"{max(sx) + COLL_PAD}"
+        cspec["cb-min-y"] = f"{min(sy) - COLL_PAD}"; cspec["cb-max-y"] = f"{max(sy) + COLL_PAD}"
+        specs.append(cspec)
+        jobs.append(make_job(cname, tile, solid, lambda m: {
+            "collision": comp_settings(m)["collision"], "hidden": "1",
+            "cull_start": "0", "cull_end": "0"}, False))
+        coll_cells.append(cname)
+
+    specs, jobs, coll_cells, sea_cells = [], [], [], []
+    sea_merged: dict[tuple, dict] = {}
     for tile, meshes in by_tile.items():
         name = make_cell_name(f"fol|{tile}")
         cx, cy = (tile[0] + 0.5) * GRID, (tile[1] + 0.5) * GRID
+        sea = [(m, i) for m, i in meshes if is_seabed_prop(m)]
+        if sea:
+            meshes = [(m, i) for m, i in meshes if not is_seabed_prop(m)]
+            if SEABED_TILES == 1:
+                add_sea_cell(make_cell_name(f"fols|{tile}"), tile, sea, 1)
+            else:
+                square = (tile[0] // SEABED_TILES, tile[1] // SEABED_TILES)       # no Z: one cell per grid square
+                group = sea_merged.setdefault(square, {"anchor": tile, "by_mesh": collections.defaultdict(list)})
+                for m, inst in sea:
+                    group["by_mesh"][m].extend(inst)
+        painted = meshes
+        meshes = painted + cell_render.get(tile, [])
+        if not meshes:
+            continue
         # The game ships two streaming grids. MainGrid is 12800 cells with a
         # 25600 loading range -- 256 m, which is why foliage vanished the moment
         # you crossed a border. Landscape is 51200 cells with a 409600 range:
@@ -642,49 +970,118 @@ def main() -> int:
         spec["cb-min-y"] = f"{min(ally) - CELL_PAD}"; spec["cb-max-y"] = f"{max(ally) + CELL_PAD}"
         specs.append(spec)
 
-        (mesh0, inst0), rest = meshes[0], meshes[1:]
-        jl0 = scratch / f"{name}.jsonl"
-        write_jsonl(jl0, inst0, mesh0)
-        job = {
-            "cell": str(gen_dir / f"{name}.umap"),
-            "tx": str(tile[0]), "ty": str(tile[1]), "tz": str(tile[2]),
-            "instances": str(jl0),
-        }
-        if mesh_paths.get(mesh0):
-            job["mesh"] = mesh_paths[mesh0]
-        job.update(comp_settings(mesh0))
-        extra = []
-        for k, (mesh, inst) in enumerate(rest):
-            jlk = scratch / f"{name}_{k + 1}.jsonl"
-            write_jsonl(jlk, inst, mesh)
-            ex = {"mesh": mesh_paths.get(mesh, ""), "instances": str(jlk)}
-            ex.update(comp_settings(mesh))
-            extra.append(ex)
-        if extra:
-            job["extra"] = json.dumps(extra)
-        jobs.append(job)
+        def render_settings(mesh):
+            s = comp_settings(mesh)
+            if SPLIT_COLLISION and not is_floor_tile(mesh):
+                s["collision"] = "NoCollision"
+            return s
+        jobs.append(make_job(name, tile, meshes, render_settings, True))
 
+        if SPLIT_COLLISION:
+            solid = [(m, i) for m, i in painted if comp_settings(m)["collision"] != "NoCollision" and not is_floor_tile(m)]
+            solid += cell_solid.pop(tile, [])
+            if solid:
+                add_coll_cell(tile, solid)
+
+    # Squares where only moved meshes collide. Their cells exist whatever the profile, so client and server agree.
+    for tile, solid in cell_solid.items():
+        add_coll_cell(tile, solid)
+    for square, group in sea_merged.items():
+        add_sea_cell(make_cell_name(f"fols{SEABED_TILES}|{square}"), group["anchor"], list(group["by_mesh"].items()), SEABED_TILES)
+    if sea_cells:
+        print(f"  seabed props: {len(sea_cells):,} short-range cell(s) on MainGrid L{SEABED_LEVELS[SEABED_TILES]} (pad {SEABED_PAD:,.0f})")
+    if SPLIT_COLLISION:
+        print(f"  collision split: {len(coll_cells):,} hidden collision cell(s) on MainGrid L1, "
+              f"render cells NoCollision")
+    for w in writes:
+        w.result()                          # a failed write fails the build
+    io_pool.shutdown()
+    todo = [j for j in jobs if j["cell"] not in hits]
+    linked = [j for j in jobs if j["cell"] in hits]
+    if delta:
+        print(f"  delta: {len(linked):,} cell(s) unchanged (linked from cache), {len(todo):,} to build")
+    # An unchanged cell needs no template copy; the first one always gets one, to check seeded() against the injector.
+    for i, (spec, job) in enumerate(zip(specs, jobs)):
+        if i and job["cell"] in hits:
+            spec["seed-content"] = "0"
     print(f"  registering {len(specs):,} cell(s)...")
-    if not register_cells_batch(args.main_in, args.main_out, specs):
+    if not register_cells_batch(args.main_in, args.main_out, specs, workers()):
         print("  cell registration FAILED", file=sys.stderr)
         return 1
 
-    missing = [j["cell"] for j in jobs if not Path(j["cell"]).is_file()]
+    missing = [c for c, ok in zip((j["cell"] for j in todo), pmap(lambda j: Path(j["cell"]).is_file(), todo)) if not ok]
     if missing:
         print(f"  registration produced no file for {len(missing)} cell(s), "
               f"e.g. {missing[0]}", file=sys.stderr)
         return 1
+    if jobs:
+        first = Path(jobs[0]["cell"])
+        if any(first.with_suffix(ext).read_bytes() != b for ext, b in seeded(first.stem)):
+            print("  registration no longer seeds cells the way seeded() predicts: the delta cache keys would be wrong",
+                  file=sys.stderr)
+            return 1
 
-    spec_path = WORK_DIR / "foliage_cells_spec.json"
-    spec_path.write_text(json.dumps(jobs), encoding="utf-8")
-    r = subprocess.run([
-        str(INJECTOR), "make-foliage-cell",
-        "--spec", str(spec_path),
-        "--mappings", str(MAPPINGS),
-    ], text=True)
-    if r.returncode != 0:
-        print("  foliage cell emission FAILED", file=sys.stderr)
-        return r.returncode
+    def link_back(j: dict) -> None:
+        cell = Path(j["cell"]); src = cache / cell.stem / keys[j["cell"]]
+        for ext in (".umap", ".uexp"):
+            cell.with_suffix(ext).unlink(missing_ok=True)
+            os.link(f"{src}{ext}", cell.with_suffix(ext))
+
+    pmap(link_back, linked)
+    if todo:
+        # Several injector processes, not threads: UAssetAPI keeps static state (MainSerializer.lastType).
+        n = min(workers(1.5), len(todo))
+        parts, load = [[] for _ in range(n)], [0] * n
+        for j in sorted(todo, key=lambda j: -weight[j["cell"]]):
+            i = load.index(min(load))
+            parts[i].append(j); load[i] += weight[j["cell"]]
+
+        def emit(numbered: tuple) -> bool:
+            i, part = numbered
+            spec_path = WORK_DIR / f"foliage_cells_spec_{i}.json"
+            spec_path.write_text(json.dumps(part), encoding="utf-8")
+            r = subprocess.run([
+                str(INJECTOR), "make-foliage-cell",
+                "--spec", str(spec_path),
+                "--mappings", str(MAPPINGS),
+            ], capture_output=True, text=True)
+            m = re.search(r"wrote (\d+) foliage cell", r.stdout)
+            ok = r.returncode == 0 and m is not None and int(m.group(1)) == len(part)
+            print(r.stdout.rstrip())
+            if not ok:
+                print(f"  injector {i + 1}/{n}: exit {r.returncode}, {len(part)} cell(s) asked\n{r.stderr.rstrip()}", file=sys.stderr)
+            return ok
+
+        print(f"  building {len(todo):,} cell(s) in {n} injector process(es)...")
+        if not all(pmap(emit, enumerate(parts), n)):
+            print("  foliage cell emission FAILED", file=sys.stderr)
+            return 1
+
+    def shipped_ok(j: dict) -> bool:
+        cell = Path(j["cell"])
+        return all(cell.with_suffix(ext).is_file() and cell.with_suffix(ext).stat().st_size for ext in (".umap", ".uexp"))
+
+    lost = [j["cell"] for j, ok in zip(jobs, pmap(shipped_ok, jobs)) if not ok]
+    if lost:
+        print(f"  {len(lost)} foliage cell(s) are not in the output, e.g. {lost[0]}", file=sys.stderr)
+        return 1
+    if delta:
+        def remember(j: dict) -> None:      # what was built; older keys of the same cell are dropped
+            cell = Path(j["cell"]); d = cache / cell.stem; k = keys[j["cell"]]
+            d.mkdir(parents=True, exist_ok=True)
+            for old in d.iterdir():
+                if not old.name.startswith(k): old.unlink()
+            for ext in (".umap", ".uexp"):
+                if cell.with_suffix(ext).is_file() and not (d / f"{k}{ext}").exists():
+                    os.link(cell.with_suffix(ext), d / f"{k}{ext}")
+
+        def forget(d: Path) -> None:        # a cell no longer shipped leaves the cache too
+            for f in d.iterdir(): f.unlink()
+            d.rmdir()
+
+        pmap(remember, todo)
+        live = {Path(j["cell"]).stem for j in jobs}
+        pmap(forget, [d for d in (cache.iterdir() if cache.is_dir() else []) if d.name not in live and d.is_dir()])
     print(f"  {len(jobs):,} foliage cell(s) in {gen_dir}")
     return 0
 

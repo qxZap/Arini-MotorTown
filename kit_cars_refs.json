@@ -1,0 +1,4849 @@
+{
+ "SK_Veh_Car_Van_01": {
+  "ref": "full-size cargo van, Ford E-Series class",
+  "curb": 2200,
+  "front": 0.55,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Cargo Van",
+  "paint": [
+   235,
+   235,
+   232
+  ],
+  "doors": [
+   {
+    "name": "SideCargo",
+    "outline": [
+     [
+      -0.72,
+      0.645
+     ],
+     [
+      0.29,
+      0.645
+     ],
+     [
+      0.29,
+      1.85
+     ],
+     [
+      -0.72,
+      1.85
+     ]
+    ],
+    "boxes": [
+     [
+      -0.8,
+      -9,
+      0.3,
+      0.4,
+      -0.6,
+      2.0
+     ]
+    ],
+    "face": null,
+    "hinge": "rear_x",
+    "donor": "BackDoor_Left",
+    "reveal": [
+     -1.03,
+     -0.8
+    ],
+    "hull": true,
+    "props": [
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=-0.99:0.14:0",
+     "--float",
+     "SlidingMaxDistance=95,SlidingSpeed=60,DoorMaxAngleDegree=0"
+    ],
+    "_": "13 Nov 2026 (user): exact cut between the panel seams, lined skin to inner panel, a SLIDING side door (rearward along the body, eased out); bottom at the cargo floor (0.645): below it the cut showed through under the floor; door = outer skin solid 6 cm (two layers joined at the edge), no tray",
+    "girth": 0.06,
+    "ceiling": 1.9
+   }
+  ]
+ },
+ "SK_Cabrio_01": {
+  "ref": "1968 full-size convertible, Mercury Cyclone class",
+  "curb": 1650,
+  "front": 0.56,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Sun Roadster",
+  "paint": [
+   140,
+   20,
+   24
+  ]
+ },
+ "SK_Muscle_01": {
+  "ref": "1982 Chevrolet Camaro Z28 (3rd gen)",
+  "curb": 1450,
+  "front": 0.56,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Pony Coupe",
+  "paint": [
+   150,
+   22,
+   26
+  ],
+  "quad": true
+ },
+ "SK_Muscle_02": {
+  "ref": "1982 Pontiac Firebird Trans Am (3rd gen)",
+  "curb": 1480,
+  "front": 0.56,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Thunder Coupe",
+  "paint": [
+   18,
+   18,
+   20
+  ],
+  "steer_ring": {
+   "centre": [
+    1.3,
+    -45.8,
+    84.4
+   ],
+   "r": 25.8,
+   "axis": [
+    -0.94,
+    0,
+    0.33
+   ]
+  }
+ },
+ "SK_Offroad_01": {
+  "ref": "1990s heavy-duty crew-cab pickup with bull bar, Ford F-250 class",
+  "curb": 2300,
+  "front": 0.56,
+  "engine": "SmallBlock_240HP",
+  "awd": true,
+  "display": "Crew Hauler",
+  "offroad": true,
+  "paint": [
+   235,
+   235,
+   232
+  ],
+  "quad": false,
+  "steer_ring": {
+   "centre": [
+    123.4,
+    -54.4,
+    167.3
+   ],
+   "r": 26.2,
+   "axis": [
+    -1,
+    0,
+    -0.01
+   ],
+   "depth": [
+    -10,
+    10
+   ],
+   "pad": 9
+  }
+ },
+ "SK_Offroad_02": {
+  "ref": "1996 Jeep Cherokee XJ",
+  "curb": 1500,
+  "front": 0.52,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Trail Wagon",
+  "offroad": true,
+  "paint": [
+   30,
+   62,
+   45
+  ],
+  "cut": {
+   "DROP": [
+    [
+     2.4,
+     2.72,
+     -0.37,
+     0.37,
+     0.68,
+     0.98,
+     0.32
+    ],
+    [
+     -1.75,
+     -1.2,
+     -0.66,
+     0.66,
+     2.0,
+     2.42,
+     1.3
+    ],
+    [
+     -0.66,
+     0.22,
+     -0.66,
+     -0.04,
+     2.0,
+     2.3,
+     0.7
+    ]
+   ],
+   "SpareWheel_P1": [
+    [
+     -2.56,
+     -2.15,
+     -0.7,
+     0.3,
+     0.75,
+     1.7,
+     0.95
+    ]
+   ],
+   "RearBumper_P1": [
+    [
+     -2.56,
+     -2.0,
+     0.6,
+     1.05,
+     0.6,
+     1.3,
+     0.8
+    ],
+    [
+     -2.56,
+     -2.0,
+     -1.05,
+     -0.6,
+     0.6,
+     1.3,
+     0.8
+    ]
+   ],
+   "Roof_P1": [
+    [
+     -2.0,
+     0.6,
+     -0.9,
+     0.9,
+     1.97,
+     2.5,
+     2.6
+    ],
+    [
+     -1.7,
+     0.2,
+     -0.8,
+     0.8,
+     1.86,
+     2.1,
+     0.2
+    ]
+   ]
+  },
+  "optional": [
+   "FrontBumper",
+   "RearBumper",
+   "Roof",
+   "RearWindowLouvers"
+  ],
+  "winch_socket": [
+   255.0,
+   -7.0,
+   85.0
+  ],
+  "steer_ring": {
+   "centre": [
+    65.5,
+    -44.5,
+    133.0
+   ],
+   "r": 27.6,
+   "axis": [
+    -0.95,
+    0,
+    0.31
+   ]
+  },
+  "drive": "4x4",
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    0,
+    0,
+    4
+   ],
+   "passenger": [
+    0,
+    0,
+    4
+   ],
+   "rear": [
+    0,
+    0,
+    5
+   ]
+  },
+  "storage": {
+   "slot": "Utility0",
+   "at": [
+    -160,
+    0,
+    80
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  "row": {
+   "Utility0": "TrailWagon_CargoBox"
+  },
+  "_storage": "13 Nov review: tailgate storage -> an 8-slot crate on the cargo floor (z 64-80) facing the tailgate (inner face x -219)",
+  "_front_bumper": "13 Nov (user): too much work -> a single front bumper, uncut (stays on the body with its guard and lamps)",
+  "_roof": "14 Nov review: the rack's mounting brackets (z ~1.94, |y| 0.72-0.77: the 'dark hatches' on the bare roof) belong to the rack part; the rack carries 6 item slots (biceps_parts PART_SLOTS)"
+ },
+ "SK_Pickup_01": {
+  "ref": "1970s short-bed full-size pickup, Dodge D100 class",
+  "curb": 1700,
+  "front": 0.57,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Stepside Pickup",
+  "paint": [
+   125,
+   155,
+   180
+  ],
+  "drive": "rwd",
+  "ride_adj": [
+   -3,
+   -6
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    0,
+    0,
+    4
+   ],
+   "passenger": [
+    0,
+    0,
+    4
+   ]
+  },
+  "paint_cells": [
+   {
+    "cell": [
+     125,
+     125,
+     125
+    ],
+    "x_max": -0.9
+   }
+  ]
+ },
+ "SK_SUV_01": {
+  "ref": "1995 full-size 4-door SUV, Chevrolet Tahoe class",
+  "curb": 2100,
+  "front": 0.53,
+  "engine": "SmallBlock_240HP",
+  "awd": true,
+  "display": "Full Size SUV",
+  "paint": [
+   100,
+   20,
+   25
+  ],
+  "steer_ring": {
+   "centre": [
+    72.3,
+    -45.5,
+    127.6
+   ],
+   "r": 25.8,
+   "axis": [
+    -0.94,
+    0,
+    0.33
+   ]
+  }
+ },
+ "SK_Sport_01": {
+  "ref": "1970s mid-engine wedge supercar, Lamborghini Urraco class",
+  "curb": 1150,
+  "front": 0.42,
+  "engine": "V6Sport_200HP",
+  "awd": false,
+  "display": "Wedge Supercar",
+  "paint": [
+   230,
+   100,
+   20
+  ],
+  "steer_ring": {
+   "centre": [
+    20.2,
+    -45.2,
+    80.3
+   ],
+   "r": 24.6,
+   "axis": [
+    -0.94,
+    0,
+    0.35
+   ]
+  },
+  "ride_adj": [
+   6,
+   17
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md"
+ },
+ "SK_Sport_02": {
+  "ref": "1980s Japanese T-top sports coupe, Toyota Supra MK3 class",
+  "curb": 1500,
+  "front": 0.55,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "display": "Grand Tourer",
+  "paint": [
+   175,
+   25,
+   25
+  ],
+  "steer_ring": {
+   "centre": [
+    -17.5,
+    -45.8,
+    100.0
+   ],
+   "r": 25.8,
+   "axis": [
+    -0.94,
+    0,
+    0.33
+   ]
+  },
+  "ride_adj": [
+   -8,
+   -7
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    -8,
+    0,
+    0
+   ]
+  }
+ },
+ "SK_Van_01": {
+  "ref": "1980s high-top passenger van, Chevrolet Van class",
+  "curb": 2300,
+  "front": 0.55,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Hightop Van",
+  "paint": [
+   150,
+   120,
+   85
+  ]
+ },
+ "SK_Wagon_01": {
+  "ref": "1985 full-size station wagon, Chevrolet Caprice Classic wagon class",
+  "curb": 1700,
+  "front": 0.58,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Family Wagon",
+  "paint": [
+   30,
+   40,
+   70
+  ],
+  "dropped": "a near copy of a vehicle already in the game (user, 8 Nov 2026)"
+ },
+ "LP_Veh_Hatchback_01": {
+  "ref": "2020 Mini John Cooper Works GP",
+  "curb": 1250,
+  "front": 0.6,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Apex Hatch",
+  "length_mm": 3880,
+  "paint": [
+   120,
+   124,
+   128
+  ]
+ },
+ "LP_Veh_Hatchback_03": {
+  "ref": "2017 Volkswagen Golf GTI (Mk7)",
+  "curb": 1290,
+  "front": 0.62,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Kestrel Hatch",
+  "length_mm": 4268,
+  "paint": [
+   180,
+   20,
+   25
+  ]
+ },
+ "LP_Veh_Hatchback_04": {
+  "ref": "2016 Mercedes-AMG A45 (W176)",
+  "curb": 1520,
+  "front": 0.6,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Ember Rally",
+  "length_mm": 4359,
+  "paint": [
+   210,
+   80,
+   20
+  ]
+ },
+ "LP_Veh_Hatchback_05": {
+  "ref": "2011 Subaru Impreza WRX STI hatchback",
+  "curb": 1490,
+  "front": 0.57,
+  "engine": "SmallBlock_320HP",
+  "awd": true,
+  "display": "Gale Storm",
+  "length_mm": 4415,
+  "paint": [
+   25,
+   55,
+   140
+  ]
+ },
+ "LP_Veh_Luxury_01": {
+  "ref": "2018 Bentley Continental GT W12",
+  "curb": 2300,
+  "front": 0.55,
+  "engine": "V12_400HP",
+  "awd": true,
+  "display": "Regal Coupe",
+  "length_mm": 4850,
+  "paint": [
+   30,
+   40,
+   60
+  ]
+ },
+ "LP_Veh_Luxury_02": {
+  "ref": "2016 Rolls-Royce Wraith",
+  "curb": 2360,
+  "front": 0.52,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Ivory Coach",
+  "length_mm": 5285,
+  "paint": [
+   235,
+   228,
+   210
+  ]
+ },
+ "LP_Veh_Muscle_01": {
+  "ref": "1967 Chevrolet Camaro SS 350",
+  "curb": 1450,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Blaze Coupe",
+  "length_mm": 4697,
+  "paint": [
+   220,
+   90,
+   20
+  ]
+ },
+ "LP_Veh_Muscle_02": {
+  "ref": "1975 Chevrolet Camaro Z28",
+  "curb": 1440,
+  "front": 0.56,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Sand Cruiser",
+  "length_mm": 4950,
+  "paint": [
+   200,
+   175,
+   130
+  ]
+ },
+ "LP_Veh_Muscle_03": {
+  "ref": "1975 Holden Torana SLR 5000 sedan",
+  "curb": 1150,
+  "front": 0.57,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Gold Saloon",
+  "length_mm": 4580,
+  "paint": [
+   200,
+   160,
+   60
+  ]
+ },
+ "LP_Veh_Muscle_04": {
+  "ref": "1970 Chevrolet Chevelle SS 454",
+  "curb": 1600,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Rivet Coupe",
+  "length_mm": 5004,
+  "paint": [
+   130,
+   20,
+   30
+  ]
+ },
+ "LP_Veh_Muscle_05": {
+  "ref": "1980 Chevrolet Corvette C3",
+  "curb": 1400,
+  "front": 0.52,
+  "engine": "SmallBlock_180HP",
+  "awd": false,
+  "display": "Obsidian Ray",
+  "length_mm": 4700,
+  "popup": true,
+  "paint": [
+   15,
+   15,
+   18
+  ]
+ },
+ "LP_Veh_Muscle_06": {
+  "ref": "1970 Dodge Challenger R/T 383",
+  "curb": 1600,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Plum Brawler",
+  "length_mm": 4859,
+  "paint": [
+   90,
+   40,
+   120
+  ]
+ },
+ "LP_Veh_Muscle_07": {
+  "ref": "2020 Dodge Charger SRT Hellcat Widebody",
+  "curb": 2000,
+  "front": 0.55,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Harbor Brute",
+  "length_mm": 5100,
+  "paint": [
+   40,
+   70,
+   110
+  ],
+  "label": "Charger"
+ },
+ "LP_Veh_Muscle_08": {
+  "ref": "1970 AMC Javelin AMX",
+  "curb": 1470,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Ridge Runner",
+  "length_mm": 4851,
+  "paint": [
+   110,
+   160,
+   50
+  ]
+ },
+ "LP_Veh_Muscle_10": {
+  "ref": "1970 Pontiac Firebird Trans Am",
+  "curb": 1480,
+  "front": 0.55,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Wasp Coupe",
+  "length_mm": 4864,
+  "paint": [
+   230,
+   190,
+   30
+  ]
+ },
+ "LP_Veh_Muscle_11": {
+  "ref": "1965 Ford Mustang fastback, blown custom",
+  "curb": 1230,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Nitro Coupe",
+  "length_mm": 4613,
+  "paint": [
+   30,
+   80,
+   170
+  ]
+ },
+ "LP_Veh_Muscle_12": {
+  "ref": "1969 Ford Mustang Boss 429",
+  "curb": 1600,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Ridgeback",
+  "length_mm": 4760,
+  "paint": [
+   30,
+   55,
+   35
+  ]
+ },
+ "LP_Veh_Muscle_13": {
+  "ref": "1967 Ford Mustang GT 289 fastback",
+  "curb": 1310,
+  "front": 0.56,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Dusk Fastback",
+  "length_mm": 4661,
+  "paint": [
+   50,
+   45,
+   90
+  ]
+ },
+ "LP_Veh_Muscle_14": {
+  "ref": "2010 Ford Mustang GT (S197 facelift)",
+  "curb": 1640,
+  "front": 0.55,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Frost Hunter",
+  "length_mm": 4783,
+  "paint": [
+   235,
+   235,
+   235
+  ]
+ },
+ "LP_Veh_Muscle_15": {
+  "ref": "1967 Ford Mustang Shelby GT500",
+  "curb": 1500,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Sentinel GT",
+  "length_mm": 4740,
+  "paint": [
+   30,
+   45,
+   95
+  ]
+ },
+ "LP_Veh_Muscle_17": {
+  "ref": "1971 Plymouth GTX 440",
+  "curb": 1620,
+  "front": 0.57,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Slate Hammer",
+  "length_mm": 5161,
+  "paint": [
+   85,
+   90,
+   95
+  ],
+  "row": {
+   "RearBumper": "SlateHammer_RearBumper_P2"
+  }
+ },
+ "LP_Veh_Muscle_18": {
+  "ref": "1979 Pontiac Firebird Trans Am",
+  "curb": 1450,
+  "front": 0.54,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Midnight Ace",
+  "length_mm": 5042,
+  "paint": [
+   15,
+   15,
+   18
+  ]
+ },
+ "LP_Veh_Muscle_19": {
+  "ref": "2018 Dodge Challenger SRT Hellcat Widebody",
+  "curb": 1930,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Crimson Bolt",
+  "length_mm": 5030,
+  "paint": [
+   170,
+   15,
+   20
+  ]
+ },
+ "LP_Veh_Muscle_20": {
+  "ref": "2016 Chevrolet Camaro ZL1",
+  "curb": 1790,
+  "front": 0.53,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Saffron Blade",
+  "length_mm": 4784,
+  "paint": [
+   240,
+   170,
+   20
+  ]
+ },
+ "LP_Veh_Muscle_21": {
+  "ref": "2015 Ford Mustang GT (S550) pursuit build",
+  "curb": 1700,
+  "front": 0.55,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Warden Pursuit",
+  "length_mm": 4784,
+  "police": true
+ },
+ "LP_Veh_Muscle_22": {
+  "ref": "2016 Dodge Viper ACR",
+  "curb": 1500,
+  "front": 0.52,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Drake GTS",
+  "length_mm": 4463,
+  "paint": [
+   45,
+   130,
+   60
+  ]
+ },
+ "LP_Veh_Muscle_23": {
+  "ref": "1971 Plymouth Barracuda 340",
+  "curb": 1490,
+  "front": 0.55,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Ember Coupe",
+  "length_mm": 4740,
+  "paint": [
+   235,
+   110,
+   20
+  ]
+ },
+ "LP_Veh_Pickup_01": {
+  "ref": "2017 Ram 1500 Crew Cab 4x4 Rebel",
+  "curb": 2390,
+  "front": 0.56,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Ironcrest Crew",
+  "length_mm": 5817,
+  "offroad": true,
+  "paint": [
+   110,
+   112,
+   115
+  ]
+ },
+ "LP_Veh_Pickup_02": {
+  "ref": "2017 Ford F-150 Raptor SuperCab",
+  "curb": 2480,
+  "front": 0.56,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Dune Runner",
+  "length_mm": 5890,
+  "offroad": true,
+  "paint": [
+   190,
+   165,
+   120
+  ]
+ },
+ "LP_Veh_Pickup_03": {
+  "ref": "Mercedes-Benz G63 AMG 6x6",
+  "curb": 3000,
+  "front": 0.5,
+  "engine": "SmallBlock_320HP",
+  "awd": true,
+  "display": "Sherpa Six",
+  "length_mm": 5875,
+  "offroad": true,
+  "paint": [
+   150,
+   120,
+   80
+  ]
+ },
+ "LP_Veh_Sedan_01": {
+  "ref": "BMW M4 (F82) coupe",
+  "curb": 1600,
+  "front": 0.52,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Sable GTX",
+  "length_mm": 4671,
+  "paint": [
+   20,
+   20,
+   22
+  ]
+ },
+ "LP_Veh_Sedan_03": {
+  "ref": "1995 BMW M3 (E36) coupe",
+  "curb": 1400,
+  "front": 0.52,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "display": "Shale Coupe",
+  "length_mm": 4433,
+  "paint": [
+   110,
+   110,
+   112
+  ]
+ },
+ "LP_Veh_Sedan_05": {
+  "ref": "2018 BMW M5 (F90)",
+  "curb": 1855,
+  "front": 0.52,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Harbor Sport",
+  "length_mm": 4966,
+  "paint": [
+   30,
+   50,
+   90
+  ],
+  "label": "M5"
+ },
+ "LP_Veh_Sedan_06": {
+  "ref": "1987 Mercedes 190E 2.5-16 Evo",
+  "curb": 1200,
+  "front": 0.56,
+  "engine": "I4_150HP",
+  "awd": false,
+  "display": "Kestrel Sport",
+  "length_mm": 4487,
+  "paint": [
+   25,
+   28,
+   40
+  ]
+ },
+ "LP_Veh_Sedan_07": {
+  "ref": "1999 Nissan Silvia S15",
+  "curb": 1260,
+  "front": 0.56,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "display": "Solar GT",
+  "length_mm": 4445,
+  "paint": [
+   235,
+   190,
+   30
+  ]
+ },
+ "LP_Veh_Sedan_08": {
+  "ref": "Mercedes-Benz C63 AMG Coupe",
+  "curb": 1765,
+  "front": 0.53,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Frost Coupe",
+  "length_mm": 4751,
+  "paint": [
+   220,
+   222,
+   225
+  ]
+ },
+ "LP_Veh_Sedan_09": {
+  "ref": "2006 Subaru Impreza WRX STI",
+  "curb": 1480,
+  "front": 0.57,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Ridge Rally",
+  "length_mm": 4465,
+  "paint": [
+   25,
+   55,
+   140
+  ]
+ },
+ "LP_Veh_Sedan_10": {
+  "ref": "2015 Subaru WRX (VA)",
+  "curb": 1500,
+  "front": 0.57,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Summit Turbo",
+  "length_mm": 4595,
+  "paint": [
+   230,
+   230,
+   230
+  ]
+ },
+ "LP_Veh_Sedan_11": {
+  "ref": "2004 BMW M3 (E46) coupe",
+  "curb": 1450,
+  "front": 0.52,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Onyx Racer",
+  "length_mm": 4492,
+  "paint": [
+   15,
+   15,
+   18
+  ]
+ },
+ "LP_Veh_Sedan_12": {
+  "ref": "2006 Mitsubishi Lancer Evo VIII",
+  "curb": 1420,
+  "front": 0.58,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Tora Sport",
+  "length_mm": 4490,
+  "paint": [
+   225,
+   100,
+   20
+  ]
+ },
+ "LP_Veh_Sedan_13": {
+  "ref": "2011 Mitsubishi Lancer Evo X",
+  "curb": 1540,
+  "front": 0.6,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Akita Sport",
+  "length_mm": 4505,
+  "paint": [
+   235,
+   235,
+   235
+  ]
+ },
+ "LP_Veh_Sedan_14": {
+  "ref": "2006 Mitsubishi Lancer Evo IX",
+  "curb": 1450,
+  "front": 0.58,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Vermilion Rally",
+  "length_mm": 4490,
+  "paint": [
+   220,
+   50,
+   30
+  ]
+ },
+ "LP_Veh_Sedan_15": {
+  "ref": "1999 Nissan Skyline GT-R R34",
+  "curb": 1560,
+  "front": 0.55,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Kaiju Turbo",
+  "length_mm": 4600,
+  "paint": [
+   25,
+   70,
+   170
+  ]
+ },
+ "LP_Veh_Sedan_16": {
+  "ref": "2013 Toyota GT 86",
+  "curb": 1240,
+  "front": 0.53,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "display": "Nimbus GT",
+  "length_mm": 4240,
+  "paint": [
+   140,
+   145,
+   150
+  ]
+ },
+ "LP_Veh_Sedan_17": {
+  "ref": "1981 DeLorean DMC-12",
+  "curb": 1230,
+  "front": 0.42,
+  "engine": "I4_150HP",
+  "awd": false,
+  "display": "Gull Sport",
+  "length_mm": 4267,
+  "engine_pos": "rear",
+  "paint": [
+   175,
+   178,
+   180
+  ]
+ },
+ "LP_Veh_Sedan_18": {
+  "ref": "1993 Mazda RX-7 (FD)",
+  "curb": 1270,
+  "front": 0.5,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "display": "Flare Rotary",
+  "length_mm": 4285,
+  "paint": [
+   235,
+   200,
+   30
+  ]
+ },
+ "LP_Veh_Sedan_19": {
+  "ref": "1987 Buick Grand National GNX",
+  "curb": 1600,
+  "front": 0.57,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Midnight Brute",
+  "length_mm": 5070,
+  "dropped": "already in the game as the Duke (user, 5 Nov 2026)",
+  "paint": [
+   12,
+   12,
+   14
+  ]
+ },
+ "LP_Veh_Sedan_21": {
+  "ref": "2005 Nissan 350Z",
+  "curb": 1500,
+  "front": 0.55,
+  "engine": "V6Sport_200HP",
+  "awd": false,
+  "display": "Jade Sport",
+  "length_mm": 4310,
+  "paint": [
+   40,
+   120,
+   90
+  ]
+ },
+ "LP_Veh_Sedan_22": {
+  "ref": "1999 Mazda RX-7 (FD) Spirit R",
+  "curb": 1290,
+  "front": 0.5,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "display": "Crimson Rotor",
+  "length_mm": 4285,
+  "popup": true,
+  "popup_lamps": "signals_below",
+  "paint": [
+   170,
+   15,
+   20
+  ]
+ },
+ "LP_Veh_Sedan_23": {
+  "ref": "1986 Mercedes 190E 2.3-16",
+  "curb": 1200,
+  "front": 0.56,
+  "engine": "I4_150HP",
+  "awd": false,
+  "display": "Night Sprint",
+  "length_mm": 4430,
+  "paint": [
+   25,
+   28,
+   40
+  ]
+ },
+ "LP_Veh_Sedan_24": {
+  "ref": "BMW M4 Competition coupe",
+  "curb": 1700,
+  "front": 0.53,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Cinder Coupe",
+  "length_mm": 4671,
+  "paint": [
+   70,
+   72,
+   75
+  ]
+ },
+ "LP_Veh_Sports_01": {
+  "ref": "Aston Martin DBS Superleggera",
+  "curb": 1693,
+  "front": 0.51,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Stiletto",
+  "length_mm": 4712,
+  "paint": [
+   150,
+   155,
+   160
+  ]
+ },
+ "LP_Veh_Sports_02": {
+  "ref": "Audi R8 V10 Plus",
+  "curb": 1595,
+  "front": 0.41,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Aurora GT",
+  "length_mm": 4426,
+  "engine_pos": "mid",
+  "paint": [
+   30,
+   90,
+   100
+  ]
+ },
+ "LP_Veh_Sports_03": {
+  "ref": "BMW i8 plug-in hybrid",
+  "curb": 1535,
+  "front": 0.47,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "display": "Quasar Hybrid",
+  "length_mm": 4689,
+  "engine_pos": "mid",
+  "paint": [
+   235,
+   235,
+   238
+  ]
+ },
+ "LP_Veh_Sports_04": {
+  "ref": "Zenvo ST1",
+  "curb": 1350,
+  "front": 0.44,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Cyclone ST",
+  "length_mm": 4665,
+  "engine_pos": "mid",
+  "paint": [
+   40,
+   90,
+   160
+  ]
+ },
+ "LP_Veh_Sports_05": {
+  "ref": "Bugatti Divo (W16 hypercar)",
+  "curb": 1996,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Onyx Apex",
+  "length_mm": 4641,
+  "engine_pos": "mid",
+  "paint": [
+   15,
+   15,
+   18
+  ]
+ },
+ "LP_Veh_Sports_06": {
+  "ref": "Bugatti EB110",
+  "curb": 1565,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": true,
+  "display": "Vesper GT",
+  "length_mm": 4400,
+  "engine_pos": "mid",
+  "paint": [
+   30,
+   60,
+   150
+  ]
+ },
+ "LP_Veh_Sports_07": {
+  "ref": "Chevrolet Corvette C7 Stingray",
+  "curb": 1530,
+  "front": 0.51,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Crimson Strike",
+  "length_mm": 4495,
+  "paint": [
+   170,
+   15,
+   20
+  ]
+ },
+ "LP_Veh_Sports_08": {
+  "ref": "De Tomaso Pantera",
+  "curb": 1500,
+  "front": 0.43,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Shadow Wedge",
+  "length_mm": 4130,
+  "popup": true,
+  "engine_pos": "mid",
+  "popup_lamps": "fixed_low",
+  "paint": [
+   50,
+   52,
+   56
+  ]
+ },
+ "LP_Veh_Sports_09": {
+  "ref": "Ferrari 308 GTB",
+  "curb": 1190,
+  "front": 0.42,
+  "engine": "SmallBlock_240HP",
+  "awd": false,
+  "display": "Scarlet Rush",
+  "length_mm": 4230,
+  "popup": true,
+  "engine_pos": "mid",
+  "paint": [
+   200,
+   15,
+   20
+  ]
+ },
+ "LP_Veh_Sports_10": {
+  "ref": "Ferrari F40",
+  "curb": 1100,
+  "front": 0.42,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Velocity R",
+  "length_mm": 4358,
+  "popup": true,
+  "engine_pos": "mid",
+  "popup_lamps": "fixed_low",
+  "paint": [
+   200,
+   15,
+   20
+  ]
+ },
+ "LP_Veh_Sports_11": {
+  "ref": "Ferrari 488 Pista",
+  "curb": 1385,
+  "front": 0.41,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Solar Flare",
+  "length_mm": 4605,
+  "engine_pos": "mid",
+  "paint": [
+   240,
+   200,
+   20
+  ]
+ },
+ "LP_Veh_Sports_12": {
+  "ref": "Ferrari 599 GTB Fiorano",
+  "curb": 1690,
+  "front": 0.54,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Monarch GT",
+  "length_mm": 4665,
+  "paint": [
+   120,
+   15,
+   20
+  ]
+ },
+ "LP_Veh_Sports_13": {
+  "ref": "Ferrari Enzo",
+  "curb": 1255,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Phoenix X",
+  "length_mm": 4702,
+  "engine_pos": "mid",
+  "paint": [
+   210,
+   40,
+   20
+  ]
+ },
+ "LP_Veh_Sports_14": {
+  "ref": "Nissan GT-R R35 widebody",
+  "curb": 1740,
+  "front": 0.56,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Tsunami GT",
+  "length_mm": 4710,
+  "paint": [
+   30,
+   80,
+   170
+  ]
+ },
+ "LP_Veh_Sports_15": {
+  "ref": "Ford GT (2005)",
+  "curb": 1580,
+  "front": 0.42,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Cobalt Blade",
+  "length_mm": 4643,
+  "engine_pos": "mid",
+  "paint": [
+   25,
+   55,
+   140
+  ]
+ },
+ "LP_Veh_Sports_16": {
+  "ref": "Ford GT (2017)",
+  "curb": 1385,
+  "front": 0.41,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Azure Edge",
+  "length_mm": 4763,
+  "engine_pos": "mid",
+  "paint": [
+   40,
+   120,
+   200
+  ]
+ },
+ "LP_Veh_Sports_17": {
+  "ref": "Hennessey Venom F5",
+  "curb": 1360,
+  "front": 0.4,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Gold Hornet",
+  "length_mm": 4800,
+  "engine_pos": "mid",
+  "paint": [
+   200,
+   160,
+   60
+  ]
+ },
+ "LP_Veh_Sports_18": {
+  "ref": "Jaguar F-Type SVR coupe",
+  "curb": 1705,
+  "front": 0.53,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Redline Coupe",
+  "length_mm": 4470,
+  "paint": [
+   180,
+   20,
+   25
+  ]
+ },
+ "LP_Veh_Sports_19": {
+  "ref": "Koenigsegg Jesko",
+  "curb": 1420,
+  "front": 0.4,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Nightshade",
+  "length_mm": 4610,
+  "engine_pos": "mid",
+  "paint": [
+   50,
+   30,
+   70
+  ]
+ },
+ "LP_Veh_Sports_20": {
+  "ref": "Koenigsegg Gemera",
+  "curb": 1700,
+  "front": 0.46,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Glacier GT",
+  "length_mm": 4975,
+  "engine_pos": "mid",
+  "paint": [
+   200,
+   215,
+   225
+  ]
+ },
+ "LP_Veh_Sports_21": {
+  "ref": "Lamborghini Sesto Elemento",
+  "curb": 1340,
+  "front": 0.42,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Stealth Blaze",
+  "length_mm": 4300,
+  "engine_pos": "mid",
+  "paint": [
+   30,
+   30,
+   32
+  ]
+ },
+ "LP_Veh_Sports_22": {
+  "ref": "Lamborghini Aventador LP700-4",
+  "curb": 1575,
+  "front": 0.43,
+  "engine": "V12_400HP",
+  "awd": true,
+  "display": "Storm Hawk",
+  "length_mm": 4780,
+  "engine_pos": "mid",
+  "paint": [
+   100,
+   105,
+   110
+  ]
+ },
+ "LP_Veh_Sports_23": {
+  "ref": "Lamborghini Countach 5000 QV",
+  "curb": 1490,
+  "front": 0.43,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Razorback",
+  "length_mm": 4140,
+  "popup": true,
+  "engine_pos": "mid",
+  "popup_lamps": "fixed_high",
+  "paint": [
+   190,
+   20,
+   25
+  ]
+ },
+ "LP_Veh_Sports_24": {
+  "ref": "Lamborghini Huracan Performante",
+  "curb": 1422,
+  "front": 0.42,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Gale Strike",
+  "length_mm": 4506,
+  "engine_pos": "mid",
+  "paint": [
+   120,
+   190,
+   40
+  ]
+ },
+ "LP_Veh_Sports_25": {
+  "ref": "Lamborghini Murcielago LP640",
+  "curb": 1650,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Night Ember",
+  "length_mm": 4610,
+  "engine_pos": "mid",
+  "paint": [
+   180,
+   70,
+   15
+  ]
+ },
+ "LP_Veh_Sports_26": {
+  "ref": "Lamborghini Centenario",
+  "curb": 1520,
+  "front": 0.43,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Obsidian",
+  "length_mm": 4924,
+  "engine_pos": "mid",
+  "paint": [
+   15,
+   15,
+   18
+  ]
+ },
+ "LP_Veh_Sports_27": {
+  "ref": "Lamborghini Revuelto",
+  "curb": 1772,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": true,
+  "display": "Moss Fury",
+  "length_mm": 4947,
+  "engine_pos": "mid",
+  "paint": [
+   80,
+   110,
+   50
+  ]
+ },
+ "LP_Veh_Sports_28": {
+  "ref": "Lamborghini Diablo VT",
+  "curb": 1600,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Sunrise GT",
+  "length_mm": 4460,
+  "popup": true,
+  "engine_pos": "mid",
+  "popup_lamps": "fixed_low",
+  "paint": [
+   240,
+   160,
+   20
+  ],
+  "popup_hinge": "rear"
+ },
+ "LP_Veh_Sports_29": {
+  "ref": "McLaren 720S",
+  "curb": 1419,
+  "front": 0.42,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Coral Spear",
+  "length_mm": 4543,
+  "engine_pos": "mid",
+  "paint": [
+   230,
+   100,
+   70
+  ]
+ },
+ "LP_Veh_Sports_30": {
+  "ref": "McLaren F1",
+  "curb": 1140,
+  "front": 0.4,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Ghostline",
+  "length_mm": 4287,
+  "engine_pos": "mid",
+  "paint": [
+   190,
+   192,
+   195
+  ]
+ },
+ "LP_Veh_Sports_31": {
+  "ref": "Mercedes-AMG GT R",
+  "curb": 1630,
+  "front": 0.47,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Emerald Rush",
+  "length_mm": 4551,
+  "paint": [
+   60,
+   110,
+   50
+  ]
+ },
+ "LP_Veh_Sports_32": {
+  "ref": "Gumpert Apollo, mid-engine kit supercar",
+  "curb": 1250,
+  "front": 0.42,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Ember Racer",
+  "length_mm": 4460,
+  "engine_pos": "mid",
+  "paint": [
+   220,
+   90,
+   20
+  ]
+ },
+ "LP_Veh_Sports_33": {
+  "ref": "Pagani Huayra",
+  "curb": 1350,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": false,
+  "display": "Abyssal",
+  "length_mm": 4605,
+  "engine_pos": "mid",
+  "paint": [
+   20,
+   30,
+   60
+  ]
+ },
+ "LP_Veh_Sports_34": {
+  "ref": "Porsche 911 Turbo S (992)",
+  "curb": 1640,
+  "front": 0.39,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Nightfall RS",
+  "length_mm": 4535,
+  "engine_pos": "rear",
+  "paint": [
+   45,
+   48,
+   52
+  ]
+ },
+ "LP_Veh_Sports_35": {
+  "ref": "Porsche 930 Turbo (911 Turbo 3.3)",
+  "curb": 1260,
+  "front": 0.39,
+  "engine": "V6Sport_200HP",
+  "awd": false,
+  "display": "Ironside",
+  "length_mm": 4291,
+  "dropped": "already in the game as the Fortem (user, 5 Nov 2026)",
+  "engine_pos": "rear",
+  "paint": [
+   120,
+   122,
+   125
+  ]
+ },
+ "LP_Veh_Sports_36": {
+  "ref": "Porsche 918 Spyder",
+  "curb": 1670,
+  "front": 0.42,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Quartz Hawk",
+  "length_mm": 4643,
+  "engine_pos": "mid",
+  "paint": [
+   185,
+   190,
+   195
+  ]
+ },
+ "LP_Veh_Sports_37": {
+  "ref": "Porsche 911 (993) widebody Turbo",
+  "curb": 1380,
+  "front": 0.39,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "display": "Verdant",
+  "length_mm": 4245,
+  "engine_pos": "rear",
+  "paint": [
+   50,
+   100,
+   60
+  ]
+ },
+ "LP_Veh_Sports_38": {
+  "ref": "Tesla Roadster (2020)",
+  "curb": 1300,
+  "front": 0.48,
+  "engine": "Electric_670HP",
+  "awd": true,
+  "display": "Static Bolt",
+  "length_mm": 4200,
+  "engine_pos": "mid",
+  "paint": [
+   40,
+   90,
+   180
+  ],
+  "transmission": "Electric1Speed_01",
+  "ev": {
+   "battery": 90
+  },
+  "row": {
+   "FinalDriveRatio": "FD_10.65"
+  }
+ },
+ "LP_Veh_Suv_01": {
+  "ref": "Porsche Cayenne Turbo Coupe",
+  "curb": 2255,
+  "front": 0.52,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Crag Coupe",
+  "length_mm": 4939,
+  "paint": [
+   120,
+   115,
+   105
+  ]
+ },
+ "LP_Veh_Suv_02": {
+  "ref": "BMW X7",
+  "curb": 2300,
+  "front": 0.52,
+  "engine": "SmallBlock_320HP",
+  "awd": true,
+  "display": "Lakeside XL",
+  "length_mm": 5151,
+  "paint": [
+   40,
+   70,
+   110
+  ]
+ },
+ "LP_Veh_Suv_03": {
+  "ref": "Cadillac Escalade",
+  "curb": 2650,
+  "front": 0.53,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Peakline",
+  "length_mm": 5179,
+  "paint": [
+   15,
+   15,
+   18
+  ]
+ },
+ "LP_Veh_Suv_04": {
+  "ref": "Toyota Land Cruiser 200",
+  "curb": 2500,
+  "front": 0.53,
+  "engine": "SmallBlock_320HP",
+  "awd": true,
+  "display": "Highland",
+  "length_mm": 4950,
+  "offroad": true,
+  "paint": [
+   230,
+   230,
+   228
+  ]
+ },
+ "LP_Veh_Suv_05": {
+  "ref": "Dodge Durango SRT",
+  "curb": 2450,
+  "front": 0.53,
+  "engine": "SmallBlock_320HP",
+  "awd": true,
+  "display": "Iron Mule",
+  "length_mm": 5110,
+  "paint": [
+   90,
+   92,
+   95
+  ]
+ },
+ "LP_Veh_Suv_06": {
+  "ref": "Mercedes-AMG G63",
+  "curb": 2540,
+  "front": 0.5,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Bastion",
+  "length_mm": 4873,
+  "offroad": true,
+  "paint": [
+   20,
+   20,
+   22
+  ]
+ },
+ "LP_Veh_Suv_07": {
+  "ref": "Lamborghini Urus",
+  "curb": 2200,
+  "front": 0.56,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Thornback",
+  "length_mm": 5112,
+  "paint": [
+   230,
+   100,
+   20
+  ]
+ },
+ "LP_Veh_Suv_08": {
+  "ref": "Range Rover Sport SVR",
+  "curb": 2450,
+  "front": 0.52,
+  "engine": "V6Sport_400HP",
+  "awd": true,
+  "display": "Trailhawk",
+  "length_mm": 4879,
+  "paint": [
+   40,
+   80,
+   150
+  ]
+ },
+ "LP_Veh_Suv_09": {
+  "ref": "Chevrolet Tahoe",
+  "curb": 2450,
+  "front": 0.53,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Bigwood",
+  "length_mm": 5182,
+  "paint": [
+   100,
+   75,
+   50
+  ]
+ },
+ "LP_Veh_Muscle_21C": {
+  "ref": "2015 Ford Mustang GT (S550)",
+  "curb": 1680,
+  "front": 0.55,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "display": "Warden GT",
+  "length_mm": 4784,
+  "police": false,
+  "civilian": true,
+  "paint": [
+   190,
+   20,
+   28
+  ]
+ },
+ "PR_Touring_01": {
+  "display": "Apex GT3",
+  "ref": "GT3 touring racer (M4 GT3 class)",
+  "curb": 1300,
+  "front": 0.48,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "engine_pos": "front",
+  "paint": [
+   235,
+   235,
+   238
+  ],
+  "length_mm": 5000,
+  "row": {
+   "Wheel0": "ZapRacing_15",
+   "Wheel1": "ZapRacing_15",
+   "Wheel2": "ZapRacing_15",
+   "Wheel3": "ZapRacing_15"
+  },
+  "race": true
+ },
+ "PR_Rally_01": {
+  "display": "Gravel Storm",
+  "ref": "WRC rally hatchback (Rally1 class)",
+  "curb": 1260,
+  "front": 0.58,
+  "engine": "I6Sport_200HP",
+  "awd": true,
+  "engine_pos": "front",
+  "offroad": true,
+  "paint": [
+   20,
+   60,
+   160
+  ],
+  "row": {
+   "Wheel0": "ZapRacing_07",
+   "Wheel1": "ZapRacing_07",
+   "Wheel2": "ZapRacing_07",
+   "Wheel3": "ZapRacing_07"
+  },
+  "race": true,
+  "drive": "awd",
+  "interior_light": false,
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    3,
+    0,
+    4
+   ]
+  },
+  "steer_adj": [
+   0,
+   3
+  ],
+  "quad": false
+ },
+ "PR_Prototype_01": {
+  "display": "Lumen LMP",
+  "ref": "Le Mans prototype (LMP2 class)",
+  "curb": 950,
+  "front": 0.44,
+  "engine": "V6Sport_400HP",
+  "awd": false,
+  "engine_pos": "mid",
+  "paint": [
+   200,
+   25,
+   30
+  ],
+  "length_mm": 5000,
+  "row": {
+   "Wheel0": "ZapRacing_15",
+   "Wheel1": "ZapRacing_15",
+   "Wheel2": "ZapRacing_15",
+   "Wheel3": "ZapRacing_15"
+  },
+  "room_mirror": false,
+  "race": true,
+  "interior_light": false,
+  "side_mirrors": [
+   [
+    110,
+    -88,
+    98
+   ],
+   [
+    110,
+    88,
+    98
+   ]
+  ],
+  "ride_adj": [
+   6,
+   -3
+  ],
+  "no_lights": [
+   "signals"
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    0,
+    0,
+    -4
+   ]
+  },
+  "quad": false,
+  "add_lamps": [
+   {
+    "part": "RearBumper_P1",
+    "slot": "TailLight",
+    "c": [
+     -2.482,
+     0.933,
+     0.734
+    ],
+    "n": [
+     -0.95,
+     0,
+     0.32
+    ],
+    "w": 0.1,
+    "h": 0.2,
+    "colour": "red"
+   },
+   {
+    "part": "RearBumper_P1",
+    "slot": "ReverseLight",
+    "c": [
+     -2.533,
+     0.933,
+     0.582
+    ],
+    "n": [
+     -0.95,
+     0,
+     0.32
+    ],
+    "w": 0.08,
+    "h": 0.06,
+    "colour": "white"
+   },
+   {
+    "part": "RearBumper_P1",
+    "slot": "TailLight",
+    "c": [
+     -2.482,
+     -0.933,
+     0.734
+    ],
+    "n": [
+     -0.95,
+     0,
+     0.32
+    ],
+    "w": 0.1,
+    "h": 0.2,
+    "colour": "red"
+   },
+   {
+    "part": "RearBumper_P1",
+    "slot": "ReverseLight",
+    "c": [
+     -2.533,
+     -0.933,
+     0.582
+    ],
+    "n": [
+     -0.95,
+     0,
+     0.32
+    ],
+    "w": 0.08,
+    "h": 0.06,
+    "colour": "white"
+   }
+  ],
+  "add_exhaust": [
+   [
+    -301,
+    -56.7,
+    24.2,
+    4.5
+   ],
+   [
+    -301,
+    56.7,
+    24.2,
+    4.5
+   ]
+  ],
+  "_r1_lamps": "13 Nov review: rear bumper 1 had no tail/reverse lamps (its corner panels, where bumpers 2/3 carry them); no exhaust -> two pipes at the exhaust sockets"
+ },
+ "PR_OpenWheeler_01": {
+  "display": "Vortex Formula",
+  "ref": "open-wheel formula car (single seater)",
+  "curb": 800,
+  "front": 0.45,
+  "engine": "V12_400HP",
+  "awd": false,
+  "engine_pos": "mid",
+  "paint": [
+   230,
+   230,
+   232
+  ],
+  "length_mm": 5600,
+  "row": {
+   "Wheel0": "ZapRacing_17",
+   "Wheel1": "ZapRacing_17",
+   "Wheel2": "ZapRacing_17",
+   "Wheel3": "ZapRacing_17"
+  },
+  "room_mirror": false,
+  "lamps": "brake",
+  "race": true,
+  "interior_light": false,
+  "tail_light": [
+   -305,
+   0,
+   22
+  ],
+  "ride_adj": [
+   5,
+   9
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    0,
+    0,
+    -2
+   ]
+  },
+  "_tail_light": "13 Nov review: the rain light was at x -385, 83 cm behind the crash structure (tip -301.6); now 3 cm behind its tip",
+  "mirror_y": 0.2,
+  "_mirror_y": "14 Nov: an F1's mirrors sit by the cockpit, not at the body's edge (the wheels make the body 2 m wide)"
+ },
+ "PR_Stock_Car_01": {
+  "display": "Oval King",
+  "ref": "NASCAR Cup stock car",
+  "curb": 1550,
+  "front": 0.52,
+  "engine": "SmallBlock_320HP",
+  "awd": false,
+  "engine_pos": "front",
+  "paint": [
+   250,
+   200,
+   20
+  ],
+  "length_mm": 5300,
+  "row": {
+   "Wheel0": "ZapRacing_09",
+   "Wheel1": "ZapRacing_09",
+   "Wheel2": "ZapRacing_09",
+   "Wheel3": "ZapRacing_09"
+  },
+  "_todo": "real NASCAR has no lamps; user wants headlights, indicators and tails added (decals), 6 Nov",
+  "race": true,
+  "interior_light": false,
+  "room_mirror": false,
+  "ride_adj": [
+   -1,
+   -8
+  ],
+  "no_lights": [
+   "reverse"
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "add_mirrors": true
+ },
+ "PR_Kart_01": {
+  "display": "Sprint Kart",
+  "ref": "125cc racing kart with driver",
+  "curb": 170,
+  "front": 0.42,
+  "engine": "I4_50HP",
+  "awd": false,
+  "engine_pos": "rear",
+  "paint": [
+   40,
+   160,
+   60
+  ],
+  "length_mm": 2000,
+  "row": {
+   "Wheel0": "ZapKart_01",
+   "Wheel1": "ZapKart_01",
+   "Wheel2": "ZapKart_05",
+   "Wheel3": "ZapKart_05"
+  },
+  "room_mirror": false,
+  "lamps": "none",
+  "race": true,
+  "interior_light": false,
+  "ride_adj": [
+   6,
+   6
+  ],
+  "_ride_adj": "13 Nov review: 'stuck, can't move ... no suspension': the floor sat 2.4 cm off the ground on 35/43 cm wheels, so the body touched down at any compression; 6 cm more clearance"
+ },
+ "PR_Vintage_01": {
+  "display": "Brooklands 30",
+  "ref": "1930s vintage racer",
+  "curb": 900,
+  "front": 0.5,
+  "engine": "SmallBlock_140HP",
+  "awd": false,
+  "engine_pos": "front",
+  "paint": [
+   20,
+   80,
+   40
+  ],
+  "row": {
+   "Wheel0": "ZapRacing_16",
+   "Wheel1": "ZapRacing_16",
+   "Wheel2": "ZapRacing_16",
+   "Wheel3": "ZapRacing_16"
+  },
+  "room_mirror": false,
+  "lamps": "none",
+  "race": true,
+  "interior_light": false,
+  "ride_adj": [
+   3,
+   -4
+  ],
+  "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
+  "seat_adj": {
+   "driver": [
+    4,
+    0,
+    4
+   ]
+  }
+ },
+ "FX_Chaser_01": {
+  "ref": "1998 Toyota Chaser Tourer V (JZX100), 1JZ-GTE turbo straight-six, RWD",
+  "display": "Zenki Tourer",
+  "curb": 1490,
+  "front": 0.55,
+  "engine": "I6Sport_200HP",
+  "awd": false,
+  "paint": [
+   235,
+   235,
+   238
+  ],
+  "length_mm": 4715,
+  "src": "D:/MTLiveMap/dc_work/packs/new_1106/Toyota_Chaser.blend",
+  "forward": "-Y",
+  "fx_parts": {
+   "FrontBumper": [
+    "bumper"
+   ],
+   "RearBumper": [
+    "rear bumper"
+   ],
+   "SideSkirt": [
+    "sideskirts"
+   ],
+   "Bonnet": [
+    "hood"
+   ],
+   "RearWing": [
+    "Plane.009:rear_high"
+   ]
+  },
+  "fx_drop": [
+   "logos"
+  ],
+  "fx_interior_from": "SK_Veh_Preset_Sedan_01",
+  "fx_mat": {
+   "lights covers": "COVER",
+   "headlighst2": "LAMP",
+   "headlights": "LAMP"
+  },
+  "fx_interior_full": true,
+  "quad": false,
+  "fx_cabin": {
+   "x": [
+    -1.15,
+    1.18
+   ],
+   "y": [
+    -0.7,
+    0.7
+   ],
+   "z_floor": 0.2,
+   "z_dash": 0.84
+  },
+  "fx_lamp_front_only": true,
+  "fx_cover_reach": 0.6,
+  "fx_highbeam_inner": 0.5,
+  "fx_cover_glass": true,
+  "slot_boxes": [
+   [
+    "TailLight",
+    -2.35,
+    -2.05,
+    -0.82,
+    0.82,
+    0.55,
+    0.735
+   ],
+   [
+    "LeftSignalLight",
+    -2.35,
+    -2.05,
+    0.55,
+    0.82,
+    0.735,
+    0.85
+   ],
+   [
+    "ReverseLight",
+    -2.35,
+    -2.05,
+    0.43,
+    0.55,
+    0.735,
+    0.85
+   ],
+   [
+    "RightSignalLight",
+    -2.35,
+    -2.05,
+    -0.82,
+    -0.55,
+    0.735,
+    0.85
+   ],
+   [
+    "ReverseLight",
+    -2.35,
+    -2.05,
+    -0.55,
+    -0.43,
+    0.735,
+    0.85
+   ]
+  ],
+  "lamp_two_sided": true,
+  "fx_cover_drop": true
+ },
+ "FX_Sports_Koenigsegg_01": {
+  "ref": "Koenigsegg One:1 / Agera class hypercar, mid-engine twin-turbo V8, RWD",
+  "display": "Spectre RS",
+  "curb": 1360,
+  "front": 0.43,
+  "engine": "V12_400HP",
+  "engine_pos": "mid",
+  "awd": false,
+  "paint": [
+   20,
+   20,
+   22
+  ],
+  "length_mm": 4500,
+  "src": "D:/MTLiveMap/dc_work/packs/new_1106/Koenigsegg.blend",
+  "forward": "-Y",
+  "fx_wheels": [
+   "FL",
+   "FR",
+   "RL",
+   "RR"
+  ],
+  "fx_front_glass_lamp": true,
+  "fx_mat": {
+   "Rear Lights": "TAIL",
+   "Window Glass": "Windows",
+   "Car Texture": "Body_0"
+  },
+  "steer_ring": {
+   "centre": [
+    38.5,
+    -39.0,
+    72.5
+   ],
+   "r": 17.1,
+   "axis": [
+    -0.96,
+    -0.03,
+    0.26
+   ]
+  }
+ },
+ "FX_Pickup_Cybertruck_01": {
+  "ref": "Tesla Cybertruck tri-motor, stainless steel body, AWD",
+  "display": "Steel Wedge",
+  "curb": 3100,
+  "front": 0.48,
+  "engine": "Electric_670HP",
+  "awd": true,
+  "paint": [
+   190,
+   192,
+   196
+  ],
+  "length_mm": 5680,
+  "src": "D:/MTLiveMap/dc_work/packs/new_1106/Tesla_Cybertruck.blend",
+  "forward": "-Y",
+  "fx_wheels": [
+   "wheel_FL",
+   "wheel_FR",
+   "wheel_BL",
+   "wheel_BR"
+  ],
+  "fx_mat": {
+   "car_paint_mat": "Body_0",
+   "glass_light_mat": "COVER",
+   "light_mat": "COVER",
+   "glass_windows_mat": "Windows",
+   "trunk_mat": "Trim",
+   "body_mat": "Trim",
+   "interior_mat": "Trim"
+  },
+  "steer_ring": {
+   "centre": [
+    86.8,
+    -49.1,
+    115.7
+   ],
+   "r": 20.0,
+   "axis": [
+    -0.94,
+    0,
+    0.33
+   ],
+   "flat_top": 0.55,
+   "move": [
+    -10,
+    -4
+   ]
+  },
+  "transmission": "Electric1Speed_01",
+  "ev": {
+   "battery": 70
+  },
+  "row": {
+   "FinalDriveRatio": "FD_10.65"
+  },
+  "doors": [
+   {
+    "name": "Tonneau",
+    "islands": true,
+    "boxes": [
+     [
+      -2.82,
+      -1.0,
+      1.295,
+      -0.88,
+      1.0,
+      1.7
+     ]
+    ],
+    "face": null,
+    "hinge": "at",
+    "hinge_at": [
+     -1.0,
+     0.0,
+     1.6
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "donor": "BackDoor_Left",
+    "props": [
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=0.985:0:-0.17",
+     "--float",
+     "SlidingMaxDistance=120,SlidingSpeed=60,DoorMaxAngleDegree=0"
+    ],
+    "_": "13 Nov 2026 (user): the grey bed cover retracts -- slides 1.2 m forward along its slope"
+   },
+   {
+    "name": "Tailgate",
+    "boxes": [
+     [
+      -2.86,
+      -0.95,
+      0.62,
+      -2.6,
+      0.95,
+      1.27
+     ]
+    ],
+    "face": [
+     -1,
+     0,
+     0
+    ],
+    "thick": 0.03,
+    "hinge": "at",
+    "hinge_at": [
+     -2.84,
+     0.0,
+     0.62
+    ],
+    "rot": [
+     0,
+     0,
+     90
+    ],
+    "donor": "BackDoor_Left",
+    "props": [
+     "--float",
+     "DoorMaxAngleDegree=90"
+    ],
+    "_": "13 Nov 2026 (user): drops from its modelled angle to flat; hinge on the bottom edge, axis across the car"
+   }
+  ]
+ },
+ "FX_Sports_Speedster_01": {
+  "ref": "Opel Speedster / Vauxhall VX220 Turbo, mid-engine 2.0 turbo, 930 kg, RWD",
+  "display": "Hornet Speedster",
+  "curb": 930,
+  "front": 0.38,
+  "engine": "I4_150HP",
+  "engine_pos": "mid",
+  "awd": false,
+  "paint": [
+   240,
+   190,
+   30
+  ],
+  "length_mm": 3786,
+  "src": "D:/MTLiveMap/dc_work/packs/new_1106/Mashina15.blend",
+  "forward": "-X",
+  "fx_wheels": [
+   "Circle.001",
+   "Circle.006",
+   "Circle.007",
+   "Circle.008",
+   "Circle.015",
+   "Circle.016",
+   "Plane.055",
+   "Plane.056",
+   "Plane.058",
+   "Plane.059",
+   "Plane.060",
+   "Plane.061",
+   "Plane.062"
+  ],
+  "fx_drop": [
+   "Plane.053",
+   "Plane.015",
+   "Plane.017",
+   "Plane.013",
+   "Plane.014"
+  ],
+  "fx_mat": {
+   "Material.011": "Body_0",
+   "Material.018": "Windows",
+   "Material.013": "Windows",
+   "Material.021": "LAMP",
+   "Material.016": "TAIL",
+   "Material.014": "Trim",
+   "Material.010": "COVER",
+   "Material.019": "TAIL"
+  },
+  "fx_parts": {
+   "RearWing": [
+    "Plane.033"
+   ]
+  },
+  "fx_interior_from": "SK_Veh_Preset_Exotic_01",
+  "fx_interior_slots": [
+   "Seat_01",
+   "Dashboard_01"
+  ],
+  "fx_interior_full": true,
+  "fx_cabin": {
+   "x": [
+    -0.55,
+    0.88
+   ],
+   "y": [
+    -0.64,
+    0.64
+   ],
+   "z_floor": 0.15,
+   "z_dash": 0.7
+  },
+  "fx_lamp_front_only": true,
+  "fx_cover_reach": 0.6,
+  "fx_front_glass_lamp": 0.85,
+  "fx_rear_glass_lamp": 0.85,
+  "fx_glass_lamp_x": 0.33,
+  "fx_highbeam_inner": 0.56,
+  "fx_signal_outer": 0.71,
+  "fx_cover_glass": true,
+  "fx_lamp_bowl": 0.003,
+  "lamp_two_sided": true,
+  "fx_cover_drop": true
+ },
+ "FX_Truck_Cabover_01": {
+  "ref": "1980s American 3-axle sleeper cab-over semi tractor (Kenworth K100 / Freightliner class), 6x4",
+  "display": "Highliner Sleeper",
+  "curb": 8600,
+  "front": 0.42,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   200,
+   30,
+   40
+  ],
+  "length_mm": 7500,
+  "src": "D:/MTLiveMap/dc_work/packs/new_1106/cabover/BLENDER_ARCHIVE/Big_Sleeper_Cabover_3axle.blend",
+  "forward": "-Y",
+  "fx_images": {
+   "6XCm76T2.png": "D:/MTLiveMap/dc_work/packs/new_1106/cabover/Textures/6XCm76T2.png"
+  },
+  "fx_wheels": [
+   "FL_315/80R22.5",
+   "FR_315/80R22.5",
+   "RFL_315/80R22.5",
+   "RFR_315/80R22.5",
+   "RBL_315/80R22.5",
+   "RBR_315/80R22.5"
+  ],
+  "fx_drop": [
+   "Ground"
+  ],
+  "fx_mat": {
+   "Headlights": "LAMP",
+   "Taillights": "TAIL",
+   "Turnlights": "SIG"
+  },
+  "base": "Atlas_6x4_Semi",
+  "folder": "Atlas",
+  "truck": true,
+  "fifth_wheel": [
+   -229.6,
+   0.0,
+   127.0
+  ],
+  "rig": {
+   "row_remove": [
+    "FrontBumper"
+   ]
+  },
+  "grille": {
+   "x": 3.738,
+   "y": [
+    -0.47,
+    0.47
+   ],
+   "z": [
+    0.9,
+    1.95
+   ],
+   "slats": 10,
+   "depth": 0.02
+  },
+  "fx_double_sided": true,
+  "patches": [
+   {
+    "x": 0.575,
+    "pts": [
+     [
+      -1.3,
+      3.32
+     ],
+     [
+      1.3,
+      3.32
+     ],
+     [
+      1.3,
+      3.39
+     ],
+     [
+      1.1,
+      3.54
+     ],
+     [
+      0.8,
+      3.74
+     ],
+     [
+      -0.8,
+      3.74
+     ],
+     [
+      -1.1,
+      3.54
+     ],
+     [
+      -1.3,
+      3.39
+     ]
+    ],
+    "slot": "Body_0"
+   },
+   {
+    "x": 0.575,
+    "pts": [
+     [
+      -1.27,
+      1.2
+     ],
+     [
+      1.27,
+      1.2
+     ],
+     [
+      1.27,
+      3.2
+     ],
+     [
+      1.15,
+      3.334
+     ],
+     [
+      -1.15,
+      3.334
+     ],
+     [
+      -1.27,
+      3.2
+     ]
+    ],
+    "slot": "Body_0"
+   }
+  ]
+ },
+ "SK_Truck_01": {
+  "ref": "European cab-over 6x4 semi tractor (Assetsville Truck_01)",
+  "display": "Haulmaster CX",
+  "curb": 8000,
+  "front": 0.45,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   30,
+   90,
+   170
+  ],
+  "base": "Atlas_6x4_Semi",
+  "folder": "Atlas",
+  "truck": true,
+  "fifth_wheel": [
+   -300.0,
+   0.0,
+   127.0
+  ],
+  "rig": {
+   "row_remove": [
+    "FrontBumper"
+   ]
+  }
+ },
+ "SK_Truck_04": {
+  "ref": "American long-nose 6x4 sleeper semi tractor (Assetsville Truck_04)",
+  "display": "Longhaul Sleeper",
+  "curb": 9000,
+  "front": 0.45,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   200,
+   200,
+   205
+  ],
+  "base": "Atlas_6x4_Semi",
+  "folder": "Atlas",
+  "truck": true,
+  "fifth_wheel": [
+   -441.0,
+   0.0,
+   121.0
+  ],
+  "rig": {
+   "row_remove": [
+    "FrontBumper"
+   ]
+  }
+ },
+ "SK_TruckTrailer_Flatbed": {
+  "ref": "12 m flatbed semi trailer, tandem axle (Assetsville)",
+  "display": "Flatbed Trailer 12m",
+  "curb": 5500,
+  "front": 0.5,
+  "engine": "I4_50HP",
+  "awd": false,
+  "paint": [
+   60,
+   60,
+   64
+  ],
+  "base": "Trailer_9m_Flat_01",
+  "folder": "Trailer_9m_Flat_01",
+  "truck": true,
+  "rig": {
+   "hook": [
+    0.0,
+    0.0,
+    117.0
+   ],
+   "wheel_r": 52.0,
+   "cargo_comp": "CargoSpace_GEN_VARIABLE",
+   "cargo": [
+    -500.0,
+    0.0,
+    279.0,
+    1160.0,
+    250.0,
+    300.0
+   ],
+   "cargo_type": "Flatbed",
+   "hide_only": [
+    "LandingGear_GEN_VARIABLE"
+   ]
+  },
+  "dropped": "vanilla has a flatbed trailer like it (user, 7 Nov 2026 evening)"
+ },
+ "SK_TruckBox_01": {
+  "ref": "Medium-duty box truck, 4x2 (Assetsville TruckBox_01)",
+  "display": "Metro Box Van",
+  "curb": 7500,
+  "front": 0.4,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   235,
+   235,
+   235
+  ],
+  "base": "Kuda_Dryvan_4x2",
+  "folder": "Kuda",
+  "truck": true,
+  "rig": {
+   "hide": [
+    "4x2_Dryvan_GEN_VARIABLE"
+   ],
+   "cargo": [
+    -225.0,
+    0.0,
+    245.0,
+    640.0,
+    250.0,
+    250.0
+   ],
+   "ops": [
+    [
+     "set-component-props",
+     "--export",
+     "Wheel2",
+     "--float",
+     "SpringK=450000,SpringLength=9"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel3",
+     "--float",
+     "SpringK=450000,SpringLength=9"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "WinchMount0"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "WinchMount1"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "WinchMount2"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "MTVehicleUtilitySlot_Utility6"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "MTVehicleUtilitySlot_Utility7"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "MTVehicleUtilitySlot_Utility8"
+    ],
+    [
+     "remove-scs-node",
+     "--name",
+     "MTVehicleUtilitySlot_Utility9"
+    ],
+    [
+     "vehicle-utility-slot",
+     "--parent",
+     "Body",
+     "--add",
+     "Utility2:-150,95,77:0,90,0;Utility3:-150,-95,77:0,-90,0;Utility4:-40,95,77:0,90,0;Utility5:-40,-95,77:0,-90,0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Tailgate_Left_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=4.4:0:-11.3,RelativeScale3D=1:1:0.914"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Tailgate_Right_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=4.4:0:-11.3,RelativeScale3D=1:1:0.914"
+    ]
+   ]
+  },
+  "base_bp": "Kuda_Dyrvan_4x2",
+  "steer": [
+   195.0,
+   -46.0,
+   160.0
+  ],
+  "doors": [
+   {
+    "name": "L",
+    "boxes": [
+     [
+      -5.5,
+      0.0,
+      1.15,
+      -5.2,
+      1.21,
+      3.56
+     ]
+    ],
+    "face": [
+     -1,
+     0,
+     0
+    ],
+    "hinge": "outer_y",
+    "into": "Tailgate_Left_GEN_VARIABLE",
+    "vanilla_mesh": true
+   },
+   {
+    "name": "R",
+    "boxes": [
+     [
+      -5.5,
+      -1.21,
+      1.15,
+      -5.2,
+      0.0,
+      3.56
+     ]
+    ],
+    "face": [
+     -1,
+     0,
+     0
+    ],
+    "hinge": "outer_y",
+    "into": "Tailgate_Right_GEN_VARIABLE",
+    "vanilla_mesh": true
+   }
+  ],
+  "hollow": [
+   -5.8,
+   0.9,
+   -1.25,
+   1.25,
+   1.2,
+   3.65
+  ],
+  "cut": {
+   "DROP_TRIM": [
+    [
+     -5.6,
+     1.42,
+     -1.4,
+     1.4,
+     1.0,
+     3.8,
+     0.045
+    ]
+   ]
+  },
+  "patches": [
+   {
+    "pts3": [
+     [
+      -5.42,
+      -1.24,
+      1.26
+     ],
+     [
+      0.85,
+      -1.24,
+      1.26
+     ],
+     [
+      0.85,
+      1.24,
+      1.26
+     ],
+     [
+      -5.42,
+      1.24,
+      1.26
+     ]
+    ],
+    "slot": "Trim",
+    "uv_at": [
+     -2.19,
+     0.66,
+     1.007
+    ]
+   }
+  ],
+  "steer_ring": {
+   "centre": [
+    229.4,
+    -49.6,
+    163.5
+   ],
+   "r": 25.7,
+   "axis": [
+    -0.73,
+    0,
+    0.68
+   ],
+   "depth": [
+    -6,
+    16
+   ],
+   "pad": 12
+  }
+ },
+ "SK_FlatbedTruck_01": {
+  "ref": "Medium-duty rollback flatbed truck, 4x2 (Assetsville FlatbedTruck_01)",
+  "display": "Rollback Flatbed",
+  "curb": 6500,
+  "front": 0.45,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   200,
+   40,
+   30
+  ],
+  "base": "Kira_RollbackTow",
+  "folder": "Kira",
+  "truck": true,
+  "rig": {
+   "wheel_r": 50.8,
+   "hide_only": [
+    "Slider_GEN_VARIABLE"
+   ],
+   "cargo_comp": "MTVehicleCargoSpace_GEN_VARIABLE",
+   "cargo": [
+    -283.0,
+    0.0,
+    235.0,
+    488.0,
+    209.0,
+    233.0
+   ],
+   "ops": [
+    [
+     "set-component-props",
+     "--export",
+     "Slider_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-155:0:12"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Bed_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=155:0:-12"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Constraint_Slider_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-42:0:100,OverridePos1=45:0:100,OverridePos2=-137:0:88"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Constraint_Tilt_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-475:0:110"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ControlPanelSeat_L_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-381:-160:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ControlPanelSeat_R_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-381:160:0"
+    ]
+   ],
+   "lift": 10
+  },
+  "doors": [
+   {
+    "name": "Bed",
+    "boxes": [
+     [
+      -5.3,
+      -1.4,
+      1.085,
+      -0.42,
+      1.4,
+      1.45
+     ]
+    ],
+    "hinge_at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "into": "Bed_GEN_VARIABLE",
+    "keep_boxes": [
+     [
+      -4.6,
+      0.55,
+      0.6,
+      -3.78,
+      1.21,
+      1.115
+     ],
+     [
+      -4.6,
+      -1.21,
+      0.6,
+      -3.78,
+      -0.55,
+      1.115
+     ],
+     [
+      -1.62,
+      0.55,
+      0.6,
+      -0.37,
+      1.21,
+      1.115
+     ],
+     [
+      -1.62,
+      -1.21,
+      0.6,
+      -0.37,
+      -0.55,
+      1.115
+     ]
+    ],
+    "faces_boxes": [
+     [
+      -5.3,
+      -1.4,
+      1.0,
+      -5.0,
+      1.4,
+      1.2
+     ]
+    ],
+    "keep_up_below": 1.15,
+    "sockets": {
+     "Winch0": [
+      [
+       -70.0,
+       0.0,
+       125.0
+      ],
+      [
+       0,
+       180,
+       0
+      ]
+     ]
+    }
+   }
+  ],
+  "base_bp": "Kira_Rollback",
+  "cut": {
+   "DROP": [
+    [
+     -0.72,
+     0.08,
+     -0.34,
+     0.34,
+     1.13,
+     1.5,
+     0.7
+    ]
+   ]
+  },
+  "hull_clip": [
+   [
+    -5.6,
+    0.2,
+    -1.5,
+    1.5,
+    0.9,
+    3.2
+   ]
+  ],
+  "slot_boxes": [
+   [
+    "Trim",
+    2.9,
+    3.4,
+    -1.16,
+    1.16,
+    0.85,
+    1.0
+   ],
+   [
+    "HeadLight_HighBeam",
+    3.28,
+    3.36,
+    0.76,
+    1.068,
+    1.0,
+    1.15
+   ],
+   [
+    "HeadLight",
+    3.28,
+    3.36,
+    0.76,
+    1.068,
+    1.15,
+    1.31
+   ],
+   [
+    "HeadLight_HighBeam",
+    3.28,
+    3.36,
+    -1.068,
+    -0.76,
+    1.0,
+    1.15
+   ],
+   [
+    "HeadLight",
+    3.28,
+    3.36,
+    -1.068,
+    -0.76,
+    1.15,
+    1.31
+   ]
+  ],
+  "steer_ring": {
+   "centre": [
+    114.4,
+    -54.3,
+    148.5
+   ],
+   "r": 26.3,
+   "axis": [
+    -1,
+    0,
+    -0.01
+   ],
+   "depth": [
+    -10,
+    10
+   ],
+   "pad": 9
+  }
+ },
+ "SK_CampingTrailer": {
+  "ref": "Tandem-axle travel trailer / caravan, ball hitch (Assetsville CampingTrailer)",
+  "display": "Wanderer Camper",
+  "curb": 1800,
+  "front": 0.5,
+  "engine": "I4_50HP",
+  "awd": false,
+  "paint": [
+   240,
+   236,
+   225
+  ],
+  "base": "Trailer_Small_Cage_01",
+  "folder": "Trailer_Small_Cage",
+  "truck": true,
+  "rig": {
+   "hook": [
+    5.0,
+    0.0,
+    48.0
+   ],
+   "wheel_r": 50.3,
+   "cargo_comp": "CargoSpace_GEN_VARIABLE",
+   "cargo": [
+    -430.0,
+    0.0,
+    160.0,
+    700.0,
+    220.0,
+    200.0
+   ],
+   "ops": [
+    [
+     "set-component-props",
+     "--export",
+     "LandingGear_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-240:0:-2"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel2",
+     "--object",
+     "StaticMesh=/Game/Cars/Parts/Wheels/Trailer_Small_R",
+     "--float",
+     "Inertia=20000,SpringLength=7,SpringK=60000,SpringBoundDamping=0,SpringReboundDamping=3000"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel3",
+     "--object",
+     "StaticMesh=/Game/Cars/Parts/Wheels/Trailer_Small_L",
+     "--float",
+     "Inertia=20000,SpringLength=7,SpringK=60000,SpringBoundDamping=0,SpringReboundDamping=3000"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ControlPanel_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-92:-55:62"
+    ]
+   ],
+   "row_fields": {
+    "VehicleType": "Motorhome",
+    "NPCSpawnPrabability": 0.0
+   },
+   "post_ops": [
+    [
+     "copy-cdo-prop",
+     "--donor",
+     "{vanilla}/Cars/Models/Campy/Campy.uasset",
+     "--prop",
+     "ExControls"
+    ]
+   ]
+  },
+  "doors": [
+   {
+    "name": "Entry",
+    "boxes": [
+     [
+      -3.62,
+      -1.32,
+      0.6,
+      -2.8,
+      -0.85,
+      2.2
+     ]
+    ],
+    "face": [
+     0,
+     -1,
+     0
+    ],
+    "hinge": "rear_x",
+    "donor": "BackDoor_Left",
+    "outline": [
+     [
+      -3.6,
+      0.62
+     ],
+     [
+      -2.82,
+      0.62
+     ],
+     [
+      -2.82,
+      1.97
+     ],
+     [
+      -2.876,
+      2.11
+     ],
+     [
+      -2.97,
+      2.175
+     ],
+     [
+      -3.45,
+      2.175
+     ],
+     [
+      -3.54,
+      2.11
+     ],
+     [
+      -3.6,
+      1.97
+     ]
+    ],
+    "hull": true
+   }
+  ],
+  "hollow": [
+   -8.1,
+   -1.25,
+   -1.1,
+   1.1,
+   0.5,
+   2.5
+  ],
+  "cut": {
+   "DROP": [
+    [
+     -0.65,
+     -0.35,
+     0.1,
+     0.35,
+     -0.05,
+     0.62,
+     0.6
+    ]
+   ]
+  },
+  "hull_clip": [
+   [
+    -3.62,
+    -2.8,
+    -1.45,
+    -0.85,
+    0.6,
+    2.2
+   ]
+  ]
+ },
+ "SK_Dumper_Truck_01": {
+  "ref": "Medium-duty 6x4 dump truck (Assetsville Dumper_Truck_01)",
+  "display": "Quarry Dumper",
+  "curb": 11000,
+  "front": 0.35,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   230,
+   170,
+   30
+  ],
+  "base": "Jemusi_Dump",
+  "folder": "Jemusi",
+  "truck": true,
+  "doors": [
+   {
+    "name": "Dump_Door",
+    "islands": true,
+    "boxes": [
+     [
+      -4.15,
+      -1.105,
+      1.15,
+      -3.79,
+      1.105,
+      2.7
+     ]
+    ],
+    "hinge_at": [
+     -3.83,
+     0.0,
+     2.62
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "into": "Dump_Door_GEN_VARIABLE"
+   },
+   {
+    "name": "Dump",
+    "boxes": [
+     [
+      -4.75,
+      -1.5,
+      1.11,
+      1.12,
+      1.5,
+      3.2
+     ],
+     [
+      0.72,
+      -1.32,
+      2.7,
+      1.95,
+      1.32,
+      3.0
+     ],
+     [
+      0.72,
+      1.28,
+      2.3,
+      1.95,
+      1.32,
+      3.0
+     ],
+     [
+      0.72,
+      -1.32,
+      2.3,
+      1.95,
+      -1.28,
+      3.0
+     ],
+     [
+      1.0,
+      -0.31,
+      2.4,
+      1.35,
+      0.31,
+      2.7
+     ]
+    ],
+    "hinge_at": [
+     -3.65,
+     0.0,
+     1.13
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "into": "Dump_GEN_VARIABLE",
+    "islands": true,
+    "keep_dark": 1.14
+   }
+  ],
+  "rig": {
+   "wheel_r": 50.7,
+   "w45_sign": [
+    1,
+    -1
+   ],
+   "hide": [
+    "DumpFrame_GEN_VARIABLE"
+   ],
+   "hide_only": [],
+   "cargo": [
+    -200.0,
+    0.0,
+    195.0,
+    430.0,
+    240.0,
+    150.0
+   ],
+   "cargo_float": "DumpVolume=12",
+   "ops": [
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "BottomPiston",
+     "--name",
+     "BottomPiston",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "MidPiston2",
+     "--name",
+     "MidPiston2",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "MidPiston3",
+     "--name",
+     "MidPiston3",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "MidPiston4",
+     "--name",
+     "MidPiston4",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "MidPiston5",
+     "--name",
+     "MidPiston5",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "MidPiston6",
+     "--name",
+     "MidPiston6",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "vehicle-donor-component",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--donor-component",
+     "TopPiston",
+     "--name",
+     "TopPiston",
+     "--vec",
+     "RelativeLocation=-285.4:0:-130.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "copy-cdo-prop",
+     "--donor",
+     "{vanilla}/Cars/Models/Tippa/Tippa.uasset",
+     "--prop",
+     "Pistons"
+    ]
+   ]
+  },
+  "steer": [
+   195.0,
+   -46.0,
+   160.0
+  ],
+  "cut": {
+   "DROP": [
+    [
+     1.03,
+     1.33,
+     -0.12,
+     0.12,
+     0.95,
+     2.7,
+     1.25
+    ]
+   ]
+  },
+  "slot_boxes": [
+   [
+    "Trim",
+    -4.1,
+    -4.0,
+    -1.2,
+    1.2,
+    1.35,
+    1.55
+   ]
+  ],
+  "lamp_lift": 0.004,
+  "steer_ring": {
+   "centre": [
+    229.4,
+    -49.6,
+    163.5
+   ],
+   "r": 25.7,
+   "axis": [
+    -0.73,
+    0,
+    0.68
+   ],
+   "depth": [
+    -6,
+    16
+   ],
+   "pad": 12
+  }
+ },
+ "SK_TruckTrailer_Sand": {
+  "ref": "Half-round tipper semi trailer, tandem axle (Assetsville TruckTrailer_Sand)",
+  "display": "Halfround Tipper",
+  "curb": 7500,
+  "front": 0.5,
+  "engine": "I4_50HP",
+  "awd": false,
+  "paint": [
+   150,
+   150,
+   155
+  ],
+  "base": "Trailer_Tippa",
+  "folder": "Tippa",
+  "truck": true,
+  "doors": [
+   {
+    "name": "TipperDoor",
+    "islands": true,
+    "boxes": [
+     [
+      -10.6,
+      -1.36,
+      1.3,
+      -10.05,
+      1.36,
+      3.06
+     ]
+    ],
+    "hinge_at": [
+     -10.12,
+     0.0,
+     3.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "into": "DumpDoor_GEN_VARIABLE",
+    "faces_boxes": [
+     [
+      -10.62,
+      -1.22,
+      1.3,
+      -10.0,
+      1.22,
+      2.98
+     ]
+    ],
+    "keep_below": 1.51
+   },
+   {
+    "name": "Tipper",
+    "islands": true,
+    "boxes": [
+     [
+      -10.8,
+      -1.5,
+      1.0,
+      0.55,
+      1.5,
+      3.3
+     ]
+    ],
+    "hinge_at": [
+     -10.66,
+     0.0,
+     1.25
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     -90.0
+    ],
+    "into": "Dump_GEN_VARIABLE",
+    "keep_dark": 2.05,
+    "keep_boxes": [
+     [
+      -10.7,
+      -1.4,
+      1.2,
+      -10.33,
+      1.4,
+      1.56
+     ]
+    ]
+   }
+  ],
+  "rig": {
+   "hook": [
+    0.0,
+    0.0,
+    117.0
+   ],
+   "wheel_r": 50.48,
+   "w45_at_front": true,
+   "hide_only": [
+    "LandingGear_GEN_VARIABLE"
+   ],
+   "cargo_comp": "CargoSpace_GEN_VARIABLE",
+   "cargo": [
+    -520.0,
+    0.0,
+    190.0,
+    920.0,
+    230.0,
+    110.0
+   ],
+   "cargo_float": "DumpVolume=22",
+   "ops": [
+    [
+     "set-component-props",
+     "--export",
+     "ControlPanel_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-303:-67:90"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "BottomPiston_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "MidPiston2_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "MidPiston3_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "MidPiston4_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "MidPiston5_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "MidPiston6_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "TopPiston_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-372.6:0:-84.4",
+     "--rotator",
+     "RelativeRotation=11.8:0:0"
+    ]
+   ]
+  },
+  "base_bp": "Tippa",
+  "cut": {
+   "DROP": [
+    [
+     0.1,
+     0.55,
+     -0.25,
+     0.25,
+     1.92,
+     3.05
+    ],
+    [
+     -9.9,
+     -9.65,
+     -0.2,
+     0.2,
+     2.0,
+     2.5
+    ],
+    [
+     0.1,
+     0.55,
+     -0.25,
+     0.25,
+     1.42,
+     1.92
+    ]
+   ]
+  },
+  "lamp_lift": 0.004
+ },
+ "SK_Veh_Firetruck_01": {
+  "ref": "Town fire engine, 4x2 pumper (Polygon Town Firetruck_01)",
+  "display": "Station Pumper",
+  "curb": 14000,
+  "front": 0.45,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   200,
+   20,
+   20
+  ],
+  "base": "Brutus_FireEngine",
+  "folder": "Brutus",
+  "truck": true,
+  "rig": {
+   "wheel_r": 50.68,
+   "hide_only": [
+    "HoseDoor_GEN_VARIABLE",
+    "PumpDoor_GEN_VARIABLE"
+   ],
+   "row_fields": {
+    "bHasFuelPump": "false"
+   },
+   "hide": [
+    "Pump_GEN_VARIABLE"
+   ],
+   "ops": [
+    [
+     "set-body-mass",
+     "--export",
+     "Mesh",
+     "--mass",
+     "6500",
+     "--com",
+     "-40:0:-80"
+    ]
+   ]
+  },
+  "lamp_max_area": 0.027,
+  "ladder_doors": [
+   {
+    "islands": true,
+    "hinge_at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hull": true,
+    "piece": true,
+    "name": "Ladder2",
+    "boxes": [
+     [
+      -1.85,
+      -0.315,
+      2.97,
+      4.5,
+      0.315,
+      3.72
+     ],
+     [
+      3.7,
+      -0.16,
+      2.6,
+      4.12,
+      0.16,
+      3.05
+     ]
+    ]
+   },
+   {
+    "islands": true,
+    "hinge_at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hull": true,
+    "piece": true,
+    "name": "Ladder1",
+    "boxes": [
+     [
+      -3.53,
+      -0.51,
+      2.89,
+      4.5,
+      0.51,
+      3.72
+     ],
+     [
+      -3.05,
+      -0.1,
+      2.76,
+      3.05,
+      0.1,
+      2.95
+     ]
+    ]
+   },
+   {
+    "islands": true,
+    "hinge_at": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hull": true,
+    "piece": true,
+    "name": "Turntable",
+    "boxes": [
+     [
+      -3.62,
+      -0.75,
+      2.45,
+      -2.6,
+      0.75,
+      3.72
+     ]
+    ]
+   }
+  ],
+  "ladder_crane": true,
+  "ladder_ops": [
+   [
+    "vehicle-mesh-component",
+    "--name",
+    "Turntable",
+    "--mesh",
+    "/Game/DC/Vehicles/StationPumper/SM_StationPumper_Turntable",
+    "--sample-from",
+    "{vanilla}/Cars/Models/Crany/Crany.uasset",
+    "--sample",
+    "CraneTop_GEN_VARIABLE",
+    "--parent",
+    "Mesh",
+    "--loc",
+    "0,0,0",
+    "--rot",
+    "0,0,0"
+   ],
+   [
+    "vehicle-mesh-component",
+    "--name",
+    "Ladder1",
+    "--mesh",
+    "/Game/DC/Vehicles/StationPumper/SM_StationPumper_Ladder1",
+    "--sample-from",
+    "{vanilla}/Cars/Models/Crany/Crany.uasset",
+    "--sample",
+    "Boom1_GEN_VARIABLE",
+    "--parent",
+    "Mesh",
+    "--loc",
+    "0,0,0",
+    "--rot",
+    "0,0,0"
+   ],
+   [
+    "vehicle-mesh-component",
+    "--name",
+    "Ladder2",
+    "--mesh",
+    "/Game/DC/Vehicles/StationPumper/SM_StationPumper_Ladder2",
+    "--sample-from",
+    "{vanilla}/Cars/Models/Crany/Crany.uasset",
+    "--sample",
+    "Boom2_GEN_VARIABLE",
+    "--parent",
+    "Mesh",
+    "--loc",
+    "0,0,0",
+    "--rot",
+    "0,0,0"
+   ],
+   [
+    "set-component-props",
+    "--export",
+    "Turntable_GEN_VARIABLE",
+    "--float",
+    "BodyInstance.MassInKgOverride=800",
+    "--bool",
+    "BodyInstance.bOverrideMass=1"
+   ],
+   [
+    "set-component-props",
+    "--export",
+    "Ladder1_GEN_VARIABLE",
+    "--float",
+    "BodyInstance.MassInKgOverride=900",
+    "--bool",
+    "BodyInstance.bOverrideMass=1"
+   ],
+   [
+    "set-component-props",
+    "--export",
+    "Ladder2_GEN_VARIABLE",
+    "--float",
+    "BodyInstance.MassInKgOverride=500",
+    "--bool",
+    "BodyInstance.bOverrideMass=1"
+   ],
+   [
+    "vehicle-crane-joint",
+    "--donor",
+    "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+    "--donor-component",
+    "Constraint_Crane1",
+    "--name",
+    "Constraint_Top",
+    "--component1",
+    "Turntable",
+    "--component2",
+    "Mesh",
+    "--loc",
+    "-308.5,0,253",
+    "--rot",
+    "90,0,0",
+    "--drop",
+    "CollisionLocks",
+    "--bool",
+    "bPTOHydraulic=0",
+    "--float",
+    "AngularMaxForce=120000",
+    "--names",
+    "DisableCollisionComponentNames=Mesh:Turntable:Ladder1:Ladder2"
+   ],
+   [
+    "vehicle-crane-joint",
+    "--donor",
+    "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+    "--donor-component",
+    "Constraint_Crane2",
+    "--name",
+    "Constraint_Boom1",
+    "--component1",
+    "Ladder1",
+    "--component2",
+    "Turntable",
+    "--loc",
+    "-330,0,310",
+    "--rot",
+    "0,90,0",
+    "--drop",
+    "CollisionLocks,ConstraintInstance.SecAxis2",
+    "--bool",
+    "bPTOHydraulic=0",
+    "--float",
+    "AngularMaxForce=150000,ConstraintInstance.ProfileInstance.TwistLimit.TwistLimitDegrees=20",
+    "--rotator",
+    "ConstraintInstance.AngularRotationOffset=0:0:20",
+    "--names",
+    "DisableCollisionComponentNames=Mesh:Turntable:Ladder1:Ladder2"
+   ],
+   [
+    "vehicle-crane-joint",
+    "--donor",
+    "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+    "--donor-component",
+    "Constraint_Crane3",
+    "--name",
+    "Constraint_Boom2",
+    "--component1",
+    "Ladder2",
+    "--component2",
+    "Ladder1",
+    "--loc",
+    "-180,0,306",
+    "--rot",
+    "0,0,0",
+    "--drop",
+    "CollisionLocks,OverridePos2",
+    "--bool",
+    "bPTOHydraulic=0",
+    "--vec2",
+    "LimitLinearRange=0:400",
+    "--float",
+    "ConstraintInstance.ProfileInstance.LinearLimit.Limit=400",
+    "--names",
+    "DisableCollisionComponentNames=Mesh:Turntable:Ladder1:Ladder2"
+   ],
+   [
+    "vehicle-seat-controls",
+    "--seat",
+    "PassengerSeat2",
+    "--donor",
+    "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+    "--donor-seat",
+    "CraneControlPanelSeat_L",
+    "--seat-type",
+    "keep",
+    "--pick",
+    "Crane Turn Left>Constraint_Top>Swing Left>1;Crane Turn Right>Constraint_Top>Swing Right>2;Crane Up>Constraint_Boom1>Ladder Up>3;Crane Down>Constraint_Boom1>Ladder Down>4;Crane Out>Constraint_Boom2>Ladder Out>5;Crane In>Constraint_Boom2>Ladder In>6"
+   ]
+  ]
+ },
+ "PR_Truck_01": {
+  "display": "Pitlane Hauler",
+  "ref": "Race-team 4x2 tractor, show truck: no fifth wheel (Pro Racer Truck_01)",
+  "curb": 7500,
+  "front": 0.5,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   235,
+   235,
+   238
+  ],
+  "base": "Atlas_4x2_Semi",
+  "folder": "Atlas",
+  "truck": true,
+  "pr_weld": true,
+  "pr_drop": [
+   "TrailerAxle",
+   "HitchCover",
+   "ScreenBanner",
+   "Netting",
+   "RollCage"
+  ],
+  "rig": {
+   "wheel_r": 50.05,
+   "hide": [
+    "6x4_Semi_GEN_VARIABLE"
+   ],
+   "hide_only": [
+    "UnHookLever_GEN_VARIABLE",
+    "5ThWheelDoor_GEN_VARIABLE"
+   ],
+   "row_remove": [
+    "FrontBumper"
+   ],
+   "ops": [
+    [
+     "set-body-mass",
+     "--export",
+     "Mesh",
+     "--mass",
+     "5000"
+    ]
+   ]
+  },
+  "cut": {
+   "DROP": [
+    [
+     -0.6,
+     0.6,
+     -0.6,
+     0.6,
+     1.15,
+     1.4,
+     1.1
+    ]
+   ]
+  },
+  "paint_boxes": [
+   [
+    1.4,
+    3.35,
+    -1.7,
+    1.7,
+    2.75,
+    4.05
+   ],
+   [
+    1.45,
+    2.1,
+    -1.7,
+    -1.1,
+    1.3,
+    2.95
+   ],
+   [
+    1.45,
+    2.1,
+    1.1,
+    1.7,
+    1.3,
+    2.95
+   ]
+  ]
+ },
+ "PR_Trailer_01": {
+  "display": "Paddock Hauler",
+  "ref": "Race-team gooseneck hospitality trailer, tandem axle (Pro Racer Trailer_01)",
+  "curb": 9000,
+  "front": 0.5,
+  "engine": "I4_50HP",
+  "awd": false,
+  "paint": [
+   235,
+   235,
+   238
+  ],
+  "length_mm": 16000,
+  "base": "Trailer_LoboVan",
+  "base_bp": "LoboVan",
+  "folder": "LoboVan",
+  "truck": true,
+  "pr_weld": true,
+  "rig": {
+   "hook": [
+    -60.0,
+    0.0,
+    94.0
+   ],
+   "wheel_r": 50.48,
+   "w45_at_front": true,
+   "hide": [
+    "Frontgate_Left_GEN_VARIABLE",
+    "Frontgate_Right_GEN_VARIABLE",
+    "Sidegate_L_GEN_VARIABLE",
+    "Tailgate_Right_GEN_VARIABLE"
+   ],
+   "cargo_comp": "CargoSpace_GEN_VARIABLE",
+   "cargo": [
+    -870.0,
+    0.0,
+    140.0,
+    1200.0,
+    300.0,
+    160.0
+   ],
+   "ops": [
+    [
+     "set-component-props",
+     "--export",
+     "Tailgate_Left_GEN_VARIABLE",
+     "--vec",
+     "RotateAxis=0:1:0",
+     "--float",
+     "DoorMaxAngleDegree=-100"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ControlPanel_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-436:166:136",
+     "--bool",
+     "bVisible=0,bHiddenInGame=1"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "LandingGear_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=0:0:-28.3,RelativeScale3D=1:1:1.333"
+    ],
+    [
+     "vehicle-utility-slot",
+     "--parent",
+     "Body",
+     "--add",
+     "Utility0:-233,91,62:90,0,0;Utility1:-233,-91,62:90,0,0"
+    ]
+   ],
+   "lift": 35,
+   "cargo_type": "CarCarrier"
+  },
+  "doors": [
+   {
+    "name": "RL",
+    "islands": true,
+    "boxes": [
+     [
+      -15.12,
+      -1.62,
+      0.2,
+      -14.8,
+      1.62,
+      3.75
+     ]
+    ],
+    "hinge_at": [
+     -14.95,
+     0.0,
+     0.25
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "into": "Tailgate_Left_GEN_VARIABLE",
+    "hull": true,
+    "paint_out": [
+     -1,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "SR",
+    "islands": true,
+    "boxes": [
+     [
+      -3.78,
+      -1.64,
+      0.3,
+      -2.82,
+      -1.5,
+      2.1
+     ]
+    ],
+    "hinge_at": [
+     -2.86,
+     -1.57,
+     1.2
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "into": "Sidegate_R_GEN_VARIABLE",
+    "hull": true
+   },
+   {
+    "name": "LandingGear",
+    "islands": true,
+    "boxes": [
+     [
+      -2.06,
+      -1.62,
+      -0.05,
+      -1.69,
+      1.62,
+      0.85
+     ]
+    ],
+    "hinge_at": [
+     -1.875,
+     0.0,
+     0.82
+    ],
+    "rot": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "into": "LandingGear_GEN_VARIABLE"
+   }
+  ],
+  "pr_flat": {
+   "diamond_mat1": [
+    0.4463,
+    0.7412
+   ]
+  },
+  "hollow": [
+   -14.8,
+   0.85,
+   -1.55,
+   1.55,
+   0.58,
+   3.6
+  ],
+  "hollow_floors": [
+   [
+    -2.2,
+    0.9,
+    1.22
+   ]
+  ],
+  "row": {
+   "Utility0": "Inventory_Small_01",
+   "Utility1": "Inventory_Small_01"
+  },
+  "hull_boxes": [
+   [
+    -2.14,
+    -2.06,
+    -1.55,
+    1.55,
+    0.58,
+    1.2
+   ],
+   [
+    0.84,
+    0.89,
+    -1.55,
+    1.55,
+    1.13,
+    3.6
+   ],
+   [
+    -2.12,
+    0.84,
+    -1.51,
+    1.51,
+    1.22,
+    1.36
+   ],
+   [
+    -2.4,
+    -2.12,
+    0.42,
+    1.41,
+    0.58,
+    1.23
+   ],
+   [
+    -2.4,
+    -2.12,
+    -1.41,
+    -0.42,
+    0.58,
+    1.23
+   ],
+   [
+    0.26,
+    0.75,
+    0.23,
+    1.42,
+    1.36,
+    2.36
+   ],
+   [
+    0.26,
+    0.75,
+    -1.42,
+    -0.23,
+    1.36,
+    2.36
+   ],
+   [
+    0.11,
+    0.76,
+    -1.31,
+    1.31,
+    2.81,
+    3.61
+   ]
+  ],
+  "cut": {
+   "DROP": [
+    [
+     -4.6,
+     -4.1,
+     1.5,
+     1.7,
+     1.15,
+     1.7,
+     0.5
+    ],
+    [
+     -14.4,
+     -13.9,
+     1.5,
+     1.7,
+     1.15,
+     1.7,
+     0.5
+    ],
+    [
+     -14.4,
+     -13.9,
+     -1.7,
+     -1.5,
+     1.15,
+     1.7,
+     0.5
+    ],
+    [
+     0.75,
+     0.95,
+     1.05,
+     1.5,
+     3.0,
+     3.55,
+     0.5
+    ],
+    [
+     0.75,
+     0.95,
+     -1.5,
+     -1.05,
+     3.0,
+     3.55,
+     0.5
+    ]
+   ]
+  },
+  "hull_pts": [
+   [
+    [
+     -3.9,
+     -0.38,
+     0.45
+    ],
+    [
+     -3.9,
+     -0.38,
+     0.52
+    ],
+    [
+     -2.08,
+     -0.38,
+     0.45
+    ],
+    [
+     -2.08,
+     -0.38,
+     1.32
+    ],
+    [
+     -3.9,
+     0.38,
+     0.45
+    ],
+    [
+     -3.9,
+     0.38,
+     0.52
+    ],
+    [
+     -2.08,
+     0.38,
+     0.45
+    ],
+    [
+     -2.08,
+     0.38,
+     1.32
+    ]
+   ]
+  ]
+ },
+ "PR_Food_Truck_01": {
+  "display": "Diner Trailer",
+  "ref": "Airstream-style food trailer, tandem axle, ball hitch (Pro Racer Food_Truck_01)",
+  "curb": 2600,
+  "front": 0.5,
+  "engine": "I4_50HP",
+  "awd": false,
+  "paint": [
+   200,
+   200,
+   205
+  ],
+  "base": "Trailer_Small_Cage_01",
+  "folder": "Trailer_Small_Cage",
+  "truck": true,
+  "pr_weld": true,
+  "pr_drop_objs": [
+   "SM_Veh_Food_Truck_01_Stands_01"
+  ],
+  "cut": {
+   "DROP": [
+    [
+     1.5,
+     7.0,
+     -1.5,
+     1.5,
+     3.1,
+     5.6,
+     3.5
+    ]
+   ]
+  },
+  "rig": {
+   "hook": [
+    635.0,
+    0.0,
+    38.0
+   ],
+   "wheel_r": 50.3,
+   "ops": [
+    [
+     "set-component-props",
+     "--export",
+     "LandingGear_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=390:0:-12"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel2",
+     "--object",
+     "StaticMesh=/Game/Cars/Parts/Wheels/Trailer_Small_R",
+     "--float",
+     "Inertia=20000,SpringLength=7,SpringK=60000,SpringBoundDamping=0,SpringReboundDamping=3000"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel3",
+     "--object",
+     "StaticMesh=/Game/Cars/Parts/Wheels/Trailer_Small_L",
+     "--float",
+     "Inertia=20000,SpringLength=7,SpringK=60000,SpringBoundDamping=0,SpringReboundDamping=3000"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ControlPanel_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=538:-55:62"
+    ]
+   ]
+  },
+  "dropped": "no purpose (user, 8 Nov 2026)"
+ },
+ "PR_Food_Truck_02": {
+  "display": "Snack Van",
+  "ref": "Step-van food truck (Pro Racer Food_Truck_02)",
+  "curb": 2900,
+  "front": 0.5,
+  "engine": "SmallBlock_140HP",
+  "awd": false,
+  "paint": [
+   200,
+   30,
+   30
+  ],
+  "pr_weld": true,
+  "dropped": "no purpose, a near copy of a van already in the game (user, 7 Nov 2026)"
+ },
+ "PR_Truck_01H": {
+  "display": "Pitlane Tractor",
+  "ref": "Race-team tractor in hauling trim: 6x2, pack's second rear axle, fifth wheel (Pro Racer Truck_01)",
+  "curb": 8200,
+  "front": 0.5,
+  "engine": "V12_400HP",
+  "awd": false,
+  "paint": [
+   235,
+   235,
+   238
+  ],
+  "base": "Atlas_6x4_Semi",
+  "folder": "Atlas",
+  "truck": true,
+  "pr_weld": true,
+  "pr_drop": [
+   "HitchCover",
+   "ScreenBanner",
+   "Netting",
+   "RollCage"
+  ],
+  "rig": {
+   "wheel_r": 50.05,
+   "w45_at": [
+    -121.0,
+    0.0,
+    56.9
+   ],
+   "row_remove": [
+    "FrontBumper"
+   ]
+  },
+  "fifth_wheel": [
+   0.0,
+   0.0,
+   132.0
+  ],
+  "pr_drop_objs": [
+   "SM_Veh_Truck_01_Wheel_L",
+   "SM_Veh_Truck_01_Wheel_R"
+  ]
+ }
+}

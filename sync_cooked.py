@@ -33,6 +33,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from build_jobs import pmap
 from mt_paths import COOKED_CONTENT
 
 
@@ -76,7 +77,7 @@ def pipeline_owned() -> set[str]:
 
 def sync(content: Path, cooked: Path, dry: bool = False) -> tuple[int, int]:
     owned = pipeline_owned()
-    changed, checked = [], 0
+    pairs = []
     for p in sorted(content.rglob("*")):
         if not p.is_file():
             continue
@@ -85,12 +86,18 @@ def sync(content: Path, cooked: Path, dry: bool = False) -> tuple[int, int]:
             continue
         if p.relative_to(content).with_suffix("").as_posix() in owned:
             continue          # the build owns this one
-        checked += 1
+        if p.relative_to(content).parts[0] == "MapChannels":
+            continue          # a channel is cooked, then gets its actors injected (dc_work/channels): never the cooked copy
+        pairs.append((p, c))
+
+    def same(pc) -> bool:
+        p, c = pc
         # Cheap reject first: a different size cannot be the same content, and
         # hashing 167 MB of texture bulk on every build for nothing is rude.
-        if c.stat().st_size == p.stat().st_size and digest(c) == digest(p):
-            continue
-        changed.append((p, c))
+        return c.stat().st_size == p.stat().st_size and digest(c) == digest(p)
+
+    checked = len(pairs)
+    changed = [pc for pc, eq in zip(pairs, pmap(same, pairs)) if not eq]
     for p, c in changed:
         rel = p.relative_to(content).as_posix()
         size = c.stat().st_size / 1048576

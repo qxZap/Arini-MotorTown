@@ -28,11 +28,28 @@ CLOSE = 3           # cells: bridges tile-to-tile gaps up to ~1.5 m
 SPUR = 1200.0       # cm: skeleton branches shorter than this are ragged-edge noise
 MIN_LEN = 200.0     # cm: shorter pieces are pixel bits inside a junction, not roads
 SNAP = 600.0        # cm: road ends this close are one junction and get one exact shared point
-# EMTRoadFlags Dirt: draws the red off-road colour (user, 2 Nov 2026). Offroad|Dirt (3)
-# drew the same red but GPS found no route even 100 m along one road; testing Dirt alone.
-ROAD_FLAGS = 2
+# EMTRoadFlags Offroad|Dirt: red on the map, "off-road" on the route; bridges stay
+# normal roads (user, 2 Nov 2026). GPS needs road_nav.py either way.
+ROAD_FLAGS = 3
+BRIDGE_FLAGS = 3        # bridges too: every road but the winter ones draws yellow (user, 5 Nov 2026)
+# snow roads are heavy off-road: the map draws brown only for the Mud bit (256). Confirmed in
+# game 2 Nov 2026 with vanilla's 393 = Mud|NoCompanyAI|NoAI|Offroad; 155 (no Mud) drew cream
+SNOW_FLAGS = 393
 STEP = 1000.0       # cm between spline points
-DIRT, OTHER, SNOW = 1, 2, 3
+# Where the island meets the game's roads there is no road, only road_nav's link: NPCs drove into the
+# gap and got stuck (user, 5 Nov 2026). A connector road spans it, brown and NoAI (SNOW_FLAGS = Mud |
+# NoCompanyAI | NoAI | Offroad), so the map shows an off-road crossing and the AI keeps out.
+# WORLD coordinates: (our road end, the vanilla road point it links to; road_nav reported 181 m).
+CONNECTORS = [((-392720.0, 123915.0), (-374602.0, 123224.0, -21838.0))]
+DIRT, OTHER, SNOW, BRIDGE = 1, 2, 3, 4
+# Generated roads not shipped: (editor x, y, radius cm, family or None = any). A road with any point
+# inside is dropped; the others keep their Road_Auto_NNN numbers. User review, 22 Nov 2026.
+DROP_AREAS = [
+    (-574000.0, -143000.0, 10000.0, OTHER),   # yellow grid over the Arini Dorna Market plaza (brown roads stay)
+    (-594100.0, -194300.0, 1500.0, OTHER),    # yellow bits inside the brown junction in Dorna town
+    (-600042.0, -163408.0, 2000.0, None),     # lone 24 m spline by Arini Dorna Lumber, connected to nothing
+]
+NAMES = {DIRT: "dirt", SNOW: "snow", OTHER: "other", BRIDGE: "bridge"}
 
 
 def quat_matrix(x, y, z, w):
@@ -42,7 +59,8 @@ def quat_matrix(x, y, z, w):
 
 
 def family(path):
-    return DIRT if "DirtRoad" in path else SNOW if "SnowRoad" in path else OTHER
+    return (DIRT if "DirtRoad" in path else SNOW if "SnowRoad" in path
+            else BRIDGE if "Bridge" in path.rsplit("/", 1)[-1] else OTHER)
 
 
 def world_tris(doc):
@@ -163,7 +181,7 @@ def main(src, out_dir):
 
     img = Image.new("L", (int(W), int(H)), 0)
     dr = ImageDraw.Draw(img)
-    for fam, tris in sorted(groups, key=lambda g: g[0]):   # snow drawn last wins overlaps
+    for fam, tris in sorted(groups, key=lambda g: g[0]):   # bridge, then snow, drawn last win overlaps
         px = (tris[:, :, :2] - lo) / RES
         for tri in px:
             dr.polygon([tuple(q) for q in tri], fill=fam)
@@ -192,7 +210,7 @@ def main(src, out_dir):
     for p in keep:
         rc = np.array(p, float)
         xy = rc[:, ::-1] * RES + lo + RES / 2
-        fams = np.bincount(labdil[np.array(p)[:, 0], np.array(p)[:, 1]], minlength=4)
+        fams = np.bincount(labdil[np.array(p)[:, 0], np.array(p)[:, 1]], minlength=5)
         fam = int(np.argmax(fams[1:]) + 1)
         xy = resample(smooth(xy), STEP)
         z = np.array([allv[tree.query_ball_point(q, 300), 2].max() if tree.query_ball_point(q, 300)
@@ -204,15 +222,36 @@ def main(src, out_dir):
     roads = []
     for i, (fam, pts3) in enumerate(lines):
         xy = pts3[:, :2]
+        if any((f is None or f == fam) and (np.hypot(*(xy - (x, y)).T) < r).any() for x, y, r, f in DROP_AREAS):
+            print(f"Road_Auto_{i:03d} ({NAMES[fam]}) dropped: DROP_AREAS")
+            continue
         tan = np.gradient(pts3, axis=0)
         tan *= (STEP / np.maximum(np.linalg.norm(tan, axis=1), 1e-6))[:, None]
         o = pts3[0]
         local = [[round(float(v), 3) for v in (*(q - o), *t, *t)] for q, t in zip(pts3, tan)]
-        settings = {"RoadFlags": ROAD_FLAGS}
+        settings = {"RoadFlags": {BRIDGE: BRIDGE_FLAGS, SNOW: SNOW_FLAGS}.get(fam, ROAD_FLAGS)}
         roads.append({"label": f"Road_Auto_{i:03d}", "X": float(o[0]), "Y": float(o[1]), "Z": float(o[2]),
                       "Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0, "points": local, "settings": settings,
-                      "_family": {DIRT: "dirt", SNOW: "snow", OTHER: "bridge/other"}[fam],
+                      "_family": NAMES[fam],
                       "_length_m": round(float(np.linalg.norm(np.diff(xy, axis=0), axis=1).sum()) / 100, 1)})
+
+    from mt_paths import IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z
+    off = np.array([IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z])
+    for n, (ours, theirs) in enumerate(CONNECTORS):
+        want = np.array(ours) - off[:2]
+        ends = [(np.array([r["X"], r["Y"], r["Z"]]) + np.array(r["points"][k][:3])) for r in roads for k in (0, -1)]
+        a = min(ends, key=lambda e: np.linalg.norm(e[:2] - want))
+        if np.linalg.norm(a[:2] - want) > 3000:
+            print(f"connector {n}: no road end within 30 m of {ours}, skipped"); continue
+        b = np.array(theirs) - off
+        k = max(2, int(np.linalg.norm(b - a) // STEP) + 1)
+        pts3 = np.array([a + (b - a) * t for t in np.linspace(0, 1, k)])
+        tan = np.tile((b - a) / np.linalg.norm(b - a) * STEP, (len(pts3), 1))
+        roads.append({"label": f"Road_Connector_{n:02d}", "X": float(a[0]), "Y": float(a[1]), "Z": float(a[2]),
+                      "Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0, "settings": {"RoadFlags": SNOW_FLAGS},
+                      "points": [[round(float(v), 3) for v in (*(q - a), *t, *t)] for q, t in zip(pts3, tan)],
+                      "_family": "snow", "_length_m": round(float(np.linalg.norm(b - a)) / 100, 1)})
+        print(f"connector {n}: {roads[-1]['_length_m']} m, brown NoAI")
 
     out = Path(out_dir)
     json.dump(roads, open(out / "roads_auto.json", "w"), indent=1)
@@ -222,7 +261,7 @@ def main(src, out_dir):
     prev = Image.fromarray(np.where(mask, 70, 15).astype(np.uint8)).convert("RGB")
     prev.paste((110, 110, 110), mask=Image.fromarray(((lab > 0) * 255).astype(np.uint8)))
     d = ImageDraw.Draw(prev)
-    col = {"dirt": (230, 160, 60), "snow": (90, 200, 255), "bridge/other": (240, 80, 200)}
+    col = {"dirt": (230, 160, 60), "snow": (90, 200, 255), "other": (240, 80, 200), "bridge": (255, 255, 255)}
     for r in roads:
         o = np.array([r["X"], r["Y"]])
         q = [tuple((np.array(pt[:2]) + o - lo) / RES) for pt in r["points"]]
@@ -246,7 +285,8 @@ def overlay(roads, out, size=6814):
     upp = b["uu_per_px"]
     clear = Image.new("RGBA", (b["size_px"], b["size_px"]), (0, 0, 0, 0))
     d = ImageDraw.Draw(clear)
-    col = {"dirt": (255, 150, 30, 255), "snow": (0, 220, 255, 255), "bridge/other": (255, 60, 220, 255)}
+    col = {"dirt": (255, 150, 30, 255), "snow": (0, 220, 255, 255), "other": (255, 60, 220, 255),
+           "bridge": (255, 255, 255, 255)}
     for r in roads:
         o = np.array([r["X"], r["Y"]])
         q = [((pt[0] + o[0] - b["min_x"]) / upp, (pt[1] + o[1] - b["min_y"]) / upp) for pt in r["points"]]
@@ -254,7 +294,11 @@ def overlay(roads, out, size=6814):
         for e in (q[0], q[-1]):
             d.ellipse([e[0] - 4, e[1] - 4, e[0] + 4, e[1] + 4], fill=(255, 40, 40, 255))
     clear.save(out / "roads_overlay.png")
-    base = Image.open(MAP / b["image"]).convert("RGBA")
+    try:                                   # a preview only: a failed map.py capture (0-byte map.png) must not stop the build
+        base = Image.open(MAP / b["image"]).convert("RGBA")
+    except (OSError, ValueError) as e:
+        print(f"WARN roads_on_map.jpg skipped: {MAP / b['image']} unreadable ({e.__class__.__name__})")
+        return
     Image.alpha_composite(base, clear).convert("RGB").save(out / "roads_on_map.jpg", quality=90)
 
 

@@ -1,0 +1,214 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "frames": 90,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -2.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureHighlightContrastScale": 0.5,
+   "LocalExposureShadowContrastScale": 0.9,
+   "LocalExposureMiddleGreyBias": -1.0
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0
+  },
+  "sky": {},
+  "sun": {
+   "LightSourceAngle": 3.0,
+   "ContactShadowLength": 0.0
+  }
+ },
+ "times": [
+  {
+   "name": "noon",
+   "sun": [
+    -55,
+    135
+   ]
+  },
+  {
+   "name": "golden",
+   "sun": [
+    -9,
+    250
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "street",
+   "loc": [
+    -237,
+    1138,
+    400
+   ],
+   "rot": [
+    -5,
+    0
+   ]
+  },
+  {
+   "name": "car",
+   "loc": [
+    2350,
+    -4750,
+    170
+   ],
+   "rot": [
+    -6,
+    40
+   ],
+   "fov": 60
+  },
+  {
+   "name": "sun",
+   "loc": [
+    -237,
+    1138,
+    700
+   ],
+   "rot": [
+    6,
+    0
+   ],
+   "sun_rel": 0
+  }
+ ],
+ "variants": [
+  {
+   "name": "A_vanilla",
+   "mi": {
+    "on": 0
+   }
+  },
+  {
+   "name": "B_natural",
+   "mi": {
+    "Sharpness": 0.3,
+    "Clarity": 0.15
+   },
+   "pp": {
+    "BloomIntensity": 0.45,
+    "VignetteIntensity": 0.2,
+    "AmbientOcclusionIntensity": 0.7
+   },
+   "sun": {
+    "LightSourceAngle": 1.0,
+    "ContactShadowLength": 0.03
+   }
+  },
+  {
+   "name": "C_real",
+   "pp": {
+    "BloomIntensity": 0.6,
+    "VignetteIntensity": 0.3,
+    "AmbientOcclusionIntensity": 0.6,
+    "LocalExposureHighlightContrastScale": 0.8,
+    "FilmToe": 0.58,
+    "ColorSaturation": 0.93,
+    "WhiteTemp": 6300.0,
+    "FilmGrainIntensity": 0.12,
+    "SceneFringeIntensity": 0.15,
+    "LumenReflectionQuality": 2.0,
+    "LumenMaxRoughnessToTraceReflections": 0.6
+   },
+   "sky": {
+    "AerialPespectiveViewDistanceScale": 1.8,
+    "MieScatteringScale": 0.006
+   },
+   "sun": {
+    "LightSourceAngle": 2.0,
+    "ContactShadowLength": 0.03
+   }
+  },
+  {
+   "name": "D_glare",
+   "pp": {
+    "BloomIntensity": 0.35,
+    "VignetteIntensity": 0.3,
+    "AmbientOcclusionIntensity": 0.6,
+    "LocalExposureHighlightContrastScale": 0.8,
+    "FilmToe": 0.58,
+    "ColorSaturation": 0.93,
+    "WhiteTemp": 6300.0,
+    "FilmGrainIntensity": 0.12,
+    "SceneFringeIntensity": 0.15,
+    "LumenReflectionQuality": 2.0,
+    "LumenMaxRoughnessToTraceReflections": 0.6,
+    "BloomMethod": "BloomMethod.BM_FFT"
+   },
+   "sky": {
+    "AerialPespectiveViewDistanceScale": 1.8,
+    "MieScatteringScale": 0.006
+   },
+   "sun": {
+    "LightSourceAngle": 2.0,
+    "ContactShadowLength": 0.03
+   }
+  },
+  {
+   "name": "E_haze",
+   "pp": {
+    "BloomIntensity": 0.6,
+    "VignetteIntensity": 0.3,
+    "AmbientOcclusionIntensity": 0.6,
+    "LocalExposureHighlightContrastScale": 0.8,
+    "FilmToe": 0.58,
+    "ColorSaturation": 0.88,
+    "WhiteTemp": 6000.0,
+    "FilmGrainIntensity": 0.12,
+    "SceneFringeIntensity": 0.15,
+    "LumenReflectionQuality": 2.0,
+    "LumenMaxRoughnessToTraceReflections": 0.6,
+    "ColorContrast": 0.95
+   },
+   "sky": {
+    "AerialPespectiveViewDistanceScale": 2.6,
+    "MieScatteringScale": 0.008,
+    "MieAnisotropy": 0.85
+   },
+   "sun": {
+    "LightSourceAngle": 2.0,
+    "ContactShadowLength": 0.03
+   }
+  },
+  {
+   "name": "F_film",
+   "pp": {
+    "BloomIntensity": 0.6,
+    "VignetteIntensity": 0.3,
+    "AmbientOcclusionIntensity": 0.6,
+    "LocalExposureHighlightContrastScale": 0.8,
+    "FilmToe": 0.6,
+    "ColorSaturation": 0.9,
+    "WhiteTemp": 6300.0,
+    "FilmGrainIntensity": 0.12,
+    "SceneFringeIntensity": 0.15,
+    "LumenReflectionQuality": 2.0,
+    "LumenMaxRoughnessToTraceReflections": 0.6,
+    "FilmSlope": 0.8,
+    "FilmShoulder": 0.3,
+    "LocalExposureShadowContrastScale": 1.0
+   },
+   "sky": {
+    "AerialPespectiveViewDistanceScale": 1.8,
+    "MieScatteringScale": 0.006
+   },
+   "sun": {
+    "LightSourceAngle": 2.0,
+    "ContactShadowLength": 0.03
+   }
+  }
+ ]
+}

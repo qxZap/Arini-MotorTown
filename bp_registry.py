@@ -45,6 +45,33 @@ REGISTRY: dict[str, dict] = {
         "preload_bp":       GAME_CONTENT / "Objects/Mission/Bus/BusStop_01.uasset",
         "inject_into_main": True,
     },
+    # Treasure (19 Nov 2026, user: a treasure hunt on the seabed, delivered beside Dasa): the vanilla military-box
+    # spawner (native MTCargoSpawner; 10 of them around the base, each respawning its box after a random cooldown)
+    # cloned with its cargo switched to SunkenTreasure. SpawnerGuid ends in Guid, so the clone path makes it
+    # deterministic per clone. Placed by TreasureSpawner rows (dc_work/seabed_v2/treasure_spots.json -> treasure_spawners.py).
+    "TreasureSpawner": {
+        "bp_path":          "/Game/Objects/Mission/Delivery/CargoSpawner/MilitarySupplyBoxEmptySpawner_01",
+        "bp_class":         "MilitarySupplyBoxEmptySpawner_01_C",
+        "source_umap":      JEJU_MAIN,
+        "source_actor":     "MilitarySupplyBoxEmptySpawner_0",
+        "preload_bp":       GAME_CONTENT / "Objects/Mission/Delivery/CargoSpawner/MilitarySupplyBoxEmptySpawner_01.uasset",
+        "inject_into_main": True,
+        "actor_edits":      {"fname": "Configs.0.CargoKey=SunkenTreasure",
+                             "float": "Configs.0.SpawnCooltimeSecondsMin=120,Configs.0.SpawnCooltimeSecondsMax=300"},   # 20 Nov: was 15-30 min (user: nothing to pick up)
+    },
+    # the heavy variant (19 Nov 2026): the same spawner, cargo SunkenTreasureHeavy (2-3 t) -- deeper spots, winch it up
+    "TreasureSpawnerHeavy": {
+        "bp_path":          "/Game/Objects/Mission/Delivery/CargoSpawner/MilitarySupplyBoxEmptySpawner_01",
+        "bp_class":         "MilitarySupplyBoxEmptySpawner_01_C",
+        "source_umap":      JEJU_MAIN,
+        "source_actor":     "MilitarySupplyBoxEmptySpawner_0",
+        "preload_bp":       GAME_CONTENT / "Objects/Mission/Delivery/CargoSpawner/MilitarySupplyBoxEmptySpawner_01.uasset",
+        "inject_into_main": True,
+        "actor_edits":      {"fname": "Configs.0.CargoKey=SunkenTreasureHeavy",
+                             "float": "Configs.0.SpawnCooltimeSecondsMin=240,Configs.0.SpawnCooltimeSecondsMax=600"},
+    },
+    # Treasure_<Id> (19 Nov 2026, user: 48 kinds of treasure): the same spawner per item of
+    # dc_work/treasure_items/research.json, its cargo the item's own row (treasure_cargo.py). Added below the dict.
     # A zone. MTZoneState hangs off ZoneKey -- residents, NumResidents,
     # BusTransportRate -- and a stop outside every zone has no residents to
     # carry, which is why the bridge stops sat at 0 passengers forever. The
@@ -85,6 +112,57 @@ REGISTRY: dict[str, dict] = {
         "source_actor":     "POI_Jeju_Office9",
         "preload_bp":       GAME_CONTENT / "Objects/PointOfInterest/POI_Office.uasset",
         "inject_into_main": True,
+    },
+    # Mangalia's commutes (2 Dec 2026): workplaces besides offices -- shops and industry, as vanilla Jeju has them
+    "POICommercial": {
+        "bp_path":          "/Game/Objects/PointOfInterest/POI_Commerical",
+        "bp_class":         "POI_Commerical_C",
+        "source_umap":      JEJU_MAIN,
+        "source_actor":     "POI_Aewol_Cafe",
+        "preload_bp":       GAME_CONTENT / "Objects/PointOfInterest/POI_Commerical.uasset",
+        "inject_into_main": True,
+    },
+    "POIIndustry": {
+        "bp_path":          "/Game/Objects/PointOfInterest/POI_Industry",
+        "bp_class":         "POI_Industry_C",
+        "source_umap":      JEJU_MAIN,
+        "source_actor":     "POI_Airport_Warehouse",
+        "preload_bp":       GAME_CONTENT / "Objects/PointOfInterest/POI_Industry.uasset",
+        "inject_into_main": True,
+    },
+    # Mangalia (1 Dec 2026, dc_work/metropolis): the service-vehicle spawners at its police, fire, hospital and bus depot,
+    # cloned from vanilla instances in Jeju_World's persistent level (found with inspect-by-class), and the civic POIs.
+    "PoliceSpawner": {
+        "bp_path": "/Game/Objects/Interaction/PoliceVehicleSpawner", "bp_class": "PoliceVehicleSpawner_C",
+        "source_umap": JEJU_MAIN, "source_actor": "PoliceVehicleSpawner_2", "preload_bp": None, "inject_into_main": True,
+    },
+    "FireSpawner": {
+        "bp_path": "/Game/Objects/Interaction/FireFighterVehicleSpawner", "bp_class": "FireFighterVehicleSpawner_C",
+        "source_umap": JEJU_MAIN, "source_actor": "FireFighterVehicleSpawner_C_UAID_107C61471EBE10A902_2133864396",
+        "preload_bp": None, "inject_into_main": True,
+    },
+    "AmbulanceSpawner": {
+        "bp_path": "/Game/Objects/Interaction/AmbulanceSpawner", "bp_class": "AmbulanceSpawner_C",
+        "source_umap": JEJU_MAIN, "source_actor": "AmbulanceSpawner_2", "preload_bp": None, "inject_into_main": True,
+    },
+    "BusDepotSpawner": {
+        "bp_path": "/Game/Objects/Interaction/BusSpawner", "bp_class": "BusSpawner_C",
+        "source_umap": JEJU_MAIN, "source_actor": "BusSpawner2_5", "preload_bp": None, "inject_into_main": True,
+    },
+    "POISchool": {
+        "bp_path": "/Game/Objects/PointOfInterest/POI_School", "bp_class": "POI_School_C", "source_umap": JEJU_MAIN,
+        "source_actor": "POI_SungSan_School2", "preload_bp": GAME_CONTENT / "Objects/PointOfInterest/POI_School.uasset",
+        "inject_into_main": True,
+    },
+    "POIPolice": {
+        "bp_path": "/Game/Objects/PointOfInterest/POI_PoliceStation", "bp_class": "POI_PoliceStation_C", "source_umap": JEJU_MAIN,
+        "source_actor": "POI_SeoGuiPo_DownTown_PoliceOffice", "preload_bp": GAME_CONTENT / "Objects/PointOfInterest/POI_PoliceStation.uasset",
+        "inject_into_main": True,
+    },
+    "POIFire": {
+        "bp_path": "/Game/Objects/PointOfInterest/POI_FireStation", "bp_class": "POI_FireStation_C", "source_umap": JEJU_MAIN,
+        "source_actor": "POI_FireStation_C_UAID_107C61471EBEF9A902_1375701102",
+        "preload_bp": GAME_CONTENT / "Objects/PointOfInterest/POI_FireStation.uasset", "inject_into_main": True,
     },
     "Garage": {
         "bp_path":      "/Game/Objects/GarageActorBP",
@@ -173,6 +251,89 @@ REGISTRY: dict[str, dict] = {
         # remaps it as a cross-package clone.
         "inject_into_main": True,
     },
+    # People lights (1 Dec 2026, racetracks + Metropolis): vanilla lamp Blueprints, each with its own SpotLight
+    # (no shadows, 20-30 m) and the MTComponentLOD that switches it at night, cloned into WP cells like any
+    # cell actor (NOT inject_into_main: a shadow cell per persistent-level actor is expensive). Placeholders
+    # /Game/DC/Actors/LampStreet|LampWall|LampFlood face +Y, as the lamps do.
+    "LampStreet": {          # street lamp on a pole, light 5.1 m up, 0.85 m out along +Y; breakable like vanilla's
+        "bp_path":      "/Game/Objects/Light/Streetlamp_09",
+        "bp_class":     "Streetlamp_09_C",
+        "source_umap":  CELLS_DIR / "8LKLKH5DOGQ1N1YKNO9YKSJGX.umap",
+        "source_actor": "Streetlamp_09_C_UAID_345A60416115E76602_1187819836",
+        "preload_bp":   GAME_CONTENT / "Objects/Light/Streetlamp_09.uasset",
+    },
+    "LampWall": {            # wall lamp, shines along +Y from its back plate
+        "bp_path":      "/Game/Objects/Light/WallLight_03",
+        "bp_class":     "WallLight_03_C",
+        "source_umap":  CELLS_DIR / "3561OSDAYPR5K35VIZAZPIPOU.umap",
+        "source_actor": "WallLight_03_C_UAID_2CF05D790A1CAAF801_1598833199",
+        "preload_bp":   GAME_CONTENT / "Objects/Light/WallLight_03.uasset",
+    },
+    "LampFlood": {           # site floodlight on a stand, light 3.6 m up, aimed along +Y and 10 deg down
+        "bp_path":      "/Game/Objects/Light/FloodLight_02",
+        "bp_class":     "FloodLight_02_C",
+        "source_umap":  CELLS_DIR / "B25BAWN9Q9EULJX0J9EWCXBVU.umap",
+        "source_actor": "FloodLight_02_C_UAID_2CF05D790A1CE81A02_1924820041",
+        "preload_bp":   GAME_CONTENT / "Objects/Light/FloodLight_02.uasset",
+    },
+    # Gull calls (1 Dec 2026, Mangalia's lake and harbour): the vanilla ambient sound Blueprint BP_Gull_01 (Sounds/Env), a
+    # cell clone like the lamps -- the game has no bird or duck actors, so the lake's birds are heard, not seen.
+    "GullSound": {
+        "bp_path":      "/Game/Sounds/Env/BP_Gull_01",
+        "bp_class":     "BP_Gull_01_C",
+        "source_umap":  CELLS_DIR / "0KLZJB1X2F16YUA0SHSVHJ3ZV.umap",
+        "source_actor": "BP_Gull_01_C_UAID_345A60416115BD0E03_1299627741",
+        "preload_bp":   GAME_CONTENT / "Sounds/Env/BP_Gull_01.uasset",
+    },
+    # Traffic light (1 Dec 2026, Mangalia, PROBE: one junction first). Vanilla TrafficLight_01 (8 cells use the family):
+    # poles + arm with MTTrafficLightComponent (LightState Green/Yellow/Red/blinking, a material switch) and a spotlight.
+    # Its Blueprint has no event graph and nothing in it, MotorTownRoad or the road graph names a light, so whether the
+    # light cycles and whether AI traffic stops for it is what the probe answers. Cell clone like the lamps.
+    "TrafficLight": {
+        "bp_path":      "/Game/Objects/Light/TrafficLight_01",
+        "bp_class":     "TrafficLight_01_C",
+        "source_umap":  CELLS_DIR / "0CQVO96316ODFBXZTYO1EOVIS.umap",
+        "source_actor": "TrafficLight_56",
+        "preload_bp":   GAME_CONTENT / "Objects/Light/TrafficLight_01.uasset",
+    },
+    # A sittable bench (1 Dec 2026, racetrack grandstands, PROBE): the vanilla Seats_01 Blueprint, six MTSeats along
+    # its X (-1.35..+1.35 m, 46 cm up), sitters facing +Y, one MTInteractable. Placeholder /Game/DC/Actors/SeatRow
+    # faces +Y the same way. Cell clone like the lamps.
+    "SeatRow": {
+        "bp_path":      "/Game/Objects/Furniture/Seats_01",
+        "bp_class":     "Seats_01_C",
+        "source_umap":  CELLS_DIR / "4FCL2844CLDCWITJAY1CS24WY.umap",
+        "source_actor": "bench_UAID_2CF05D790A1C79CD01_1205532309",
+        "preload_bp":   GAME_CONTENT / "Objects/Furniture/Seats_01.uasset",
+    },
+    # Race courses (2 Dec 2026, Arini GPA / Arini Speedway): cloned like vanilla's own -- checkpoints and the map icon
+    # in the persistent level (where Jeju keeps them), the starting grid in cells. Placed from
+    # dc_work/racetrack/courses.json by clone_bp_actors (no editor placeholders); the course line itself is a Road
+    # clone with RoadType Track_Course + CourseKey (the roads stage). The race links them by name: CourseKey =
+    # RaceSection CourseName = the Courses table row.
+    "RaceSection": {         # a checkpoint: its Box root, x = along the lap; index 0 = start/finish
+        "bp_path":      "/Game/Objects/Race/RaceSectionBP",
+        "bp_class":     "RaceSectionBP_C",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "RaceSection1",
+        "preload_bp":   None,
+        "inject_into_main": True,
+    },
+    "RaceTrackIcon": {       # the course's map icon and name
+        "bp_path":      "/Game/Objects/Mission/Race/RaceTrackMapObject",
+        "bp_class":     "RaceTrackMapObject_C",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "RaceTrackMapObject_C_UAID_107C61471EBE4CFA01_1481407997",
+        "preload_bp":   None,
+        "inject_into_main": True,
+    },
+    "RaceGrid": {            # one starting slot (GridIndex), with its own grid-box decal mesh
+        "bp_path":      "/Game/Road/RaceGrid",
+        "bp_class":     "RaceGrid_C",
+        "source_umap":  CELLS_DIR / "2FB8ZT6Q2W8N96FOHZU5YYQK9.umap",
+        "source_actor": "RaceGrid1",
+        "preload_bp":   None,
+    },
     "ParkingSmall": {
         # Use the direct Interaction BP (not the ChildActorComponent-wrapper
         # ParkingSpace_Small_02_C). Same structural shape as ParkingLarge
@@ -240,6 +401,9 @@ _TEMPLATES: dict[str, tuple[str, str]] = {
     "construction":       ("ConstructionSite_C",    "ConstructionSite2"),
     "fastfood":           ("FastFood_Storage_C",    "FastFood_Storage2_11"),
     "liquid":             ("LiquidSupplier_C",      "LiquidSupplier_2"),
+    # PROBE (1 Dec 2026, Mangalia): one point each until the game proves they clone, spawn, offer and persist
+    "pizza":              ("PizzaCounter_C",        "PizzaCounter2_2"),
+    "burger":             ("BurgerCounter_C",       "BurgerCounter2_2"),
 }
 _DEFAULT_TEMPLATE = "farm"
 _DEFAULT_SOURCE_CLASS, _DEFAULT_SOURCE_ACTOR = _TEMPLATES[_DEFAULT_TEMPLATE]
@@ -395,12 +559,28 @@ def _expand_dp_entry(key: str, cfg: dict) -> dict | None:
     # 'Marker / Icon Mutation (Pending)' / 'InventoryRatio (Pending)'.
     for k in ("marker_color", "icon", "output_storage_cap"):
         if k in cfg: entry[k] = cfg[k]
+    # 17 Nov 2026: "inventory_share": [other delivery_points keys] -> this point's InputInventoryShare (it draws on their
+    # input stock, the vanilla steel-mill pattern). Every point is a share_key target by its own key.
+    # 17 Nov 2026: storage caps {cargo: N} (set-dp-storage) and demand {cargo: N} (accepted without a recipe: DemandConfigs
+    # copied from "demand_from", vanilla Factory_Raven by default, then one entry per cargo via set-dp-demand)
+    for k in ("storage", "demand", "demand_from"):
+        if cfg.get(k): entry[k] = cfg[k]
+    entry["share_key"] = key
+    if cfg.get("inventory_share"):
+        entry["inventory_share"] = list(cfg["inventory_share"])
     # Optional explicit WORLD placement: "world": [X, Y, Z, Yaw?]. Lets a DP
     # be dropped at coordinates read off the running game, with no editor
     # placeholder. import_meshes places these verbatim — the import offset is
     # NOT applied, because the numbers are already world-space.
     if "world" in cfg:
         entry["world"] = cfg["world"]
+    # 18 Nov 2026: "beside": [other_key, dx, dy] -- placed at that point's editor marker, offset dx/dy cm (follows it)
+    if "beside" in cfg:
+        entry["beside"] = cfg["beside"]
+    # 23 Nov 2026: "span": {"to": <editor marker key>, "width": m, "margin": m} -- the point's InteractionCube (the area a
+    # vehicle must be in) stretched from its own marker to that marker (a harbour: quay + ship berth in one point)
+    if "span" in cfg:
+        entry["span"] = cfg["span"]
     return entry
 
 
@@ -491,3 +671,42 @@ def template_for_class(bp_class: str) -> dict | None:
         if entry["bp_class"] == bp_class:
             return entry
     return None
+
+
+def _load_treasure():
+    """Treasure_<Id> per item of dc_work/treasure_items/research.json (19 Nov 2026): TreasureSpawner with the item's own
+    cargo row (Treasure<Id>, treasure_cargo.py); heavy items respawn slower."""
+    p = Path(__file__).parent / "dc_work" / "treasure_items" / "research.json"
+    if not p.is_file():
+        return
+    for it in _json.loads(p.read_text(encoding="utf-8"))["items"]:
+        e = dict(REGISTRY["TreasureSpawner"])
+        lo, hi = {"junk": (120, 300), "common": (600, 1200), "uncommon": (900, 1800), "rare": (3600, 7200), "legendary": (1800, 3600)}[it["rarity"]]   # 22 Nov 2026: by price -- a 1M jackpot must not respawn every 10 min (was 2-5 / 4-10 min light / heavy)
+        e["actor_edits"] = {"fname": f"Configs.0.CargoKey=Treasure{it['id']}",
+                            "float": f"Configs.0.SpawnCooltimeSecondsMin={lo},Configs.0.SpawnCooltimeSecondsMax={hi}"}
+        REGISTRY[f"Treasure_{it['id']}"] = e
+
+
+_load_treasure()
+
+
+def _load_wreck_loot():
+    """Treasure_Wreck_<pool> per pool of dc_work/seabed_v2/wreck_sites/loot_pools.json (22 Nov 2026, chance-based wreck
+    loot): the game picks Configs[rand() % Num] at every spawn and reads only Configs[0]'s cooldown, so a pool is its
+    cargo list with repeats as weights and one cooldown. The 20-entry template actor has a name of its own, so its
+    clones' SpawnerGuids (seeded by name + clone index) can never move those of the Treasure_<Id> spawners."""
+    d = Path(__file__).parent / "dc_work" / "seabed_v2" / "wreck_sites"
+    if not (d / "loot_pools.json").is_file():
+        return
+    for key, pool in _json.loads((d / "loot_pools.json").read_text(encoding="utf-8")).items():
+        e = dict(REGISTRY["TreasureSpawner"])
+        e["source_umap"], e["source_actor"] = d / "WreckLootTemplate.umap", "WreckLootSpawner"
+        lo, hi = pool["cooldown_s"]
+        n = range(len(pool["items"]))
+        e["actor_edits"] = {
+            "fname": ",".join(f"Configs.{i}.CargoKey=Treasure{pool['items'][i]}" for i in n),
+            "float": ",".join(f"Configs.{i}.SpawnCooltimeSeconds{m}={v}" for i in n for m, v in (("Min", lo), ("Max", hi)))}
+        REGISTRY[key] = e
+
+
+_load_wreck_loot()

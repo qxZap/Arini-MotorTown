@@ -509,6 +509,70 @@ If scale ever DOES become meaningful for a placeholder type, this doc and the
 README section "Which way a spawned vehicle faces" both have to change, because
 people will by then have scaled placeholders purely to see them.
 
+### Editor-owned harbour and boat bays (17 Nov 2026)
+
+Spawn_/Dealership_ placeholder assets are arrows now (`dc_work/editor/spawn_arrows.py`, +X = heading, same 1 m
+footprint). Boat bays are `BoatBay_<vehicle_key>` arrows (`/Game/DC/Editor/SM_SpawnArrow`, folder BoatBays):
+`import_meshes` never ships `/Game/DC/Editor/`, and `kit_cars.editor_bays()` reads them back over `HAND_BAYS`.
+The harbour (`Harbour_*` actors, `dc_work/editor/harbour_place.py`) is all-or-nothing: once an `sm_*.jsonl` export
+carries any `Harbour_` label, `harbour_level.py` writes an empty shard and the BoaterTown bays cell drops its own
+pontoon/oil-rig meshes, so the saved level is the only source of those positions.
+
+### One command from the editor to the pak (18 Nov 2026)
+
+`build.bat --from-editor` runs `from_editor.py` first: ue.py and map.py in the open editor (Remote Execution), then
+`worldmap.py build --water`, re-imports `T_WorldMap_Jeju.png` over `/Game/UI/InGame/Map/WorldMap/T_WorldMap_Jeju`
+(settings kept, Clamp + linear forced, only that asset saved), and cooks just that package into the editor's cooked
+output. sync_cooked [5e0] then ships it and worldmap_align [5e1] cuts the same PNG into the 0.7.20 tiles. The level is
+never saved. map.py's FIRST capture in a fresh editor is black (the painted-sea material compiles on first use), so
+from_editor captures again once when worldmap reports no painted sea.
+
+### The ocean's waves stop at its WaterZone (18 Nov 2026)
+
+Jeju_World's ocean draws waves only inside the WaterZone labelled `WaterZone` (export 60711, `ZoneExtent` 1.6M x 2.2M cm,
+centred on its WaterMesh at (-170000, 760000)); beyond it the WaterMesh's flat far-distance mesh (`FarDistanceMeshExtent`
+4,000,000) takes over, which in game reads as "flat water outside the map". The ocean body carries the same box three more
+times: `OceanExtents`, `CollisionExtents` and `OceanCollisionBoxComponent_1.BoxExtent`. `MTBPInjector water-zone` lists
+every zone and, with `--label WaterZone --extent X,Y --ocean 1`, sets all four; build.bat applies `MTMI_OCEAN_EXTENT`
+(default 6,000,000 since 18 Nov: 4.4M still showed the flat plane past the map edge; 0 = vanilla) to the source map before inject-static. A load crash the same morning was first
+blamed on it and was NOT it: the vanilla zone crashed identically. The cause was a share loop, see "InputInventoryShare
+must never loop" below.
+
+**Performance (18 Nov 2026):** the water quadtree spans the whole zone, so a 60 km zone tanked the frame rate. UE 5.5's
+`bEnableLocalOnlyTessellation` + `LocalTessellationExtent` (both on MT's WaterZone) build it in a window that follows the
+view; `water-zone --local-tess X,Y,Z` sets them and build.bat applies `MTMI_OCEAN_LOCAL_TESS` (default 8 km since 18 Nov, see below;
+0 = off). Beyond the window the flat far mesh shows, so the window trades wave range against cost. In game (18 Nov) a 2 km window was too small: UE puts the far mesh at `SurfaceBaseHeight - MaxWaveHeight`
+(WaterQuadTreeBuilder.cpp, "just below the ocean level"), so it reads as a lower flat sheet right past the window, and the
+window only re-centres once the view leaves it, so its edges show as holes. Local mode expects each water body to have a
+static-mesh fallback (`bEnableWaterBodyStaticMesh`) for the area between window and far mesh; Jeju's ocean has none.
+Default is now 8 km (800000).
+
+**The cooked water info mesh (18 Nov 2026):** widening ZoneExtent/OceanExtents is not enough. The ocean writes its height
+into the water info texture through `WaterInfoMeshComponent` + `DilatedWaterInfoMeshComponent` (class
+`WaterBodyInfoMeshComponent`), whose static mesh is COOKED to vanilla's 1.6M x 2.2M box (X -970k..630k). Outside it the
+waves have no water: holes, then the far mesh (the "lower water"; West Fishing Grounds at X -1.32M looked airborne, the
+Harbor Depot at -944k was fine). Scaling the info meshes does NOTHING: `AWaterBody` re-attaches them with
+`SnapToTargetIncludingScale` on load (WaterBodyActor.cpp), which wipes their relative scale. `water-zone --ocean` therefore
+scales the `WaterBodyOceanComponent` itself (the engine divides OceanExtents/collision by component scale) and divides the
+child `OceanCollisionBoxComponent_1.BoxExtent` back to world size. Untested in game.
+
+### InputInventoryShare must never loop (18 Nov 2026)
+
+Each harbour quay and its `_Loading` point named EACH OTHER in `inventory_share`, so cargo could flow both ways. Every world
+load then died ~45 s in with `EXCEPTION_STACK_OVERFLOW`, ~95 frames of one recursive game function and no plugin frame: the
+game follows the share to the named point's stock, and a loop never ends. Harbours are now three points in a chain:
+quay <- `_Loading` <- `_Unload` (the `_Unload` sits `beside` its quay, 8 m off). `maritime_ports.py` refuses to write any
+loop. Two-way flow needs a third point, never a back-link.
+
+**23 Nov 2026: one point per harbour, no share.** A share is one-way (a point draws on the INPUT stock of the points it
+lists, the vanilla steel mill lists its drops), so two points cannot carry two-way flow without the loop above. Each
+harbour is now ONE point, the quay's key, accepting and offering (X -> X) every lane cargo, used by trucks and ships alike.
+Its reach is the **InteractionCube** child -- the area a vehicle has to be in (a 1 m cube mesh; Warehouse/Farm_Base scale
+1.5, vanilla GarbageDumpSite scales it per instance, the VehicleBuyer sell spot too). `"span": {"to": "<Port>_Loading",
+"width", "margin"}` in delivery_points.json -> import_meshes.span_box() stretches it from the quay marker to the berth
+marker at build time -> clone_bp_actors -> CloneBatch `interaction_box` (RelativeLocation/Rotation/Scale3D on the clone's
+InteractionCube). The `_Loading` markers stay in the level as berth markers and place nothing. Untested in game.
+
 ### Injecting a class the game never places: cook one and diff it
 
 `LocalFogVolume` cost two days and two world-load crashes because we built the
@@ -1574,6 +1638,10 @@ respects `MTMI_GAME_PAKDIR`.
 
 ## Output Storage Cap (Pending)
 
+> **Found (14 Nov 2026):** the cap is `MTDeliveryPoint.StorageConfigs` (per cargo: `CargoType`/`CargoKey`, `MaxStorage`,
+> `MaxStorageRandomRange`) plus `MaxStorage`, and per accepted cargo `DemandConfigs[].MaxStorage`. Chains, routing
+> (`DestinationTypes`, `MissionPointType`) and drop-to-factory links (`InputInventoryShare`) are in dc_work/CARGO_CHAINS.md.
+
 Empirically a cloned delivery point caps each output cargo at ~100 units.
 That cap is NOT in `MTProductionConfig` and NOT on any vanilla BP CDO —
 it lives in a separate per-(DeliveryPoint, Cargo) actor of class
@@ -2442,3 +2510,498 @@ main-island node to both of that road's lanes (both ways), and gives the joined
 network `IslandId` 0. It runs in build.bat right after `inject-static`, on the
 final map, because nodes name road exports by number. Re-running strips its own
 earlier nodes first. Confirmed in game: routes along our roads work.
+
+### Road colour on the map is the RoadFlags surface bits (2 Nov 2026)
+
+White = 0 (normal road). Cream = Dirt/Offroad (2 or 3, also 155). Brown = heavy
+off-road, which needs the **Mud** bit (256): vanilla's 393 =
+Mud|NoCompanyAI|NoAI|Offroad. Nothing else differs between vanilla road actors.
+`road_tiles.py` gives snow roads 393, the other tiles 3, and bridge meshes 0.
+
+## DEFINITIVE: Foliage RAM Is Physics Bodies; Collision Lives in Its Own Short-Range Cells (3 Nov 2026)
+
+Measured in the editor with a temporary 250k-instance HISM: **~415 B per foliage
+instance, ~2,185 B more per physics body.** Foliage cells sit on the Landscape grid
+(range 153600 + 25600 pad, ~1.8 km), but the build only drew to 350 m, so ~170k
+tree bodies (~505 MB of foliage at the median of 300 forest positions) stayed
+resident far from anything that could touch them.
+
+`MTMI_FOLIAGE_SPLIT_COLLISION=1` splits each tile in two:
+- **render cell** (Landscape grid, long range): every mesh, `NoCollision`;
+- **collision cell** (`folc|<tile>`, MainGrid **level 1** = 25600 cells = exactly our
+  tile, `grid-levels-index 1`, hier level 0): only the solid meshes, components
+  `bVisible=false`, `bHiddenInGame=true`, `CastShadow=false` (`hidden` in the
+  make-foliage-cell spec).
+Bodies then exist within ~400 m of a player. Modeled result: 505 -> 173 MB median,
+694 -> 239 MB worst. Both client and server register both sets (cell parity);
+`COLLIDABLE_ONLY` under the split empties the render cells and keeps the collision cells.
+
+### The meshes were built for an engine feature MT does not run
+
+MT ships `r.Nanite.ProjectEnabled=False`. Nanite-flagged meshes therefore drew an
+uncontrolled fallback, with no LOD chain, and shipped dead Nanite data. Corn held
+its 12.8k-tri mesh out to 160 m. The foliage meshes in MTMapAddon now have Nanite
+off, real LOD chains, and LOD2+ sections on `*_Static` material copies (the master
+with `MF_Wind_Bend` deleted), so distant foliage does no WPO work and no shadow
+re-rendering. Small plants cast shadows only at LOD0/1 (`enable_section_cast_shadow`).
+
+Turning Nanite off exposes the SOURCE mesh, which can be several times the fallback
+the game was drawing (grass 1650 vs 820, corn 37k vs 12.8k). Set LOD0's reduction to
+roughly what the game drew before. Quadric reduction also drops small sections
+(corn's yellow tops below 80%), so check sections per LOD.
+
+### Render harness: SceneCapture2D, not HighResShot
+
+With the editor in the background, `HighResShot` writes nothing and `ProfileGPU` reads throttled frames. A temporary SceneCapture2D can
+`capture_scene()` and then `read_render_target_pixel` (which forces a GPU sync), giving honest
+relative full-scene timings. At 3.4x the tree draw distance the GPU time was
+unchanged (17-22 ms per view) on the new LODs.
+
+### Cooking single packages wipes the cook dir
+
+`-run=cook` without `-iterate` is a full cook and deletes `Saved/Cooked/<platform>`
+first, even when you list packages. Cook to `-OutputDir=<scratch>`, pass packages
+via `-MAP=/Game/A+/Game/B` with `-cooksinglepackagenorefs` (`-PACKAGE=` is ignored),
+run under `MSYS_NO_PATHCONV=1`, and copy the files in.
+
+## External guide: Dmgvol/UE_Modding (read 7 Nov 2026)
+
+The guides are generic UE advice, shown on other games, so treat them as leads to test, not facts.
+
+- **Legacy .pak is right for Motor Town.** The game ships only `MotorTown-Windows.pak` and no `.utoc`/`.ucas`, so
+  IoStore tooling (retoc, ZenTools) doesn't apply. `MTMapAddon` already has `bShareMaterialShaderCode=False`, which
+  the guide calls required for custom materials.
+- **New skeletal meshes on a game skeleton** (`IntermediateModding/ChangingSK.md`):
+  - Stand-ins (skeleton, physics asset) go at the game's exact path and are never packed. We do this:
+    `/Game/Characters/Models/Skeletons/SK_MTCharacter` in the editor, `import_prchars.py`.
+  - The guide builds the stand-in skeleton from the game's OWN mesh, so the bone set and order match the game's.
+  - Ours comes from the Synty rig. It lacks MT's `Hand_L/R_Hold`, `_ik_*` and `*_end` bones. If the Pro Racer
+    characters animate or hold items wrongly in game, rebuild the stand-in from an FModel export of an
+    `SK_Character_*` mesh.
+  - The armature must be named `Armature`, or the FBX import adds an extra root bone.
+- **Materials on skeletal meshes** must be compiled for them at cook time. A cooked game can't add that later. So
+  character MIs parent the game's own character MI, `/Game/Env/Materials/MI_PolygonCity_Characters_01_A` (texture
+  parameter `BaseColor`), which goes in the editor as a stand-in. The car-body `M_TexturedBody` stand-in is
+  probably not compiled for skeletal meshes.
+- **Runtime blueprint mods** (`BPModding/DefaultObjects.md`):
+  - A mod actor can edit class defaults and DataTables at runtime instead of shipping replaced assets, so mods
+    don't conflict.
+  - It needs a loader. UE4SS is installed here, but its proxy DLLs look disabled (`.dll2`), and `version.dll` is
+    the CapEcon DLL.
+  - `ue4ss/UHTHeaderDump` holds the game's class headers, usable for stub classes.
+- `BasicModding/DisablingObjects.md`: 0-byte `.uasset`/`.uexp` files at a path remove that vanilla asset. Untested
+  in MT.
+
+## Seabed v3 and boat fixes (20 Nov 2026, overnight)
+
+- **A material on foliage needs `bUsedWithInstancedStaticMeshes` saved.** The seabed floor ships as foliage (ISM). The
+  editor turns the flag on by itself when it first draws one, but a cooked game cannot: `M_SB_Floor` had it off and
+  the game drew the default material. `dc_work/editor/import_seabed.py` sets it on every seabed material.
+- **Don't reduce a mesh that props were grounded on.** The 19 Nov in-editor 50% LOD0 reduction of the floor tiles
+  (and collision from LOD1) moved the surface: rocks floated or sank in game while Blender's ground check said
+  0 cm. v3 exports the floor coarser (8 m, 4 m at dive spots) and imports it unreduced, collision from LOD0.
+- **The bathymetry's land mask is the world-map image**, so drawn icons count as land. The north oil rig's icon became an
+  islet with a 2 m shelf under the rig. Land blobs under 0.3 km² are now dropped. The rig stands on a 120 m bank
+  (`seabed_lib.RIG_BANKS`).
+- **Arini's own ground**: `dc_work/editor/survey_arini.py` traces it from above at 25 m, ignoring what floats or
+  stands in the water: bridges, quays, pontoons, ships, the rig. Where it is above our floor, ours sinks 1 m under it
+  and nothing of ours is placed on it (the same blend as the vanilla landscape, over 300 m). The editor holds no
+  landscape, so the vanilla rectangle is covered by a filler floor 3 m under the landscape's own sea floor.
+- **The shelf is 77 m deeper** (`seabed_lib.DEEPEN`); `deepen(x, y)` gives the habitat depth, which is what the flora,
+  wreck-site and treasure rules use. Treasure spots keep `design_depth_m`.
+- **Boats plugin: the row can arrive after the boat.** A class first seen before its vehicle row is loaded fell back
+  to a box measured from its bounds (the tanker: 225 x 260 x 228 m, stern up, bow under) and kept it all session.
+  `boats.cpp` now asks again every 30 s and swaps a measured box for the row's.
+- **Swim: the waves are not a beach.** `leave()` at "40 cm over the float line" fired in every swell trough, mid-ocean.
+  The exit is now measured against the higher of the wave line and the still-water line, plus 60 cm.
+
+## Seabed v4 and the 20 Nov review (20 Nov 2026)
+
+- **The FBX importer ignores vertex colours by default** (`FbxStaticMeshImportData.vertex_color_import_option` = IGNORE, and a
+  re-import keeps the asset's stored option). Every seabed mesh (plants, rocks, wrecks, floor) shipped white x noise. The
+  shared `imp()` from import_kitcars.py never set it; import_seabed.py now sets REPLACE on the task and the stored data.
+  Any other vertex-colour asset imported through `imp()` has the same problem.
+- **Python cannot wire World Position Offset.** `unreal.MaterialProperty` in 5.5 has no MP_WORLD_POSITION_OFFSET (nor
+  material attributes), so a swaying material cannot be built from script. It needs a hand-made master material.
+- **The ocean's underwater volume is a box**: `OceanCollisionBoxComponent_1` (vanilla extent Z 10000 at RelativeLocation
+  Z -10000, so 0..200 m deep), mirrored by `WaterBodyOceanComponent.CollisionExtents.Z`. Below it the water stops being
+  water ("the 3D water cancels out"). `water-zone --ocean-depth D` / build.bat `MTMI_OCEAN_DEPTH` (default 60000, 1.2 km).
+- **Grounding on slopes:** checking only the lowest 12% of a prop let the downhill underside hang over a falling floor.
+  export_full now samples the lower half and widens the band by the floor's relief under the prop.
+- **Tile seams:** every floor tile's border runs straight between 64 m knots of one shared function (edge_z), so tiles of
+  4/8/32/64 m steps meet on the same line. Normal and filler tiles share one height formula (3 m under landscape/Arini).
+- **"Gaps" in the editor are not gaps:** every spot of the Arini survey with no seabed tile is under the vanilla landscape,
+  which exists only in game.
+- A hull re-import from its FBX loses the sockets added in the editor (the small boats' SteeringWheel); boat_sockets.py now
+  records them.
+- **Swim crash** (stack hash E2C52A6B82B2, 17 Nov and 20 Nov): ~1 s after the swim takes over with the plugin's montage
+  playing. swim.ini Animation=0; the swim look is to come from the pak.
+
+## Map channels: a composite for the map (20 Nov 2026, probe in game)
+
+Only one pak can own `Jeju_World.umap`, so two persistent-level map mods always overwrite each other (the NFS pack's
+`PS_Dealers_P` ships a whole Jeju_World, vanilla + ~3,100 exports). Channels are the DataTable-framework idea for levels:
+our persistent level carries one `LevelInstance` actor per slot, aimed at `/Game/MapChannels/Ch_NNNN`, and a map mod ships
+only its own channel level. No blueprint logic, no DLL: UE streams a level instance by itself.
+
+- Loader donor: `/Game/DC/Editor/MapChannelDonor` (editor level, cooked): `LevelInstance_0` -> Ch_0001,
+  `LevelInstance_1` -> Ch_0002 (shipped by nothing: the empty-slot case). `DesiredRuntimeBehavior` LevelStreaming. The
+  WorldAsset soft path is a name-map entry, not an import.
+- `dc_work/channels/build_channel.py` builds Ch_0001 from the cooked editor level (rig copy) + inject-static (dealer)
+  + clone-batch (road, garage, `main_inject`: a standalone level's actors carry persistent-level extras).
+  `dc_work/channels/inject_loader.py <mod>` clones the loaders into a built Jeju_World and stages the channel.
+- Three pipeline traps, all fixed: `prune_unused_assets.py` dropped the channel (soft ref only; `MapChannels` is a ROOT
+  dir now); `sync_cooked.py` put the editor's rig-only copy back over the injected one (MapChannels is skipped now);
+  `cook_dirs.py` ignored `.umap`.
+- Still open: whether level instances stream in MT's world-partition map at all, whether dealers/garages/roads keep
+  working when streamed, the cost of empty slots, the dedicated server, and 0.7.20's CustomPak.ini (a NEW pak name starts
+  disabled until the player enables it), which every channel pak hits once.
+- Clone fix from the same day (XeX-ObliViion's mappatch): CloneBatch now remaps (Multicast)Delegate targets and rebases
+  their function names. Before, a cloned light's MTComponentLOD.OnUpdate named a random export and never switched on.
+
+### Never run build_boats.sh during an Arini build (21 Nov 2026)
+
+`build_boats.sh` runs `harbour_level.py`, which rewrites `static_meshes_parts/hb_00000.jsonl` (empty while the editor owns
+the harbour). build.bat's foliage stage refuses a shard written after its mesh stage ("the editor export changed
+mid-build") and stops before packing, even though the content did not change. Cost: the v8 build, 70 minutes. Build
+Boater Town before or after Arini, never alongside.
+
+### A shadow cell per persistent-level actor is expensive (21 Nov 2026)
+
+clone_bp_actors gives every persistent-level (`inject_into_main`) actor that no vanilla cell covers its own "shadow" WP
+cell, so the area streams. v8's 600 scattered treasure/junk spawners at sea each got one: 723 cell registrations, and
+build step 3 went from 9 minutes to over an hour. Treasure spawners (`Treasure_*`) no longer get one -- they render
+nothing and the seabed's foliage cells stream every sea tile. Anything else placed in bulk at sea should skip it too.
+
+## The 21 Nov 2026 review: things that were not what they looked like
+
+- **"Vehicles despawn when I go too far" was the dealer TEST DRIVE.** The Sea log's owner line said `seller yes`: the
+  sub was never bought. 590 m from its dealer the game stopped simulating its body and threw the driver out. Read the
+  `owner ... seller` line before suspecting physics or net relevancy.
+- **Floating outcrop slabs were in the PROTOTYPE.** prune_islands judged lump contact by bounding boxes; the rough slabs
+  themselves hovered 14-93 cm apart. export_full `settle_lumps()` now drops each lump straight down onto what is under it
+  (BVH ray casts), bottom-up, before pruning. Placement grounding was already exact (2.48 M props, worst gap 0).
+- **Floating treasure: the build cannot know the visible ground near shore** (the vanilla landscape and Arini have no
+  height data in Python, only a blend weight). The Sea plugin settles each `BP_TR_*` cargo by tracing down in game
+  (`settleTreasure`, [SeaLife] TreasureRange).
+- **The far-east "thin island" is the Hoard islet** (`seabed_lib.HOARD_ISLET`), raised on purpose.
+- **Near Arini the floor is the survey of Arini's own ground** (`ls_depth`), so changing `depth()` before that blend does
+  nothing there. Harbour basins (`seabed_lib.BASINS`) are applied after it. Braila's shallow approach was Arini's six
+  `SM_Env_Dirt_Edge_Ramp` pieces in front of a 250 m deep straight wall; `dc_work/editor/braila_quay.py` removed them
+  (transforms kept in braila_ramps_removed.json, RESTORE flag puts them back).
+- **ue_exec treats the code as a FILE PATH if any `.py` appears before the first statement** (comments included), not
+  only on line 1. Keep `.py` names out of the header comment of editor scripts.
+- **The container ship's "moved propellers" were the hull imported at 1.0** (`import_ship_hull.py`) while every
+  placement assumes 1.1. Now 1.1.
+
+## The 22 Nov 2026 night: traps worth remembering
+
+- **Sea life and the depth darkness never ran** until 22 Nov: both waited for `sea::base`, read from the drawn water mesh,
+  which no session ever found. It now falls back to the ocean's flat surface (-22374). If a sea feature "does nothing",
+  check that the log ever found the sea level.
+- **Auto-exposure undoes dimmed sunlight.** The depth dimmer also raises the post processes' minimum exposure under water
+  ([Depth] ExposureMin), restored at the surface.
+- **The underwater view is one material**, `/Game/Env/Materials/Water_UnderWater_PostProcess_Volume` (ocean, lakes and
+  rivers). Crisp Sky's `--water-daynight` ships a murkier copy. The water surface gets no diffuse light from local lights
+  (only a mirror glint), so a flashlight cannot light the surface from a pak.
+- **The editor's Python keeps globals between ue_exec calls.** A leftover `PERF_FAMILIES = ['boats']` turned a later run
+  into a boats-only APPLY. Set every control global explicitly in the same call and reset it afterwards.
+- **Persistent-level clones scaled worse than linearly** in MTBPInjector register-and-clone: 300 treasure spawners took 3.4
+  min, 1,200 took 68 min. FIXED 22 Nov: CloneBatch's unique-label loop scanned every export per suffix try (all clones of
+  one source share the label `<src>_MOD`, so clone k tried k suffixes x ~78k exports). A synced name HashSet replaced it;
+  2,324 spawners now take 100 s for the whole call, output identical except the random actor FGuids. The dense layout ships.
+- **build_dc.sh does not regenerate vehicles_biceps.json.** After changing kit_cars.py (e.g. CARS_DROPPED), run
+  `python kit_cars.py vehicles` first, or the rows ship anyway.
+- **Rented vehicles end on the game's own timer** (not a table value); the sub "despawning" at the end of a rental is that.
+
+## Heavy editor work runs in the headless worker (22 Nov 2026)
+
+The user's editor (MTMapAddon, level testeziarna) is THEIRS, for level work. Every asset our scripts load in it stays
+resident until it restarts: 1,100-file seabed imports and LOD passes took it to 24 GB and froze the PC.
+
+- **Asset work** (imports, LODs, sockets, materials, size checks, texture re-imports) goes through
+  `python dc_work/editor/ue_worker.py -f script.py` (or a code string, globals first: `"SB_START=0; SB_COUNT=100; exec(...)"`).
+  One `UnrealEditor-Cmd <uproject> -run=pythonscript -script=<wrapper> -unattended -nosplash -nosound -nop4 -nullrhi
+  -stdout -FullStdOutLogOutput` process per run, below-normal priority, Remote Execution off (else ue_exec.py could pick it).
+  ~10 s startup, ~1.6 GB baseline; the process exits, so its memory is freed. No level is loaded (an Untitled world).
+  It saves dirty CONTENT at the end of a successful run, never maps, and fails if a `.umap` changed.
+- **Level-READING build steps** (ue.py, map.py) run in `dc_work/editor/ue_level_worker.py`: an off-screen full editor on
+  the SAVED level (map.py crashes in a commandlet, it needs a renderer), own -userdir, autosave off, ~5 min. They froze
+  the user's editor over a minute per build. `from_editor.py` only asks the open editor whether the level is dirty and
+  stops for Ctrl+S if it is. A full editor must end with TerminateProcess: os._exit hung three in DLL detach.
+  OPEN (22 Nov): at MTMI_MAP_SCALE=2 the 11,447 px capture reached 39 GB of commit + 13 GB of VRAM. The worker now stops
+  its editor under 12 GB of free commit, so such a build fails cleanly; the capture's memory itself is not fixed.
+- **Hand-run level scripts** still use `ue_exec.py`: harbour_place.py, place_beside_dps.py, boat_points_place.py (they
+  edit the open level), shots.py, survey_depth.py. The surveys freeze it (survey_arini: 77 s), so never put one in a
+  chain or run one while the user works.
+- **The level editor runs `Content/Python/init_unreal.py`** (copy: `dc_work/editor/init_unreal_comfort.py`, 22 Nov): foliage
+  draws to 300 m and the single 3.49M-instance InstancedFoliageActor can't stay selected. Without it Game View pins the GPU
+  at 99% / 8 fps and one ortho click selects all foliage (nudge 3 s, undo 4 s). It skips -RenderOffscreen and commandlets.
+  Select All on this level opens a modal "are you sure" dialog: never call it from a script.
+  `OBJ SAVEPACKAGE ... KEEPDIRTY=true` clears the dirty flag anyway: call `world.modify(True)` after such a backup.
+- **Any big capture poisons the editor it ran in** (22 Nov, the real "editor is tanked"): scene textures only GROW in an
+  editor, so after map.py every viewport rendered at 11447 x 11447 (SSR.TemporalAA alone 1 GB). `r.ResetRenderTargetsExtent`
+  fixes it live, but only once the window draws a frame (not while minimized). Diagnose with `rhi.DumpResourceMemory 45`.
+- **No chain saves, quits or restarts the user's editor any more** (v6/v8 did `save_dirty_packages(True, True)` +
+  `quit_editor()`; removed).
+- **The open editor locks what it has loaded.** It keeps a read handle (no write/delete share) on every loaded package
+  -- 634 of 12,616 here, i.e. the level's assets -- so a worker save of one of those fails cleanly ("MoveFile ... Error
+  Code 32", file untouched) and the worker exits 1 naming it. So the open editor can never hold a stale copy of a file
+  the worker wrote. UE does NOT auto-reload packages changed on disk (the asset registry only emits UpdatedOnDisk); the
+  one gap is a package the open editor saved itself this session (no handle left), so after every run the worker asks
+  the open editor to reload any changed package whose asset it has loaded and not dirtied. The user sees no prompt.
+- **In a commandlet `get_editor_subsystem(StaticMeshEditorSubsystem)` is None**, and the old fallback to
+  `EditorStaticMeshLibrary` silently returns -1 from `set_lods` and 0 verts. The subsystem's DEFAULT OBJECT works; the
+  worker's wrapper patches `get_editor_subsystem` to return it. (`delete_directory` crashed the worker; `delete_asset` is fine.)
+
+## The seabed meets the vanilla landscape's TRUE edge (23 Nov 2026)
+
+The step on the sea floor where the vanilla landscape ends (ours ~3 m lower) was along EVERY edge: 34,571 of 35,189 edge
+vertices (98%) had a step > 20 cm, median 3.3 m. Cause: `ls_w` is 0 over the CSV's whole bounding rectangle, so at the edge
+`mesh_z` still sank the floor 3 m under `ls_depth` (100 m CSV, ~30-50 cm off). Two more faults on top: the footprint is not
+a rectangle (x < -4080 and x > 4080 have NO landscape south of y 2048, yet got coarse 32/64 m fillers, which cannot meet an
+edge between their vertices), and 64 m `edge_z` knots cut the corner wherever a tile border crosses the edge.
+
+Fix: `make_ls_edge.py` -> `ls_edge.npz` (4 m: signed distance to the union of the five landscapes, from ground.npz's own
+2 m vertices; the landscape depth at the nearest edge). `export_full.mesh_z` meets it exactly at the edge, sinks to 3 m under
+within 40 m inside, and is back to the old surface 80 m inside / 250 m outside (props start ~360 m out, so none move).
+Tiles within that band are never fillers (`near_edge`), and borders there use 8 m knots. After: 9 vertices > 20 cm, all at
+the (-4080, -4080) corner, where the landscape drops 25 m in 12 m.
+
+`export_full --floor-only N` rebuilds only those tiles in place and writes `game_full/edgefix_rows.json`; `edgefix_apply.py`
+puts the rows into the shards (layout.json/collision_sets.json follow the layout). It never touches props, cover or wrecks:
+`floor_cover.py --edgefix` re-dresses just those tiles, `wreck_sites/reseat_edge.py` re-seats round-2 wrecks on them.
+
+Meadow cull was the "grass only up close" report: 25-55 m (wide 35-70 m) under ~125 m of murk. Now 100-140 / 110-150 m.
+
+### A spawner's cargo is kinematic, so a winch cannot lift it (23 Nov 2026)
+
+`MTCargoSpawner` spawns its cargo with simulation off (`bSimulateCargo` unset on every vanilla spawner and our clones).
+The Sea log's body diag proved it on `BP_TR_LeadPig`: Mesh "collision 3, own/kinematic", the winch `Hook` attached as
+a child and nothing moved; after a hand pickup + drop the same mesh reads "3/2S" (simulating). The meshes were never the
+problem (all 55 `SM_TR_*` have 1-5 simple convex hulls, BlockAll, like vanilla `Crate_Plastic_01`). Setting
+`bSimulateCargo` on the spawners is NOT the fix: the seabed floor's collision cells stream only ~400 m round a player,
+so far items would fall through. The Sea plugin (`boats.cpp` `treasurePhysics`) switches a settled `BP_TR_*` to physics
+with `Net_bEnableSimulation` + `OnRep_EnableSimulation` (what a drop does), and back to kinematic at 2x TreasureRange
+while nothing carries it. Authority only: on a dedicated server nothing switches it.
+
+## Metropolis: Mangalia, the city island (1 Dec 2026)
+
+The city is ONE SCRIPT: `dc_work/metropolis/layout.py` -> `layout.json` (engine-agnostic: roads with lane data,
+sidewalks, crossings, buildings with their real mesh sizes, car parks, park, lake, props, lights, delivery points, POIs,
+zone, the link road). `blender_proto.py` builds a proxy scene + Workbench flythrough from it for the user to judge;
+nothing goes into the UE level until the look is approved. Iterate by changing the script, never by hand.
+It was called Constanta until 1 Dec: delivery-point KEYS keep `Constanta_*` (keys never change), labels say Mangalia.
+
+- **Frame:** `design.py` CX, CY, YAW = (-21697, -13593) m, -45 (1 Dec late, user): 8 km of open water off Arini's
+  north-west coast, measured to the nearest "land" in the world-map image -- which there is the thin line running out to
+  `Road_Auto_003`'s end at (-14.36, -6.74) km, not a real islet (Arini's coast proper is 8.75 km). `place_island.py`
+  (GAP) slides the island along the NW diagonal. 22.6 km from the north oil rig; the link road is 8.2 km. The island's
+  west ~3 km lies outside the world-map frame (min_x -21.9 km). Everything derived from the frame reads design.py (the
+  wave bake's calm patches and domain, clone_bp_actors' Mangalia box, footprint.py): move the island there and rerun.
+- **Roads:** curved grid `W(a, b)`, ring road on the coast's 170 m contour, split at every crossing (road_nav joins lanes
+  only where road ENDS share a point), pruned; asserts one network, 0 bends over 25 deg, only the 6 cul-de-sacs as ends.
+  Classes (`CLASSES`): boulevard/ring/arterial 2+2 lanes, local 1+1, spur 1+1; approaches to major x major crossings
+  gain a lane over their last 45 m (merging back after). Mesh width = lanes x LaneWidth + median.
+- **road_nav** now reads `LaneWidth`, `NumForwardLanes`, `NumBackwardLanes`, `MedianWidth`, `SpeedLimitKPH` from a road's
+  settings: one node chain per lane (forward on the right) plus lane-change edges; roads without LaneWidth are unchanged.
+- **The link to the world** is a MotorTownRoad spline with NO mesh, RoadFlags 393 (Mud|NoCompanyAI|NoAI|Offroad), one
+  Bezier from a ring crossing to Arini's `Road_Auto_003` end (12.6 km), both ends exactly on the other roads' ends.
+- **The lake** (`lake.py`) is a basin dug below sea level in the park: its water is the sea's own surface showing through
+  (the ocean lies under the whole island), so swimming, boats and the underwater view are the sea's; it needs a calm patch
+  in the wave bake (`mangalia_calm.diff`, with the terminal's). Unproven in game: whether the ocean surface draws inside a
+  mesh basin far inland -- probe it with one hole before the build. Fallback: a flat water mesh with no collision.
+- **Build plumbing already in place:** stand-in shards `mp_<Label>_*.jsonl` (skipped once the saved level carries
+  `<Label>_*` actors), `mpfol_*.jsonl` (furniture as instanced foliage cells, editor coords), `roads_metropolis.json` (read
+  by clone_bp_actors and road_nav after roads.json / roads_auto.json; no shadow cell per road). ue.py skips the editor
+  folders that are views of mpfol / editor-only lights. The old North Passage shards were moved to `stale_v2/`.
+
+- **v4 (1 Dec, review round):** `geom.py` is the one geometry for both the checker and the Blender preview (the stray
+  yellow pieces were zero-length segments: `dedupe` now keeps junction end points exactly, crossings within 1.5 m of a
+  vertex replace it). `corridor_checks` asserts every road quad / sidewalk / crossing / road mark inside its corridor and
+  aligned, and every tree >= 3 m from anything paved: all 0. No median, no junction widening; bus stops get bays
+  (+3 m over 40 m, 15 m tapers). Civic blocks by topology with their vanilla spawners (sources in vanilla Jeju_World:
+  PoliceVehicleSpawner_2, FireFighterVehicleSpawner_C_UAID_107C61471EBE10A902_2133864396, AmbulanceSpawner_2,
+  BusSpawner2_5). Vanilla counts (Jeju_World, 1 Dec): POI_House 245, POI_Domitory 74, POI_Office 45, POI_Commerical 136,
+  POI_Industry 169, POI_School 1, PizzaCounter 2 (PizzaCounter2_2), BurgerCounter 2 (BurgerCounter2_2), Supermarket 7.
+  Mangalia plans 900 Home_ (3.7x vanilla) + 300 Work_; pizza/burger templates need the one-point probe first
+  (supermarket/fastfood/warehouse/construction/liquid already ship in Arini). Lamps: 600 LampStreet on the boulevard and
+  ring + LampFlood per civic yard + LampWall per shop (710 BPs) for the first test; the rest stay mesh poles.
+
+- **To the game (1 Dec, after the user's OK): shards, never the level.** Everything is generated into
+  `dc_work/metropolis/stage/` and copied into `static_meshes_parts/` by `stage_install.py` only once the ground meshes
+  are imported (`w_import_city.py`, ue_worker) and cooked (`cook_dirs.py /Game/DC/Metropolis`) -- shipped before, the
+  city would stand on open sea. `city_shard.py` -> `mp_Mangalia_00000.jsonl` (buildings, towers stacked from PolygonCity
+  floors, Home_/Work_ labels ON their buildings, BusStop_ on the shelters, Zone_Mangalia_NN, DP/spawner/POI/lamp/fuel
+  placeholders, terrain + surface tiles, the Agigea terminal) and `mpfol_mangalia_furn.jsonl`; `greenery_shard.py` ->
+  `mpfol_mangalia_green.jsonl` (ARINI's foliage set -- NatureGreen/Nature trees 01-07, bush_01, grass clump -- so the
+  foliage_settings LODs, culls and collision split apply; never other tree assets); `roads_export.py` ->
+  `roads_metropolis.json`. The city surface (asphalt, markings, sidewalks + kerbs, crossings, patches, potholes, bumps,
+  yards, bays, car parks, park paths) is `blender_proto.py --export-surface`: one vertex-coloured triangle mesh per 512 m
+  terrain tile, collision = the mesh. ue.py skips the whole `Metropolis` outliner folder (old previews at old coords).
+- **Greenery is organic by rule:** a low-frequency density field (`green_density`) gates every planting, groves of 2-4,
+  jitter off any seeding grid, rounded beds with bushes; the park plants clumps with meadows between. Users called the
+  even scatter "square".
+- **Cells:** persistent-level placeholders inside Mangalia's box get no per-tile shadow cell (clone_bp_actors
+  `_in_mangalia`: its own foliage cells stream every city tile; ~1,300 POIs would otherwise queue ~700). Lamp BPs are
+  cell clones, one created cell EACH: the first test lights only the 40 LampStreet + 6 LampFlood + 4 LampWall nearest
+  the city hall (`city_shard.LAMP_TEST_CAP`).
+- **Wave bake:** `mt_loader/tools/sea_levels_bake.py` now bakes a domain grown west/south past the world-map image
+  (MIN -3,050,000 / -2,000,000 cm; the plugin reads the domain from the .bin header), Mangalia's land from its coast
+  polygon, calm patches at the terminal and the lake. The .bin and Crisp Sky's T_SeaWaveLevels must ship TOGETHER.
+- **On Arini's seabed:** the seabed scatter, wrecks and treasure predate the island; ~5,800 sit under its land.
+  `footprint.buried()` (the island's own terrain field) drops them in inject_foliage_cells and import_meshes -- only while
+  `mp_Mangalia_00000.jsonl` is installed. The seabed floor tiles stay (always under the island's terrain).
+- **Decoration** (`deco.py` -> `mpfol_mangalia_deco.jsonl`, ~230k foliage instances, all VANILLA meshes): roof AC,
+  vents, dishes, small/big water tanks, roof access, antennas, rooftop railings (FenceTypeA_2), wall AC, fire escapes
+  (FireEscape_02 per 300 cm storey). Placement reads each building mesh's own triangles (`w_deco_geom.py` ->
+  `deco_geom/`, rastered at 20 cm): roof props only where the roof is flat under their whole footprint; wall props on the
+  facade's OUTER plane (window recesses don't count, a ledge stops a fire-escape stack), 1 cm in front of it.
+  Vanilla paths differ from the editor's: PolygonCity/Buildings -> PolygonCity/Meshes/Buildings, PolygonConstruction/
+  Building -> PolygonConstruction/Meshes/Building (`deco.vanilla`). Draw distances: .env MTMI_FOLIAGE_CULL_OVERRIDES.
+- **Its own seabed (1 Dec night):** `seabed_v2/make_mangalia_dist.py` -> `mangalia_dist.npz` (signed distance to its
+  coast, the island's land mask); `seabed_lib._mangalia` builds a shelf (to ~31 m at 520 m out) and slope (to ~110 m by
+  1.35 km) from it, blended into the shipped floor between MANG_R1 2 km and MANG_R2 3 km of its coast -- beyond that the
+  floor is untouched; under the island the floor sinks to 60 m (below the lake basin); `deepen()` is 0 there.
+  `export_full.py --mangalia` rebuilds only the tiles round it (119: SM_SB_FloorM_*, game_full/mangalia/, imported by
+  `metropolis/w_import_seabed_mangalia.py` into /Game/DC/Seabed/Mangalia -- new names because the open editor locks the
+  shipped tiles) and scatters fresh cover into `metropolis/stage/sbfol_mangalia_*.jsonl` (seagrass thinned to 30% and
+  starfish to 50%: its shelf is all shallow habitat). `stage/mangalia_seabed.json` lists the tiles it replaces;
+  `footprint.replaced()` drops the shipped seabed rows there at build time (floor + cover always, wrecks/treasure only
+  where the floor moved: ~10k rows). Rerun make_mangalia_dist.py + export_full --mangalia whenever the island moves.
+  Canyon heads and wreck sites ignore Mangalia's area so the rest of the layout stays as shipped. Floor tiles are a
+  continuous heightfield and cannot be shared or mirrored without seams; the savings are no tiles under the island,
+  the 2048 m @ 32 m deep plain, LODs, and every prop an instance of the existing seabed meshes.
+- **The city surface ships as foliage** (`mpfol_mangalia_furn`, cull sm_mp_surf 1.5-2 km): 1.5M triangles without LODs
+  would draw from Arini as actors. Its collision cell streams in near a player; until then the terrain 6 cm under it
+  carries the car. Terrain tiles stay actors (LODs; the island must show from afar).
+- **Traffic lights (probe):** vanilla `TrafficLight_01_C` (Objects/Light, 8 cells; source TrafficLight_56 in
+  0CQVO96316ODFBXZTYO1EOVIS) is `_Base_Light_C` + `MTTrafficLightComponent` (LightState Green/Yellow/Red/blinking, a
+  material switch) with NO event graph and no reference to a road; MotorTownRoad and MTRoadGraphNode carry no signal.
+  AI junction behaviour lives in the baked graph: node `CrossroadId`, edge flags `EF_CrossRoad`, `_LowPriority`,
+  `_Turn_*`, and `CrossroadConnectionRoads` on the road. road_nav writes CrossroadId -1 and edge Flags 0, so injected
+  junctions are not crossroads to the AI at all -- decoding those flag bits from vanilla is the real "AI stops" work.
+  One light is placed as a probe (bp_registry "TrafficLight", city_shard "Mangalia_TrafficLight_Probe").
+- **World map + the Town-layer crash (1 Dec evening):** `worldmap_extra.json` `"mangalia": true` makes worldmap.py expand
+  take `map_paint.frame()` into the map rectangle and `map_paint.paint()` the island from layout.json (the capture never
+  sees it). The first such map crashed the game (EXCEPTION_ACCESS_VIOLATION 0x20) when zooming in on Mangalia with the
+  world map's TOWN filter on: a marker-authored zone is tiled into nameless band volumes, and Mangalia's hold residents,
+  so the Town layer draws volumes with no name. zones.json gives Mangalia `"fill": false` (import_meshes honours it):
+  ONE named volume, like Arini. **2 Dec: that was not it** -- the 01:50 build had ONE named volume (TopViewLines 21
+  corners / 42 points, AreaName via ModLabels, built exactly like Arini's) and crashed with the IDENTICAL stack hash
+  806FB3C3287F. What only Mangalia carries: cloned POI_PoliceStation / POI_FireStation / POI_School actors, which the
+  Town layer is the natural place to draw. They are off now (`city_shard.CIVIC_POIS = False`); unconfirmed until a
+  Town-layer zoom over Mangalia survives. Keeping the single volume anyway (no nameless bands is right regardless).
+- **The footprint filter only touches the SHIPPED seabed** (sb*/zsm shards, SM_SB_/Treasure keys): applied to everything
+  it dropped 95 of 106 city-surface tiles (their rows sit at sea level, under the island's ground) and 16 of Mangalia's
+  own floor tiles -- the "no asphalt" and "seabed plates don't fit" reports of the 19:01 build.
+- **Dredged water:** `design.CHANNELS` (island-local m) -- the berth basin along the Agigea quay and a 260 m wide channel
+  to ~100 m water, 42 m deep (ship clearance rule 30.6 m). terrain_field.py cuts it into the island's flank, seabed_lib
+  (via mangalia_dist.npz `channels`) into its shelf. After the shelf existed the berth was 2-5 m deep: check agigea.py's
+  berth line whenever either changes.
+- **Terminal containers:** single vanilla SM_CargoContainer_Simple (2.5 x 12 x 2.51 m, pivot bottom centre) in blocks of
+  6 x 2, 2-5 tiers, each tier exactly 251 cm on the one below, the bottom on the deck top -- no pre-stacked Synty props.
+- **The lake:** 12 m deep (was 6) so the Sea plugin's shoals have room (the lake IS the sea's surface); `lake_life.py`
+  -> `mpfol_mangalia_lake.jsonl`: vanilla reeds round the waterline, the seabed's seagrass/kelp as pond weed. The game
+  has no bird or duck actor: BP_Gull_01 (vanilla ambient sound, bp_registry "GullSound") twice at the lake and the
+  terminal. City foliage is NatureGreen only (greenery_shard asserts no /Meshes/Nature/ winter mesh).
+
+- **Tomis showcase blocks (2 Dec, user OK):** layout.py `showcase_block` (4 blocks): 5.2 m service alleys, wall-to-wall
+  rows, one tower per block with a paved forecourt and a `Mangalia_Lobby_NN` DP at its door (Supermarket_C template,
+  snacks/pallets in, parcels out). Alleys/forecourts ship in the surface mesh (8 mm under road asphalt / 1 cm over paint).
+  `layout_noshowcase.json` is the layout without them.
+
+### DEFINITIVE: an injected import must SPLIT a numbered name the way UE does (2 Dec 2026)
+
+`MTBPInjector.FindOrAddImport` built new imports with `new Import(string ...)`, i.e. `new FName(asset, "X_10")`: the whole
+string with number 0. UE's name for that object is ("X", 11), a DIFFERENT FName, so the import never resolved and the
+actor rendered nothing. 2,068 of Mangalia's houses (vanilla `SM_Bld_House_Preset_10` / `_11`) were invisible while their
+roof deco still placed: the "gaps with floating AC units". It now builds every import name with `FName.FromString`
+(split like UE) and adds the base to the name map. The foliage crash above is the same mismatch in another place.
+deco.py also refuses to decorate a host whose mesh ships nowhere (neither in the vanilla pak nor in the cooked output).
+
+### Mangalia's street surface is one closed solid per tile (2 Dec 2026)
+
+`dc_work/metropolis/surface.py` replaced the strip-by-strip surface (user: see-through roads, cars launched where pieces
+overlapped, junctions without crossings). The city is flat, so the surface is a planar partition: the union of every
+road ribbon closed with a 5 m kerb fillet (one polygon, no seams between road pieces), paving from the kerb to the
+facades (7.4 m), block footpaths, pocket-park paths, kept car parks / civic yards / bays with driveways across the
+paving, raised tree pits, and paint (zebras on every junction arm and mid-block, lane and centre lines, stalls, patches,
+potholes) as faces of the same top. Per 512 m tile the linework is noded on a 1 mm grid and polygonized, triangulated,
+given a bottom 0.5 m into the terrain, outer walls and kerb faces; tile borders get no wall but are split at every node
+of the whole city, so neighbours match edge for edge. Checks (gate: `surface_check.json` must be green or
+blender_proto --export-surface and stage_install refuse): open/non-manifold edges over all tiles, top faces, tilted
+tops, holes, and the network -- zero-length pieces (1,950 of 4,890 were!), crossings away from junctions, overlaps,
+dead ends off a spur, lane counts changing at a plain joint (layout now gives the narrower piece the wider class).
+layout.py also: buildings snapped square to their nearest street (`road_yaw`, asserted), 1 in 3 car parks kept (the rest
+pocket parks), footpaths through long blocks, street trees in pits, traffic lights on every arm of each boulevard/ring
+junction (cell clones, `city_shard` places them). `stage_install.py` refuses while any build.bat or MTBPInjector runs.
+
+### Mangalia's POIs stand at their doors, and residents are a global count (2 Dec 2026)
+
+Home_/Work_ markers on building meshes put each POI actor at the building's CENTRE, inside it. layout.poi_doors()
+now gives every POI a door point 2.5 m behind the kerb of its nearest road, facing it (paved, never a building cell),
+and city_shard writes a `marker_only` row there (import_meshes places the POI, ships no mesh). Workplaces come in three
+kinds: `Work_` (POI_Office), `WorkShop_` (POI_Commerical_C, sic) and `WorkPlant_` (POI_Industry_C), registry keys
+POIOffice / POICommercial / POIIndustry. Residents are NOT tied to houses in the map data: MTAICharacterSpawnSystem1
+holds only global counts (NumResidents 250, NumTaxiPassengers 30, ...) and no MTAreaVolume lists POIs.
+`MTBPInjector inspect-by-class --class POI_ --loc` lists every POI with its position (count them in the SHIPPED map).
+
+### DEFINITIVE: a NUMBERED package name in a foliage cell crashes the game (2 Dec 2026)
+
+`/Game/AssetsvilleTown2/Meshes/Props/SM_FenceTypeA_2` as rooftop railing instances killed every load near Mangalia's
+roofs: `LowLevelFatalError AsyncLoading.cpp:6197 "Package ... was reloaded before it even closed the linker from a
+previous load"`. A name ending in `_<n>` without a leading zero is an FName NUMBER (`SM_FenceTypeA` + 3), and the cells'
+import of it does not resolve to the package the game already has open. Never put such a mesh in a foliage shard:
+`deco.py` asserts it; `_01`-style names are plain strings and fine. Railings are now PolygonTown `SM_Bld_House_Deck_Rail_01`.
+
+### road_nav: every second forward lane ran into nothing; junctions are crossroads now (2 Dec 2026)
+
+- `build_nodes` registered a lane's start/end by `lane == 1`, so on every 2+2 road the second forward lane was treated as
+  backward: no junction edges, AI cars driving into a dead lane end (the "traffic stuck" reports). Now `lane > 0`.
+- A meeting of 3+ roads is a crossroad as vanilla bakes it (603 vanilla crossroads, 6,268 nodes): the lane ends/starts
+  share a `CrossroadId` (after vanilla's highest) and node flag 4; each edge across carries `EF_CrossRoad` 1 + `Turn` 4 +
+  `Left` 8 / `Right` 16, `LowPriority` 2 from the lesser road, `UTurn` 64 alone (vanilla edge flags 1/15/21/23/64).
+
+### The city surface for the AI and for feet (2 Dec 2026)
+
+`blender_proto.py --export-surface`: markings and zebras are flat paint 1 cm over the asphalt (potholes/patches 5 mm),
+no speed bumps (the AI cannot take them), zebras only where a major road crosses (1,682 of 5,860), and sidewalks are
+CLOSED solids (top at +15 cm, both kerb faces, bottom, end caps) that stop 14 m short of every junction centre, so a
+turning car never meets a kerb. `ground_fit.py`: no tree within 2.8 m (x scale) of a building footprint, bushes/grass/
+lake plants pitched and rolled to the terrain normal. Synty container stacks became single containers stacked tight
+(`city_shard.container_block`, instances). Quay walls run three 20 m courses deep. Building meshes on mod-only paths
+take complex-as-simple collision (`w_building_collision.py`; five are locked while the user's editor holds them).
+
+## Town population: the map's MTAICharacterSpawnConfig (2 Dec 2026)
+
+Jeju_World carries ONE `MTAICharacterSpawnConfig` actor, export `MTAICharacterSpawnSystem1` (#28421 in the 76k map).
+Vanilla 0.7.20 values: `NumResidents` 250, `NumHitchhikers` 8, `NumTaxiPassengers` 30, `NumAmbulancePassengers` 5, one
+`Entries` row (`Ghost`, 1, scaled by player count). `NumPedestrian` (50), `NumSearchAndRescuePassengers`,
+`MinHitchhikingDistance` and `BusStopExtraMultiplier` are absent, i.e. at the class default.
+
+The number IS the population. Reflection has no per-POI capacity: `MTPointOfInterest` carries only flags/priority/zone,
+and an `MTResident` is just a (HomePOI, WorkPOI, Character) record drawn from the `MTAIResidentRow` table by
+`HomePOIFlags`/`WorkPOIFlags`. Homes only decide WHERE residents live; `MTZoneState.NumResidents` is the per-zone count the
+Town State panel shows (and population feeds `ProductionBonusByPopulation`). Residents are saved in the world save
+(`MTSaveGameWorldResident`), so a raised number has to top up an existing save -- check that in game.
+
+build.bat step 5 sets them with one `set-export-prop --class MTAICharacterSpawnConfig --prop P --int N` per value (~1 min each, a load+write of the 76k map) before inject-static:
+`MTMI_POP_RESIDENTS` (default 750 = 3x) and `MTMI_POP_PEDESTRIANS` (default 150 = 3x); 0 for both = vanilla. Homes in the
+2 Dec build: vanilla 245 houses + 74 dorms, plus 1,049 injected `POI_House_C` (924 of them Mangalia). The header is
+generated by UAssetAPI from the mappings (the export parses as a NormalExport), never hardcoded. The dedicated server is
+built by the same build.bat, so the next server build carries the same values; residents are server-side state
+(`Server_Residents`), so the server's number is the one that counts in multiplayer.
+
+### Crash 806FB3C3287F (world map over Mangalia) is the RENDER thread, not the Town layer (2 Dec 2026)
+
+Minidumps (cdb `.ecxr; kn`, thread "RenderThread 0"; the CrashContext frame list is not the faulting thread): RDG
+`SubmitBufferUploads` (lambda from `FRDGBuilder::AddCommandListSetupTask`) -> `FD3D12DynamicRHI::LockBuffer` -> new
+upload-pool allocation -> resource-location ownership transfer reads null+0x20. The upload is 7.18-8.34 MB, every size an
+exact multiple of 44 bytes = FSlateVertex: 163k-190k Slate vertices in one frame, just under the 8 MiB upload pool. Vanilla
+never gets near it. Only map files differ between the last pre-crash pak and the 19:33 one (`repak hash-list` diff:
+T_WorldMap_Jeju, tiles, Manifest, GameResource bounds), so the trigger is Mangalia being drawn on the map, and its 2,940
+road splines carried 45k points (one per ~8 m; the map draws road splines live, road_nav makes a node per point per lane).
+`roads_export.py` SIMPLIFY_CM (20) / SIMPLIFY_MAX_SEG (6000) now keep only the points the curve needs: 45,299 -> 13,209,
+same ends, self-checked within 90 cm of the layout. SIMPLIFY_CM = 0 restores every point. If it still crashes, the next
+suspect is per-icon geometry (241 bus stops); probe by building without static_meshes_parts/roads_metropolis.json.

@@ -1,0 +1,25 @@
+{
+    "FileVersion":  3,
+    "EngineAssociation":  "5.5",
+    "Plugins":  [
+                    {
+                        "Name":  "PythonScriptPlugin",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "EditorScriptingUtilities",
+                        "Enabled":  true
+                    },
+                    {
+                        "Name":  "Niagara",
+                        "Enabled":  true
+                    }
+                ],
+    "Modules":  [
+                    {
+                        "Name":  "EcuFxTools",
+                        "Type":  "Editor",
+                        "LoadingPhase":  "Default"
+                    }
+                ]
+}

@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib, json, subprocess, sys
 from pathlib import Path
 
-from mt_paths import GAME_CONTENT, MAPPINGS, MOD_CONTENT_ROOT, effective_asset
+from mt_paths import GAME_CONTENT, MAPPINGS, MOD_CONTENT_ROOT, WORK_DIR, effective_asset
 from unlock_vehicles import discover_tables, vehicle_class_by_row
 
 INJECTOR = Path("MTBPInjector/bin/Release/net8.0/MTBPInjector.exe")
@@ -78,7 +78,7 @@ def _ensure_winch_mount_mesh(slot: str) -> bool:
     return ok
 
 
-def _run_bp_chain(rel: str, steps: list[list[str]]) -> bool:
+def _run_bp_chain(rel: str, steps: list[list[str]], fresh: Path | None = None) -> bool:
     """Apply several injector edits to one vehicle blueprint, in order.
 
     A blueprint only parses properly when UAssetAPI can resolve its imports off
@@ -92,7 +92,10 @@ def _run_bp_chain(rel: str, steps: list[list[str]]) -> bool:
     build before packing. Those bytes are copied beside the vanilla asset
     first: the edit then runs on the mod's blueprint with vanilla neighbours.
     """
-    src = Path(effective_asset(rel))
+    # fresh: a clone made this build. effective_asset() preferred the INSTALLED pak's copy of it, so
+    # every build re-edited the last one: "add" steps hit "already present" and kept stale values, and
+    # Sherpa Six, Velocity R, Razorback and Sunrise GT shipped as stock Stingers (6 Nov 2026).
+    src = fresh or Path(effective_asset(rel))
     if not src.is_file():
         print(f"    vehicle class {rel} not found - skipped", file=sys.stderr)
         return False
@@ -117,20 +120,43 @@ def _run_bp_chain(rel: str, steps: list[list[str]]) -> bool:
             return False
         out = MOD_CONTENT_ROOT / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        cur = src
-        for i, st in enumerate(steps):
-            last = i == len(steps) - 1
-            dst = out if last else src.with_name(f"{src.stem}__mtmi{i}.uasset")
-            if not last:
-                litter += [dst.with_suffix(e) for e in (".uasset", ".uexp", ".ubulk")]
-            if not run(st[0], "--uasset", str(cur), "--output", str(dst),
-                       "--mappings", str(MAPPINGS), *st[1:]):
-                return False
-            cur = dst
-        return True
+        for e in (".uasset", ".uexp", ".ubulk"):
+            out.with_suffix(e).unlink(missing_ok=True)
+        # the whole chain in ONE injector process (run-chain): a process per step cost ~0.45 s, half an hour
+        # of every vehicle build (6 Nov 2026). Same steps, same files beside vanilla, byte-identical output.
+        ops = src.with_name(f"{src.stem}__mtmiops.json"); litter.append(ops)
+        ops.write_text(json.dumps(steps), encoding="utf-8")
+        return run("run-chain", "--uasset", str(src), "--output", str(out), "--mappings", str(MAPPINGS), "--ops", str(ops))
     finally:
         for t in litter:
             t.unlink(missing_ok=True)
+
+
+_DUMPS: dict[str, str] = {}
+
+
+def _table_dump(rel: str) -> str:
+    """dump-table VehicleClass of a vehicle table, once per build (it ran per car: ~1 s each)."""
+    if rel not in _DUMPS:
+        _DUMPS[rel] = subprocess.run([str(INJECTOR), "dump-table", "--uasset", str(effective_asset(rel)), "--mappings",
+                                      str(MAPPINGS), "--fields", "VehicleClass"], capture_output=True, text=True).stdout
+    return _DUMPS[rel]
+
+
+def _stamp_key(v: dict, src: Path) -> str:
+    """Everything a clone's blueprint is made from: its config entry, the base blueprint's bytes and the
+    injector itself. Cooked meshes are referenced by path only, so a re-cook leaves the blueprint valid."""
+    h = hashlib.sha1(json.dumps(v, sort_keys=True).encode())
+    # the injector's SOURCE, not its exe: a rebuild is not byte-identical, and every Arini build recompiles it
+    for p in [src.with_suffix(e) for e in (".uasset", ".uexp")] + [Path(__file__).parent / "MTBPInjector" / "Program.cs"]:
+        if p.exists(): h.update(p.read_bytes())
+    for m in v.get("modifications") or []:     # donor blueprints an op copies from ({vanilla}/...uasset)
+        for o in m.get("ops") or []:
+            for a in o:
+                if isinstance(a, str) and a.startswith("{vanilla}") and a.endswith(".uasset"):
+                    d = Path(a.replace("{vanilla}", str(GAME_CONTENT)))
+                    if d.exists(): h.update(d.read_bytes())
+    return h.hexdigest()
 
 
 def _tables_with_row(tables, row: str):
@@ -146,6 +172,24 @@ def _tables_with_row(tables, row: str):
                            capture_output=True, text=True)
         if any(ln.split("\t", 1)[0] == row for ln in r.stdout.splitlines()):
             yield trel, Path(tsrc)
+
+
+def _level_args(row: str, spec) -> list[str]:
+    """The edit-row-map args that set a row's skill level requirement.
+
+    LevelRequirementToDrive is a map on the vehicle row: the skill type
+    (CL_Truck, CL_Driver, ...) to the level the driver needs. The driver
+    requirement is dropped, so one skill alone gates the vehicle.
+    """
+    if isinstance(spec, dict):
+        skill, level = spec.get("skill", "CL_Truck"), int(spec["level"])
+    else:
+        skill, level = "CL_Truck", int(spec)
+    if level > 1000:  # the game's spawn check refuses an owned vehicle whose level is over 1000: "Failed to load" (26 Nov 2026)
+        print(f"    {row}: skill level {level} capped at 1000, the game's limit")
+        level = 1000
+    return ["--row", row, "--field", "LevelRequirementToDrive",
+            "--remove", "CL_Driver", "--set", f"{skill}={level}"]
 
 
 def apply_modifications(entries, row_to_class, tables) -> bool:
@@ -616,6 +660,14 @@ def main() -> int:
 
     mods = [v for v in (cfg.get("modify") or [])
             if isinstance(v, dict) and v.get("row") and _wanted(v)]
+    # "level_requirements": {row: level} -- the skill level a vehicle asks for
+    # before it can be bought or driven (LevelRequirementToDrive on the row).
+    level_req = cfg.get("level_requirements") or {}
+    # "prices": {row: price} -- the row's Cost, whatever the entry's own row_field says.
+    prices = cfg.get("prices") or {}
+    # "row_fields_all": {field: value} -- set on EVERY entry's row (26 Nov 2026: Boater Town's NPCSpawnPrabability 0,
+    # so no boat is drawn into the NPC traffic and its crashed-traffic tow jobs; vanilla keeps 6 rows out this way).
+    row_fields_all = cfg.get("row_fields_all") or {}
     if parked := [v["row"] for v in (cfg.get("modify") or [])
                   if isinstance(v, dict) and v.get("row") and not _wanted(v)]:
         print(f"  modify not built in layer '{layer}': {', '.join(parked)}")
@@ -641,6 +693,12 @@ def main() -> int:
         expected.add(WINCH_MOUNT_PKG[len("/Game/"):])
     prune_stale(expected)
     ok = True
+    own_rows: dict[str, list[str]] = {}   # mod table -> rows cloned into it this build
+    own_fits: dict[str, list[tuple[str, str]]] = {}   # mod table -> (row, edit-row-map --set)
+    own_slots: dict[str, list[tuple[str, str, str]]] = {}   # mod table -> (row, field, set-row-slots --add)
+    own_levels: dict[str, list[tuple[str, object]]] = {}   # mod table -> (row, level_requirements spec)
+    own_final: dict[str, tuple] = {}     # mod table -> (working copy, shipped path, last clone args, package)
+    own_chain: dict[str, list] = {}      # mod table -> [first source, working copy, queued clone-vehicle-row ops]
 
     if mods:
         ok = apply_modifications(mods, row_to_class, tables) and ok
@@ -655,7 +713,10 @@ def main() -> int:
 
         # --- 1. clone the class asset -----------------------------------
         base_short = base_path[base_path.rfind("/") + 1:]
-        new_short  = same_length_name(new_id, base_short)
+        # "class_name": a fixed name a runtime plugin keys on (the Boats plugin picks up "*tugboat*" classes);
+        # it must be exactly as long as the base's, as the byte rename needs
+        new_short  = v.get("class_name") or same_length_name(new_id, base_short)
+        assert len(new_short) == len(base_short), f"{new_id}: class_name {new_short} must be {len(base_short)} chars like {base_short}"
         rel_dir    = base_path[len("/Game/"):].rsplit("/", 1)[0]
         # /Game-relative for the self-path replace above.
         rel_dir_g  = base_path.rsplit("/", 1)[0]
@@ -675,21 +736,33 @@ def main() -> int:
             (f"Default__{base_short}_C".encode(), f"Default__{new_short}_C".encode()),
             (f"{base_short}_C".encode(),          f"{new_short}_C".encode()),
         ]
-        for ext in (".uasset", ".uexp", ".ubulk"):
-            sp = src.with_suffix(ext)
-            if not sp.exists():
-                continue
-            b = sp.read_bytes()
-            for a, z in pairs:
-                b = b.replace(a, z)
-            (dst_dir / f"{new_short}{ext}").write_bytes(b)
-        print(f"    class {base_short} -> {new_short}")
+        # Unchanged since its last build (same entry, base, donors, injector) and still staged: keep the
+        # clone as it is. One edited car then costs seconds, not the hour a full rebuild took (6 Nov 2026).
+        stamp = WORK_DIR / "vehicle_stamps" / f"{new_id}.sha1"
+        key = _stamp_key(v, src)
+        same = "--full" not in sys.argv and dst.is_file() and stamp.is_file() and stamp.read_text() == key
+        ok_before = ok
+        if same:
+            print(f"    class {base_short} -> {new_short}: unchanged, kept")
+        else:
+            stamp.unlink(missing_ok=True)
+            for ext in (".uasset", ".uexp", ".ubulk"):
+                sp = src.with_suffix(ext)
+                if not sp.exists():
+                    continue
+                b = sp.read_bytes()
+                for a, z in pairs:
+                    b = b.replace(a, z)
+                (dst_dir / f"{new_short}{ext}").write_bytes(b)
+            print(f"    class {base_short} -> {new_short}")
         new_class_path = f"/Game/{rel_dir}/{new_short}"
 
         # --- 2. modifications on the CLONE ------------------------------
         row_sets = []
         for m in v.get("modifications") or []:
             t = m.get("type")
+            if same and t in ("all_wheel_drive", "injector_ops"):
+                continue                            # blueprint edits: the kept clone already has them
             if t == "all_wheel_drive":
                 a = ["vehicle-awd", "--uasset", str(dst), "--mappings", str(MAPPINGS)]
                 # Default is a spool: one differential, four wheels, no new
@@ -702,10 +775,93 @@ def main() -> int:
                     ok = False
             elif t == "row_field":
                 row_sets.append(f'{m["field"]}={m["value"]}')
+            elif t == "injector_ops":
+                # Same verbs as on a modify entry, run on the CLONE. The chain parses a
+                # blueprint only beside its vanilla neighbours, so the clone is parked
+                # next to the base class for the duration and removed afterwards.
+                rel = f"{rel_dir}/{new_short}.uasset"
+                home = Path(GAME_CONTENT) / rel
+                parked = []
+                for ext in (".uasset", ".uexp", ".ubulk"):
+                    sp = dst.with_suffix(ext)
+                    if sp.exists():
+                        home.with_suffix(ext).write_bytes(sp.read_bytes()); parked.append(home.with_suffix(ext))
+                try:
+                    steps = [[str(a).replace("{vanilla}", str(GAME_CONTENT)) for a in op] for op in m.get("ops") or []]
+                    if not _run_bp_chain(rel, steps, fresh=home):
+                        ok = False
+                finally:
+                    for p in parked:
+                        p.unlink(missing_ok=True)
+            elif t == "ship_assets":
+                # Cooked assets the clone now references (a new body mesh...). Their own
+                # /Game dependencies -- materials, textures -- follow automatically.
+                import import_meshes as im
+                for a in m.get("assets") or []:
+                    status = im.copy_asset_to_mod(a[len("/Game/"):].split(".")[0], str(Path(__file__).parent))
+                    print(f"    asset {a}: {status}")
+                    if status in ("missing", "unset"):
+                        ok = False
+            elif t in ("row_parts", "part_slots"):
+                pass                                # applied with the row, step 3
             else:
                 print(f"    unsupported modification '{t}' — skipped", file=sys.stderr)
 
+        # "prices": {row: price} wins over the entry's own Cost row_field: it is appended last,
+        # so the --set list applies it last. One place to put every price back when it is real again.
+        if (price := prices.get(new_id)) is not None:
+            row_sets.append(f"Cost={price}")
+        row_sets += [f"{k}={val}" for k, val in row_fields_all.items()]
+
+        if not same and ok == ok_before:          # built cleanly: remember what from
+            stamp.parent.mkdir(parents=True, exist_ok=True); stamp.write_text(key)
+
         # --- 3. clone the row into every table that defines the base ----
+        # "table": a standalone mod ships its row in its OWN table (registered with
+        # DataTableFramework as an adopted Vehicles parent), never in vanilla's or Arini's.
+        if v.get("table"):
+            own = v["table"]                                   # /Game/DataAsset/Vehicles/Vehicles_X
+            src_rel = next((rel for rel in tables if f"{base}\t" in _table_dump(rel)), None)
+            if not src_rel:
+                print(f"    WARNING: no table carried row '{base}'", file=sys.stderr); ok = False; continue
+            out = MOD_CONTENT_ROOT / (own[len("/Game/"):] + ".uasset")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            # Clone from VANILLA, not whatever mod currently overrides the table: a standalone
+            # mod must not carry another mod's copy (VehicleLabs ships Vehicles.uasset).
+            vanilla_src = Path(GAME_CONTENT) / src_rel
+            # Several cars may share one mod table: each row is cloned into an unfiltered
+            # working copy (vanilla rows + every clone so far), then --only keeps just ours.
+            full = WORK_DIR / "own_tables" / (own[len("/Game/"):] + ".uasset")
+            built = own_rows.setdefault(own, [])
+            row_src = full if built else (vanilla_src if vanilla_src.is_file() else effective_asset(src_rel))
+            built.append(new_id)
+            extra = []
+            if v.get("display_name"):
+                extra += ["--display-name", v["display_name"]]
+            if row_sets:
+                extra += ["--set", ",".join(row_sets)]
+            full.parent.mkdir(parents=True, exist_ok=True)
+            common = ["--mappings", str(MAPPINGS), "--base", base, "--new-id", new_id, "--class-path", new_class_path]
+            pkg, name = own.rsplit("/", 1)
+            # queued: every car's row clone runs as ONE run-chain at finalize (a process per car was ~0.5 s each)
+            own_chain.setdefault(own, [row_src, full, []])[2].append(["clone-vehicle-row", *common[2:], *extra])
+            # The shipped table, its fittings and must-fill slots are written ONCE after every car
+            # is in (finalize below). Rebuilding it and reapplying every fitting per car was
+            # quadratic: 40 minutes for 120 cars.
+            own_final[own] = (full, out, common, extra, pkg, name)
+            for m in v.get("modifications") or []:
+                # an empty fit (a truck keeping every part of its base) is no edit: edit-row-map refuses one, and the
+                # failed step dropped the whole table back to the installed copy (7 Nov 2026)
+                if m.get("type") == "row_parts" and (m["parts"] or m.get("remove")):
+                    own_fits.setdefault(own, []).append(
+                        (new_id, ";".join(f"EMTVehiclePartSlot::{s}={p}" for s, p in m["parts"].items()),
+                         ",".join(f"EMTVehiclePartSlot::{s}" for s in m.get("remove", []))))
+                if m.get("type") == "part_slots":
+                    own_slots.setdefault(own, []).append(
+                        (new_id, m.get("field", "NotOptionalPartSlots"), ",".join(s if "::" in s else f"EMTVehiclePartSlot::{s}" for s in m["add"])))
+            if (lvl := level_req.get(new_id)) is not None:
+                own_levels.setdefault(own, []).append((new_id, lvl))
+            continue
         placed = 0
         for rel in tables:
             tbl_src = effective_asset(rel)
@@ -733,8 +889,29 @@ def main() -> int:
                 placed += 1
             else:
                 ok = False
+            if (lvl := level_req.get(new_id)) is not None:
+                if run("edit-row-map", "--uasset", str(out), "--mappings", str(MAPPINGS),
+                       *_level_args(new_id, lvl)):
+                    print(f"    {new_id}: skill level {lvl}")
+                else:
+                    ok = False
         if placed == 0:
             print(f"    WARNING: no table carried row '{base}'", file=sys.stderr); ok = False
+    for own, (full, out, common, extra, pkg, name) in own_final.items():
+        print(f"  finalize {own}: {len(own_rows[own])} row(s)")
+        src0, _, clones = own_chain[own]
+        steps = [["clone-vehicle-row", *common[2:], *extra, "--only", ",".join(own_rows[own])],
+                 ["rename-package", "--name", name, "--package", pkg]]
+        steps += [["edit-row-map", "--row", row, "--field", "Parts", "--set", sets, *(["--remove", drops] if drops else [])]
+                  for row, sets, drops in own_fits.get(own, [])]
+        steps += [["set-row-slots", "--row", row, "--field", field, "--add", add] for row, field, add in own_slots.get(own, [])]
+        steps += [["edit-row-map", *_level_args(row, lvl)] for row, lvl in own_levels.get(own, [])]
+        # two chains, one process each: every car's row into the working copy, then the shipped table from it
+        for a, b, st in ((src0, full, clones), (full, out, steps)):
+            opsf = Path(a).with_name(f"{Path(a).stem}__mtmiops.json"); opsf.write_text(json.dumps(st), encoding="utf-8")
+            done = run("run-chain", "--uasset", str(a), "--output", str(b), "--mappings", str(MAPPINGS), "--ops", str(opsf))
+            opsf.unlink(missing_ok=True)
+            if not done: ok = False; break
     return 0 if ok else 1
 
 

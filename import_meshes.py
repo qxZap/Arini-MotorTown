@@ -49,6 +49,8 @@ MARKER_PREFIXES = {
     "BusStop_": "busstop",
     "Home_":    "home",
     "Work_":    "work",
+    "WorkShop_":  "shop",        # 2 Dec 2026: a commercial workplace (POI_Commerical_C, sic)
+    "WorkPlant_": "industry",    # an industrial workplace (POI_Industry_C)
     "Zone_":    "zone",
 }
 # Roles whose mesh is a marker only and must not reach the world.
@@ -291,6 +293,23 @@ from mt_paths import (
 
 # Which group inside map_work_changes.json["static_meshes"] to write to
 TARGET_GROUP = "imported"
+
+# 22 Nov 2026 perf pass, both opt-in; inject_foliage_cells.py instances whatever they divert (cellmesh_* shards).
+# MTMI_ROCKS_IN_CELLS=1: the MTMI_FOLIAGE_AS_ACTORS set (rocks) stops being one always-loaded actor per instance.
+# MTMI_PLACED_SIZE_TIERS=1: allowlisted small placed props follow, drawn to 400 m / 1 km / 2 km by world radius.
+ROCKS_IN_CELLS = os.environ.get("MTMI_ROCKS_IN_CELLS", "") == "1"
+SIZE_TIERS = os.environ.get("MTMI_PLACED_SIZE_TIERS", "") == "1"
+TIER_CULL = ((400, 40000), (1500, 100000), (4000, 200000))       # radius below this (cm) -> cull end
+CELL_PROPS = pathlib.Path(__file__).resolve().parent / "dc_work" / "perf_next" / "cell_props.json"
+
+
+def placed_cull(entry: dict, radii: dict) -> int | None:
+    """Cull end of a placed mesh that may move into a cell; None = it stays always loaded."""
+    radius = radii.get(entry["asset_path"].split(".")[0])
+    if radius is None:
+        return None
+    r = radius * max(abs(entry["ScaleX"]), abs(entry["ScaleY"]), abs(entry["ScaleZ"]))
+    return next((end for limit, end in TIER_CULL if r < limit), None)
 
 from bp_registry import REGISTRY as _BP_REGISTRY, asset_keys as _bp_asset_keys
 
@@ -630,7 +649,17 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
         key = str(entry.get("asset_key", "")).lower()
         return any(a in key for a in as_actors)
 
-    excl = ("fol",) if skip_foliage else None
+    excl = ("fol", "sbfol", "mpfol") if skip_foliage else None      # sbfol_*: the seabed scatter, foliage like fol_* (19 Nov 2026)
+    # mp_<Label>_*.jsonl: content a script placed in the open level before it was saved (Metropolis, 1 Dec 2026), so a
+    # build can ship it from the last export. Once the saved level's export (sm_*) carries actors labelled <Label>_*, the
+    # level is the source and the shard is skipped -- never both (two copies of a delivery point share one key).
+    import glob as _glob
+    sm_text = "".join(open(p, encoding="utf-8").read() for p in _glob.glob(os.path.join(parts_dir, "sm_*.jsonl")))
+    for p in _glob.glob(os.path.join(parts_dir, "mp_*_*.jsonl")):
+        lab = os.path.basename(p).split("_")[1]
+        if f'"actor_label": "{lab}_' in sm_text:
+            excl = tuple(excl or ()) + ("mp_" + lab,)
+            print(f"  {os.path.basename(p)}: the level carries {lab}_* now, shard skipped")
     if has_shards(parts_dir):
         msg = f"  reading sharded export from {parts_dir}"
         if skip_foliage:
@@ -639,7 +668,8 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
             msg += f" (foliage downsampled: every {every_n}th fol_* entry)"
         print(msg)
         if as_actors:
-            print(f"  foliage kept as persistent actors (never pops in): {', '.join(as_actors)}")
+            how = "instanced in cells" if ROCKS_IN_CELLS else "kept as persistent actors (never pops in)"
+            print(f"  foliage {how}: {', '.join(as_actors)}")
         if not skip_foliage and every_n > 1:
             yield from iter_entries(parts_dir, prefix="sm")
             for i, e in enumerate(iter_entries(parts_dir, prefix="fol")):
@@ -649,11 +679,21 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
         yield from iter_entries(parts_dir, exclude_prefixes=excl)
         if skip_foliage and as_actors:
             n = 0
+            # 1 Dec 2026: the promoted rocks bypass inject_foliage_cells, so they get its racetrack footprint cull here
+            # (rocks were standing on the circuits)
+            from inject_foliage_cells import _excluded as _rt_excluded
+            n_rt = 0
             for e in iter_entries(parts_dir, prefix="fol"):
                 if _is_actor_foliage(e):
+                    if _rt_excluded(e["X"], e["Y"], str(e.get("asset_key", ""))):
+                        n_rt += 1
+                        continue
                     n += 1
-                    yield e
-            print(f"  +{n:,} foliage instance(s) promoted to persistent actors")
+                    yield {**e, "_promoted": True}
+            if n_rt:
+                print(f"  {n_rt:,} promoted foliage instance(s) dropped: on a racetrack footprint")
+            print(f"  +{n:,} foliage instance(s) "
+                  + ("sent to instanced cells" if ROCKS_IN_CELLS else "promoted to persistent actors"))
         return
     if not os.path.exists(single_file):
         print(f"  ERROR: no export found — neither {parts_dir} nor {single_file} exists")
@@ -674,6 +714,22 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
                 continue
             if isinstance(items, list):
                 yield from items
+
+
+def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0):
+    """InteractionCube transform, relative to the actor root at `near`, covering `near` and `far` (dicts with X/Y/Z/Yaw):
+    a box along the near->far line, `margin_m` past both ends, `width_m` across, from `below_m` under the lower marker to
+    `above_m` over the higher one. The cube mesh is a 1 m cube centred on its origin (/Game/Objects/InteractionCube),
+    so scale = size in metres."""
+    import math
+    dx, dy = far["X"] - near["X"], far["Y"] - near["Y"]
+    yaw = math.radians(near.get("Yaw", 0.0))
+    lo, hi = min(near["Z"], far["Z"]) - below_m * 100, max(near["Z"], far["Z"]) + above_m * 100
+    cx, cy, cz = dx / 2, dy / 2, (lo + hi) / 2 - near["Z"]
+    loc = [round(cx * math.cos(yaw) + cy * math.sin(yaw), 1), round(-cx * math.sin(yaw) + cy * math.cos(yaw), 1), round(cz, 1)]
+    rel_yaw = round(math.degrees(math.atan2(dy, dx)) - near.get("Yaw", 0.0), 2)
+    return {"loc": loc, "rot": [0.0, rel_yaw, 0.0],
+            "scale": [round(math.hypot(dx, dy) / 100 + 2 * margin_m, 2), float(width_m), round((hi - lo) / 100, 2)]}
 
 
 def main():
@@ -709,12 +765,18 @@ def main():
     # shards, never held in memory. Only the small keyed groups (parking,
     # delivery, dealers) accumulate in lists.
     mesh_writer = ShardWriter(str(MAP_WORK_MESHES_DIR), prefix="mesh")
+    # Opened with the knobs off too: that is what clears the last run's cellmesh_* shards.
+    cell_writer = ShardWriter(str(MAP_WORK_MESHES_DIR), prefix="cellmesh")
+    if (ROCKS_IN_CELLS or SIZE_TIERS) and os.environ.get("MTMI_FOLIAGE_SPLIT_COLLISION") != "1":
+        raise SystemExit("MTMI_ROCKS_IN_CELLS / MTMI_PLACED_SIZE_TIERS need MTMI_FOLIAGE_SPLIT_COLLISION=1")
+    prop_radii = json.loads(CELL_PROPS.read_text(encoding="utf-8"))["meshes"] if SIZE_TIERS else {}
     parking = []
     # Marker meshes -- see marker_role() and the streaming loop below.
     bus_stop_meshes: list[tuple[str, float, float, float, float]] = []
     poi_meshes: list[tuple[str, str, float, float, float, float]] = []
     zone_marks: dict[str, list[tuple[int | None, float, float, float]]] = {}
     delivery = []
+    dp_markers = {}     # every DeliveryPoint_* placeholder, configured or not (a "span" reaches to one)
     placed_dealers = []   # from "Dealership_<VehicleKey>" scene placeholders
     skipped = 0
     copied_paths = set()
@@ -728,7 +790,19 @@ def main():
     skip_foliage = os.environ.get("MTMI_SKIP_FOLIAGE") == "1"
     if skip_foliage:
         print("  MTMI_SKIP_FOLIAGE=1 — dropping HISM foliage, keeping placed StaticMeshActors only")
+    # Mangalia (1 Dec 2026): while its shard ships, seabed actors buried under its land (treasure spawners, wreck loot)
+    # are dropped -- dc_work/metropolis/footprint.py; inject_foliage_cells does the same for the seabed scatter
+    _buried = None
+    if os.path.isfile(os.path.join(str(STATIC_MESHES_DIR), "mp_Mangalia_00000.jsonl")):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dc_work", "metropolis"))
+        import footprint as _fp
+        _buried = _fp.buried
     for entry in _iter_source_entries(str(STATIC_MESHES_DIR), str(STATIC_MESHES_JSON), skip_foliage):
+            if _buried and not entry.get("world_coords") and str(entry.get("asset_key", "")).startswith(("SM_SB_", "Treasure")) and (
+                    _buried(float(entry.get("X", 0)), float(entry.get("Y", 0)), float(entry.get("Z", 0)))
+                    or _fp.replaced("", str(entry.get("asset_key", "")), float(entry.get("X", 0)), float(entry.get("Y", 0)))):
+                skipped += 1
+                continue
             # SKIP_KEYS: completely ignore (unless also in PARKING_KEYS)
             if entry.get("asset_key") in SKIP_KEYS and entry.get("asset_key") not in PARKING_KEYS:
                 skipped += 1
@@ -807,6 +881,7 @@ def main():
                         dp_key = key[len(prefix):]
                         break
             if dp_key is not None:
+                dp_markers[dp_key] = base_entry
                 # Slim entry — only the placement data + the key reference.
                 # The actual delivery-point config (label, recipes,
                 # marker/icon, storage cap) stays in delivery_points.json.
@@ -861,6 +936,10 @@ def main():
                 base_entry["ScaleX"] = float(entry.get("ScaleX", 1.0))
                 base_entry["ScaleY"] = float(entry.get("ScaleY", 1.0))
                 base_entry["ScaleZ"] = float(entry.get("ScaleZ", 1.0))
+                # 2 Dec 2026: an injected mesh is culled at 1 km (inject-static's blob writes CachedMaxDrawDistance 100000),
+                # which cut the circuits' 250 m track chunks off in game; their pieces draw at any distance
+                if base_entry["asset_path"].startswith("/Game/Racetrack/"):
+                    base_entry["draw_distance"] = 0
                 # A mesh named BusStop_<Something> is a station: the stop actor
                 # takes its place, named after the suffix, and the marker mesh
                 # itself is dropped -- whatever you point at is a stand-in for
@@ -869,6 +948,8 @@ def main():
                 # coordinates are the same ones the mesh itself was written
                 # with. Home_/Work_ markers DO stay: those are houses and
                 # offices you placed to be looked at.
+                if base_entry["asset_path"].startswith("/Game/DC/Editor/"):
+                    continue          # 17 Nov 2026: editor-only guides (BoatBay_ arrows, read by kit_cars.py), never shipped
                 _mk = marker_role(base_entry["asset_path"],
                                   str(entry.get("actor_label") or ""))
                 if _mk:
@@ -877,14 +958,27 @@ def main():
                     _yaw = base_entry.get("Yaw", 0.0)
                     if _role == "busstop":
                         bus_stop_meshes.append((_label, _x, _y, _z, _yaw))
-                    elif _role in ("home", "work"):
+                    elif _role in ("home", "work", "shop", "industry"):
                         poi_meshes.append((_role, _label, _x, _y, _z, _yaw))
                     elif _role == "zone":
                         zone_marks.setdefault(_label, []).append((_order, _x, _y, _z))
-                    if _role in MARKER_ONLY_ROLES:
-                        continue          # a survey marker, not scenery
+                    if _role in MARKER_ONLY_ROLES or entry.get("marker_only"):
+                        continue          # a survey marker, not scenery (marker_only: a generated POI at a door)
                 # Streamed to JSONL sidecar shards instead of held in memory.
-                mesh_writer.write(base_entry)
+                writer = mesh_writer
+                label = str(entry.get("actor_label") or "")
+                if label.startswith("Harbour_Depot_Pontoon"):
+                    continue          # shelved 23 Nov 2026, user: the helicopter's pad (it is out of this release); restore = drop these 2 lines
+                if entry.get("_promoted"):
+                    if ROCKS_IN_CELLS:
+                        writer = cell_writer
+                # a marker (Home_, Work_, ...) and the editor-owned harbour stay always loaded, whatever their mesh
+                elif SIZE_TIERS and not _mk and not label.startswith("Harbour_"):
+                    end = placed_cull(base_entry, prop_radii)
+                    if end:
+                        base_entry["cull_end"] = end
+                        writer = cell_writer
+                writer.write(base_entry)
 
     # --- Hand-placed meshes (fog_placements.json) --------------------------
     # Placing fog by editor export means it lands wherever the scene happens to
@@ -928,6 +1022,9 @@ def main():
         print(f"  [fog] fog_placements.json ignored: {exc}", file=sys.stderr)
 
     mesh_writer.close()
+    cell_writer.close()
+    if cell_writer.count:
+        print(f"  {cell_writer.count:,} mesh(es) moved out of the always-loaded map into instanced cells")
     imported_count = mesh_writer.count
 
     # --- Dealership vehicle spawn points -----------------------------------
@@ -1118,7 +1215,9 @@ def main():
     _zones_out = []
     for z in _zones:
         _pp = z.get("outline_points")
-        if not (_zone_fill and _pp and len(_pp) >= 3):
+        # "fill": false = one volume (1 Dec 2026): the band tiles carry no name, and a zone with RESIDENTS is drawn by the
+        # world map's Town layer per volume -- Mangalia's nameless bands crashed the game the moment the map showed them
+        if not (_zone_fill and _pp and len(_pp) >= 3) or z.get("fill") is False:
             _zones_out.append(z)
             continue
         _boxes = zone_fill_boxes([(float(a), float(b)) for a, b in _pp],
@@ -1168,7 +1267,9 @@ def main():
         _pj = None
         print(f"  poi: pois.json not read ({_e})")
     _POI_KIND = {"house": ("POIHouse", "/Game/Objects/PointOfInterest/POI_House", "POI_House_C"),
-                 "office": ("POIOffice", "/Game/Objects/PointOfInterest/POI_Office", "POI_Office_C")}
+                 "office": ("POIOffice", "/Game/Objects/PointOfInterest/POI_Office", "POI_Office_C"),
+                 "commercial": ("POICommercial", "/Game/Objects/PointOfInterest/POI_Commerical", "POI_Commerical_C"),
+                 "industry": ("POIIndustry", "/Game/Objects/PointOfInterest/POI_Industry", "POI_Industry_C")}
     _n_poi = 0
     for q in (_pj or {}).get("pois") or []:
         w = q.get("world")
@@ -1192,7 +1293,7 @@ def main():
     # Home_* / Work_* markers. Position, height and facing all come from the
     # mesh, so these need no entry in pois.json at all.
     for _role, _label, _x, _y, _z, _yaw in poi_meshes:
-        key, bp, cls = _POI_KIND["house" if _role == "home" else "office"]
+        key, bp, cls = _POI_KIND[{"home": "house", "work": "office", "shop": "commercial", "industry": "industry"}[_role]]
         parking.append({
             "X": _x, "Y": _y, "Z": _z,
             "Pitch": 0.0, "Roll": 0.0, "Yaw": _yaw,
@@ -1241,6 +1342,38 @@ def main():
         print(f"  delivery: '{dp_key}' placed at world ({w[0]:,.0f}, {w[1]:,.0f}, {w[2]:,.0f}) "
               f"— explicit coords, no placeholder needed")
 
+    # 18 Nov 2026: "beside": [key, dx, dy] -- a point that sits next to another point's marker and moves with it
+    # (a harbour's _Unload beside its quay; two points on one spot would fight over the interaction)
+    by_key = {d.get("delivery_key"): d for d in delivery}
+    for reg_key, reg in _BP_REGISTRY.items():
+        b = reg.get("beside")
+        dp_key = reg_key[len("DeliveryPoint_"):]
+        if not reg_key.startswith("DeliveryPoint_") or not b or dp_key in by_key:
+            continue
+        ref = by_key.get(b[0])
+        if ref is None:
+            print(f"  delivery: '{dp_key}' beside '{b[0]}', which is not placed -- skipped", file=sys.stderr)
+            continue
+        e = dict(ref)
+        e["X"] = round(e["X"] + float(b[1]), 4); e["Y"] = round(e["Y"] + float(b[2]), 4)
+        e["delivery_key"] = dp_key
+        delivery.append(e); by_key[dp_key] = e
+        print(f"  delivery: '{dp_key}' placed beside '{b[0]}'")
+    # 23 Nov 2026: "span" -- one harbour point for trucks AND ships: its InteractionCube (the area a vehicle must be in)
+    # is stretched from the point's own marker to another marker (the ship berth), see span_box()
+    for reg_key, reg in _BP_REGISTRY.items():
+        sp = reg.get("span")
+        d = by_key.get(reg_key[len("DeliveryPoint_"):]) if reg_key.startswith("DeliveryPoint_") and sp else None
+        if d is None:
+            continue
+        far = dp_markers.get(sp["to"])
+        if far is None:
+            print(f"  delivery: '{d['delivery_key']}' spans to '{sp['to']}', which has no marker -- default area", file=sys.stderr)
+            continue
+        d["interaction_box"] = span_box(d, far, sp.get("width", 30.0), sp.get("margin", 15.0))
+        b = d["interaction_box"]
+        print(f"  delivery: '{d['delivery_key']}' area {b['scale'][0]:.0f} x {b['scale'][1]:.0f} x {b['scale'][2]:.0f} m "
+              f"to '{sp['to']}'")
     dst["delivery_points"] = prior_comments + delivery
 
     # Local fog volumes, authored as real LocalFogVolume actors in the editor

@@ -1,0 +1,986 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "warmup": 90,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -1.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureMiddleGreyBias": -1.0,
+   "BloomIntensity": 0.6,
+   "VignetteIntensity": 0.3,
+   "AmbientOcclusionIntensity": 0.6,
+   "LocalExposureHighlightContrastScale": 0.8,
+   "LocalExposureShadowContrastScale": 1.0,
+   "FilmSlope": 0.8,
+   "FilmToe": 0.6,
+   "FilmShoulder": 0.3,
+   "WhiteTemp": 6300.0,
+   "FilmGrainIntensity": 0.12,
+   "SceneFringeIntensity": 0.15,
+   "LumenReflectionQuality": 2.0,
+   "LumenMaxRoughnessToTraceReflections": 0.6
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0,
+   "WaterStars": 1.0,
+   "DarkExposure": 1.667
+  },
+  "sky": {
+   "AerialPespectiveViewDistanceScale": 1.8,
+   "MieScatteringScale": 0.006
+  },
+  "sun": {
+   "LightSourceAngle": 2.0,
+   "ContactShadowLength": 0.03,
+   "Intensity": 80371.0
+  },
+  "water": {
+   "Water Roughness": 0.6,
+   "Water Roughness Night": 0.3,
+   "Absorption Night Scale": 1,
+   "Scattering Night Scale": 1,
+   "Lamp Diffuse Night": 0.1
+  }
+ },
+ "times": [
+  {
+   "name": "t",
+   "sun": [
+    -55,
+    135
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "dark_pre0p5",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    -55,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dark_0p5",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    25,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 0.5
+  },
+  {
+   "name": "dark_pre1",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    -55,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dark_1",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    25,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 1
+  },
+  {
+   "name": "dark_pre3",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    -55,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dark_3",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    25,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 3
+  },
+  {
+   "name": "dark_pre6",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    -55,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dark_6",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    25,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 6
+  },
+  {
+   "name": "dark_pre10",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    -55,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dark_10",
+   "loc": [
+    23500,
+    -600,
+    200
+   ],
+   "rot": [
+    -15,
+    180
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      -1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      0,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    },
+    {
+     "type": "point",
+     "loc": [
+      19500,
+      1500,
+      300
+     ],
+     "cd": 3000,
+     "radius": 2500
+    }
+   ],
+   "sun": [
+    25,
+    135
+   ],
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 10
+  },
+  {
+   "name": "dive_pre0p5",
+   "loc": [
+    29500,
+    0,
+    -212
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": false,
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dive_0p5",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ],
+   "sun_props": {
+    "Intensity": 31103.577
+   },
+   "seconds": 0.5
+  },
+  {
+   "name": "dive_pre1",
+   "loc": [
+    29500,
+    0,
+    -212
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": false,
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dive_1",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ],
+   "sun_props": {
+    "Intensity": 31103.577
+   },
+   "seconds": 1
+  },
+  {
+   "name": "dive_pre3",
+   "loc": [
+    29500,
+    0,
+    -212
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": false,
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dive_3",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ],
+   "sun_props": {
+    "Intensity": 31103.577
+   },
+   "seconds": 3
+  },
+  {
+   "name": "dive_pre6",
+   "loc": [
+    29500,
+    0,
+    -212
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": false,
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dive_6",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ],
+   "sun_props": {
+    "Intensity": 31103.577
+   },
+   "seconds": 6
+  },
+  {
+   "name": "dive_pre10",
+   "loc": [
+    29500,
+    0,
+    -212
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": false,
+   "sun_props": {
+    "Intensity": 80371.0
+   },
+   "seconds": 5
+  },
+  {
+   "name": "dive_10",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "lamps": [
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      -90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    },
+    {
+     "type": "spot",
+     "loc": [
+      29520,
+      90,
+      -2542
+     ],
+     "rot": [
+      -5,
+      0
+     ],
+     "cd": 20000,
+     "radius": 5000,
+     "cone": 25,
+     "bulb": false
+    }
+   ],
+   "sun_props": {
+    "Intensity": 31103.577
+   },
+   "seconds": 10
+  }
+ ],
+ "variants": [
+  {
+   "name": "ev_vanilla",
+   "pp": {
+    "AutoExposureMinBrightness": -2.0,
+    "AutoExposureSpeedUp": 30.0,
+    "AutoExposureSpeedDown": 10.0
+   }
+  },
+  {
+   "name": "ev_installed",
+   "pp": {
+    "AutoExposureMinBrightness": -1.0,
+    "AutoExposureSpeedUp": 30.0,
+    "AutoExposureSpeedDown": 10.0
+   },
+   "underwater": "/Game/Env/Materials/Water_UnderWater_PostProcess_Volume",
+   "uw": {
+    "Murk Visibility": 20,
+    "Murk Depth": 25,
+    "Murk Dark Depth": 30,
+    "Murk Night": 0.15,
+    "Murk Lamp": 1
+   }
+  },
+  {
+   "name": "ev_new",
+   "pp": {
+    "AutoExposureMinBrightness": -1.0,
+    "AutoExposureSpeedUp": 50.0,
+    "AutoExposureSpeedDown": 30.0
+   },
+   "underwater": "/Game/Env/Materials/Water_UnderWater_PostProcess_Volume",
+   "uw": {
+    "Murk Visibility": 150,
+    "Murk Depth": 150,
+    "Murk Dark Depth": 120,
+    "Murk Night": 0.5,
+    "Murk Lamp": 0.25
+   }
+  }
+ ],
+ "lamps": []
+}

@@ -34,6 +34,8 @@ import re
 import sys
 from pathlib import Path
 
+from build_jobs import pmap
+
 # Package paths as they appear inside cooked assets. The trailing character
 # class stops at the FName terminator, and duplicated Object.Object suffixes
 # ("/Game/X/SM_Y.SM_Y") are trimmed to the package.
@@ -44,7 +46,8 @@ PKG = re.compile(rb"/Game/([A-Za-z0-9_/\-]+)")
 # map, Config is engine settings. None of these are candidates for removal.
 # DataTableFramework: channel tables are named by the framework's composite, in its own pak.
 ROOT_DIRS = ("Maps", "DataAsset", "Objects", "UI", "Config", "DataTableFramework",
-             "MapTilePrototype")  # world map tiles: named by the manifest, soft refs only
+             "MapTilePrototype",  # world map tiles: named by the manifest, soft refs only
+             "MapChannels")       # map channels: the persistent level streams them by soft path (20 Nov 2026)
 
 # Only these carry references worth scanning. .ubulk is bulk pixel/vertex data
 # with no names in it, and it is where the megabytes are.
@@ -57,10 +60,7 @@ def package_of(rel: str) -> str:
 
 
 def refs_in(path: Path) -> set[str]:
-    try:
-        data = path.read_bytes()
-    except OSError:
-        return set()
+    data = path.read_bytes()        # unreadable = stop: treated as empty, --apply would delete what it refers to
     out = set()
     for m in PKG.finditer(data):
         p = m.group(1).decode("ascii", "ignore")
@@ -87,18 +87,21 @@ def closure(content: Path) -> tuple[set[str], dict[str, list[Path]]]:
     frontier = {k for k in files
                 if any(k == d or k.startswith(d + "/") for d in ROOT_DIRS)
                 or k.rsplit("/", 1)[-1].startswith(".")}
+    # 2 Dec 2026: a package named X_10 is stored as the FName X + number 11, so only "X" appears in the referencing
+    # file. Every numbered package is therefore also reachable through its base name (keeping too much is safe;
+    # this dropped 115 placed racetrack meshes -- every *_10.._52 -- and the circuits had holes in game).
+    numbered: dict[str, list[str]] = {}
+    for k in files:
+        m = re.match(r"^(.*)_(0|[1-9][0-9]*)$", k)
+        if m:
+            numbered.setdefault(m.group(1), []).append(k)
     seen: set[str] = set()
-    while frontier:
-        key = frontier.pop()
-        if key in seen:
-            continue
-        seen.add(key)
-        for f in files.get(key, ()):
-            if f.suffix.lower() not in SCAN_SUFFIX:
-                continue
-            for r in refs_in(f):
-                if r not in seen and r in files:
-                    frontier.add(r)
+    while frontier:                 # a whole level at a time: the time is in opening 20k+ fresh files
+        seen |= frontier
+        scan = [f for key in frontier for f in files.get(key, ()) if f.suffix.lower() in SCAN_SUFFIX]
+        refs = {r for rs in pmap(refs_in, scan) for r in rs}
+        refs |= {k for r in refs for k in numbered.get(r, ())}
+        frontier = {r for r in refs if r in files and r not in seen}
     return seen, files
 
 
@@ -159,7 +162,11 @@ def _selfcheck() -> None:
         w("DC/Textures/T_Used.uasset", b"leaf")
         w("DC/Meshes/SM_Orphan.uasset", b"nobody refers to me")
         w("DC/Meshes/SM_Orphan.ubulk", b"\x00" * 99)
+        # a numbered package: the map's name table holds only the base "SM_Piece" (+ number 11)
+        w("Maps/Jeju/Jeju_World.uexp", b"x/Game/DC/Meshes/SM_Piece\x00")
+        w("DC/Meshes/SM_Piece_10.uasset", b"leaf")
         seen, files = closure(c)
+        assert "DC/Meshes/SM_Piece_10" in seen
         dead = {k for k in files if k not in seen}
         assert dead == {"DC/Meshes/SM_Orphan"}, dead
         # the used chain, including the bulk sibling, is untouched

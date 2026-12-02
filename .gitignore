@@ -131,3 +131,32 @@ ZZZZZ_TankersFuelPump_Arini_P/
 repos/
 mt_loader/
 capitalist_economy/tools/__pycache__/
+
+ecu_fx_cook/out/
+ecu_fx_cook/*.wav
+ecu_fx_cook/*.txt
+ecu_fx_cook/EcuFx/Binaries/
+ecu_fx_cook/EcuFx/Intermediate/
+ecu_fx_cook/EcuFx/Saved/
+ecu_fx_cook/EcuFx/DerivedDataCache/
+ecu_fx_cook/EcuFx/Content/
+dc_work/
+
+# CrispSky build output and extracted game files
+crisp_sky/vanilla/
+crisp_sky/work/
+crisp_sky/stage/
+crisp_sky/cook/
+crisp_sky/SkyLab/Content/
+crisp_sky/SkyLab/Saved/
+crisp_sky/SkyLab/Intermediate/
+crisp_sky/SkyLab/DerivedDataCache/
+.foliage_cache/
+
+# game mappings: only the one in use may be committed (user, 22 Nov 2026: no older mappings)
+mappings/*.usmap
+!mappings/MotorTown720T7.usmap
+
+# workbench reference reader build output
+workbench/refdump/bin/
+workbench/refdump/obj/

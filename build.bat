@@ -224,6 +224,7 @@ set "STEP_FOLIAGE=1"
 set "STEP_ACTORS=1"
 set "STEP_PACK=1"
 set "PULL_MAP=0"
+set "FROM_EDITOR=0"
 rem --skip-cargo sets this; clone_bp_actors + verify_build read it to fully
 rem ignore cargo (no Cargos_01 built/shipped, no safety-DP injection, no
 rem cargo integrity checks). Inherited by child python processes.
@@ -244,6 +245,7 @@ if "%~1"=="" goto after_args
 if /i "%~1"=="--help"         goto usage
 if /i "%~1"=="-h"             goto usage
 if /i "%~1"=="--pull-map"     set "PULL_MAP=1"     & shift & goto parse_args
+if /i "%~1"=="--from-editor"  set "FROM_EDITOR=1"  & shift & goto parse_args
 if /i "%~1"=="--skip-build"   set "STEP_BUILD=0"   & shift & goto parse_args
 if /i "%~1"=="--skip-clean"   set "STEP_CLEAN=0"   & shift & goto parse_args
 if /i "%~1"=="--skip-meshes"  set "STEP_MESHES=0"  & shift & goto parse_args
@@ -296,6 +298,7 @@ echo.
 echo   --pull-map       Cache vanilla Jeju_World.umap -^> %CACHE_JSON% and exit.
 echo                    Source: %VANILLA_MAP%
 echo.
+echo   --from-editor    First export the SAVED level off-screen: ue.py, map.py, world map composite + cook ^(from_editor.py^)
 echo   --skip-build     Skip MTBPInjector rebuild
 echo   --skip-clean     Skip mod _Generated_ + DC/Actors cleanup
 echo   --skip-meshes    Skip import_meshes.py
@@ -445,6 +448,12 @@ if "%STEP_BUILD%"=="1" (
 rem ----- Clearance: fingerprint the game pak and (delta-)extract any
 rem ----- stale or missing vanilla data. Fast no-op when current; loudly
 rem ----- re-extracts after a game update. Cold clone bootstraps here.
+if "%FROM_EDITOR%"=="1" (
+    echo [%TIME%] [0] Exporting the saved level off-screen ^(scene, world map^)...
+    python from_editor.py
+    if errorlevel 1 exit /b 1
+)
+
 echo [%TIME%] [clearance] Verifying vanilla data against the game pak...
 rem MTMI_FULL_EXTRACT=1 unpacks the ENTIRE game pak (every asset, ~GBs) so any
 rem UAssetAPI read -- clone source actors and all their transitive references --
@@ -482,9 +491,21 @@ if "%STEP_CLEAN%"=="1" (
     if exist "%CELLS_MAP%" del /q "%CELLS_MAP%" "%MTMI_WORK_DIR%\Jeju_World_cells.uexp" 2>nul
 ) else ( echo [%TIME%] [1/7] skipped )
 
+rem These two move meshes out of the map and into the foliage cells: without that step the meshes would vanish.
+if "%STEP_FOLIAGE%"=="0" (
+    set "MTMI_ROCKS_IN_CELLS=0"
+    set "MTMI_PLACED_SIZE_TIERS=0"
+)
+set "ROADS_EARLY="
+if "%STEP_MESHES%"=="1" if "%STEP_ACTORS%"=="1" if exist "%~dp0static_meshes_parts\road_tiles.json" set "ROADS_EARLY=1"
 if "%STEP_MESHES%"=="1" (
     echo [%TIME%] [2/7] Importing meshes ^(static_meshes_parts shards -^> work dir, streamed^)...
-    python import_meshes.py
+    if defined ROADS_EARLY (
+        rem road_tiles takes 95 s and shares no file with import_meshes: run beside it, ahead of step 3
+        python run_together.py import_meshes.py road_tiles.py
+    ) else (
+        python import_meshes.py
+    )
     if errorlevel 1 exit /b 1
 ) else ( echo [%TIME%] [2/7] skipped )
 
@@ -505,7 +526,7 @@ if "%STEP_ACTORS%"=="1" (
         exit /b 1
     )
     rem Road tiles placed in the editor -^> road centre lines (roads_auto.json)
-    if exist "%~dp0static_meshes_parts\road_tiles.json" (
+    if not defined ROADS_EARLY if exist "%~dp0static_meshes_parts\road_tiles.json" (
         python road_tiles.py
         if errorlevel 1 exit /b 1
     )
@@ -553,6 +574,34 @@ if "%STEP_CONVERT%"=="1" (
         echo   !INJECT_SRC!
         echo   Run: python bootstrap_extract.py
         exit /b 1
+    )
+    rem 18 Nov 2026 (user: "outside the map bounds the water is flat"): the ocean's waves are drawn only inside its
+    rem WaterZone, vanilla's 16 x 22 km Jeju box. Widened here, with the ocean body's own extents, before the mesh
+    rem injection (76k exports, not the full map). MTMI_OCEAN_EXTENT=0 leaves vanilla's.
+    if not defined MTMI_OCEAN_EXTENT set "MTMI_OCEAN_EXTENT=6000000"
+    rem 18 Nov: a 60 km zone tanked performance (its water quadtree spans the zone); local-only tessellation builds it in
+    rem a window following the view instead. MTMI_OCEAN_LOCAL_TESS = window X,Y,Z cm, 0 = off.
+    if not defined MTMI_OCEAN_LOCAL_TESS set "MTMI_OCEAN_LOCAL_TESS=800000,800000,200000"
+    rem 20 Nov 2026: the ocean's underwater volume is a box 2 x MTMI_OCEAN_DEPTH deep (vanilla 10000 = 200 m); the seabed
+    rem reaches 430 m, and below the box the water stops being water. 0 = vanilla.
+    if not defined MTMI_OCEAN_DEPTH set "MTMI_OCEAN_DEPTH=60000"
+    set "OCEAN_DEPTH="
+    if not "!MTMI_OCEAN_DEPTH!"=="0" set "OCEAN_DEPTH=--ocean-depth !MTMI_OCEAN_DEPTH!"
+    set "OCEAN_TESS="
+    if not "!MTMI_OCEAN_LOCAL_TESS!"=="0" set "OCEAN_TESS=--local-tess !MTMI_OCEAN_LOCAL_TESS!"
+    if not "!MTMI_OCEAN_EXTENT!"=="0" (
+        "%INJECTOR%" water-zone --cell "!INJECT_SRC!" --mappings "%MTMI_MAPPINGS%" --label WaterZone --extent !MTMI_OCEAN_EXTENT!,!MTMI_OCEAN_EXTENT! --ocean 1 !OCEAN_TESS! !OCEAN_DEPTH! --output "%MTMI_WORK_DIR%\Jeju_World_ocean.umap"
+        if errorlevel 1 exit /b 1
+        set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_ocean.umap"
+    )
+    rem 2 Dec 2026 (user: far more residents/pedestrians): the map's one MTAICharacterSpawnConfig holds the town's global
+    rem population (vanilla NumResidents 250, NumPedestrian 50 by class default). 0 = vanilla. See AGENTS.md "Town population".
+    if not defined MTMI_POP_RESIDENTS set "MTMI_POP_RESIDENTS=750"
+    if not defined MTMI_POP_PEDESTRIANS set "MTMI_POP_PEDESTRIANS=150"
+    for %%P in ("NumResidents=!MTMI_POP_RESIDENTS!" "NumPedestrian=!MTMI_POP_PEDESTRIANS!") do for /f "tokens=1,2 delims==" %%A in (%%P) do if not "%%B"=="0" (
+        "%INJECTOR%" set-export-prop --cell "!INJECT_SRC!" --mappings "%MTMI_MAPPINGS%" --class MTAICharacterSpawnConfig --prop %%A --int %%B --output "%MTMI_WORK_DIR%\Jeju_World_pop_%%A.umap"
+        if errorlevel 1 exit /b 1
+        set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_pop_%%A.umap"
     )
     echo   source: !INJECT_SRC!
     "%INJECTOR%" inject-static --main "!INJECT_SRC!" --output "%UMAP%" --mappings "%MTMI_MAPPINGS%" --config "%MAP_WORK_JSON%" --fog-distance %MTMI_FOG_DISTANCE% --fog-props "%MTMI_FOG_PROPS%" --fog-props-file "%~dp0static_meshes_parts\height_fog.json" --debug-mesh-for "%MTMI_DEBUG_MESH_FOR%" --debug-mesh "%MTMI_DEBUG_MESH%" --debug-mesh-scale %MTMI_DEBUG_MESH_SCALE%
@@ -614,7 +663,9 @@ rem The in-game map is a texture AND the world rectangle the game thinks it
 rem covers. Ship one without the other and the island sits right while every
 rem road and marker sits slightly wrong -- silently. worldmap.py records the
 rem rectangle; this applies it.
-if not "%MTMI_DELTA%"=="1" (
+rem Not on the dedicated server: it draws no map, and its cooked GameResource (53 KB against the client's 8 KB)
+rem holds layouts the client-dumped mappings cannot read -- the T6 server build died here (7 Nov 2026).
+if not "%MTMI_DELTA%"=="1" if not "%MTMI_SERVER_CVARS%"=="1" (
     echo [%TIME%] [5e1] Aligning world map bounds to the shipped image...
     python worldmap_align.py "%MODCONTENT%"
     if errorlevel 1 exit /b 1
@@ -730,6 +781,7 @@ if "%STEP_PACK%"=="1" (
     REM Regenerate the economy page from what we just shipped, so the
     REM haul-this-there reference can never drift from the pak.
     python economy_report.py
+    python dp_chain.py
 ) else ( echo [%TIME%] [7/7] skipped )
 
 echo [%TIME%] Done.

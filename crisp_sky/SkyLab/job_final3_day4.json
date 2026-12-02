@@ -1,0 +1,215 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "warmup": 240,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -1.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureMiddleGreyBias": -1.0,
+   "BloomIntensity": 0.6,
+   "VignetteIntensity": 0.3,
+   "AmbientOcclusionIntensity": 0.6,
+   "LocalExposureHighlightContrastScale": 0.8,
+   "LocalExposureShadowContrastScale": 1.0,
+   "FilmSlope": 0.8,
+   "FilmToe": 0.6,
+   "FilmShoulder": 0.3,
+   "WhiteTemp": 6300.0,
+   "FilmGrainIntensity": 0.12,
+   "SceneFringeIntensity": 0.15,
+   "LumenReflectionQuality": 2.0,
+   "LumenMaxRoughnessToTraceReflections": 0.6
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0,
+   "WaterStars": 1.0,
+   "DarkExposure": 1.667
+  },
+  "sky": {
+   "AerialPespectiveViewDistanceScale": 1.8,
+   "MieScatteringScale": 0.006
+  },
+  "sun": {
+   "LightSourceAngle": 2.0,
+   "ContactShadowLength": 0.03
+  }
+ },
+ "times": [
+  {
+   "name": "noon",
+   "sun": [
+    -55,
+    135
+   ]
+  },
+  {
+   "name": "golden",
+   "sun": [
+    -9,
+    250
+   ]
+  },
+  {
+   "name": "dusk",
+   "sun": [
+    -3,
+    250
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "f10_down",
+   "loc": [
+    29500,
+    -12000,
+    -212
+   ],
+   "rot": [
+    -45,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "f10_ahead",
+   "loc": [
+    29500,
+    -12000,
+    -212
+   ],
+   "rot": [
+    -15,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "f40_down",
+   "loc": [
+    29500,
+    12000,
+    -212
+   ],
+   "rot": [
+    -45,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "f40_ahead",
+   "loc": [
+    29500,
+    12000,
+    -212
+   ],
+   "rot": [
+    -15,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "shore",
+   "loc": [
+    22500,
+    -300,
+    -342
+   ],
+   "rot": [
+    -5,
+    180
+   ],
+   "fov": 75,
+   "torch": false
+  }
+ ],
+ "variants": [
+  {
+   "name": "final3_d4_a1s1",
+   "water": {
+    "Water Roughness": 0.6,
+    "Water Roughness Night": 0.3,
+    "Absorption Night Scale": 1,
+    "Scattering Night Scale": 1
+   }
+  },
+  {
+   "name": "final3_d4_a8s3",
+   "water": {
+    "Water Roughness": 0.6,
+    "Water Roughness Night": 0.3,
+    "Absorption Night Scale": 8,
+    "Scattering Night Scale": 3
+   }
+  },
+  {
+   "name": "final3_d4_a16s4",
+   "water": {
+    "Water Roughness": 0.6,
+    "Water Roughness Night": 0.3,
+    "Absorption Night Scale": 16,
+    "Scattering Night Scale": 4
+   }
+  }
+ ],
+ "lamps": [
+  {
+   "type": "point",
+   "loc": [
+    31500,
+    -12000,
+    100
+   ],
+   "cd": 20000,
+   "radius": 6000
+  },
+  {
+   "type": "point",
+   "loc": [
+    31500,
+    12000,
+    100
+   ],
+   "cd": 20000,
+   "radius": 6000
+  },
+  {
+   "type": "point",
+   "loc": [
+    19500,
+    0,
+    300
+   ],
+   "cd": 3000,
+   "radius": 2500
+  },
+  {
+   "type": "point",
+   "loc": [
+    19500,
+    -1500,
+    300
+   ],
+   "cd": 3000,
+   "radius": 2500
+  }
+ ]
+}

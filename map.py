@@ -108,8 +108,13 @@ HIDE_MATCHING = ["SM_SkySphere"]
 # that same looseness is wrong here: "Work_" as a substring is one unlucky
 # material name away from hiding the sea, and a hidden sea is a grey frame
 # instead of a magenta one.
+# FRAME-ONLY markers (14 Nov 2026, user: the map must take in "inner and outer things" so new content overlays right):
+# POI placeholders (place_arini_pois.py) widen the frame like scenery but are hidden for the shot -- they are survey
+# stakes, not map content. Real meshes placed at them (the oil rig, POI_OilRig) draw and frame normally.
+FRAME_ONLY_PREFIXES = ["POI_spot"]
 HIDE_PREFIXES = ["BusStop_", "Border_", "Zone_", "Spawn_", "Dealership_",
-                 "DeliveryPoint_", "Delivery_Point_"]
+                 "DeliveryPoint_", "Delivery_Point_",
+                 "SM_SB_", "SB_SM_SB_"]   # the seabed (19 Nov 2026, seabed_place.py): under water, never on the map
                              # Every name import_meshes consumes without
                              # shipping the mesh. Home_/Work_ are NOT here:
                              # their house/office mesh ships, so it belongs on
@@ -294,6 +299,10 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             if _is_marker(a, names[:2]) or any(
                     m.lower() in n.lower() for n in names for m in skip):
                 continue
+            # 19 Nov 2026: the seabed (seabed_place.py, folder "Seabed") runs out to the abyss ring and widened the
+            # map from 2.2 to 3.2 km; it is hidden in the capture, so it must not frame it either
+            if str(a.get_folder_path()).startswith("Seabed"):
+                continue
             o, e = a.get_actor_bounds(only_colliding_components=False)
         except Exception:
             continue
@@ -384,7 +393,9 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             # Markers first, on the actor's own names only. Anything caught
             # here is ours and can never be the sea.
             own = [x for x in names[:2]]
-            if _is_marker(a, own):
+            if any(x.startswith(p) for x in own for p in FRAME_ONLY_PREFIXES):
+                hidden.append(a)                 # counted in the frame above, not drawn
+            elif _is_marker(a, own):
                 hidden.append(a)
                 marked.append(own[0] if own else "?")
             elif any(m.lower() in n.lower() for n in names for m in HIDE_MATCHING):
@@ -473,6 +484,23 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
                    f"sea can be named instead of guessed")
     except Exception as _e:
         unreal.log_warning(f"[map] could not write the actor census ({_e})")
+
+    # 18 Nov 2026 (user): the level's water mesh does not reach every new place, so a ramp running out of the sea showed
+    # its underwater half (seen "through the water"). One flat magenta plane at sea level across the whole frame, for the
+    # shot only, hides everything under the waterline everywhere.
+    sea_plane = None
+    if CHROMA_RGB:
+        try:
+            # the measured game sea (boat_dps.SEA) in editor space; painted water is no guide, lakes sit far above it
+            sea_z = -22374.0 - float(_cfg("MTMI_OFFSET_Z", "-22180") or -22180)
+            sea_plane = unreal.EditorLevelLibrary.spawn_actor_from_object(
+                unreal.load_asset("/Engine/BasicShapes/Plane"), unreal.Vector(cx, cy, sea_z + 2.0), unreal.Rotator())
+            sea_plane.set_actor_scale3d(unreal.Vector(span * 1.5 / 100.0, span * 1.5 / 100.0, 1.0))
+            sea_plane.static_mesh_component.set_material(0, _chroma_material(CHROMA_RGB))
+            sea_plane.static_mesh_component.set_editor_property("cast_shadow", False)
+            unreal.log(f"[map] sea plane at z {sea_z + 2.0:.0f}, {span * 1.5 / 100000:.1f} km square")
+        except Exception as _e:
+            unreal.log_warning(f"[map] could not lay the sea plane ({_e})")
 
     world = unreal.EditorLevelLibrary.get_editor_world()
     # RGBA8, NOT the RTF_RGBA16f default. ExportRenderTarget picks its file
@@ -567,6 +595,14 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
         # Always clean up, even if the capture threw: a stray SceneCapture2D
         # left in the level would be exported as scene content next run.
         unreal.EditorLevelLibrary.destroy_actor(cap)
+        # the undo history keeps the destroyed capture, and it keeps rt: 512 MB at scale 2, per run, inside the 1 GB
+        # texture pool (22 Nov: two of them starved every texture in the user's editor). Shrinking is what frees it.
+        unreal.RenderingLibrary.resize_render_target2d(rt, 8, 8)
+        # in the editor the scene textures only ever GROW: after an 11447 px capture every viewport rendered at 131 Mpx
+        # (22 Nov 2026: "video memory exhausted, 7 GB over", lit, unlit and wireframe alike)
+        unreal.SystemLibrary.execute_console_command(world, "r.ResetRenderTargetsExtent")
+        if sea_plane:
+            unreal.EditorLevelLibrary.destroy_actor(sea_plane)
 
     uu_per_px = span / float(size)
     bounds = {
@@ -580,7 +616,7 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
         # cutout reads this and keys it exactly, so the two stay in step
         # without the colour being typed in twice.
         "chroma_rgb": ([int(round(v * 255)) for v in CHROMA_RGB]
-                       if CHROMA_RGB and painted else None),
+                       if CHROMA_RGB and (painted or sea_plane) else None),
         "_note": [
             "EDITOR coordinates, before the pipeline's import offset.",
             "world_to_pixel:  px = (X - min_x) / uu_per_px",

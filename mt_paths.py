@@ -48,6 +48,7 @@ content, then exits with code 2.
 """
 from __future__ import annotations
 
+import functools
 import os
 import subprocess
 import sys
@@ -421,6 +422,7 @@ def remap_asset_path(asset_path: str) -> str:
     return asset_path
 
 
+@functools.lru_cache(maxsize=None)    # installed paks do not change during a run; ~0.5 s per call (6 Nov 2026)
 def effective_asset(rel: str) -> Path:
     """Return the copy of a cooked asset the GAME actually loads.
 

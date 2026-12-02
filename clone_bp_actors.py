@@ -21,6 +21,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from build_jobs import pmap, workers
+
 from bp_registry import REGISTRY, template_for_class
 from mods import wants
 from mt_paths import (GAME_CONTENT, CELLS_DIR, JEJU_MAIN, MAPPINGS,
@@ -257,9 +259,18 @@ def materialize_new_cargos(new_cargos: list[dict]) -> bool:
             print(f"  {rel} -> {dst.name} ({len(entries)} cargo(s))")
             for line in r.stdout.splitlines():
                 if line.strip(): print(f"  {line}")
+            for line in r.stderr.splitlines():   # 19 Nov 2026: setter WARNs went nowhere and a dropped WeightRange shipped silently
+                if line.strip(): print(f"  {line}", file=sys.stderr)
         finally:
             try: os.unlink(spec_path)
             except OSError: pass
+    # 19 Nov 2026: treasure rows name their own cargo actor (/Game/DC/Treasure/BP_TR_*): ship those actors + meshes
+    if any(str(c.get("ActorClass", "")).startswith("/Game/DC/Treasure/") for c in new_cargos):
+        sys.path.insert(0, str(Path(__file__).parent / "dc_work" / "treasure_items"))
+        import treasure_cargo
+        if not treasure_cargo.stage(MOD_CONTENT_ROOT):
+            print("  treasure: some items have no cooked mesh -- their rows would spawn nothing", file=sys.stderr)
+            return False
     return True
 
 
@@ -399,6 +410,7 @@ def prepare_mod_bp_class(tpl: dict) -> bool:
             print(r.stdout); print(r.stderr, file=sys.stderr); return False
         for line in r.stdout.splitlines():
             if line.strip(): print(f"    {line}")
+        if not _dp_storage_demand(tpl, dst_uasset): return False
     else:
         # No recipe override — just byte-clone the BP under the new name.
         needle  = src_short.encode("ascii")
@@ -410,6 +422,26 @@ def prepare_mod_bp_class(tpl: dict) -> bool:
             (dst_uasset.parent / (tgt_short + ext)).write_bytes(s.read_bytes().replace(needle, replace))
     print(f"  prepared mod BP class {tgt_class} at {tgt_path}")
     return True
+def _dp_storage_demand(tpl, dst_uasset):
+    """17 Nov 2026: the class's storage caps and demand list, the same injector verbs boat_dps.py uses."""
+    def run(args):
+        r = subprocess.run([str(INJECTOR)] + args + ["--uasset", str(dst_uasset), "--mappings", MAPPINGS], capture_output=True, text=True)
+        out = (r.stdout.strip() or r.stderr.strip())
+        print(f"    {out[-200:]}")
+        if r.returncode: print(r.stderr, file=sys.stderr)
+        return r.returncode == 0
+    st = tpl.get("storage")
+    if st and not run(["set-dp-storage", "--max", str(max(st.values())), "--cargo", ",".join(f"{k}={v}" for k, v in st.items())]):
+        return False
+    dm = tpl.get("demand")
+    if dm:
+        donor = Path(str(GAME_CONTENT)) / "Objects/Mission/Delivery/DeliveryPoint" / (tpl.get("demand_from", "Factory_Raven") + ".uasset")
+        for prop in ("DemandConfigs", "DemandPriority"):
+            if not run(["copy-cdo-prop", "--donor", str(donor), "--prop", prop]): return False
+        if not run(["set-dp-demand", "--cargo", ",".join(f"{k}={v}" for k, v in dm.items())]): return False
+    return True
+
+
 # Fallback template cell used when creating a new WP cell for far coords.
 # Chosen for a native-only actor list (no BP wrappers to accidentally carry
 # over) and enough actor slots to host dozens of injected BP clones in a
@@ -553,8 +585,8 @@ def cell_spec(new_cell: str, x: float, y: float, mod_gen_dir: Path,
     }
 
 
-def register_cells_batch(main_in: str, main_out: str, specs: list[dict]) -> bool:
-    """Register all pending cells against the main map in one load/save."""
+def register_cells_batch(main_in: str, main_out: str, specs: list[dict], jobs: int = 1) -> bool:
+    """Register all pending cells against the main map in one load/save. jobs: threads for the cells' file copies."""
     if not specs:
         return True
     import tempfile
@@ -568,6 +600,7 @@ def register_cells_batch(main_in: str, main_out: str, specs: list[dict]) -> bool
             "--output",   main_out,
             "--mappings", MAPPINGS,
             "--spec",     spec_path,
+            "--jobs",     str(jobs),
         ], capture_output=True, text=True)
     finally:
         try: os.unlink(spec_path)
@@ -617,27 +650,74 @@ def main():
             "Pitch": dp.get("Pitch", 0.0), "Roll": dp.get("Roll", 0.0), "Yaw": dp.get("Yaw", 0.0),
             "asset_key": reg_key,
             "blueprint_class": REGISTRY[reg_key]["bp_class"],
+            "interaction_box": dp.get("interaction_box"),   # 23 Nov 2026: import_meshes "span"
         })
 
     # Roads drawn in the editor (ue.py -> roads.json) and roads generated from the
     # placed road tiles (road_tiles.py -> roads_auto.json): a cloned vanilla road
     # per spline, carrying the spline's own points and settings.
     from mt_paths import STATIC_MESHES_DIR, IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z
+    # Mangalia's footprint (game cm, + 500 m), from its own design: dc_work/metropolis/design.py
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "dc_work" / "metropolis"))
+    import design as _mdesign
+    _mx, _my = _mdesign.to_world(*_mdesign.coast())
+    MANGALIA_BOX = (_mx.min() * 100 - 50000, _mx.max() * 100 + 50000, _my.min() * 100 - 50000, _my.max() * 100 + 50000)
     _roads = []
-    for _rp in (STATIC_MESHES_DIR / "roads.json", STATIC_MESHES_DIR / "roads_auto.json"):
+    for _rp in (STATIC_MESHES_DIR / "roads.json", STATIC_MESHES_DIR / "roads_auto.json",
+                STATIC_MESHES_DIR / "roads_metropolis.json"):   # Constanta (dc_work/metropolis/city.py, 1 Dec 2026)
         if _rp.is_file():
-            _roads += json.loads(_rp.read_text(encoding="utf-8"))
+            _new = json.loads(_rp.read_text(encoding="utf-8"))
+            if _rp.name == "roads_metropolis.json":   # 2,471 pieces: a road renders nothing, so no shadow cell each
+                for _r in _new:
+                    _r["no_shadow"] = True
+            _roads += _new
     for r in _roads:
         st = r.get("settings") or {}
-        kinds = {"float": ("SpeedLimitKPH", "LaneWidth"), "int": ("NumForwardLanes", "NumBackwardLanes", "RoadFlags")}
+        # MapDrawWidth (1 Dec 2026): Mangalia's invisible link road sets it ~0 so the map and minimap draw no line over the sea
+        kinds = {"float": ("SpeedLimitKPH", "LaneWidth", "MapDrawWidth"), "int": ("NumForwardLanes", "NumBackwardLanes", "RoadFlags")}
         entries.append({
             "X": r["X"] + IMPORT_OFFSET_X, "Y": r["Y"] + IMPORT_OFFSET_Y, "Z": r["Z"] + IMPORT_OFFSET_Z,
             "Pitch": r.get("Pitch", 0.0), "Yaw": r.get("Yaw", 0.0), "Roll": r.get("Roll", 0.0),
             "asset_key": "Road", "blueprint_class": REGISTRY["Road"]["bp_class"],
-            "spline_points": r["points"],
+            "spline_points": r["points"], "no_shadow": bool(r.get("no_shadow")),
             **{f"road_{k}": ",".join(f"{n}={st[n]}" for n in names if n in st) for k, names in kinds.items()},
         })
         print(f"  road: {r.get('label')} ({len(r['points'])} points) {st or ''}")
+
+    # Race courses (2 Dec 2026): dc_work/racetrack/courses.json, written by its design/courses.py. AFTER every other
+    # road, so the road clones road_nav numbers (roads.json, roads_auto, roads_metropolis) keep their numbers; the
+    # course line stays out of the GPS graph that way, as vanilla's do.
+    _cj = Path(__file__).resolve().parent / "dc_work" / "racetrack" / "courses.json"
+    if _cj.is_file():
+        for _key, _c in json.loads(_cj.read_text(encoding="utf-8"))["courses"].items():
+            r = _c["course_road"]; st = r["settings"]
+            entries.append({
+                "X": r["X"] + IMPORT_OFFSET_X, "Y": r["Y"] + IMPORT_OFFSET_Y, "Z": r["Z"] + IMPORT_OFFSET_Z,
+                "Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0, "asset_key": "Road", "blueprint_class": REGISTRY["Road"]["bp_class"],
+                "spline_points": r["points"], "no_shadow": True,
+                "road_float": f"LaneWidth={st['LaneWidth']}",
+                "road_int": f"RoadFlags={st['RoadFlags']},NumForwardLanes={st['NumForwardLanes']},NumBackwardLanes={st['NumBackwardLanes']}",
+                "actor_edits": {"enum": f"RoadType={st['RoadType']}", "fname": f"CourseKey={st['CourseKey']}"},
+            })
+            for sec in _c["race_sections"]:
+                x, y, z = sec["location_game_cm"]
+                entries.append({"X": x, "Y": y, "Z": z, "Pitch": 0.0, "Yaw": sec["yaw_deg"], "Roll": 0.0,
+                                "asset_key": "RaceSection", "blueprint_class": REGISTRY["RaceSection"]["bp_class"],
+                                "ScaleX": sec["box_scale"][0], "ScaleY": sec["box_scale"][1], "ScaleZ": sec["box_scale"][2],
+                                "no_shadow": True,
+                                "actor_edits": {"fname": f"CourseName={_key}", "int": f"RaceSectionIndex={sec['RaceSectionIndex']}"}})
+            ic = _c["map_icon"]; x, y, z = ic["location_game_cm"]
+            entries.append({"X": x, "Y": y, "Z": z, "Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0,
+                            "asset_key": "RaceTrackIcon", "blueprint_class": REGISTRY["RaceTrackIcon"]["bp_class"], "no_shadow": True,
+                            "component_edits": {"MTMapIconPlaceName": {"text": f"PlaceName=Courses|{_key}_Name|{ic['PlaceName']}"}}})
+            for g in _c["grid"]:
+                x, y, z = g["location_game_cm"]
+                entries.append({"X": x, "Y": y, "Z": z, "Pitch": 0.0, "Yaw": g["yaw_deg"], "Roll": 0.0,
+                                "asset_key": "RaceGrid", "blueprint_class": REGISTRY["RaceGrid"]["bp_class"],
+                                "actor_edits": {"int": f"GridIndex={g['GridIndex']}"},
+                                # the circuit's own grid-box markings are on the asphalt already: no second decal
+                                "component_edits": {"GridDecalMesh": {"object": "StaticMesh=None"}}})
+            print(f"  course {_key}: road + {len(_c['race_sections'])} race sections + map icon + {len(_c['grid'])} grid slots")
 
     if not entries:
         print("No blueprint_actors / delivery_points entries.")
@@ -739,13 +819,17 @@ def main():
     # the source .uasset under the mod folder and (optionally) mutate its CDO.
     # Done once up-front so all clone-batch work that follows uses the final
     # state of the mod assets.
+    # Each class is its own files and its own injector runs. Two keys on one target stay in order, on one thread.
     prepared_keys = set()
+    by_target: dict[str, list] = {}
     for e in entries:
         k = e.get("asset_key")
         tpl = REGISTRY.get(k) if k else None
         if not tpl or not tpl.get("target_bp_path") or k in prepared_keys: continue
-        if not prepare_mod_bp_class(tpl): return 1
+        by_target.setdefault(tpl["target_bp_path"], []).append(tpl)
         prepared_keys.add(k)
+    if not all(pmap(lambda tpls: all(prepare_mod_bp_class(t) for t in tpls), by_target.values(), workers(0.6))):
+        return 1
 
     # First-touch lazy bulk-pull: cell resolution loads vanilla cell files
     # MTBPInjector walks. The list of needed cells is runtime-determined
@@ -849,7 +933,13 @@ def main():
             # most of Jeju but custom-island / outside-bounds coords aren't
             # streamed unless we register a mod cell there. Reuse the same
             # spiral the parking pipeline uses (auto-dedup by tile).
-            if resolved_cells[i] is None:
+            # 21 Nov 2026: not for treasure spawners -- they render nothing (the cargo they spawn is its own actor), the
+            # seabed's foliage cells stream every sea tile anyway, and 600 scattered spawners each queued a cell of their
+            # own: 723 registrations re-writing the 246k-export map, an hour of the v8 build's step 3
+            # 1 Dec 2026: nor inside Mangalia (dc_work/metropolis): its greenery and furniture foliage cells stream every
+            # city tile, and ~1,300 POIs/DPs/spawners there would each queue a tile of their own (~700 registrations)
+            _in_mangalia = MANGALIA_BOX[0] < e["X"] < MANGALIA_BOX[1] and MANGALIA_BOX[2] < e["Y"] < MANGALIA_BOX[3]
+            if resolved_cells[i] is None and not str(key).startswith("Treasure_") and not e.get("no_shadow") and not _in_mangalia:
                 home = (int(e["X"] // 12800), int(e["Y"] // 12800))
                 if home not in registered_tiles:
                     cx = (home[0] + 0.5) * 12800.0
@@ -952,9 +1042,21 @@ def main():
                     spec[_f] = float(e[_k])
             if e.get("bus_link"):
                 spec["bus_link"] = e["bus_link"]
+            if tpl.get("share_key"):
+                spec["share_key"] = tpl["share_key"]
+            if tpl.get("inventory_share"):
+                spec["inventory_share"] = tpl["inventory_share"]
             for _k in ("spline_points", "road_float", "road_int"):
                 if e.get(_k):
                     spec[_k] = e[_k]
+            # per-clone property edits (19 Nov 2026, the treasure spawners): the entry's own win over the template's
+            _ae = e.get("actor_edits") or tpl.get("actor_edits")
+            if _ae:
+                spec["actor_edits"] = _ae
+            if e.get("component_edits"):
+                spec["component_edits"] = e["component_edits"]
+            if e.get("interaction_box"):
+                spec["interaction_box"] = e["interaction_box"]
             if label_table and e.get("asset_key") in LABEL_TABLE_KEYS and e.get("actor_label"):
                 spec["label_table"] = label_table
                 spec["label_key"]   = _label_key(e["actor_label"])

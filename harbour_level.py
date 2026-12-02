@@ -65,10 +65,26 @@ def build(manifest):
     return out
 
 
+def editor_owns():
+    """17 Nov 2026 (user: "everything within Unreal so I can edit myself"): once the editor export carries the
+    Harbour_* actors (dc_work/editor/harbour_place.py, then the level saved and exported), the level is the source
+    and this shard must stay empty, or every point, pontoon and garage ships twice."""
+    import glob
+    for p in glob.glob(os.path.join(HERE, "static_meshes_parts", "sm_*.jsonl")):
+        with open(p, encoding="utf-8") as f:
+            if '"actor_label": "Harbour_' in f.read():
+                return True
+    return False
+
+
 def main():
     with open(MANIFEST, encoding="utf-8") as f:
         manifest = json.load(f)
-    lines = build(manifest)
+    lines = [] if editor_owns() else build(manifest)
+    if not lines and editor_owns():
+        open(SHARD, "w").close()
+        print("the editor level carries the harbour (Harbour_* actors): shard emptied")
+        return
     if not lines:
         print("the manifest has no points: nothing to write")
         return

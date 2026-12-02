@@ -1,0 +1,59 @@
+{
+ "_": "19 Nov 2026: the Hoard on the world map (frame + islet); active (user: 'do it'). Widens the map 3.2M -> ~4.1M; Arini's own GameResource carries the bounds (the framework ships none since 19 Nov).",
+ "islets": [
+  {
+   "name": "The Hoard islet",
+   "poly": [
+    [
+     1871000.0,
+     190000.0
+    ],
+    [
+     1869242.7389599537,
+     193181.9068090065
+    ],
+    [
+     1865000.2779607694,
+     194499.99999517112
+    ],
+    [
+     1860757.6541450415,
+     193182.20162409463
+    ],
+    [
+     1859000.000025754,
+     190000.41694115347
+    ],
+    [
+     1860756.867971474,
+     186818.38803339732
+    ],
+    [
+     1864999.1661176945,
+     185500.00004346
+    ],
+    [
+     1869241.9527135442,
+     186817.50358813544
+    ]
+   ],
+   "rgb": [
+    150,
+    140,
+    120
+   ]
+  }
+ ],
+ "frame": [
+  [
+   1560000,
+   60000,
+   1940000,
+   440000
+  ]
+ ],
+ "seabed_relief": false,
+ "_seabed_relief": "20 Nov 2026: OFF (user: the trenches/underfloor on the map PNG are 'crap'; the sea stays the plain painted sea)",
+ "mangalia": true,
+ "_mangalia": "1 Dec 2026: Mangalia (dc_work/metropolis) framed and painted from its layout (map_paint.py). The 19:36 crash was its zone's nameless band volumes in the Town layer, fixed in zones.json (fill false); false = off"
+}

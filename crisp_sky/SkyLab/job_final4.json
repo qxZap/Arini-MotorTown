@@ -1,0 +1,284 @@
+{
+ "res": [
+  1280,
+  720
+ ],
+ "seconds": 5.0,
+ "warmup": 240,
+ "base": {
+  "pp": {
+   "AutoExposureBias": 0.0,
+   "AutoExposureMinBrightness": -1.0,
+   "AutoExposureMaxBrightness": 15.0,
+   "AutoExposureSpeedUp": 30.0,
+   "AutoExposureSpeedDown": 10.0,
+   "LocalExposureMiddleGreyBias": -1.0,
+   "BloomIntensity": 0.6,
+   "VignetteIntensity": 0.3,
+   "AmbientOcclusionIntensity": 0.6,
+   "LocalExposureHighlightContrastScale": 0.8,
+   "LocalExposureShadowContrastScale": 1.0,
+   "FilmSlope": 0.8,
+   "FilmToe": 0.6,
+   "FilmShoulder": 0.3,
+   "WhiteTemp": 6300.0,
+   "FilmGrainIntensity": 0.12,
+   "SceneFringeIntensity": 0.15,
+   "LumenReflectionQuality": 2.0,
+   "LumenMaxRoughnessToTraceReflections": 0.6
+  },
+  "mi": {
+   "on": 1,
+   "Sharpness": 0.0,
+   "Clarity": 0.0,
+   "Stars": 50.0,
+   "MilkyWay": 3.0,
+   "Debug": 0.0,
+   "WaterStars": 1.0,
+   "DarkExposure": 1.667
+  },
+  "sky": {
+   "AerialPespectiveViewDistanceScale": 1.8,
+   "MieScatteringScale": 0.006
+  },
+  "sun": {
+   "LightSourceAngle": 2.0,
+   "ContactShadowLength": 0.03
+  }
+ },
+ "times": [
+  {
+   "name": "noon",
+   "sun": [
+    -55,
+    135
+   ]
+  },
+  {
+   "name": "night",
+   "sun": [
+    25,
+    135
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "uw5_ahead",
+   "loc": [
+    29500,
+    0,
+    -1012
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "uw5_down",
+   "loc": [
+    29500,
+    0,
+    -1012
+   ],
+   "rot": [
+    -60,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "uw20_ahead",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "uw20_down",
+   "loc": [
+    29500,
+    0,
+    -2512
+   ],
+   "rot": [
+    -60,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "uw50_ahead",
+   "loc": [
+    29500,
+    0,
+    -5512
+   ],
+   "rot": [
+    -5,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "uw50_down",
+   "loc": [
+    29500,
+    0,
+    -5512
+   ],
+   "rot": [
+    -60,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "uw5_torch",
+   "loc": [
+    29500,
+    0,
+    -1012
+   ],
+   "rot": [
+    -20,
+    0
+   ],
+   "fov": 75,
+   "torch": true
+  },
+  {
+   "name": "above_ahead",
+   "loc": [
+    29500,
+    -12000,
+    -212
+   ],
+   "rot": [
+    -15,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "above_down",
+   "loc": [
+    29500,
+    12000,
+    -212
+   ],
+   "rot": [
+    -45,
+    0
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "shore",
+   "loc": [
+    22500,
+    -300,
+    -342
+   ],
+   "rot": [
+    -5,
+    180
+   ],
+   "fov": 75,
+   "torch": false
+  },
+  {
+   "name": "torch35",
+   "loc": [
+    29500,
+    -12000,
+    -212
+   ],
+   "rot": [
+    -35,
+    0
+   ],
+   "fov": 75,
+   "torch": true
+  },
+  {
+   "name": "torch60",
+   "loc": [
+    29500,
+    -12000,
+    -212
+   ],
+   "rot": [
+    -60,
+    0
+   ],
+   "fov": 75,
+   "torch": true
+  },
+  {
+   "name": "torch_deep35",
+   "loc": [
+    29500,
+    12000,
+    -212
+   ],
+   "rot": [
+    -35,
+    0
+   ],
+   "fov": 75,
+   "torch": true
+  }
+ ],
+ "variants": [
+  {
+   "name": "f4_before",
+   "water": {
+    "Water Roughness": 0.6,
+    "Water Roughness Night": 0.3,
+    "Absorption Night Scale": 1,
+    "Scattering Night Scale": 1
+   }
+  },
+  {
+   "name": "f4_after",
+   "water": {
+    "Water Roughness": 0.6,
+    "Water Roughness Night": 0.3,
+    "Absorption Night Scale": 1,
+    "Scattering Night Scale": 1
+   },
+   "underwater": "/Game/Env/Materials/Water_UnderWater_PostProcess_Volume",
+   "torch_radius": 2500
+  },
+  {
+   "name": "f4_after_x4",
+   "water": {
+    "Water Roughness": 0.6,
+    "Water Roughness Night": 0.3,
+    "Absorption Night Scale": 1,
+    "Scattering Night Scale": 1
+   },
+   "underwater": "/Game/Env/Materials/Water_UnderWater_PostProcess_Volume",
+   "torch_radius": 2500,
+   "torch_intensity": 20000
+  }
+ ],
+ "lamps": []
+}
