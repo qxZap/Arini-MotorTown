@@ -1,0 +1,88 @@
+"""mesh_blend.py (26 Dec 2026): meshes.py's solids -> fbx/SM_EL_*.fbx (cm, slots Body + Lamp), the spares' icons, and the pictures
+that sheet() of mesh_sheet.py joins into Downloads/BT_electric26_cabinet.png.
+    blender -b -P dc_work/electrician/mesh_blend.py [-- noshots]
+"""
+import bpy, bmesh, math, os, sys
+from mathutils import Vector, Matrix
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import meshes as M
+FBX, SHOT = os.path.join(HERE, "fbx"), os.path.join(HERE, "shots"); os.makedirs(FBX, exist_ok=True); os.makedirs(SHOT, exist_ok=True)
+SPARE = ("Fuse", "Relay", "Transistor")
+
+
+def material(name, lamp=None):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    if lamp: b.inputs["Base Color"].default_value = (*lamp, 1); b.inputs["Emission Color"].default_value = (*lamp, 1); b.inputs["Emission Strength"].default_value = 6
+    else:
+        v = nt.nodes.new("ShaderNodeVertexColor"); v.layer_name = "Col"; nt.links.new(v.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.75
+    return m
+
+
+def build(name, solids, lamp=(0.9, 0.05, 0.03), scale=1.0, xf=None):
+    bm = bmesh.new(); col = bm.loops.layers.color.new("Col")
+    for q in solids:
+        vs = [bm.verts.new(v) for v in q["v"]]
+        for f in q["f"]:
+            face = bm.faces.new([vs[i] for i in f]); face.material_index = 1 if q["lamp"] else 0
+            for l in face.loops: l[col] = (*q["c"], 1)
+    assert all(len(e.link_faces) == 2 for e in bm.edges), name
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.polygons.foreach_set("use_smooth", [0] * len(me.polygons))
+    me.materials.append(material(name + "_Body")); 
+    if any(q["lamp"] for q in solids): me.materials.append(material(name + "_Lamp", lamp))
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    o.matrix_world = (xf or Matrix()) @ Matrix.Scale(scale, 4)
+    return o
+
+
+def fresh(): bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def fbx(objs, name):
+    for o in objs:                                                     # y mirrored: Unreal is left-handed, its importer mirrors back
+        for v in o.data.vertices: v.co.y = -v.co.y
+        o.data.flip_normals()
+    bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in objs]
+    bpy.ops.export_scene.fbx(filepath=os.path.join(FBX, f"SM_EL_{name}.fbx"), use_selection=True, object_types={"MESH"}, mesh_smooth_type="FACE", add_leaf_bones=False, apply_unit_scale=True, colors_type="LINEAR")
+
+
+def camera(pos, look, ortho=None, lens=35, size=(900, 900), sky=0.8, sun=3.0, clear=False):
+    sc = bpy.context.scene
+    for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+        try: sc.render.engine = e; break
+        except TypeError: pass
+    sc.render.resolution_x, sc.render.resolution_y = size; sc.render.film_transparent = clear; sc.view_settings.view_transform = "Standard"
+    w = bpy.data.worlds.new("w"); w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (0.55, 0.65, 0.75, 1); bg.inputs[1].default_value = sky; sc.world = w
+    if sun: s = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); s.data.energy = sun; s.rotation_euler = (0.7, 0.35, 0.6); sc.collection.objects.link(s)
+    c = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(c); sc.camera = c; c.data.lens = lens; c.data.clip_end = 2000; c.data.clip_start = 0.02
+    if ortho: c.data.type = "ORTHO"; c.data.ortho_scale = ortho
+    c.location = pos; c.rotation_euler = (Vector(look) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+
+
+def shoot(path): bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)
+
+
+for name, fn in M.MESHES.items():
+    fresh(); s = fn(); objs = [build("SM_EL_" + name, s)]
+    if name in SPARE:                                                  # one box hull, as every item the player drops
+        V = [v for q in s for v in q["v"]]; lo, hi = [min(v[i] for v in V) for i in range(3)], [max(v[i] for v in V) for i in range(3)]
+        objs.append(build(f"UCX_SM_EL_{name}_00", [M.box(*lo, *hi, (1, 1, 1))])); objs[1].hide_render = True
+        ctr = (Vector(lo) + Vector(hi)) / 2; camera(ctr + Vector((60, -80, 60)), ctr, ortho=max(b - a for a, b in zip(lo, hi)) * 1.5, size=(512, 512), clear=True, sky=0.9)
+        shoot(os.path.join(FBX, f"T_EL_Icon_{name}.png"))
+    fbx(objs, name)
+    print("MESH", name, sum(len(q["f"]) for q in s), "faces")
+
+if "noshots" not in sys.argv:
+    G = [M.box(-600, -600, -10, 600, 600, 0, (0.45, 0.44, 0.42))]; K = 0.01
+    hinge = lambda a: Matrix.Scale(K, 4) @ Matrix.Translation(M.DOOR_HINGE) @ Matrix.Rotation(math.radians(a), 4, "Z")
+    for n, a, lamp in (("closed", 0, (0.05, 0.8, 0.15)), ("open", -110, (0.9, 0.05, 0.03))):
+        fresh(); build("g", G, scale=K); build("cab", M.cabinet(), lamp, K); build("door", M.door(), xf=hinge(a)); camera((3.2, 1.7 if a else -1.5, 1.7), (0.1, 0, 0.9), size=(700, 800)); shoot(os.path.join(SHOT, f"cabinet_{n}.png"))
+    fresh(); build("g", G, scale=K); build("stand", M.stand(), scale=K); camera((5.6, 2.6, 2.2), (0, 0, 1.2), size=(900, 800)); shoot(os.path.join(SHOT, "stand.png"))
+    fresh(); T = M.tower(); build("g", [M.box(-3000, -3000, -10, 3000, 3000, 0, (0.45, 0.44, 0.42)), M.box(-1100, -1500, 0, 1100, -4, M.ROOF_Z, (0.55, 0.33, 0.24)), M.box(-1100, -44, M.ROOF_Z + 0.5, 1100, -4, 2520, (0.5, 0.3, 0.22))], scale=K)
+    build("tower", T, scale=K); camera((19, 30, 20), (0, 0, 12.5), size=(800, 1000), lens=30); shoot(os.path.join(SHOT, "tower.png"))
+    fresh(); S = M.sewer(); build("sewer", S, (1, 0.7, 0.35), K)
+    px, py, pz, yaw = M.SEWER_PANEL; build("cab", M.cabinet(), xf=Matrix.Scale(K, 4) @ Matrix.Translation((px, py, pz)) @ Matrix.Rotation(math.radians(yaw), 4, "Z"))
+    for x, y, z, cd in M.SEWER_LIGHTS:
+        l = bpy.data.objects.new("l", bpy.data.lights.new("l", "POINT")); l.data.energy = cd * 0.12; l.data.color = (1, 0.72, 0.42); l.location = (x * K, y * K, z * K); bpy.context.scene.collection.objects.link(l)
+    camera((0.0, 0.0, 1.7), (11, 0.2, 1.5), size=(900, 700), sky=0.02, sun=0, lens=20); shoot(os.path.join(SHOT, "sewer_a.png"))
+    c = bpy.context.scene.camera; c.location = (px * K, py * K - 6.5, 1.75); c.rotation_euler = (Vector((px * K, py * K, 1.2)) - c.location).to_track_quat("-Z", "Y").to_euler(); shoot(os.path.join(SHOT, "sewer_b.png"))

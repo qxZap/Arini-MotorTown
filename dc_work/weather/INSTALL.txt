@@ -1,0 +1,7 @@
+Install (game closed):
+  copy mt_loader\out_weather\mt_plugin_StormWeather.dll and mt_loader\out_weather\storm_weather.ini into
+  D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\Binaries\Win64\plugins\
+Turn off while playing: [General] Disabled=1 in the ini and save. Remove: delete both files.
+Try a storm or a fog bank where you stand: [Test] Force=1 or 2, save; 0 = normal again.
+Optional, only read the weather when the DLL above is there: out_weather\boatertown\mt_plugin_BoaterTown.dll (radar noise, ships pushed by wind),
+out_weather\aircraft\mt_plugin_AircraftLab.dll (wind force, wind mark on the panels, compass error). Both compile, neither was tested in game.

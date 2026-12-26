@@ -6139,3 +6139,22 @@ Check: `scene_check.py`.
 - A LocalFogVolume spawned by a plugin keeps drawing its class defaults (an opaque dome) until a setter CHANGES a value: raw writes before FinishSpawning are too late.
 - To blank the game's maps, use SetRenderTranslation (off screen): RenderOpacity is ignored by their native painting, Visibility Hidden traps the open map.
 - Other plugins ask for wind/storm/jam through `include/bt_weather.h` (`btWeather`), which answers false when the plugin is absent.
+
+## Frame time, 26 Dec 2026 evening: what the island really cost (dc_work/perf/EVE_1226.md)
+
+- The frame is one CPU game thread; GPU time never decided it on this PC. Tools: `dc_work/perf/perf_lab.py` (one session, live
+  commands), `gt2.py` (true unwinding sampler of the game thread: `show`, `diff`, `tree`).
+- **Never switch a tick off while it is cooling down.** An actor tick with an interval sits in UE's cooling-down linked list;
+  SetActorTickEnabled(false) then walks the whole list (0.5-1 ms with 5,000 entries). The seabed's 5,369 spawners took ~8 min after
+  every load to fall asleep, with ~2,000 item ticks a frame meanwhile. boats.cpp `coolingSweep` switches each one off in the frame
+  right after it ran, when removal is cheap (all asleep in 11 s).
+- **The game walks every LOADED street lamp each frame** (0.59 ms for 12,000). `MTMI_LAMP_CELLS=1` (default OFF until played) puts
+  LampStreet / LampFlood / LampWall into their tile's foliage render cell. Client only: MTMI_NO_FOLIAGE=1 keeps them persistent.
+- **MTVehicleWiperComponent ticks on every car, parked and dry: 1.1 ms, in vanilla too.** Fix in performance.cpp (MoreTuning's file),
+  `performance_town.ini [Performance] Wipers=1`.
+- A plugin loop over all characters each frame costs too: suits and the seat check now look at each resident every 8th tick.
+- **Trees by View Distance:** `boater_town.ini [Streaming] TreeDistance=50000,80000,0,0,0` (Low..Cinematic, cm, 0 = no limit), read
+  every 10 s, no build. The far forest's fade follows it, so there is no bare ring. It saves GPU only (300 m against no limit = 1.5 ms
+  of 30 at 300 % resolution), nothing on a CPU-bound PC.
+- In a plugin, never call a function that scans all objects inside a loop over all objects (it froze the game for minutes), and a
+  `continue` in an iterator loop needs its `++it`.

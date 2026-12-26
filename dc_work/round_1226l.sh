@@ -28,6 +28,7 @@ tasklist | grep -qi MotorTown-Win64 && { echo "GAME CAME BACK: not installed, re
 mv "$C/Paks/$N" "$C/_disabled_paks/$N.prev_$T" && mv "$C/_next_pak/$N" "$C/Paks/$N" || { echo "SWAP FAILED"; exit 1; }
 for f in mt_plugin_BoaterTown.dll mt_plugin_Wildlife.dll mangalia_walk.bin; do [ -f "$P/$f" ] && cp "$P/$f" "$P/$f.bak_2026-12-26_$T"; done
 cp dc_work/metropolis/stage/mangalia_walk.bin "$P/"; cp mt_loader/$DLL/mt_plugin_BoaterTown.dll "$P/"; [ -f "$P/mt_plugin_Wildlife.dll" ] && cp mt_loader/$DLL/mt_plugin_Wildlife.dll "$P/"
+cp "$P/fishing.ini" "$P/fishing.ini.bak_2026-12-26_$T"; grep -q "^SharkChance" "$P/fishing.ini" || cp mt_loader/$DLL/plugins/fishing.ini "$P/"
 python dc_work/fix_fingerprints.py | grep -i boatertown
 echo "[$(date +%H:%M)] installed $(stat -c %s "$C/Paks/$N")"
 V=$(MTMI_LAYER=vanilla MTMI_PAK_PREFIX=qxZap_ MTMI_PAK_PREFIX_SET=1 python -X utf8 verify_build.py 2>&1 | grep -v "^\[mt_paths\]" | grep -E "FAIL|INTEGRITY" | tail -5); echo "$V"

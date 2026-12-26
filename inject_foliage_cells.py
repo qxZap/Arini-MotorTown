@@ -612,6 +612,8 @@ def main() -> int:
     groups, mesh_paths, src_folders = load_tiles(args.mesh_filter, cull)
     cell_groups, cell_paths, cell_culls = ({}, {}, {}) if args.mesh_filter else load_cell_meshes()
     sma_rows = load_sma_rows()
+    lamp_file = WORK_DIR / "lamp_cells.json"
+    lamp_rows = json.loads(lamp_file.read_text(encoding="utf-8")) if lamp_file.is_file() else []
     if sma_rows and (args.mesh_filter or args.limit):
         print("  ERROR: --mesh-filter/--limit would drop the placed meshes MTMI_SMA_CELLS moved here", file=sys.stderr)
         return 1
@@ -619,7 +621,7 @@ def main() -> int:
         print("  ERROR: meshes were moved into cells, which needs MTMI_FOLIAGE_SPLIT_COLLISION=1", file=sys.stderr)
         return 1
     mesh_paths.update(cell_paths)
-    if not groups and not cell_groups and not sma_rows:
+    if not groups and not cell_groups and not sma_rows and not lamp_rows:
         print("  no foliage entries — nothing to do")
         return 0
 
@@ -863,6 +865,23 @@ def main() -> int:
             sma_bounds[home].append((float(e["X"]), float(e["Y"])))
         print(f"  placed meshes (MTMI_SMA_CELLS): {len(sma_rows):,} actor(s) -> {len(sma_by_tile):,} render cell(s), "
               f"{sum(1 for ms in by_tile.values() for m, _ in ms if m.startswith('smaonly#')):,} of them new")
+    lamps_by_tile: dict[tuple, list] = collections.defaultdict(list)   # MTMI_LAMP_CELLS (clone_bp_actors): one home a square, as above
+    if lamp_rows:
+        land = {}
+        for t in sorted(by_tile):
+            if any(not is_seabed_prop(m) for m, _ in by_tile[t]) or t in cell_render:
+                land.setdefault(t[:2], t)
+        for r in lamp_rows:
+            home = sma_home(tuple(int(float(r[k]) // GRID) for k in ("x", "y", "z")), land)
+            if land.get(home[:2]) != home:
+                key = f"smaonly#lamp{len(land)}"
+                mesh_paths[key] = "/Game/PolygonGangWarfare/Meshes/Props/SM_Prop_Light_Pole_02"
+                mesh_collision[key] = "NoCollision"
+                by_tile.setdefault(home, []).append((key, []))
+                land[home[:2]] = home
+            lamps_by_tile[home].append(r)
+            sma_bounds[home].append((float(r["x"]), float(r["y"])))
+        print(f"  street lamps (MTMI_LAMP_CELLS): {len(lamp_rows):,} -> {len(lamps_by_tile):,} render cell(s)")
     if cell_groups:
         print(f"  cell meshes: {sum(map(len, cell_groups.values())):,} instance(s) -> "
               f"{sum(map(len, cell_render.values())):,} drawn component(s), "
@@ -1155,8 +1174,39 @@ def main() -> int:
         pmap(forget, [d for d in (cache.iterdir() if cache.is_dir() else []) if d.name not in live and d.is_dir()])
     if sma_by_tile and not inject_sma(sma_by_tile, gen_dir):
         return 1
+    if lamps_by_tile and not inject_lamps(lamps_by_tile, gen_dir):
+        return 1
     print(f"  {len(jobs):,} foliage cell(s) in {gen_dir}")
     return 0
+
+
+def inject_lamps(lamps_by_tile: dict, gen_dir: Path) -> bool:
+    """clone-super-batch each tile's street lamps into its finished render cell; os.replace'd for the same reason as inject_sma."""
+    jobs = []
+    for tile, rows in sorted(lamps_by_tile.items()):
+        name = make_cell_name(f"fol|{tile}")
+        jobs.append({"dst-cell": str(gen_dir / f"{name}.umap"), "output": str(gen_dir / f"{name}_lamp.umap"), "spec": rows})
+    n = min(workers(1.5), len(jobs))
+
+    def run(i: int) -> str:
+        part = jobs[i::n]
+        spec = WORK_DIR / f"lamp_cells_{i}.json"
+        spec.write_text(json.dumps(part), encoding="utf-8")
+        r = subprocess.run([str(INJECTOR), "clone-super-batch", "--mappings", str(MAPPINGS), "--spec", str(spec)],
+                           capture_output=True, text=True)
+        if r.returncode or not all(Path(j["output"]).with_suffix(ext).is_file() for j in part for ext in (".umap", ".uexp")):
+            return f"exit {r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}"
+        for j in part:
+            for ext in (".umap", ".uexp"):
+                os.replace(Path(j["output"]).with_suffix(ext), Path(j["dst-cell"]).with_suffix(ext))
+        return ""
+
+    fails = [m for m in pmap(run, range(n), n) if m]
+    if fails:
+        print(f"  street lamps FAILED: {fails[0]}", file=sys.stderr)
+        return False
+    print(f"  street lamps: {sum(map(len, lamps_by_tile.values())):,} cloned into {len(jobs):,} cell(s)")
+    return True
 
 
 def inject_sma(sma_by_tile: dict, gen_dir: Path) -> bool:
