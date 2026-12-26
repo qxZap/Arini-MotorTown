@@ -352,6 +352,9 @@ def main() -> int:
                               if isinstance(v, dict)
                               for r in (v.get("recipes") or [])
                               if nid in (r.get("inputs") or {}))
+                # the game's own point classes we ship with our recipes (clone_bp_actors.edit_vanilla_points)
+                ours += sorted(k for k, v in (cfg.get("_vanilla_points") or {}).items() if _has(f"/{k}.uasset")
+                               and any(nid in (r.get("inputs") or {}) for r in v["recipes"]))
                 if ours:
                     _ok(f"cargo '{nid}' consumed by {len(set(ours))} of our delivery "
                         f"points ({', '.join(sorted(set(ours))[:3])})")
