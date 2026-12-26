@@ -7,7 +7,7 @@ from it, and it stays quiet without Mangalia. No level edit: the plugin puts eve
 - 36 panels: 34 street cabinets, 1 sewer junction, 1 roof feeder (`positions.py`, plan in Downloads/BT_electric26_map.png).
 - A new fault every 12 min, three at once. Every 4th is the sewer or the roof in turn. The PC's UTC clock decides, so every player
   with the mod sees the same faults and nothing is replicated.
-- Job list: **Alt+N**. Each job says what broke, where, what to bring, what it pays, and how to get in. Taking one shows distance and direction at the
+- Job list: **F** at any healthy cabinet or at the shop (F or Esc closes it). Each job says what broke, where, what to bring, what it pays, and how to get in. Taking one shows distance and direction at the
   top and keeps it from expiring.
 - Shop: 56 m from the Market bus depot. Fuse 120, relay 280, transistor 220 (stacks of 5).
 - **F** at the panel: main switch down, burnt parts out, new ones in, four cables to the same shape, hold the switch up 2 s. Touching it live gives
@@ -39,7 +39,7 @@ List this item table: `/Game/DataAsset/Items/Items_Electrician` (3 rows: EL_Fuse
 Remove: take the DLL and pak out, or `[General] Disabled=1`.
 
 ## Test, in this order (log: plugins\logs\Electrician)
-1. Load Mangalia: "electrician ready", "Mangalia is here", a fault message. Alt+N opens the list; the cursor works; Esc closes it without the game menu.
+1. Load Mangalia: "electrician ready", "Mangalia is here", a fault message. F at the shop opens the list; the cursor works; Esc closes it without the game menu.
 2. Shop at `#tp -2080783 -1514275 -21700`: the stand is on the paving, the seller sells the three spares and they stack.
 3. Take a street job: a marker on the map and over the panel? Cabinet on the pavement, red lamp, facing the street.
 4. Repair: a live touch costs a fuse; each part takes exactly one spare from the inventory; the money and the Wrecker xp arrive once.
