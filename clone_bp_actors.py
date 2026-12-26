@@ -26,7 +26,7 @@ from build_jobs import pmap, workers
 
 from bp_registry import REGISTRY, template_for_class
 from mods import wants
-from mt_paths import (GAME_CONTENT, CELLS_DIR, JEJU_MAIN, MAPPINGS,
+from mt_paths import (GAME_CONTENT, CELLS_DIR, JEJU_MAIN, MAPPINGS, WORK_DIR,
                       MOD_CONTENT_ROOT, effective_asset)
 
 MAPPINGS = str(MAPPINGS)
@@ -46,6 +46,11 @@ MOD_LABEL_STRINGTABLE = "ModLabels"
 # Actor types whose label must go through the table. Delivery points are
 # deliberately absent: PointName is MoreTuning's inline trick and it works.
 LABEL_TABLE_KEYS = ("BusStop", "BusTerminal", "AreaVolume")
+
+
+# 26 Dec 2026: stops a helicopter serves (label -> cm from the shelter to the pad's centre, along its open side): the stopping box moves onto
+# the pad and grows from 5 x 2 m to 16 x 16 m.
+HELI_STOPS = {"North Oil Rig Helideck": 940, "Jeju Airport Helipad": 1700, "Mangalia Airport Helipad": 1700}
 
 
 def _label_key(label: str) -> str:
@@ -961,6 +966,21 @@ def main():
     # Pre-resolve every entry's vanilla-cell membership in a single injector
     # invocation. Previously this was a per-entry subprocess call that each
     # reloaded mappings + Jeju_World.umap.
+    # MTMI_LAMP_CELLS=1 (26 Dec 2026, perf): the ~13,000 lamps leave the persistent level (always loaded, ~56,000 objects; a game
+    # function walks every loaded lamp each frame, 0.6 ms) for the 256 m foliage render cell of their own tile.
+    # inject_foliage_cells.py clones them there: those cells are built after this step. In its own tile a lamp is loaded
+    # wherever it can be seen (the 2 Dec "spiralled away" cells were not).
+    lamp_file = WORK_DIR / "lamp_cells.json"
+    lamp_file.unlink(missing_ok=True)
+    if os.environ.get("MTMI_LAMP_CELLS", "") == "1" and os.environ.get("MTMI_NO_FOLIAGE", "") != "1":
+        kinds = ("LampStreet", "LampFlood", "LampWall")
+        lamps = [e for e in entries if e.get("asset_key") in kinds]
+        entries = [e for e in entries if e.get("asset_key") not in kinds]
+        lamp_file.write_text(json.dumps([{
+            "source_umap": str(t["source_umap"]), "source_actor": t["source_actor"], "preload_bp": str(t["preload_bp"]),
+            "x": e["X"], "y": e["Y"], "z": e["Z"], "pitch": e.get("Pitch", 0.0), "yaw": e.get("Yaw", 0.0),
+            "roll": e.get("Roll", 0.0)} for e in lamps for t in (REGISTRY[e["asset_key"]],)]), encoding="utf-8")
+        print(f"  MTMI_LAMP_CELLS: {len(lamps):,} lamps go into the foliage cells")
     resolved_cells = resolve_cells_batch([(e["X"], e["Y"]) for e in entries])
 
     def pick_cell_for_entry(e, i):
@@ -1158,6 +1178,8 @@ def main():
                 spec["actor_edits"] = _ae
             if e.get("component_edits") or tpl.get("component_edits"):   # 22 Dec 2026: a template may carry them (DiveShop)
                 spec["component_edits"] = e.get("component_edits") or tpl["component_edits"]
+            elif e.get("asset_key") == "BusStop" and e.get("actor_label") in HELI_STOPS:
+                spec["component_edits"] = {"BusStopInteractionMesh": {"vec": f"RelativeLocation=0:-{HELI_STOPS[e['actor_label']]}:150,RelativeScale3D=16:16:4"}}
             elif (e.get("asset_key") == "BusStop" and MANGALIA_BOX[0] < e["X"] < MANGALIA_BOX[1]
                   and MANGALIA_BOX[2] < e["Y"] < MANGALIA_BOX[3]):
                 # 15 Dec 2026 (user: the stop's target sat 1-2 m up on the sidewalk): a Mangalia shelter stands 3.6 m

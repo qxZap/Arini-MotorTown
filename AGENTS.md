@@ -6122,3 +6122,20 @@ Check: `scene_check.py`.
 - **Rigid motion without a plugin:** a copy of M_SB_PlantWind with the wind inputs at 0 and a Custom node in SimpleGrassWind's AdditionalWPO; vertex
   alpha = part id. Rotate VertexNormalWS by the same angle, extend the mesh bounds over the sweep, distance field scale 0. Verified in the editor.
 - The lifeboats' orange is cell (0,4) of T_BT_OilRig_Palette.png, painted by hand: a rerun of rig_prep.py loses it.
+
+### The North Oil Rig's zone, residents per zone, helicopter bus jobs (26 Dec 2026, untested in game)
+- **Residents of a zone** (0.7.21 exe+0x5a42611 / 0x5a518a0): NumResidents x (the zone's POIs / all zones' POIs), rounded up after small rate bonuses, plus
+  a random 0-20 %. So the count of `Home_`/`Work_` markers in a zone sets its people, and adding POIs anywhere dilutes the rest: raise
+  `MTMI_POP_RESIDENTS` in the same proportion (144 rig POIs in ~2,280 -> 800 for ~50 on the rig, the others unchanged).
+- Zone "North Oil Rig" (8 `Zone_NorthOilRig_NN` corners, one volume) replaces The Hoard (kept in zones.json `_zones_removed`); its POIs stand on open decks:
+  `dc_work/rig/r26/rigzone_vox.py` + `rigzone_layout.py` -> rigzone.json -> `w_rigzone.py` (testeziarna, Mangalia_Airport) via `dc_work/levels_rigzone.sh`.
+- **A vehicle takes bus routes when its row has `bIsBusable` AND a `BusLicense` part** (`Parts[BusLicense] = BusLicense0`; the part's support test reads the
+  flag, exe+0x5d82234). BusComponentClass on the blueprint alone gives no bus component. Set on C0732_HeliLab only.
+- A stop's box is `BusStopInteractionMesh` (native default: 0, -200, 0, scale 5 x 2 x 1.5); clone_bp_actors `HELI_STOPS` moves it onto a landing pad and makes it 16 x 16.
+
+## Fog and weather at run time (26 Dec 2026; notes in dc_work/weather/WEATHER.md)
+- `UMTEnv` (world subsystem) rewrites the level height fog's FogDensity and StartDistance every frame from the weather config. Its SECOND layer (`SetSecondFogData`) is
+  ours to use; `mt_plugin_StormWeather.dll` (own ini, live) puts Arini's mountain fog there, by camera altitude and snow zone.
+- A LocalFogVolume spawned by a plugin keeps drawing its class defaults (an opaque dome) until a setter CHANGES a value: raw writes before FinishSpawning are too late.
+- To blank the game's maps, use SetRenderTranslation (off screen): RenderOpacity is ignored by their native painting, Visibility Hidden traps the open map.
+- Other plugins ask for wind/storm/jam through `include/bt_weather.h` (`btWeather`), which answers false when the plugin is absent.

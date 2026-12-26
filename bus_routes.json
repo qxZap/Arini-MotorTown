@@ -8,7 +8,8 @@
   "payment is the route's PaymentMultiplier (vanilla 1, JejuToGangJung 2).",
   "terminals: world [X, Y, Z, Yaw] cm/deg of a cloned BusTerminal_01 actor. Its bay (where a bus loads) is a",
   "50 x 2 m box at (-408, -300) cm in the actor's frame, its passenger box at (-116, 657). Every vanilla route",
-  "starts at a terminal."
+  "starts at a terminal.",
+  "Air_* routes (26 Dec 2026) are flown: their stops' boxes lie on a landing pad (clone_bp_actors HELI_STOPS)."
  ],
  "terminals": [
   {
@@ -195,6 +196,33 @@
     "Mangalia_Airport"
    ],
    "_doc": "24 Dec 2026: the airport bus (dc_work/metropolis/airport; its stop BusStop_Mangalia_Airport stands in front of the terminal). stage_install.py adds it to bus_routes.json together with the airport shard (a route naming a stop the build lacks fails add-bus-routes)"
+  },
+  {
+   "key": "Air_Jeju_Rig",
+   "name": "Air: Jeju Airport - North Oil Rig",
+   "payment": 2.0,
+   "stops": [
+    "Jeju Airport Helipad",
+    "North Oil Rig Helideck"
+   ]
+  },
+  {
+   "key": "Air_Mangalia_Rig",
+   "name": "Air: Mangalia Airport - North Oil Rig",
+   "payment": 2.0,
+   "stops": [
+    "Mangalia Airport Helipad",
+    "North Oil Rig Helideck"
+   ]
+  },
+  {
+   "key": "Air_Jeju_Mangalia",
+   "name": "Air: Jeju Airport - Mangalia Airport",
+   "payment": 2.0,
+   "stops": [
+    "Jeju Airport Helipad",
+    "Mangalia Airport Helipad"
+   ]
   }
  ]
 }

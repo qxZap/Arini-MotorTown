@@ -198,6 +198,42 @@
    ]
   },
   {
+   "name": "Mangalia",
+   "key": "Mangalia",
+   "color": [
+    0.85,
+    0.45,
+    0.3,
+    1.0
+   ],
+   "fill": false,
+   "_": "1 Dec 2026: the corners are Zone_Mangalia_NN markers (dc_work/metropolis/city_shard.py); this entry only keeps it ONE named volume (fill false: nameless band volumes holding residents crashed the world map's Town layer) and gives it a colour of its own."
+  },
+  {
+   "name": "North Oil Rig",
+   "key": "North Oil Rig",
+   "color": [
+    0.9,
+    0.35,
+    0.1,
+    1.0
+   ],
+   "fill": false,
+   "world": [
+    83060,
+    -1179919,
+    -22374
+   ],
+   "scale": [
+    831.5,
+    831.5,
+    600
+   ],
+   "_": "26 Dec 2026: the rig's own zone; corners are Zone_NorthOilRig_NN (octagon r 900 m), 72 Home_ + 72 Work_ POIs on its decks (dc_work/rig/r26/rigzone_layout.py). It replaces The Hoard (user)."
+  }
+ ],
+ "_zones_removed": [
+  {
    "name": "The Hoard",
    "key": "Hoard",
    "color": [
@@ -251,18 +287,6 @@
     ]
    ],
    "_": "19 Nov 2026: the Hoard, the seabed's treasure area east of every map edge (dc_work/seabed_v2, batch 1). Octagon r 1,900 m; scale = size/200 (Nobong box)."
-  },
-  {
-   "name": "Mangalia",
-   "key": "Mangalia",
-   "color": [
-    0.85,
-    0.45,
-    0.3,
-    1.0
-   ],
-   "fill": false,
-   "_": "1 Dec 2026: the corners are Zone_Mangalia_NN markers (dc_work/metropolis/city_shard.py); this entry only keeps it ONE named volume (fill false: nameless band volumes holding residents crashed the world map's Town layer) and gives it a colour of its own."
   }
  ]
 }
