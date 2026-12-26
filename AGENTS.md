@@ -6106,3 +6106,12 @@ Check: `scene_check.py`.
   as LeftTailLight, which would flash with the indicators). Delete the asset first (import_car_dash.py does for themed
   dashes), then compare triangles per slot: `dc_work/cars_1226/w_slots27.py` (ue_worker) + `slots_fbx.py` (Blender).
 - After re-cooking GravelStorm / LumenLMP / Biceps, run `python dc_work/cars_1225/wipers/car_wipers.py install` again.
+
+### Container ship stairs as on the tug (26 Dec 2026, untested in game)
+- One vehicle door per side (`Stair3Stbd/Port`, closed = stowed) + the game's own fold-out. The fold-out turns 180 deg x smoothstep((door - r0) / (r1 - r0)),
+  clamped (exe+0x61fb5c0), so a NEGATIVE r0 is fine: the fold is already moving when the door starts, which keeps the long part off the plating.
+- Sliding extensions are plain meshes under the fold-out, moved by the plugin on every machine from the door's replicated state/angle (no doors on doors, nothing
+  new replicated). A door command stays in force until a 0: `stairs3.hpp` latches one press into the whole sequence.
+- `MTLadderComponent` is an ordinary vehicle component (vanilla `VehicleLadder` on tankers/fire engine): X towards the vehicle, Z up the ladder, TopLandingFootOffset in its own (tilted) frame.
+- Move a few vertices of an editor mesh with its mesh description (`s3_bollards.py`), never an FBX round trip (it drops coincident faces). LODs, slots and collision asserted after.
+- Saved container cargo carries CargoSpaceIndex + its own Location/Rotation: whether a loaded box snaps to a moved slot is unknown.

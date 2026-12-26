@@ -156,15 +156,9 @@
   ],
   "exhaust_at": [
    [
-    -318,
-    113,
-    57,
-    112
-   ],
-   [
-    -318,
-    113,
-    57,
+    -316.8,
+    111.6,
+    57.15,
     112
    ]
   ],
@@ -179,6 +173,15 @@
     "PassengerSeat4",
     "--loc",
     "-41.2,0,106.7"
+   ],
+   [
+    "vehicle-clone-component",
+    "--from",
+    "PassengerSeat2_GEN_VARIABLE",
+    "--name",
+    "PassengerSeat5",
+    "--loc",
+    "69.8,0,106"
    ]
   ],
   "row": {
@@ -613,16 +616,16 @@
   ],
   "exhaust_at": [
    [
-    -236,
+    -234.5,
     -45.5,
     25.5,
     180
    ],
    [
-    -236,
+    -234.5,
     45.5,
     25.5,
-    180
+    -180
    ]
   ],
   "transmission": "BT_Muscle4",
@@ -634,7 +637,10 @@
   "row": {
    "FinalDriveRatio": "105"
   },
-  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)"
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)",
+  "no_lights": [
+   "front_signals"
+  ]
  },
  "LP_Veh_Muscle_02": {
   "ref": "1975 Chevrolet Camaro Z28",
@@ -728,16 +734,16 @@
   ],
   "exhaust_at": [
    [
-    -265,
+    -263.5,
     -52.5,
     30.5,
     180
    ],
    [
-    -265,
+    -263.5,
     52.5,
     30.5,
-    180
+    -180
    ]
   ],
   "transmission": "BT_HDAuto8",
@@ -896,16 +902,16 @@
   ],
   "exhaust_at": [
    [
-    -250,
-    -51.7,
-    33.7,
+    -246.18,
+    -51.69,
+    33.96,
     180
    ],
    [
-    -250,
-    51.7,
-    33.7,
-    180
+    -246.18,
+    51.69,
+    33.96,
+    -180
    ]
   ],
   "transmission": "BT_Auto8",
@@ -963,15 +969,15 @@
   ],
   "exhaust_at": [
    [
-    -64,
-    -92.5,
-    22,
+    -71.0,
+    -89.82,
+    21.43,
     -90
    ],
    [
-    -64,
-    92.5,
-    22,
+    -71.0,
+    89.82,
+    21.43,
     90
    ]
   ],
@@ -1452,16 +1458,28 @@
   ],
   "exhaust_at": [
    [
-    -219,
-    -12.3,
-    31.5,
+    -215.84,
+    -18.46,
+    31.72,
     180
    ],
    [
-    -219,
-    12.3,
-    31.5,
+    -215.84,
+    18.46,
+    31.72,
+    -180
+   ],
+   [
+    -215.84,
+    -6.2,
+    31.72,
     180
+   ],
+   [
+    -215.84,
+    6.2,
+    31.72,
+    -180
    ]
   ],
   "transmission": "BT_Manual7",
@@ -1604,16 +1622,16 @@
   ],
   "exhaust_at": [
    [
-    -221,
+    -219.3,
     -9.6,
     39.8,
     180
    ],
    [
-    -221,
+    -219.3,
     9.6,
     39.8,
-    180
+    -180
    ]
   ],
   "transmission": "BT_Blade6",
@@ -1644,16 +1662,16 @@
   ],
   "exhaust_at": [
    [
-    -228,
-    -10.7,
-    64.5,
+    -226.6,
+    -10.65,
+    64.45,
     180
    ],
    [
-    -228,
-    10.7,
-    64.5,
-    180
+    -226.6,
+    10.65,
+    64.45,
+    -180
    ]
   ],
   "transmission": "BT_DCT7",
@@ -2179,20 +2197,19 @@
   ],
   "exhaust_at": [
    [
-    -259.2,
+    -257.37,
     -4.1,
-    41.3,
+    41.29,
     180
    ],
    [
-    -259.2,
+    -257.37,
     4.1,
-    41.3,
-    180
+    41.29,
+    -180
    ]
   ],
   "transmission": "BT_GT3Seq6",
-  "interior_light": false,
   "cost": 220000,
   "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
  },
@@ -2220,7 +2237,6 @@
   },
   "race": true,
   "drive": "awd",
-  "interior_light": false,
   "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
   "seat_adj": {
    "driver": [
@@ -2279,16 +2295,16 @@
   ],
   "exhaust_at": [
    [
-    -250,
-    -45.5,
-    46,
+    -246.83,
+    -45.32,
+    46.53,
     180
    ],
    [
-    -250,
-    45.5,
-    46,
-    180
+    -246.83,
+    45.32,
+    46.53,
+    -180
    ]
   ]
  },
@@ -2315,7 +2331,6 @@
   },
   "room_mirror": false,
   "race": true,
-  "interior_light": false,
   "side_mirrors": [
    [
     110,
@@ -2441,16 +2456,16 @@
   ],
   "exhaust_at": [
    [
-    -307,
-    -56.5,
-    24.5,
+    -306.0,
+    -56.7,
+    24.2,
     180
    ],
    [
-    -307,
-    56.5,
-    24.5,
-    180
+    -306.0,
+    56.7,
+    24.2,
+    -180
    ]
   ]
  },
@@ -2478,7 +2493,6 @@
   "room_mirror": false,
   "lamps": "brake",
   "race": true,
-  "interior_light": false,
   "tail_light": [
    -305,
    0,
@@ -2519,15 +2533,9 @@
   ],
   "exhaust_at": [
    [
-    -333,
-    0,
-    72.5,
-    180
-   ],
-   [
-    -333,
-    0,
-    72.5,
+    -334.04,
+    0.52,
+    73.04,
     180
    ]
   ]
@@ -2555,7 +2563,6 @@
   },
   "_todo": "real NASCAR has no lamps; user wants headlights, indicators and tails added (decals), 6 Nov",
   "race": true,
-  "interior_light": false,
   "room_mirror": false,
   "ride_adj": [
    -1,
@@ -2576,14 +2583,26 @@
   ],
   "exhaust_at": [
    [
-    -60,
-    -118,
+    -60.0,
+    -116.5,
     15.5,
     -125
    ],
    [
-    -60,
-    118,
+    -60.0,
+    116.5,
+    15.5,
+    125
+   ],
+   [
+    -48.5,
+    -116.5,
+    15.5,
+    -125
+   ],
+   [
+    -48.5,
+    116.5,
     15.5,
     125
    ]
@@ -2613,7 +2632,6 @@
   "room_mirror": false,
   "lamps": "none",
   "race": true,
-  "interior_light": false,
   "ride_adj": [
    6,
    6
@@ -2634,16 +2652,10 @@
   "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
   "exhaust_at": [
    [
-    -75,
-    -24.5,
-    40.5,
-    180
-   ],
-   [
-    -75,
-    -24.5,
-    40.5,
-    180
+    -70.01,
+    -25.82,
+    39.29,
+    -90
    ]
   ]
  },
@@ -2670,7 +2682,6 @@
   "room_mirror": false,
   "lamps": "none",
   "race": true,
-  "interior_light": false,
   "ride_adj": [
    3,
    -4
@@ -2711,16 +2722,16 @@
   ],
   "exhaust_at": [
    [
-    -223,
-    -37.5,
-    30,
+    -221.35,
+    -37.31,
+    29.17,
     180
    ],
    [
-    -223,
-    37.5,
-    30,
-    180
+    -221.35,
+    37.31,
+    29.17,
+    -180
    ]
   ]
  },

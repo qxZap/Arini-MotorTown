@@ -431,6 +431,17 @@ def prepare_mod_bp_class(tpl: dict) -> bool:
             (dst_uasset.parent / (tgt_short + ext)).write_bytes(data)
     print(f"  prepared mod BP class {tgt_class} at {tgt_path}")
     return True
+def edit_vanilla_points() -> bool:
+    """26 Dec 2026: delivery_points.json "_vanilla_points" {class without _C: {recipes, storage, demand}} -- the game's own
+    point classes shipped with our recipes (Hallim's live fish supplier stores and hands on live fish)."""
+    cfg = json.loads(Path("delivery_points.json").read_text(encoding="utf-8")).get("_vanilla_points") or {}
+    d = "Objects/Mission/Delivery/DeliveryPoint/"
+    return all(prepare_mod_bp_class({"bp_class": n + "_C", "target_bp_class": n + "_C", "target_bp_path": "/Game/" + d + n,
+                                     "preload_bp": str(Path(str(GAME_CONTENT)) / (d + n + ".uasset")),
+                                     "production_recipes": v["recipes"], "storage": v.get("storage"), "demand": v.get("demand")})
+               for n, v in cfg.items())
+
+
 def _dp_storage_demand(tpl, dst_uasset):
     """17 Nov 2026: the class's storage caps and demand list, the same injector verbs boat_dps.py uses."""
     def run(args):
@@ -862,6 +873,7 @@ def main():
         new_cargos = load_new_cargos()
         if not materialize_new_cargos(new_cargos): return 1
         if not inject_new_cargos_into_safety_dps(new_cargos): return 1
+    if not edit_vanilla_points(): return 1
 
     # First pass: resolve/create destination cell per entry, group entries by
     # cell. Second pass: run ONE clone-batch call per cell (all clones into

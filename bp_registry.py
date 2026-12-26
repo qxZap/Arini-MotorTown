@@ -784,6 +784,9 @@ def _expand_dp_entry(key: str, cfg: dict) -> dict | None:
     # 19 Dec 2026 (user: "deliver a container, it should be consumed"): MTDeliveryPoint.bConsumeContainer is false on every
     # vanilla class but Container_ExportImport_C, so a container delivered to one of our points turned into an EMPTY
     # container (MTCargo.Net_bIsEmptyContainer) left on the vehicle. Set it on every point a container can be delivered to.
+    # 26 Dec 2026: "max_send_m": this point's jobs reach only that far (MaxDeliveryDistance, cm)
+    if cfg.get("max_send_m"):
+        entry["actor_edits"]["float"] = f"MaxDeliveryDistance={cfg['max_send_m'] * 100.0}"
     if _accepts_container(entry.get("production_recipes"), cfg.get("demand")) and not cfg.get("keep_empty_container"):
         entry["actor_edits"]["bool"] = "bConsumeContainer=1"
     # Supermarket_C's CDO sends only to Errand points (Resident_C, which receive within 5 km) and never within its own zone:

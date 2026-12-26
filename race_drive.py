@@ -315,9 +315,9 @@ def check_b():
 _C = {
     # name: label, vehicle, hp, max RPM, kg, inertia, base asset, curve, sound, turbo factor, after-fire, fuel
     "BT_V6_300HP": ("3.6 V6 300HP", "C0102_Sedan", 300, 6700, 170, 3600, "V6Sport_400HP", "Bike_i4", None, 1.0, .1, None),
-    "BT_PursuitV8_370HP": ("5.7 Pursuit V8 370HP", "C0104_SedanPolice", 370, 6000, 250, 4600, "FordSmalBlock302_V8_5L_320HP", "Bike_i4", None, 1.0, .2, None),
-    "BT_WideV8_717HP": ("6.2 Supercharged V8 717HP", "C0312_HarborBrute", 717, 6400, 290, 5000, "FordSmalBlock302_V8_5L_320HP", "Bike_i4", None, 1.0, .8, None),
-    "BT_TurboDiesel_250HP": ("7.3 Turbo Diesel V8 250HP", "C0125_CrewHauler", 250, 3600, 420, 9000, "MediumDuty_330HP", "SmallBlock", None, 1.2, 0, "Diesel"),
+    "BT_PursuitV8_370HP": ("5.7 Pursuit V8 370HP", "C0104_SedanPolice", 370, 6000, 250, 4600, "FordSmalBlock302_V8_5L_320HP", "Bike_i4", "392/SC_V8Engine", 1.0, .2, None),
+    "BT_WideV8_717HP": ("6.2 Supercharged V8 717HP", "C0312_HarborBrute", 717, 6400, 290, 5000, "FordSmalBlock302_V8_5L_320HP", "Bike_i4", "707/SC_V8Engine", 1.0, .8, None),
+    "BT_TurboDiesel_250HP": ("7.3 Turbo Diesel V8 250HP", "C0125_CrewHauler", 250, 3600, 420, 9000, "MediumDuty_330HP", "SmallBlock", "73powerstroke/SC_LightDiesel", 1.2, 0, "Diesel"),
 }
 _C_CURVE = {"SmallBlock": ((0, .6), (.1, .8), (.4, 1), (1, .7)), "Bike_i4": ((0, .6), (.297, .82), (.668, 1), (.964, .83), (1, .826))}
 assert not set(_C) & set(ENGINES)      # group A has a 717 hp V8 of its own
@@ -399,6 +399,40 @@ def check_c():
             if a_ < .005 and v > 30: break
         print(f"{car}: {_C[n][2]} hp, {T:.0f} Nm, front {share:.2f}, 0-100 {t100:.1f} s, top {v * 3.6:.0f} km/h"); assert t0[0] <= t100 <= t0[1] and v0[0] <= v * 3.6 <= v0[1], (car, t100, v * 3.6)
 # --- cars_1226n/C end ---------------------------------------------------------------------------------------------------------
+
+
+# --- cars_1226n/sounds: MoreTuning's recordings for groups A and B (26 Dec 2026, user: royalty-free or bought) ----------------
+# engine: the sound under MoreTuning's Sound folder, copied into our package like group C's (no other mod needed).
+_MT_SOUND = {
+    "BT_BigBlock_375HP": "GM572/SC_V8Engine", "BT_BlownV8_717HP": "707/SC_V8Engine", "BT_BlownV8_650HP": "LS3/SC_LS9_638HP", "BT_V10_645HP": "acr/SC_V8Engine",
+    "BT_GT3I6_550HP": "s58/SC_V8Engine", "BT_BlownV8_550HP": "50coyote/SC_V8Engine", "BT_V10_610HP": "MT_cgtv10/MT_cgtv10_EngineSoundData",
+}
+assert set(_MT_SOUND) <= set(ENGINES)
+_write_assets_s0 = write_assets
+def write_assets(dest):
+    """the assets written so far, then these engines' sound pointed at the copied recordings (their own SC_ cue goes)"""
+    _write_assets_s0(dest)
+    import mt_paths
+    inj = os.environ.get("BT_INJ") or os.path.join(HERE, "MTBPInjector", "bin", "Release", "net8.0", "MTBPInjector.exe"); out = os.path.join(dest, *PKG.split("/")[2:])
+    run = lambda *a: subprocess.run([inj, "uasset-json", *a, "--mappings", str(mt_paths.MAPPINGS)], check=True, stdout=subprocess.DEVNULL)
+    for n, sound in _MT_SOUND.items():
+        folder = sound.split("/")[0]; to = os.path.join(out, "Snd", folder); os.makedirs(to, exist_ok=True); m = 0
+        a, b = (p + folder.encode() + b"/" for p in (b"/Game/Cars/Parts/Engine/Sound/", b"/Game/DC/BoaterTown/Drive/Snd/")); assert len(a) == len(b)      # same length: every offset stays right
+        for x in os.listdir(os.path.join(_C_SOUND, folder)):
+            d = open(os.path.join(_C_SOUND, folder, x), "rb").read()
+            if x.endswith(".uasset"): m += d.count(a); d = d.replace(a, b)
+            open(os.path.join(to, x), "wb").write(d)
+        assert m and os.path.isfile(os.path.join(out, "Snd", sound + ".uasset")), sound
+        j = os.path.join(out, n + ".json"); run("--to", os.path.join(out, n + ".uasset"), "--out", j); d = json.load(open(j, encoding="utf-8-sig"))
+        slot = next(p for p in d["Exports"][0]["Data"] if p["Name"] == "EnginesSound"); _point(d, slot["Value"], f"{PKG}/Snd/{sound}")
+        if sound.endswith("EngineSoundData"):       # per-RPM loops: another slot and class than a cue
+            slot["Name"] = "EngineSoundData"; i = d["Imports"][-slot["Value"] - 1]; i["ClassPackage"], i["ClassName"] = "/Script/MotorTown", "MTEngineSoundDataAsset"
+            d["NameMap"] += [x for x in ("EngineSoundData", "MTEngineSoundDataAsset") if x not in d["NameMap"]]
+        json.dump(d, open(j, "w", encoding="utf-8")); run("--from", j, "--out", os.path.join(out, n + ".uasset")); os.remove(j)
+        for x in (".uasset", ".uexp"):
+            if os.path.isfile(os.path.join(out, f"SC_{n}{x}")): os.remove(os.path.join(out, f"SC_{n}{x}"))
+    return sorted(os.listdir(out))
+# --- cars_1226n/sounds end ----------------------------------------------------------------------------------------------------
 
 
 def check():

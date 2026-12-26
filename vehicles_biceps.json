@@ -42,6 +42,8 @@
             "/Game/DC/Vehicles/Biceps/Wipers/Bake_Wipers_Biceps",
             "/Game/DC/Vehicles/Biceps/SM_Biceps_PipeSoot",
             "/Game/DC/Materials/M_DC_DashSoot",
+            "/Game/DC/Vehicles/Biceps/SM_Biceps_Mirror_L",
+            "/Game/DC/Vehicles/Biceps/SM_Biceps_Mirror_R",
             "/Game/DC/Vehicles/Biceps/SM_Biceps_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -304,9 +306,11 @@
               "RelativeLocation=48.4:0:148"
             ],
             [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
+              "set-component-props",
+              "--export",
+              "FrontDomeLightSlot_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=50:0:67.1"
             ],
             [
               "remove-scs-node",
@@ -325,9 +329,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=36.09:-96.95:112.81,RelativeScale3D=1:0.748:1.146",
+              "RelativeLocation=36.09:-96.95:112.81,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-6.06:-19.49:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Biceps/SM_Biceps_Mirror_L",
+              "--float",
+              "MirrorSize=13.5"
             ],
             [
               "set-component-props",
@@ -341,9 +354,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=36.09:96.95:112.81,RelativeScale3D=1:0.748:1.146",
+              "RelativeLocation=36.09:96.95:112.81,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-5.27:19.26:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Biceps/SM_Biceps_Mirror_R",
+              "--float",
+              "MirrorSize=13.5"
             ],
             [
               "vehicle-mesh-component",
@@ -500,9 +522,11 @@
           "RelativeLocation=48.4:0:148"
         ],
         [
-          "remove-scs-node",
-          "--name",
-          "FrontDomeLightSlot"
+          "set-component-props",
+          "--export",
+          "FrontDomeLightSlot_GEN_VARIABLE",
+          "--vec",
+          "RelativeLocation=50:0:67.1"
         ],
         [
           "remove-scs-node",
@@ -521,9 +545,18 @@
           "--export",
           "LeftSideMirror_GEN_VARIABLE",
           "--vec",
-          "RelativeLocation=36.09:-96.95:112.81,RelativeScale3D=1:0.748:1.146",
+          "RelativeLocation=36.09:-96.95:112.81,RelativeScale3D=1:1:1",
           "--rotator",
           "RelativeRotation=-6.06:-19.49:0"
+        ],
+        [
+          "set-component-props",
+          "--export",
+          "LeftSideMirror_GEN_VARIABLE",
+          "--object",
+          "StaticMesh=/Game/DC/Vehicles/Biceps/SM_Biceps_Mirror_L",
+          "--float",
+          "MirrorSize=13.5"
         ],
         [
           "set-component-props",
@@ -537,9 +570,18 @@
           "--export",
           "RightSideMirror_GEN_VARIABLE",
           "--vec",
-          "RelativeLocation=36.09:96.95:112.81,RelativeScale3D=1:0.748:1.146",
+          "RelativeLocation=36.09:96.95:112.81,RelativeScale3D=1:1:1",
           "--rotator",
           "RelativeRotation=-5.27:19.26:0"
+        ],
+        [
+          "set-component-props",
+          "--export",
+          "RightSideMirror_GEN_VARIABLE",
+          "--object",
+          "StaticMesh=/Game/DC/Vehicles/Biceps/SM_Biceps_Mirror_R",
+          "--float",
+          "MirrorSize=13.5"
         ],
         [
           "vehicle-mesh-component",
@@ -748,6 +790,9 @@
             "/Game/DC/Vehicles/Exotic/SM_Exotic_SteeringWheel",
             "/Game/DC/Vehicles/Exotic/Wipers/DA_Wipers_Exotic",
             "/Game/DC/Vehicles/Exotic/Wipers/Bake_Wipers_Exotic",
+            "/Game/DC/Vehicles/Exotic/SM_Exotic_Mirror_L",
+            "/Game/DC/Vehicles/Exotic/SM_Exotic_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/Exotic/SM_Exotic_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -980,9 +1025,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=60.03:-120.1:105.94,RelativeScale3D=1:1.31:1.034",
+              "RelativeLocation=60.03:-120.1:105.94,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=2.3:-17.33:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Exotic/SM_Exotic_Mirror_L",
+              "--float",
+              "MirrorSize=23.1"
             ],
             [
               "set-component-props",
@@ -996,9 +1050,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=60.55:120.35:105.92,RelativeScale3D=1:1.31:1.034",
+              "RelativeLocation=60.55:120.35:105.92,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=2.58:27.77:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Exotic/SM_Exotic_Mirror_R",
+              "--float",
+              "MirrorSize=23.2"
             ],
             [
               "set-component-props",
@@ -1012,7 +1075,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=36.5:0:141.5"
+              "RelativeLocation=40.76:0:135.81",
+              "--rotator",
+              "RelativeRotation=-97.5:0:0"
             ],
             [
               "remove-scs-node",
@@ -1248,6 +1313,9 @@
             "/Game/DC/Vehicles/Sedan/SM_Sedan_SteeringWheel",
             "/Game/DC/Vehicles/Sedan/Wipers/DA_Wipers_Sedan",
             "/Game/DC/Vehicles/Sedan/Wipers/Bake_Wipers_Sedan",
+            "/Game/DC/Vehicles/Sedan/SM_Sedan_Mirror_L",
+            "/Game/DC/Vehicles/Sedan/SM_Sedan_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/Sedan/SM_Sedan_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -1479,9 +1547,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=68.82:-103.12:118.19,RelativeScale3D=1:1.096:0.887",
+              "RelativeLocation=68.82:-103.12:118.19,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.62:-13.5:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Sedan/SM_Sedan_Mirror_L",
+              "--float",
+              "MirrorSize=19.5"
             ],
             [
               "set-component-props",
@@ -1495,9 +1572,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=67.93:102.86:118.17,RelativeScale3D=1:1.096:0.887",
+              "RelativeLocation=67.93:102.86:118.17,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.43:25.21:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Sedan/SM_Sedan_Mirror_R",
+              "--float",
+              "MirrorSize=19.2"
             ],
             [
               "set-component-props",
@@ -1511,14 +1597,18 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=11.3:0:157.5"
+              "RelativeLocation=22.04:0:156.27",
+              "--rotator",
+              "RelativeRotation=-101:0:0"
             ],
             [
               "set-component-props",
               "--export",
               "CabinDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-59.7:0:158.8"
+              "RelativeLocation=-59.69:0:159.76",
+              "--rotator",
+              "RelativeRotation=-87.7:0:0"
             ],
             [
               "set-component-props",
@@ -1734,6 +1824,9 @@
             "/Game/DC/Vehicles/SedanPolice/SM_SedanPolice_SteeringWheel",
             "/Game/DC/Vehicles/SedanPolice/Wipers/DA_Wipers_SedanPolice",
             "/Game/DC/Vehicles/SedanPolice/Wipers/Bake_Wipers_SedanPolice",
+            "/Game/DC/Vehicles/SedanPolice/SM_SedanPolice_Mirror_L",
+            "/Game/DC/Vehicles/SedanPolice/SM_SedanPolice_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/SedanPolice/SM_SedanPolice_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -1951,9 +2044,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=68.82:-103.12:118.19,RelativeScale3D=1:1.096:0.887",
+              "RelativeLocation=68.82:-103.12:118.19,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.62:-13.5:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/SedanPolice/SM_SedanPolice_Mirror_L",
+              "--float",
+              "MirrorSize=19.5"
             ],
             [
               "set-component-props",
@@ -1967,9 +2069,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=67.93:102.86:118.17,RelativeScale3D=1:1.096:0.887",
+              "RelativeLocation=67.93:102.86:118.17,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.43:25.21:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/SedanPolice/SM_SedanPolice_Mirror_R",
+              "--float",
+              "MirrorSize=19.2"
             ],
             [
               "set-component-props",
@@ -1983,7 +2094,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=11.3:0:157.5"
+              "RelativeLocation=22.04:0:156.27",
+              "--rotator",
+              "RelativeRotation=-101:0:0"
             ],
             [
               "remove-scs-node",
@@ -3838,6 +3951,9 @@
             "/Game/DC/Vehicles/CrewHauler/SM_CrewHauler_SteeringWheel",
             "/Game/DC/Vehicles/CrewHauler/Wipers/DA_Wipers_CrewHauler",
             "/Game/DC/Vehicles/CrewHauler/Wipers/Bake_Wipers_CrewHauler",
+            "/Game/DC/Vehicles/CrewHauler/SM_CrewHauler_Mirror_L",
+            "/Game/DC/Vehicles/CrewHauler/SM_CrewHauler_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/CrewHauler/SM_CrewHauler_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -3855,6 +3971,15 @@
               "PassengerSeat4",
               "--loc",
               "-41.2,0,106.7"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "PassengerSeat2_GEN_VARIABLE",
+              "--name",
+              "PassengerSeat5",
+              "--loc",
+              "69.8,0,106"
             ],
             [
               "set-component-props",
@@ -4064,9 +4189,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=138.46:-125.26:165.96,RelativeScale3D=1:0.774:1.721",
+              "RelativeLocation=138.46:-125.26:165.96,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-2.18:-16.39:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CrewHauler/SM_CrewHauler_Mirror_L",
+              "--float",
+              "MirrorSize=19.9"
             ],
             [
               "set-component-props",
@@ -4080,9 +4214,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=137.74:125.13:165.96,RelativeScale3D=1:0.774:1.721",
+              "RelativeLocation=137.74:125.13:165.96,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-0.29:24.44:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CrewHauler/SM_CrewHauler_Mirror_R",
+              "--float",
+              "MirrorSize=19.9"
             ],
             [
               "set-component-props",
@@ -4096,14 +4239,18 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=60:0:203.6"
+              "RelativeLocation=60:0:204.85",
+              "--rotator",
+              "RelativeRotation=-89.8:0:0"
             ],
             [
               "set-component-props",
               "--export",
               "CabinDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-35:0:203.4"
+              "RelativeLocation=-35:0:204.45",
+              "--rotator",
+              "RelativeRotation=-89.8:0:0"
             ],
             [
               "set-component-props",
@@ -4160,6 +4307,13 @@
               "Dashboard",
               "--vec",
               "DashboardMeshLocation=4:0:8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-5.5:0:0"
             ],
             [
               "set-component-props",
@@ -9165,11 +9319,15 @@
             "/Game/DC/Vehicles/BlazeCoupe/Parts/SM_BlazeCoupe_Louvers_P2",
             "/Game/DC/Vehicles/BlazeCoupe/Parts/SM_BlazeCoupe_RearWing_P1",
             "/Game/DC/Vehicles/BlazeCoupe/Parts/SM_BlazeCoupe_RearWing_P2",
+            "/Game/DC/Vehicles/BlazeCoupe/Parts/SM_BlazeCoupe_SideSkirt_P1",
             "/Game/DC/Vehicles/BlazeCoupe/Parts/SM_BlazeCoupe_SideSkirt_P2",
             "/Game/DC/Vehicles/BlazeCoupe/Parts/SM_BlazeCoupe_SideSkirt_P3",
             "/Game/DC/Vehicles/BlazeCoupe/SM_BlazeCoupe_SteeringWheel",
             "/Game/DC/Vehicles/BlazeCoupe/Wipers/DA_Wipers_BlazeCoupe",
             "/Game/DC/Vehicles/BlazeCoupe/Wipers/Bake_Wipers_BlazeCoupe",
+            "/Game/DC/Vehicles/BlazeCoupe/SM_BlazeCoupe_Mirror_L",
+            "/Game/DC/Vehicles/BlazeCoupe/SM_BlazeCoupe_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/BlazeCoupe/SM_BlazeCoupe_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -9367,9 +9525,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=24.25:-89.38:92.4,RelativeScale3D=1:0.382:0.732",
+              "RelativeLocation=24.25:-89.38:92.4,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-3.69:-14.4:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/BlazeCoupe/SM_BlazeCoupe_Mirror_L",
+              "--float",
+              "MirrorSize=10.6"
             ],
             [
               "set-component-props",
@@ -9383,9 +9550,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=24.25:89.38:92.4,RelativeScale3D=1:0.382:0.732",
+              "RelativeLocation=24.25:89.38:92.4,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-0.86:28.36:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/BlazeCoupe/SM_BlazeCoupe_Mirror_R",
+              "--float",
+              "MirrorSize=10.7"
             ],
             [
               "set-component-props",
@@ -9399,14 +9575,28 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-10.9:0:124.6"
+              "RelativeLocation=-2.6:0:125.29",
+              "--rotator",
+              "RelativeRotation=-90.1:0:0"
             ],
             [
               "set-component-props",
               "--export",
               "CabinDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-79.9:0:121.3"
+              "RelativeLocation=-59.98:0:123.53",
+              "--rotator",
+              "RelativeRotation=-86.7:0:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "BlinkerLight_01"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "BlinkerLight_02"
             ],
             [
               "set-component-props",
@@ -9463,6 +9653,13 @@
               "Dashboard",
               "--vec",
               "DashboardMeshLocation=4:0:8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-4:0:0"
             ],
             [
               "set-component-props",
@@ -9547,6 +9744,7 @@
           "type": "row_parts",
           "parts": {
             "RearWing": "BlazeCoupe_RearWing_P1",
+            "SideSkirt": "BlazeCoupe_SideSkirt_P1",
             "Wheel0": "ZapLowPoly_007",
             "Wheel1": "ZapLowPoly_007",
             "Wheel2": "ZapLowPoly_007",
@@ -10733,6 +10931,10 @@
             "/Game/DC/Vehicles/HarborBrute/SM_HarborBrute_SteeringWheel",
             "/Game/DC/Vehicles/HarborBrute/Wipers/DA_Wipers_HarborBrute",
             "/Game/DC/Vehicles/HarborBrute/Wipers/Bake_Wipers_HarborBrute",
+            "/Game/DC/Materials/M_DC_TurnDark",
+            "/Game/DC/Vehicles/HarborBrute/SM_HarborBrute_Mirror_L",
+            "/Game/DC/Vehicles/HarborBrute/SM_HarborBrute_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/HarborBrute/SM_HarborBrute_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -10847,28 +11049,28 @@
               "--export",
               "HeadLight_Left_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=204:-83.2:76.9"
+              "RelativeLocation=215.5:-75.3:75.7"
             ],
             [
               "set-component-props",
               "--export",
               "HeadLight_Right_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=204:83.2:76.9"
+              "RelativeLocation=215.5:75.3:75.7"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_01_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=229:74:62.6"
+              "RelativeLocation=210.4:81.3:75.5"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_02_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=229:-74:62.6"
+              "RelativeLocation=210.4:-81.3:75.5"
             ],
             [
               "set-component-props",
@@ -10938,9 +11140,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=53.54:-93.9:110.58,RelativeScale3D=1:0.888:0.741",
+              "RelativeLocation=53.54:-93.9:110.58,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-0.09:-14.6:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/HarborBrute/SM_HarborBrute_Mirror_L",
+              "--float",
+              "MirrorSize=18.9"
             ],
             [
               "set-component-props",
@@ -10954,9 +11165,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=52.95:93.73:110.55,RelativeScale3D=1:0.888:0.741",
+              "RelativeLocation=52.95:93.73:110.55,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.51:24.86:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/HarborBrute/SM_HarborBrute_Mirror_R",
+              "--float",
+              "MirrorSize=18.7"
             ],
             [
               "set-component-props",
@@ -10970,14 +11190,18 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=12.3:0:142.7"
+              "RelativeLocation=35.5:0:139.96",
+              "--rotator",
+              "RelativeRotation=-101.3:0:0"
             ],
             [
               "set-component-props",
               "--export",
               "CabinDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-67.7:0:142.8"
+              "RelativeLocation=-67.67:0:143.16",
+              "--rotator",
+              "RelativeRotation=-84.7:0:0"
             ],
             [
               "set-component-props",
@@ -12728,6 +12952,10 @@
             "/Game/DC/Vehicles/CrimsonBolt/SM_CrimsonBolt_SteeringWheel",
             "/Game/DC/Vehicles/CrimsonBolt/Wipers/DA_Wipers_CrimsonBolt",
             "/Game/DC/Vehicles/CrimsonBolt/Wipers/Bake_Wipers_CrimsonBolt",
+            "/Game/DC/Materials/M_DC_TurnDark",
+            "/Game/DC/Vehicles/CrimsonBolt/SM_CrimsonBolt_Mirror_L",
+            "/Game/DC/Vehicles/CrimsonBolt/SM_CrimsonBolt_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/CrimsonBolt/SM_CrimsonBolt_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -12750,7 +12978,7 @@
               "--export",
               "Wheel0",
               "--vec",
-              "RelativeLocation=148.9:95.1:36.38,RelativeScale3D=0.774:0.774:0.774"
+              "RelativeLocation=148.9:93.4:36.38,RelativeScale3D=0.774:0.774:0.774"
             ],
             [
               "set-component-props",
@@ -12764,7 +12992,7 @@
               "--export",
               "Wheel1",
               "--vec",
-              "RelativeLocation=148.9:-95.1:36.38,RelativeScale3D=0.774:0.774:0.774"
+              "RelativeLocation=148.9:-93.4:36.38,RelativeScale3D=0.774:0.774:0.774"
             ],
             [
               "set-component-props",
@@ -12778,7 +13006,7 @@
               "--export",
               "Wheel2",
               "--vec",
-              "RelativeLocation=-147.5:96.4:37.28,RelativeScale3D=0.774:0.774:0.774"
+              "RelativeLocation=-147.5:93.4:37.28,RelativeScale3D=0.774:0.774:0.774"
             ],
             [
               "set-component-props",
@@ -12792,7 +13020,7 @@
               "--export",
               "Wheel3",
               "--vec",
-              "RelativeLocation=-147.5:-96.4:37.28,RelativeScale3D=0.774:0.774:0.774"
+              "RelativeLocation=-147.5:-93.4:37.28,RelativeScale3D=0.774:0.774:0.774"
             ],
             [
               "set-component-props",
@@ -12841,28 +13069,28 @@
               "--export",
               "HeadLight_Left_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=220.8:-77.8:64.2"
+              "RelativeLocation=226.2:-75.6:72"
             ],
             [
               "set-component-props",
               "--export",
               "HeadLight_Right_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=220.8:77.8:64.2"
+              "RelativeLocation=226.2:75.6:72"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_01_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=235.4:68:55.5"
+              "RelativeLocation=224:56.2:72"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_02_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=235.4:-68:55.5"
+              "RelativeLocation=224:-56.2:72"
             ],
             [
               "set-component-props",
@@ -12925,9 +13153,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=32.77:-99.55:107.86,RelativeScale3D=1:0.826:0.663",
+              "RelativeLocation=32.77:-99.55:107.86,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.72:-18.39:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CrimsonBolt/SM_CrimsonBolt_Mirror_L",
+              "--float",
+              "MirrorSize=17.8"
             ],
             [
               "set-component-props",
@@ -12941,9 +13178,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=32.76:99.54:107.86,RelativeScale3D=1:0.826:0.663",
+              "RelativeLocation=32.76:99.54:107.86,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=2.3:29.56:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CrimsonBolt/SM_CrimsonBolt_Mirror_R",
+              "--float",
+              "MirrorSize=17.8"
             ],
             [
               "set-component-props",
@@ -12957,14 +13203,18 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=0.1:0:136.3"
+              "RelativeLocation=10.85:0:135.19",
+              "--rotator",
+              "RelativeRotation=-99:0:0"
             ],
             [
               "set-component-props",
               "--export",
               "CabinDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-74:0:138.1"
+              "RelativeLocation=-74:0:138.65",
+              "--rotator",
+              "RelativeRotation=-89.5:0:0"
             ],
             [
               "set-component-props",
@@ -13021,6 +13271,13 @@
               "Dashboard",
               "--vec",
               "DashboardMeshLocation=4:0:8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-3.5:0:0"
             ],
             [
               "set-component-props",
@@ -13568,6 +13825,10 @@
             "/Game/DC/Vehicles/DrakeGTS/SM_DrakeGTS_SteeringWheel",
             "/Game/DC/Vehicles/DrakeGTS/Wipers/DA_Wipers_DrakeGTS",
             "/Game/DC/Vehicles/DrakeGTS/Wipers/Bake_Wipers_DrakeGTS",
+            "/Game/DC/Materials/M_DC_TurnDark",
+            "/Game/DC/Vehicles/DrakeGTS/SM_DrakeGTS_Mirror_L",
+            "/Game/DC/Vehicles/DrakeGTS/SM_DrakeGTS_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/DrakeGTS/SM_DrakeGTS_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -13682,28 +13943,28 @@
               "--export",
               "HeadLight_Left_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=182:-69.2:61.7"
+              "RelativeLocation=182.1:-72.1:59.6"
             ],
             [
               "set-component-props",
               "--export",
               "HeadLight_Right_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=182:69.2:61.7"
+              "RelativeLocation=182.1:72.1:59.6"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_01_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=187.8:76.5:42.5"
+              "RelativeLocation=184.1:71.1:60"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_02_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=187.8:-76.5:42.5"
+              "RelativeLocation=184.1:-71.1:60"
             ],
             [
               "set-component-props",
@@ -13766,9 +14027,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-13.55:-86.25:87.99,RelativeScale3D=1:0.793:0.646",
+              "RelativeLocation=-13.55:-86.25:87.99,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-3.85:-12.07:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/DrakeGTS/SM_DrakeGTS_Mirror_L",
+              "--float",
+              "MirrorSize=18.1"
             ],
             [
               "set-component-props",
@@ -13782,9 +14052,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-13.52:86.25:87.99,RelativeScale3D=1:0.793:0.646",
+              "RelativeLocation=-13.52:86.25:87.99,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-1.47:25.64:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/DrakeGTS/SM_DrakeGTS_Mirror_R",
+              "--float",
+              "MirrorSize=18.1"
             ],
             [
               "set-component-props",
@@ -13798,7 +14077,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-60:0:117.3"
+              "RelativeLocation=-49.22:0:115.14",
+              "--rotator",
+              "RelativeRotation=-93:0:0"
             ],
             [
               "remove-scs-node",
@@ -13846,6 +14127,13 @@
               "Dashboard",
               "--vec",
               "DashboardMeshLocation=4:0:8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-2:0:0"
             ],
             [
               "remove-scs-node",
@@ -24711,6 +24999,10 @@
             "/Game/DC/Vehicles/CrimsonStrike/SM_CrimsonStrike_SteeringWheel",
             "/Game/DC/Vehicles/CrimsonStrike/Wipers/DA_Wipers_CrimsonStrike",
             "/Game/DC/Vehicles/CrimsonStrike/Wipers/Bake_Wipers_CrimsonStrike",
+            "/Game/DC/Materials/M_DC_TurnDark",
+            "/Game/DC/Vehicles/CrimsonStrike/SM_CrimsonStrike_Mirror_L",
+            "/Game/DC/Vehicles/CrimsonStrike/SM_CrimsonStrike_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/CrimsonStrike/SM_CrimsonStrike_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -24825,28 +25117,28 @@
               "--export",
               "HeadLight_Left_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=192.1:-64.7:65.4"
+              "RelativeLocation=188.4:-68:68.3"
             ],
             [
               "set-component-props",
               "--export",
               "HeadLight_Right_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=192.1:64.7:65.4"
+              "RelativeLocation=188.4:68:68.3"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_01_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=198.1:73.5:47.5"
+              "RelativeLocation=191.8:70.1:64.8"
             ],
             [
               "set-component-props",
               "--export",
               "BlinkerLight_02_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=198.1:-73.5:47.5"
+              "RelativeLocation=191.8:-70.1:64.8"
             ],
             [
               "set-component-props",
@@ -24909,9 +25201,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=3.76:-98.18:91.4,RelativeScale3D=1:0.669:0.792",
+              "RelativeLocation=3.76:-98.18:91.4,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-2.34:-16.9:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CrimsonStrike/SM_CrimsonStrike_Mirror_L",
+              "--float",
+              "MirrorSize=16"
             ],
             [
               "set-component-props",
@@ -24925,9 +25226,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=4.04:98.29:91.4,RelativeScale3D=1:0.669:0.792",
+              "RelativeLocation=4.04:98.29:91.4,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-0.21:28.49:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CrimsonStrike/SM_CrimsonStrike_Mirror_R",
+              "--float",
+              "MirrorSize=16.1"
             ],
             [
               "set-component-props",
@@ -24941,7 +25251,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-34.9:0:119.5"
+              "RelativeLocation=-24.12:0:119.52",
+              "--rotator",
+              "RelativeRotation=-93:0:0"
             ],
             [
               "remove-scs-node",
@@ -24989,6 +25301,13 @@
               "Dashboard",
               "--vec",
               "DashboardMeshLocation=4:0:8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-2:0:0"
             ],
             [
               "remove-scs-node",
@@ -27486,6 +27805,9 @@
             "/Game/DC/Vehicles/CobaltBlade/SM_CobaltBlade_SteeringWheel",
             "/Game/DC/Vehicles/CobaltBlade/Wipers/DA_Wipers_CobaltBlade",
             "/Game/DC/Vehicles/CobaltBlade/Wipers/Bake_Wipers_CobaltBlade",
+            "/Game/DC/Vehicles/CobaltBlade/SM_CobaltBlade_Mirror_L",
+            "/Game/DC/Vehicles/CobaltBlade/SM_CobaltBlade_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/CobaltBlade/SM_CobaltBlade_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -27712,9 +28034,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=47.73:-94.48:83.39,RelativeScale3D=1:0.877:0.568",
+              "RelativeLocation=47.73:-94.48:83.39,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-2.92:-16.86:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CobaltBlade/SM_CobaltBlade_Mirror_L",
+              "--float",
+              "MirrorSize=18.8"
             ],
             [
               "set-component-props",
@@ -27728,9 +28059,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=47.25:94.36:83.39,RelativeScale3D=1:0.877:0.568",
+              "RelativeLocation=47.25:94.36:83.39,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.13:23.34:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/CobaltBlade/SM_CobaltBlade_Mirror_R",
+              "--float",
+              "MirrorSize=18.6"
             ],
             [
               "set-component-props",
@@ -27744,7 +28084,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=16.6:0:106.8"
+              "RelativeLocation=27.37:0:106.58",
+              "--rotator",
+              "RelativeRotation=-95.1:0:0"
             ],
             [
               "remove-scs-node",
@@ -27921,6 +28263,9 @@
             "/Game/DC/Vehicles/AzureEdge/SM_AzureEdge_SteeringWheel",
             "/Game/DC/Vehicles/AzureEdge/Wipers/DA_Wipers_AzureEdge",
             "/Game/DC/Vehicles/AzureEdge/Wipers/Bake_Wipers_AzureEdge",
+            "/Game/DC/Vehicles/AzureEdge/SM_AzureEdge_Mirror_L",
+            "/Game/DC/Vehicles/AzureEdge/SM_AzureEdge_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/AzureEdge/SM_AzureEdge_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -28118,9 +28463,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=44.85:-96.9:86.61,RelativeScale3D=1:0.984:0.586",
+              "RelativeLocation=44.85:-96.9:86.61,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.2:-19.73:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/AzureEdge/SM_AzureEdge_Mirror_L",
+              "--float",
+              "MirrorSize=20.7"
             ],
             [
               "set-component-props",
@@ -28134,9 +28488,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=44.18:96.65:86.63,RelativeScale3D=1:0.984:0.586",
+              "RelativeLocation=44.18:96.65:86.63,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.16:28.24:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/AzureEdge/SM_AzureEdge_Mirror_R",
+              "--float",
+              "MirrorSize=20.5"
             ],
             [
               "set-component-props",
@@ -28150,7 +28513,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=10.5:0:102.8"
+              "RelativeLocation=18.81:0:103.81",
+              "--rotator",
+              "RelativeRotation=-87.6:0:0"
             ],
             [
               "remove-scs-node",
@@ -39525,6 +39890,9 @@
             "/Game/DC/Vehicles/ApexGT3/SM_ApexGT3_SteeringWheel",
             "/Game/DC/Vehicles/ApexGT3/Wipers/DA_Wipers_ApexGT3",
             "/Game/DC/Vehicles/ApexGT3/Wipers/Bake_Wipers_ApexGT3",
+            "/Game/DC/Vehicles/ApexGT3/SM_ApexGT3_Mirror_L",
+            "/Game/DC/Vehicles/ApexGT3/SM_ApexGT3_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/ApexGT3/SM_ApexGT3_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -39749,9 +40117,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=47.19:-96.89:104.78,RelativeScale3D=1:0.899:0.741",
+              "RelativeLocation=47.19:-96.89:104.78,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.66:-10.14:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/ApexGT3/SM_ApexGT3_Mirror_L",
+              "--float",
+              "MirrorSize=16.6"
             ],
             [
               "set-component-props",
@@ -39765,9 +40142,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=46.26:96.71:104.76,RelativeScale3D=1:0.899:0.741",
+              "RelativeLocation=46.26:96.71:104.76,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.87:19.09:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/ApexGT3/SM_ApexGT3_Mirror_R",
+              "--float",
+              "MirrorSize=16.5"
             ],
             [
               "set-component-props",
@@ -39781,12 +40167,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-10.9:0:153.4"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
+              "RelativeLocation=-0.09:0:140",
+              "--rotator",
+              "RelativeRotation=-87.8:0:0"
             ],
             [
               "remove-scs-node",
@@ -40044,6 +40427,9 @@
             "/Game/DC/Vehicles/GravelStorm/SM_GravelStorm_SteeringWheel",
             "/Game/DC/Vehicles/GravelStorm/Wipers/DA_Wipers_GravelStorm",
             "/Game/DC/Vehicles/GravelStorm/Wipers/Bake_Wipers_GravelStorm",
+            "/Game/DC/Vehicles/GravelStorm/SM_GravelStorm_Mirror_L",
+            "/Game/DC/Vehicles/GravelStorm/SM_GravelStorm_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/GravelStorm/SM_GravelStorm_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -40254,9 +40640,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=67.26:-103.42:119.99,RelativeScale3D=1:1.017:0.861",
+              "RelativeLocation=67.26:-103.42:119.99,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.14:-13.19:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/GravelStorm/SM_GravelStorm_Mirror_L",
+              "--float",
+              "MirrorSize=18.1"
             ],
             [
               "set-component-props",
@@ -40270,9 +40665,18 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=66.58:103.31:119.98,RelativeScale3D=1:1.017:0.861",
+              "RelativeLocation=66.58:103.31:119.98,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=1.23:18.79:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/GravelStorm/SM_GravelStorm_Mirror_R",
+              "--float",
+              "MirrorSize=18"
             ],
             [
               "set-component-props",
@@ -40286,12 +40690,9 @@
               "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=11:0:164.5"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
+              "RelativeLocation=22.15:0:156.79",
+              "--rotator",
+              "RelativeRotation=-102.6:0:0"
             ],
             [
               "remove-scs-node",
@@ -40543,6 +40944,9 @@
             "/Game/DC/Vehicles/LumenLMP/SM_LumenLMP_SteeringWheel",
             "/Game/DC/Vehicles/LumenLMP/Wipers/DA_Wipers_LumenLMP",
             "/Game/DC/Vehicles/LumenLMP/Wipers/Bake_Wipers_LumenLMP",
+            "/Game/DC/Vehicles/LumenLMP/SM_LumenLMP_Mirror_L",
+            "/Game/DC/Vehicles/LumenLMP/SM_LumenLMP_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/LumenLMP/SM_LumenLMP_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -40726,9 +41130,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=128:-107:105,RelativeScale3D=1:1.012:0.861",
+              "RelativeLocation=128:-107:105,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-1.4:-13.81:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/LumenLMP/SM_LumenLMP_Mirror_L",
+              "--float",
+              "MirrorSize=18.7"
             ],
             [
               "set-component-props",
@@ -40742,16 +41155,32 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=146:98:107,RelativeScale3D=1:1.012:0.861",
+              "RelativeLocation=146:98:107,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-0.18:17.4:0"
             ],
             [
               "set-component-props",
               "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/LumenLMP/SM_LumenLMP_Mirror_R",
+              "--float",
+              "MirrorSize=18.7"
+            ],
+            [
+              "set-component-props",
+              "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=45.2:0:191.7"
+              "RelativeLocation=33.52:0:136.68",
+              "--rotator",
+              "RelativeRotation=-85.8:0:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "CabinDomeLightSlot"
             ],
             [
               "set-component-props",
@@ -40759,16 +41188,6 @@
               "RoomMirror_GEN_VARIABLE",
               "--bool",
               "bHiddenInGame=1,bVisible=0"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "CabinDomeLightSlot"
             ],
             [
               "remove-scs-node",
@@ -40839,12 +41258,24 @@
             [
               "remove-scs-node",
               "--name",
+              "PassengerSeat1"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
               "PassengerSeat2"
             ],
             [
               "remove-scs-node",
               "--name",
               "PassengerSeat3"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeatInteractionSphere",
+              "--vec",
+              "RelativeLocation=-84.5:0:-5000"
             ],
             [
               "set-component-props",
@@ -41039,6 +41470,9 @@
             "/Game/DC/Vehicles/VortexFormula/Parts/SM_VortexFormula_SideSkirt_P2",
             "/Game/DC/Vehicles/VortexFormula/Parts/SM_VortexFormula_SideSkirt_P3",
             "/Game/DC/Vehicles/VortexFormula/SM_VortexFormula_SteeringWheel",
+            "/Game/DC/Vehicles/VortexFormula/SM_VortexFormula_Mirror_L",
+            "/Game/DC/Vehicles/VortexFormula/SM_VortexFormula_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/VortexFormula/SM_VortexFormula_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -41194,9 +41628,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=74:-64:106,RelativeScale3D=1:0.956:0.689",
+              "RelativeLocation=74:-64:106,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-2.06:-17.55:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/VortexFormula/SM_VortexFormula_Mirror_L",
+              "--float",
+              "MirrorSize=17.6"
             ],
             [
               "set-component-props",
@@ -41210,9 +41653,28 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=74:64:106,RelativeScale3D=1:0.956:0.689",
+              "RelativeLocation=74:64:106,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-2.11:17.19:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/VortexFormula/SM_VortexFormula_Mirror_R",
+              "--float",
+              "MirrorSize=17.7"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "FrontDomeLightSlot"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "CabinDomeLightSlot"
             ],
             [
               "set-component-props",
@@ -41234,16 +41696,6 @@
               "TaliLight_02_GEN_VARIABLE",
               "--bool",
               "bHiddenInGame=1,bVisible=0"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "CabinDomeLightSlot"
             ],
             [
               "remove-scs-node",
@@ -41330,6 +41782,13 @@
               "Dashboard",
               "--vec",
               "DashboardMeshLocation=4:0:8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-3:0:0"
             ],
             [
               "remove-scs-node",
@@ -41530,6 +41989,9 @@
             "/Game/DC/Vehicles/OvalKing/MI_OvalKing_Livery",
             "/Game/DC/Vehicles/OvalKing/T_OvalKing_Livery",
             "/Game/DC/Vehicles/OvalKing/SM_OvalKing_SteeringWheel",
+            "/Game/DC/Vehicles/OvalKing/SM_OvalKing_Mirror_L",
+            "/Game/DC/Vehicles/OvalKing/SM_OvalKing_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/OvalKing/SM_OvalKing_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -41741,9 +42203,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=73:-109:111,RelativeScale3D=1:0.956:0.861",
+              "RelativeLocation=73:-109:111,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.21:-10.89:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/OvalKing/SM_OvalKing_Mirror_L",
+              "--float",
+              "MirrorSize=17.6"
             ],
             [
               "set-component-props",
@@ -41757,16 +42228,32 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=48:109:111,RelativeScale3D=1:0.956:0.861",
+              "RelativeLocation=48:109:111,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=0.99:27.07:0"
             ],
             [
               "set-component-props",
               "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/OvalKing/SM_OvalKing_Mirror_R",
+              "--float",
+              "MirrorSize=17.6"
+            ],
+            [
+              "set-component-props",
+              "--export",
               "FrontDomeLightSlot_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-5.2:0:129"
+              "RelativeLocation=32.96:-16:133.45",
+              "--rotator",
+              "RelativeRotation=-97.9:0:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "CabinDomeLightSlot"
             ],
             [
               "set-component-props",
@@ -41774,16 +42261,6 @@
               "RoomMirror_GEN_VARIABLE",
               "--bool",
               "bHiddenInGame=1,bVisible=0"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "CabinDomeLightSlot"
             ],
             [
               "remove-scs-node",
@@ -42044,6 +42521,7 @@
             "/Game/DC/Vehicles/SprintKart/Parts/SM_SprintKart_SideSkirt_P5",
             "/Game/DC/Vehicles/SprintKart/Parts/SM_SprintKart_SideSkirt_P6",
             "/Game/DC/Vehicles/SprintKart/SM_SprintKart_SteeringWheel",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/SprintKart/SM_SprintKart_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -42202,13 +42680,6 @@
               "bHiddenInGame=1,bVisible=0"
             ],
             [
-              "set-component-props",
-              "--export",
-              "RoomMirror_GEN_VARIABLE",
-              "--bool",
-              "bHiddenInGame=1,bVisible=0"
-            ],
-            [
               "remove-scs-node",
               "--name",
               "FrontDomeLightSlot"
@@ -42217,6 +42688,13 @@
               "remove-scs-node",
               "--name",
               "CabinDomeLightSlot"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RoomMirror_GEN_VARIABLE",
+              "--bool",
+              "bHiddenInGame=1,bVisible=0"
             ],
             [
               "remove-scs-node",
@@ -42492,6 +42970,9 @@
             "/Game/DC/Vehicles/Brooklands30/Parts/SM_Brooklands30_RearWing_P1",
             "/Game/DC/Vehicles/Brooklands30/Parts/SM_Brooklands30_RearWing_P2",
             "/Game/DC/Vehicles/Brooklands30/SM_Brooklands30_SteeringWheel",
+            "/Game/DC/Vehicles/Brooklands30/SM_Brooklands30_Mirror_L",
+            "/Game/DC/Vehicles/Brooklands30/SM_Brooklands30_Mirror_R",
+            "/Game/DC/Materials/M_DC_DashSoot",
             "/Game/DC/Vehicles/Brooklands30/SM_Brooklands30_Dash",
             "/Game/DC/Materials/M_DC_DashTrim",
             "/Game/DC/Materials/M_DC_DashChrome",
@@ -42634,9 +43115,18 @@
               "--export",
               "LeftSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=46.5:-41.4:76.3,RelativeScale3D=1:0.579:0.982",
+              "RelativeLocation=46.5:-41.4:76.3,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-11.95:-6.06:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LeftSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Brooklands30/SM_Brooklands30_Mirror_L",
+              "--float",
+              "MirrorSize=11.3"
             ],
             [
               "set-component-props",
@@ -42650,9 +43140,32 @@
               "--export",
               "RightSideMirror_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=46.5:41.4:76.3,RelativeScale3D=1:0.579:0.982",
+              "RelativeLocation=46.5:41.4:76.3,RelativeScale3D=1:1:1",
               "--rotator",
               "RelativeRotation=-11.95:6.06:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "RightSideMirror_GEN_VARIABLE",
+              "--object",
+              "StaticMesh=/Game/DC/Vehicles/Brooklands30/SM_Brooklands30_Mirror_R",
+              "--float",
+              "MirrorSize=11.3"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "FrontDomeLightSlot_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=80:0:59.62",
+              "--rotator",
+              "RelativeRotation=-90:0:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "CabinDomeLightSlot"
             ],
             [
               "set-component-props",
@@ -42660,16 +43173,6 @@
               "RoomMirror_GEN_VARIABLE",
               "--bool",
               "bHiddenInGame=1,bVisible=0"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "FrontDomeLightSlot"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "CabinDomeLightSlot"
             ],
             [
               "remove-scs-node",

@@ -3013,12 +3013,16 @@
       "/Game/DC/BoaterTown/Coaster/M_DC_CoasterDeck",
       "/Game/DC/BoaterTown/Coaster/M_DC_CoasterScreen",
       "/Game/DC/BoaterTown/Yacht/M_DC_YachtWoodPaint",
-      "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairStbd",
-      "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairStbdLower",
-      "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairPort",
-      "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairPortLower",
       "/Game/DC/BoaterTown/Fit/SM_BT_Gear_Ramp",
       "/Game/DC/BoaterTown/Fit/SM_BT_Gear_RampLower",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdTop",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdMain",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdExt",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdRungs",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortTop",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortMain",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortExt",
+      "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortRungs",
       "/Game/DC/BoaterTown/Details/SM_BTD_Radar",
       "/Game/DC/BoaterTown/Details/SM_BTD_ShipDetails",
       "/Game/DC/BoaterTown/Details/M_DC_BTDMatteMetal",
@@ -5658,7 +5662,7 @@
        "--export",
        "MTVehicleCargoSpace_GEN_VARIABLE",
        "--vec",
-       "RelativeLocation=2150.0:-1350.0:840.5,RelativeScale3D=12.33:2.70:2.62",
+       "RelativeLocation=2150.0:-1300.0:840.5,RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5671,14 +5675,14 @@
        "--name",
        "CargoSpaceFore01",
        "--loc",
-       "2150.0,-1080.0,840.5"
+       "2150.0,-1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5691,14 +5695,14 @@
        "--name",
        "CargoSpaceFore02",
        "--loc",
-       "2150.0,-810.0,840.5"
+       "2150.0,-780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5711,14 +5715,14 @@
        "--name",
        "CargoSpaceFore03",
        "--loc",
-       "2150.0,-540.0,840.5"
+       "2150.0,-520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5731,14 +5735,14 @@
        "--name",
        "CargoSpaceFore04",
        "--loc",
-       "2150.0,-270.0,840.5"
+       "2150.0,-260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5758,7 +5762,7 @@
        "--export",
        "CargoSpaceFore05_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5771,14 +5775,14 @@
        "--name",
        "CargoSpaceFore06",
        "--loc",
-       "2150.0,270.0,840.5"
+       "2150.0,260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5791,14 +5795,14 @@
        "--name",
        "CargoSpaceFore07",
        "--loc",
-       "2150.0,540.0,840.5"
+       "2150.0,520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5811,14 +5815,14 @@
        "--name",
        "CargoSpaceFore08",
        "--loc",
-       "2150.0,810.0,840.5"
+       "2150.0,780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5831,14 +5835,14 @@
        "--name",
        "CargoSpaceFore09",
        "--loc",
-       "2150.0,1080.0,840.5"
+       "2150.0,1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5851,14 +5855,14 @@
        "--name",
        "CargoSpaceFore10",
        "--loc",
-       "2150.0,1350.0,840.5"
+       "2150.0,1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5871,14 +5875,14 @@
        "--name",
        "CargoSpaceAft00",
        "--loc",
-       "-2150.0,-1350.0,840.5"
+       "-2150.0,-1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5891,14 +5895,14 @@
        "--name",
        "CargoSpaceAft01",
        "--loc",
-       "-2150.0,-1080.0,840.5"
+       "-2150.0,-1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5911,14 +5915,14 @@
        "--name",
        "CargoSpaceAft02",
        "--loc",
-       "-2150.0,-810.0,840.5"
+       "-2150.0,-780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5931,14 +5935,14 @@
        "--name",
        "CargoSpaceAft03",
        "--loc",
-       "-2150.0,-540.0,840.5"
+       "-2150.0,-520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5951,14 +5955,14 @@
        "--name",
        "CargoSpaceAft04",
        "--loc",
-       "-2150.0,-270.0,840.5"
+       "-2150.0,-260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5978,7 +5982,7 @@
        "--export",
        "CargoSpaceAft05_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -5991,14 +5995,14 @@
        "--name",
        "CargoSpaceAft06",
        "--loc",
-       "-2150.0,270.0,840.5"
+       "-2150.0,260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6011,14 +6015,14 @@
        "--name",
        "CargoSpaceAft07",
        "--loc",
-       "-2150.0,540.0,840.5"
+       "-2150.0,520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6031,14 +6035,14 @@
        "--name",
        "CargoSpaceAft08",
        "--loc",
-       "-2150.0,810.0,840.5"
+       "-2150.0,780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6051,14 +6055,14 @@
        "--name",
        "CargoSpaceAft09",
        "--loc",
-       "-2150.0,1080.0,840.5"
+       "-2150.0,1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6071,14 +6075,14 @@
        "--name",
        "CargoSpaceAft10",
        "--loc",
-       "-2150.0,1350.0,840.5"
+       "-2150.0,1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6091,14 +6095,14 @@
        "--name",
        "CargoSpaceFore00_B0",
        "--loc",
-       "3383.3,-1350.0,840.5"
+       "3383.3,-1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6111,14 +6115,14 @@
        "--name",
        "CargoSpaceFore01_B0",
        "--loc",
-       "3383.3,-1080.0,840.5"
+       "3383.3,-1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6131,14 +6135,14 @@
        "--name",
        "CargoSpaceFore02_B0",
        "--loc",
-       "3383.3,-810.0,840.5"
+       "3383.3,-780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6151,14 +6155,14 @@
        "--name",
        "CargoSpaceFore03_B0",
        "--loc",
-       "3383.3,-540.0,840.5"
+       "3383.3,-520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6171,14 +6175,14 @@
        "--name",
        "CargoSpaceFore04_B0",
        "--loc",
-       "3383.3,-270.0,840.5"
+       "3383.3,-260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6198,7 +6202,7 @@
        "--export",
        "CargoSpaceFore05_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6211,14 +6215,14 @@
        "--name",
        "CargoSpaceFore06_B0",
        "--loc",
-       "3383.3,270.0,840.5"
+       "3383.3,260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6231,14 +6235,14 @@
        "--name",
        "CargoSpaceFore07_B0",
        "--loc",
-       "3383.3,540.0,840.5"
+       "3383.3,520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6251,14 +6255,14 @@
        "--name",
        "CargoSpaceFore08_B0",
        "--loc",
-       "3383.3,810.0,840.5"
+       "3383.3,780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6271,14 +6275,14 @@
        "--name",
        "CargoSpaceFore09_B0",
        "--loc",
-       "3383.3,1080.0,840.5"
+       "3383.3,1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6291,14 +6295,14 @@
        "--name",
        "CargoSpaceFore10_B0",
        "--loc",
-       "3383.3,1350.0,840.5"
+       "3383.3,1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6311,14 +6315,14 @@
        "--name",
        "CargoSpaceAft00_B0",
        "--loc",
-       "-916.7,-1350.0,840.5"
+       "-916.7,-1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6331,14 +6335,14 @@
        "--name",
        "CargoSpaceAft01_B0",
        "--loc",
-       "-916.7,-1080.0,840.5"
+       "-916.7,-1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6351,14 +6355,14 @@
        "--name",
        "CargoSpaceAft02_B0",
        "--loc",
-       "-916.7,-810.0,840.5"
+       "-916.7,-780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6371,14 +6375,14 @@
        "--name",
        "CargoSpaceAft03_B0",
        "--loc",
-       "-916.7,-540.0,840.5"
+       "-916.7,-520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6391,14 +6395,14 @@
        "--name",
        "CargoSpaceAft04_B0",
        "--loc",
-       "-916.7,-270.0,840.5"
+       "-916.7,-260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6418,7 +6422,7 @@
        "--export",
        "CargoSpaceAft05_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6431,14 +6435,14 @@
        "--name",
        "CargoSpaceAft06_B0",
        "--loc",
-       "-916.7,270.0,840.5"
+       "-916.7,260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6451,14 +6455,14 @@
        "--name",
        "CargoSpaceAft07_B0",
        "--loc",
-       "-916.7,540.0,840.5"
+       "-916.7,520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6471,14 +6475,14 @@
        "--name",
        "CargoSpaceAft08_B0",
        "--loc",
-       "-916.7,810.0,840.5"
+       "-916.7,780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6491,14 +6495,14 @@
        "--name",
        "CargoSpaceAft09_B0",
        "--loc",
-       "-916.7,1080.0,840.5"
+       "-916.7,1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6511,14 +6515,14 @@
        "--name",
        "CargoSpaceAft10_B0",
        "--loc",
-       "-916.7,1350.0,840.5"
+       "-916.7,1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_B0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6531,14 +6535,14 @@
        "--name",
        "CargoSpaceFore00_S0",
        "--loc",
-       "916.7,-1350.0,840.5"
+       "916.7,-1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6551,14 +6555,14 @@
        "--name",
        "CargoSpaceFore01_S0",
        "--loc",
-       "916.7,-1080.0,840.5"
+       "916.7,-1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6571,14 +6575,14 @@
        "--name",
        "CargoSpaceFore02_S0",
        "--loc",
-       "916.7,-810.0,840.5"
+       "916.7,-780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6591,14 +6595,14 @@
        "--name",
        "CargoSpaceFore03_S0",
        "--loc",
-       "916.7,-540.0,840.5"
+       "916.7,-520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6611,14 +6615,14 @@
        "--name",
        "CargoSpaceFore04_S0",
        "--loc",
-       "916.7,-270.0,840.5"
+       "916.7,-260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6638,7 +6642,7 @@
        "--export",
        "CargoSpaceFore05_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6651,14 +6655,14 @@
        "--name",
        "CargoSpaceFore06_S0",
        "--loc",
-       "916.7,270.0,840.5"
+       "916.7,260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6671,14 +6675,14 @@
        "--name",
        "CargoSpaceFore07_S0",
        "--loc",
-       "916.7,540.0,840.5"
+       "916.7,520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6691,14 +6695,14 @@
        "--name",
        "CargoSpaceFore08_S0",
        "--loc",
-       "916.7,810.0,840.5"
+       "916.7,780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6711,14 +6715,14 @@
        "--name",
        "CargoSpaceFore09_S0",
        "--loc",
-       "916.7,1080.0,840.5"
+       "916.7,1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6731,14 +6735,14 @@
        "--name",
        "CargoSpaceFore10_S0",
        "--loc",
-       "916.7,1350.0,840.5"
+       "916.7,1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6751,14 +6755,14 @@
        "--name",
        "CargoSpaceAft00_S0",
        "--loc",
-       "-3383.3,-1350.0,840.5"
+       "-3383.3,-1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6771,14 +6775,14 @@
        "--name",
        "CargoSpaceAft01_S0",
        "--loc",
-       "-3383.3,-1080.0,840.5"
+       "-3383.3,-1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6791,14 +6795,14 @@
        "--name",
        "CargoSpaceAft02_S0",
        "--loc",
-       "-3383.3,-810.0,840.5"
+       "-3383.3,-780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6811,14 +6815,14 @@
        "--name",
        "CargoSpaceAft03_S0",
        "--loc",
-       "-3383.3,-540.0,840.5"
+       "-3383.3,-520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6831,14 +6835,14 @@
        "--name",
        "CargoSpaceAft04_S0",
        "--loc",
-       "-3383.3,-270.0,840.5"
+       "-3383.3,-260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6858,7 +6862,7 @@
        "--export",
        "CargoSpaceAft05_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6871,14 +6875,14 @@
        "--name",
        "CargoSpaceAft06_S0",
        "--loc",
-       "-3383.3,270.0,840.5"
+       "-3383.3,260.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6891,14 +6895,14 @@
        "--name",
        "CargoSpaceAft07_S0",
        "--loc",
-       "-3383.3,540.0,840.5"
+       "-3383.3,520.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6911,14 +6915,14 @@
        "--name",
        "CargoSpaceAft08_S0",
        "--loc",
-       "-3383.3,810.0,840.5"
+       "-3383.3,780.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6931,14 +6935,14 @@
        "--name",
        "CargoSpaceAft09_S0",
        "--loc",
-       "-3383.3,1080.0,840.5"
+       "-3383.3,1040.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6951,14 +6955,14 @@
        "--name",
        "CargoSpaceAft10_S0",
        "--loc",
-       "-3383.3,1350.0,840.5"
+       "-3383.3,1300.0,840.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_S0_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6971,14 +6975,14 @@
        "--name",
        "CargoSpaceFore00_B1",
        "--loc",
-       "3383.3,-1350.0,1102.5"
+       "3383.3,-1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -6991,14 +6995,14 @@
        "--name",
        "CargoSpaceFore01_B1",
        "--loc",
-       "3383.3,-1080.0,1102.5"
+       "3383.3,-1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7011,14 +7015,14 @@
        "--name",
        "CargoSpaceFore02_B1",
        "--loc",
-       "3383.3,-810.0,1102.5"
+       "3383.3,-780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7031,14 +7035,14 @@
        "--name",
        "CargoSpaceFore03_B1",
        "--loc",
-       "3383.3,-540.0,1102.5"
+       "3383.3,-520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7051,14 +7055,14 @@
        "--name",
        "CargoSpaceFore04_B1",
        "--loc",
-       "3383.3,-270.0,1102.5"
+       "3383.3,-260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7078,7 +7082,7 @@
        "--export",
        "CargoSpaceFore05_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7091,14 +7095,14 @@
        "--name",
        "CargoSpaceFore06_B1",
        "--loc",
-       "3383.3,270.0,1102.5"
+       "3383.3,260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7111,14 +7115,14 @@
        "--name",
        "CargoSpaceFore07_B1",
        "--loc",
-       "3383.3,540.0,1102.5"
+       "3383.3,520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7131,14 +7135,14 @@
        "--name",
        "CargoSpaceFore08_B1",
        "--loc",
-       "3383.3,810.0,1102.5"
+       "3383.3,780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7151,14 +7155,14 @@
        "--name",
        "CargoSpaceFore09_B1",
        "--loc",
-       "3383.3,1080.0,1102.5"
+       "3383.3,1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7171,14 +7175,14 @@
        "--name",
        "CargoSpaceFore10_B1",
        "--loc",
-       "3383.3,1350.0,1102.5"
+       "3383.3,1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7191,14 +7195,14 @@
        "--name",
        "CargoSpaceAft00_B1",
        "--loc",
-       "-916.7,-1350.0,1102.5"
+       "-916.7,-1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7211,14 +7215,14 @@
        "--name",
        "CargoSpaceAft01_B1",
        "--loc",
-       "-916.7,-1080.0,1102.5"
+       "-916.7,-1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7231,14 +7235,14 @@
        "--name",
        "CargoSpaceAft02_B1",
        "--loc",
-       "-916.7,-810.0,1102.5"
+       "-916.7,-780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7251,14 +7255,14 @@
        "--name",
        "CargoSpaceAft03_B1",
        "--loc",
-       "-916.7,-540.0,1102.5"
+       "-916.7,-520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7271,14 +7275,14 @@
        "--name",
        "CargoSpaceAft04_B1",
        "--loc",
-       "-916.7,-270.0,1102.5"
+       "-916.7,-260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7298,7 +7302,7 @@
        "--export",
        "CargoSpaceAft05_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7311,14 +7315,14 @@
        "--name",
        "CargoSpaceAft06_B1",
        "--loc",
-       "-916.7,270.0,1102.5"
+       "-916.7,260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7331,14 +7335,14 @@
        "--name",
        "CargoSpaceAft07_B1",
        "--loc",
-       "-916.7,540.0,1102.5"
+       "-916.7,520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7351,14 +7355,14 @@
        "--name",
        "CargoSpaceAft08_B1",
        "--loc",
-       "-916.7,810.0,1102.5"
+       "-916.7,780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7371,14 +7375,14 @@
        "--name",
        "CargoSpaceAft09_B1",
        "--loc",
-       "-916.7,1080.0,1102.5"
+       "-916.7,1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7391,14 +7395,14 @@
        "--name",
        "CargoSpaceAft10_B1",
        "--loc",
-       "-916.7,1350.0,1102.5"
+       "-916.7,1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_B1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7411,14 +7415,14 @@
        "--name",
        "CargoSpaceFore00_M1",
        "--loc",
-       "2150.0,-1350.0,1102.5"
+       "2150.0,-1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7431,14 +7435,14 @@
        "--name",
        "CargoSpaceFore01_M1",
        "--loc",
-       "2150.0,-1080.0,1102.5"
+       "2150.0,-1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7451,14 +7455,14 @@
        "--name",
        "CargoSpaceFore02_M1",
        "--loc",
-       "2150.0,-810.0,1102.5"
+       "2150.0,-780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7471,14 +7475,14 @@
        "--name",
        "CargoSpaceFore03_M1",
        "--loc",
-       "2150.0,-540.0,1102.5"
+       "2150.0,-520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7491,14 +7495,14 @@
        "--name",
        "CargoSpaceFore04_M1",
        "--loc",
-       "2150.0,-270.0,1102.5"
+       "2150.0,-260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7518,7 +7522,7 @@
        "--export",
        "CargoSpaceFore05_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7531,14 +7535,14 @@
        "--name",
        "CargoSpaceFore06_M1",
        "--loc",
-       "2150.0,270.0,1102.5"
+       "2150.0,260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7551,14 +7555,14 @@
        "--name",
        "CargoSpaceFore07_M1",
        "--loc",
-       "2150.0,540.0,1102.5"
+       "2150.0,520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7571,14 +7575,14 @@
        "--name",
        "CargoSpaceFore08_M1",
        "--loc",
-       "2150.0,810.0,1102.5"
+       "2150.0,780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7591,14 +7595,14 @@
        "--name",
        "CargoSpaceFore09_M1",
        "--loc",
-       "2150.0,1080.0,1102.5"
+       "2150.0,1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7611,14 +7615,14 @@
        "--name",
        "CargoSpaceFore10_M1",
        "--loc",
-       "2150.0,1350.0,1102.5"
+       "2150.0,1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7631,14 +7635,14 @@
        "--name",
        "CargoSpaceAft00_M1",
        "--loc",
-       "-2150.0,-1350.0,1102.5"
+       "-2150.0,-1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7651,14 +7655,14 @@
        "--name",
        "CargoSpaceAft01_M1",
        "--loc",
-       "-2150.0,-1080.0,1102.5"
+       "-2150.0,-1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7671,14 +7675,14 @@
        "--name",
        "CargoSpaceAft02_M1",
        "--loc",
-       "-2150.0,-810.0,1102.5"
+       "-2150.0,-780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7691,14 +7695,14 @@
        "--name",
        "CargoSpaceAft03_M1",
        "--loc",
-       "-2150.0,-540.0,1102.5"
+       "-2150.0,-520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7711,14 +7715,14 @@
        "--name",
        "CargoSpaceAft04_M1",
        "--loc",
-       "-2150.0,-270.0,1102.5"
+       "-2150.0,-260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7738,7 +7742,7 @@
        "--export",
        "CargoSpaceAft05_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7751,14 +7755,14 @@
        "--name",
        "CargoSpaceAft06_M1",
        "--loc",
-       "-2150.0,270.0,1102.5"
+       "-2150.0,260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7771,14 +7775,14 @@
        "--name",
        "CargoSpaceAft07_M1",
        "--loc",
-       "-2150.0,540.0,1102.5"
+       "-2150.0,520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7791,14 +7795,14 @@
        "--name",
        "CargoSpaceAft08_M1",
        "--loc",
-       "-2150.0,810.0,1102.5"
+       "-2150.0,780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7811,14 +7815,14 @@
        "--name",
        "CargoSpaceAft09_M1",
        "--loc",
-       "-2150.0,1080.0,1102.5"
+       "-2150.0,1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7831,14 +7835,14 @@
        "--name",
        "CargoSpaceAft10_M1",
        "--loc",
-       "-2150.0,1350.0,1102.5"
+       "-2150.0,1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_M1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7851,14 +7855,14 @@
        "--name",
        "CargoSpaceFore00_S1",
        "--loc",
-       "916.7,-1350.0,1102.5"
+       "916.7,-1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7871,14 +7875,14 @@
        "--name",
        "CargoSpaceFore01_S1",
        "--loc",
-       "916.7,-1080.0,1102.5"
+       "916.7,-1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7891,14 +7895,14 @@
        "--name",
        "CargoSpaceFore02_S1",
        "--loc",
-       "916.7,-810.0,1102.5"
+       "916.7,-780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7911,14 +7915,14 @@
        "--name",
        "CargoSpaceFore03_S1",
        "--loc",
-       "916.7,-540.0,1102.5"
+       "916.7,-520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7931,14 +7935,14 @@
        "--name",
        "CargoSpaceFore04_S1",
        "--loc",
-       "916.7,-270.0,1102.5"
+       "916.7,-260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7958,7 +7962,7 @@
        "--export",
        "CargoSpaceFore05_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7971,14 +7975,14 @@
        "--name",
        "CargoSpaceFore06_S1",
        "--loc",
-       "916.7,270.0,1102.5"
+       "916.7,260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -7991,14 +7995,14 @@
        "--name",
        "CargoSpaceFore07_S1",
        "--loc",
-       "916.7,540.0,1102.5"
+       "916.7,520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8011,14 +8015,14 @@
        "--name",
        "CargoSpaceFore08_S1",
        "--loc",
-       "916.7,810.0,1102.5"
+       "916.7,780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8031,14 +8035,14 @@
        "--name",
        "CargoSpaceFore09_S1",
        "--loc",
-       "916.7,1080.0,1102.5"
+       "916.7,1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8051,14 +8055,14 @@
        "--name",
        "CargoSpaceFore10_S1",
        "--loc",
-       "916.7,1350.0,1102.5"
+       "916.7,1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8071,14 +8075,14 @@
        "--name",
        "CargoSpaceAft00_S1",
        "--loc",
-       "-3383.3,-1350.0,1102.5"
+       "-3383.3,-1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8091,14 +8095,14 @@
        "--name",
        "CargoSpaceAft01_S1",
        "--loc",
-       "-3383.3,-1080.0,1102.5"
+       "-3383.3,-1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8111,14 +8115,14 @@
        "--name",
        "CargoSpaceAft02_S1",
        "--loc",
-       "-3383.3,-810.0,1102.5"
+       "-3383.3,-780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8131,14 +8135,14 @@
        "--name",
        "CargoSpaceAft03_S1",
        "--loc",
-       "-3383.3,-540.0,1102.5"
+       "-3383.3,-520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8151,14 +8155,14 @@
        "--name",
        "CargoSpaceAft04_S1",
        "--loc",
-       "-3383.3,-270.0,1102.5"
+       "-3383.3,-260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8178,7 +8182,7 @@
        "--export",
        "CargoSpaceAft05_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8191,14 +8195,14 @@
        "--name",
        "CargoSpaceAft06_S1",
        "--loc",
-       "-3383.3,270.0,1102.5"
+       "-3383.3,260.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8211,14 +8215,14 @@
        "--name",
        "CargoSpaceAft07_S1",
        "--loc",
-       "-3383.3,540.0,1102.5"
+       "-3383.3,520.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8231,14 +8235,14 @@
        "--name",
        "CargoSpaceAft08_S1",
        "--loc",
-       "-3383.3,810.0,1102.5"
+       "-3383.3,780.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8251,14 +8255,14 @@
        "--name",
        "CargoSpaceAft09_S1",
        "--loc",
-       "-3383.3,1080.0,1102.5"
+       "-3383.3,1040.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8271,14 +8275,14 @@
        "--name",
        "CargoSpaceAft10_S1",
        "--loc",
-       "-3383.3,1350.0,1102.5"
+       "-3383.3,1300.0,1102.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_S1_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8291,14 +8295,14 @@
        "--name",
        "CargoSpaceFore00_B2",
        "--loc",
-       "3383.3,-1350.0,1364.5"
+       "3383.3,-1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8311,14 +8315,14 @@
        "--name",
        "CargoSpaceFore01_B2",
        "--loc",
-       "3383.3,-1080.0,1364.5"
+       "3383.3,-1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8331,14 +8335,14 @@
        "--name",
        "CargoSpaceFore02_B2",
        "--loc",
-       "3383.3,-810.0,1364.5"
+       "3383.3,-780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8351,14 +8355,14 @@
        "--name",
        "CargoSpaceFore03_B2",
        "--loc",
-       "3383.3,-540.0,1364.5"
+       "3383.3,-520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8371,14 +8375,14 @@
        "--name",
        "CargoSpaceFore04_B2",
        "--loc",
-       "3383.3,-270.0,1364.5"
+       "3383.3,-260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8398,7 +8402,7 @@
        "--export",
        "CargoSpaceFore05_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8411,14 +8415,14 @@
        "--name",
        "CargoSpaceFore06_B2",
        "--loc",
-       "3383.3,270.0,1364.5"
+       "3383.3,260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8431,14 +8435,14 @@
        "--name",
        "CargoSpaceFore07_B2",
        "--loc",
-       "3383.3,540.0,1364.5"
+       "3383.3,520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8451,14 +8455,14 @@
        "--name",
        "CargoSpaceFore08_B2",
        "--loc",
-       "3383.3,810.0,1364.5"
+       "3383.3,780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8471,14 +8475,14 @@
        "--name",
        "CargoSpaceFore09_B2",
        "--loc",
-       "3383.3,1080.0,1364.5"
+       "3383.3,1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8491,14 +8495,14 @@
        "--name",
        "CargoSpaceFore10_B2",
        "--loc",
-       "3383.3,1350.0,1364.5"
+       "3383.3,1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8511,14 +8515,14 @@
        "--name",
        "CargoSpaceAft00_B2",
        "--loc",
-       "-916.7,-1350.0,1364.5"
+       "-916.7,-1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8531,14 +8535,14 @@
        "--name",
        "CargoSpaceAft01_B2",
        "--loc",
-       "-916.7,-1080.0,1364.5"
+       "-916.7,-1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8551,14 +8555,14 @@
        "--name",
        "CargoSpaceAft02_B2",
        "--loc",
-       "-916.7,-810.0,1364.5"
+       "-916.7,-780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8571,14 +8575,14 @@
        "--name",
        "CargoSpaceAft03_B2",
        "--loc",
-       "-916.7,-540.0,1364.5"
+       "-916.7,-520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8591,14 +8595,14 @@
        "--name",
        "CargoSpaceAft04_B2",
        "--loc",
-       "-916.7,-270.0,1364.5"
+       "-916.7,-260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8618,7 +8622,7 @@
        "--export",
        "CargoSpaceAft05_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8631,14 +8635,14 @@
        "--name",
        "CargoSpaceAft06_B2",
        "--loc",
-       "-916.7,270.0,1364.5"
+       "-916.7,260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8651,14 +8655,14 @@
        "--name",
        "CargoSpaceAft07_B2",
        "--loc",
-       "-916.7,540.0,1364.5"
+       "-916.7,520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8671,14 +8675,14 @@
        "--name",
        "CargoSpaceAft08_B2",
        "--loc",
-       "-916.7,810.0,1364.5"
+       "-916.7,780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8691,14 +8695,14 @@
        "--name",
        "CargoSpaceAft09_B2",
        "--loc",
-       "-916.7,1080.0,1364.5"
+       "-916.7,1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8711,14 +8715,14 @@
        "--name",
        "CargoSpaceAft10_B2",
        "--loc",
-       "-916.7,1350.0,1364.5"
+       "-916.7,1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_B2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8731,14 +8735,14 @@
        "--name",
        "CargoSpaceFore00_M2",
        "--loc",
-       "2150.0,-1350.0,1364.5"
+       "2150.0,-1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8751,14 +8755,14 @@
        "--name",
        "CargoSpaceFore01_M2",
        "--loc",
-       "2150.0,-1080.0,1364.5"
+       "2150.0,-1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8771,14 +8775,14 @@
        "--name",
        "CargoSpaceFore02_M2",
        "--loc",
-       "2150.0,-810.0,1364.5"
+       "2150.0,-780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8791,14 +8795,14 @@
        "--name",
        "CargoSpaceFore03_M2",
        "--loc",
-       "2150.0,-540.0,1364.5"
+       "2150.0,-520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8811,14 +8815,14 @@
        "--name",
        "CargoSpaceFore04_M2",
        "--loc",
-       "2150.0,-270.0,1364.5"
+       "2150.0,-260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8838,7 +8842,7 @@
        "--export",
        "CargoSpaceFore05_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8851,14 +8855,14 @@
        "--name",
        "CargoSpaceFore06_M2",
        "--loc",
-       "2150.0,270.0,1364.5"
+       "2150.0,260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8871,14 +8875,14 @@
        "--name",
        "CargoSpaceFore07_M2",
        "--loc",
-       "2150.0,540.0,1364.5"
+       "2150.0,520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8891,14 +8895,14 @@
        "--name",
        "CargoSpaceFore08_M2",
        "--loc",
-       "2150.0,810.0,1364.5"
+       "2150.0,780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8911,14 +8915,14 @@
        "--name",
        "CargoSpaceFore09_M2",
        "--loc",
-       "2150.0,1080.0,1364.5"
+       "2150.0,1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8931,14 +8935,14 @@
        "--name",
        "CargoSpaceFore10_M2",
        "--loc",
-       "2150.0,1350.0,1364.5"
+       "2150.0,1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8951,14 +8955,14 @@
        "--name",
        "CargoSpaceAft00_M2",
        "--loc",
-       "-2150.0,-1350.0,1364.5"
+       "-2150.0,-1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8971,14 +8975,14 @@
        "--name",
        "CargoSpaceAft01_M2",
        "--loc",
-       "-2150.0,-1080.0,1364.5"
+       "-2150.0,-1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -8991,14 +8995,14 @@
        "--name",
        "CargoSpaceAft02_M2",
        "--loc",
-       "-2150.0,-810.0,1364.5"
+       "-2150.0,-780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9011,14 +9015,14 @@
        "--name",
        "CargoSpaceAft03_M2",
        "--loc",
-       "-2150.0,-540.0,1364.5"
+       "-2150.0,-520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9031,14 +9035,14 @@
        "--name",
        "CargoSpaceAft04_M2",
        "--loc",
-       "-2150.0,-270.0,1364.5"
+       "-2150.0,-260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9058,7 +9062,7 @@
        "--export",
        "CargoSpaceAft05_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9071,14 +9075,14 @@
        "--name",
        "CargoSpaceAft06_M2",
        "--loc",
-       "-2150.0,270.0,1364.5"
+       "-2150.0,260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9091,14 +9095,14 @@
        "--name",
        "CargoSpaceAft07_M2",
        "--loc",
-       "-2150.0,540.0,1364.5"
+       "-2150.0,520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9111,14 +9115,14 @@
        "--name",
        "CargoSpaceAft08_M2",
        "--loc",
-       "-2150.0,810.0,1364.5"
+       "-2150.0,780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9131,14 +9135,14 @@
        "--name",
        "CargoSpaceAft09_M2",
        "--loc",
-       "-2150.0,1080.0,1364.5"
+       "-2150.0,1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9151,14 +9155,14 @@
        "--name",
        "CargoSpaceAft10_M2",
        "--loc",
-       "-2150.0,1350.0,1364.5"
+       "-2150.0,1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_M2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9171,14 +9175,14 @@
        "--name",
        "CargoSpaceFore00_S2",
        "--loc",
-       "916.7,-1350.0,1364.5"
+       "916.7,-1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9191,14 +9195,14 @@
        "--name",
        "CargoSpaceFore01_S2",
        "--loc",
-       "916.7,-1080.0,1364.5"
+       "916.7,-1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9211,14 +9215,14 @@
        "--name",
        "CargoSpaceFore02_S2",
        "--loc",
-       "916.7,-810.0,1364.5"
+       "916.7,-780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9231,14 +9235,14 @@
        "--name",
        "CargoSpaceFore03_S2",
        "--loc",
-       "916.7,-540.0,1364.5"
+       "916.7,-520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9251,14 +9255,14 @@
        "--name",
        "CargoSpaceFore04_S2",
        "--loc",
-       "916.7,-270.0,1364.5"
+       "916.7,-260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9278,7 +9282,7 @@
        "--export",
        "CargoSpaceFore05_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9291,14 +9295,14 @@
        "--name",
        "CargoSpaceFore06_S2",
        "--loc",
-       "916.7,270.0,1364.5"
+       "916.7,260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9311,14 +9315,14 @@
        "--name",
        "CargoSpaceFore07_S2",
        "--loc",
-       "916.7,540.0,1364.5"
+       "916.7,520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9331,14 +9335,14 @@
        "--name",
        "CargoSpaceFore08_S2",
        "--loc",
-       "916.7,810.0,1364.5"
+       "916.7,780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9351,14 +9355,14 @@
        "--name",
        "CargoSpaceFore09_S2",
        "--loc",
-       "916.7,1080.0,1364.5"
+       "916.7,1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9371,14 +9375,14 @@
        "--name",
        "CargoSpaceFore10_S2",
        "--loc",
-       "916.7,1350.0,1364.5"
+       "916.7,1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9391,14 +9395,14 @@
        "--name",
        "CargoSpaceAft00_S2",
        "--loc",
-       "-3383.3,-1350.0,1364.5"
+       "-3383.3,-1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9411,14 +9415,14 @@
        "--name",
        "CargoSpaceAft01_S2",
        "--loc",
-       "-3383.3,-1080.0,1364.5"
+       "-3383.3,-1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9431,14 +9435,14 @@
        "--name",
        "CargoSpaceAft02_S2",
        "--loc",
-       "-3383.3,-810.0,1364.5"
+       "-3383.3,-780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9451,14 +9455,14 @@
        "--name",
        "CargoSpaceAft03_S2",
        "--loc",
-       "-3383.3,-540.0,1364.5"
+       "-3383.3,-520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9471,14 +9475,14 @@
        "--name",
        "CargoSpaceAft04_S2",
        "--loc",
-       "-3383.3,-270.0,1364.5"
+       "-3383.3,-260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9498,7 +9502,7 @@
        "--export",
        "CargoSpaceAft05_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9511,14 +9515,14 @@
        "--name",
        "CargoSpaceAft06_S2",
        "--loc",
-       "-3383.3,270.0,1364.5"
+       "-3383.3,260.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9531,14 +9535,14 @@
        "--name",
        "CargoSpaceAft07_S2",
        "--loc",
-       "-3383.3,540.0,1364.5"
+       "-3383.3,520.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9551,14 +9555,14 @@
        "--name",
        "CargoSpaceAft08_S2",
        "--loc",
-       "-3383.3,810.0,1364.5"
+       "-3383.3,780.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9571,14 +9575,14 @@
        "--name",
        "CargoSpaceAft09_S2",
        "--loc",
-       "-3383.3,1080.0,1364.5"
+       "-3383.3,1040.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9591,14 +9595,14 @@
        "--name",
        "CargoSpaceAft10_S2",
        "--loc",
-       "-3383.3,1350.0,1364.5"
+       "-3383.3,1300.0,1364.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_S2_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9611,14 +9615,14 @@
        "--name",
        "CargoSpaceFore00_B3",
        "--loc",
-       "3383.3,-1350.0,1626.5"
+       "3383.3,-1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9631,14 +9635,14 @@
        "--name",
        "CargoSpaceFore01_B3",
        "--loc",
-       "3383.3,-1080.0,1626.5"
+       "3383.3,-1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9651,14 +9655,14 @@
        "--name",
        "CargoSpaceFore02_B3",
        "--loc",
-       "3383.3,-810.0,1626.5"
+       "3383.3,-780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9671,14 +9675,14 @@
        "--name",
        "CargoSpaceFore03_B3",
        "--loc",
-       "3383.3,-540.0,1626.5"
+       "3383.3,-520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9691,14 +9695,14 @@
        "--name",
        "CargoSpaceFore04_B3",
        "--loc",
-       "3383.3,-270.0,1626.5"
+       "3383.3,-260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9718,7 +9722,7 @@
        "--export",
        "CargoSpaceFore05_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9731,14 +9735,14 @@
        "--name",
        "CargoSpaceFore06_B3",
        "--loc",
-       "3383.3,270.0,1626.5"
+       "3383.3,260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9751,14 +9755,14 @@
        "--name",
        "CargoSpaceFore07_B3",
        "--loc",
-       "3383.3,540.0,1626.5"
+       "3383.3,520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9771,14 +9775,14 @@
        "--name",
        "CargoSpaceFore08_B3",
        "--loc",
-       "3383.3,810.0,1626.5"
+       "3383.3,780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9791,14 +9795,14 @@
        "--name",
        "CargoSpaceFore09_B3",
        "--loc",
-       "3383.3,1080.0,1626.5"
+       "3383.3,1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9811,14 +9815,14 @@
        "--name",
        "CargoSpaceFore10_B3",
        "--loc",
-       "3383.3,1350.0,1626.5"
+       "3383.3,1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9831,14 +9835,14 @@
        "--name",
        "CargoSpaceAft00_B3",
        "--loc",
-       "-916.7,-1350.0,1626.5"
+       "-916.7,-1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9851,14 +9855,14 @@
        "--name",
        "CargoSpaceAft01_B3",
        "--loc",
-       "-916.7,-1080.0,1626.5"
+       "-916.7,-1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9871,14 +9875,14 @@
        "--name",
        "CargoSpaceAft02_B3",
        "--loc",
-       "-916.7,-810.0,1626.5"
+       "-916.7,-780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9891,14 +9895,14 @@
        "--name",
        "CargoSpaceAft03_B3",
        "--loc",
-       "-916.7,-540.0,1626.5"
+       "-916.7,-520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9911,14 +9915,14 @@
        "--name",
        "CargoSpaceAft04_B3",
        "--loc",
-       "-916.7,-270.0,1626.5"
+       "-916.7,-260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9938,7 +9942,7 @@
        "--export",
        "CargoSpaceAft05_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9951,14 +9955,14 @@
        "--name",
        "CargoSpaceAft06_B3",
        "--loc",
-       "-916.7,270.0,1626.5"
+       "-916.7,260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9971,14 +9975,14 @@
        "--name",
        "CargoSpaceAft07_B3",
        "--loc",
-       "-916.7,540.0,1626.5"
+       "-916.7,520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -9991,14 +9995,14 @@
        "--name",
        "CargoSpaceAft08_B3",
        "--loc",
-       "-916.7,810.0,1626.5"
+       "-916.7,780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10011,14 +10015,14 @@
        "--name",
        "CargoSpaceAft09_B3",
        "--loc",
-       "-916.7,1080.0,1626.5"
+       "-916.7,1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10031,14 +10035,14 @@
        "--name",
        "CargoSpaceAft10_B3",
        "--loc",
-       "-916.7,1350.0,1626.5"
+       "-916.7,1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_B3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10051,14 +10055,14 @@
        "--name",
        "CargoSpaceFore00_M3",
        "--loc",
-       "2150.0,-1350.0,1626.5"
+       "2150.0,-1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10071,14 +10075,14 @@
        "--name",
        "CargoSpaceFore01_M3",
        "--loc",
-       "2150.0,-1080.0,1626.5"
+       "2150.0,-1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10091,14 +10095,14 @@
        "--name",
        "CargoSpaceFore02_M3",
        "--loc",
-       "2150.0,-810.0,1626.5"
+       "2150.0,-780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10111,14 +10115,14 @@
        "--name",
        "CargoSpaceFore03_M3",
        "--loc",
-       "2150.0,-540.0,1626.5"
+       "2150.0,-520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10131,14 +10135,14 @@
        "--name",
        "CargoSpaceFore04_M3",
        "--loc",
-       "2150.0,-270.0,1626.5"
+       "2150.0,-260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10158,7 +10162,7 @@
        "--export",
        "CargoSpaceFore05_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10171,14 +10175,14 @@
        "--name",
        "CargoSpaceFore06_M3",
        "--loc",
-       "2150.0,270.0,1626.5"
+       "2150.0,260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10191,14 +10195,14 @@
        "--name",
        "CargoSpaceFore07_M3",
        "--loc",
-       "2150.0,540.0,1626.5"
+       "2150.0,520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10211,14 +10215,14 @@
        "--name",
        "CargoSpaceFore08_M3",
        "--loc",
-       "2150.0,810.0,1626.5"
+       "2150.0,780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10231,14 +10235,14 @@
        "--name",
        "CargoSpaceFore09_M3",
        "--loc",
-       "2150.0,1080.0,1626.5"
+       "2150.0,1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10251,14 +10255,14 @@
        "--name",
        "CargoSpaceFore10_M3",
        "--loc",
-       "2150.0,1350.0,1626.5"
+       "2150.0,1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10271,14 +10275,14 @@
        "--name",
        "CargoSpaceAft00_M3",
        "--loc",
-       "-2150.0,-1350.0,1626.5"
+       "-2150.0,-1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10291,14 +10295,14 @@
        "--name",
        "CargoSpaceAft01_M3",
        "--loc",
-       "-2150.0,-1080.0,1626.5"
+       "-2150.0,-1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10311,14 +10315,14 @@
        "--name",
        "CargoSpaceAft02_M3",
        "--loc",
-       "-2150.0,-810.0,1626.5"
+       "-2150.0,-780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10331,14 +10335,14 @@
        "--name",
        "CargoSpaceAft03_M3",
        "--loc",
-       "-2150.0,-540.0,1626.5"
+       "-2150.0,-520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10351,14 +10355,14 @@
        "--name",
        "CargoSpaceAft04_M3",
        "--loc",
-       "-2150.0,-270.0,1626.5"
+       "-2150.0,-260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10378,7 +10382,7 @@
        "--export",
        "CargoSpaceAft05_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10391,14 +10395,14 @@
        "--name",
        "CargoSpaceAft06_M3",
        "--loc",
-       "-2150.0,270.0,1626.5"
+       "-2150.0,260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10411,14 +10415,14 @@
        "--name",
        "CargoSpaceAft07_M3",
        "--loc",
-       "-2150.0,540.0,1626.5"
+       "-2150.0,520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10431,14 +10435,14 @@
        "--name",
        "CargoSpaceAft08_M3",
        "--loc",
-       "-2150.0,810.0,1626.5"
+       "-2150.0,780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10451,14 +10455,14 @@
        "--name",
        "CargoSpaceAft09_M3",
        "--loc",
-       "-2150.0,1080.0,1626.5"
+       "-2150.0,1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10471,14 +10475,14 @@
        "--name",
        "CargoSpaceAft10_M3",
        "--loc",
-       "-2150.0,1350.0,1626.5"
+       "-2150.0,1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_M3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10491,14 +10495,14 @@
        "--name",
        "CargoSpaceFore00_S3",
        "--loc",
-       "916.7,-1350.0,1626.5"
+       "916.7,-1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10511,14 +10515,14 @@
        "--name",
        "CargoSpaceFore01_S3",
        "--loc",
-       "916.7,-1080.0,1626.5"
+       "916.7,-1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10531,14 +10535,14 @@
        "--name",
        "CargoSpaceFore02_S3",
        "--loc",
-       "916.7,-810.0,1626.5"
+       "916.7,-780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10551,14 +10555,14 @@
        "--name",
        "CargoSpaceFore03_S3",
        "--loc",
-       "916.7,-540.0,1626.5"
+       "916.7,-520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10571,14 +10575,14 @@
        "--name",
        "CargoSpaceFore04_S3",
        "--loc",
-       "916.7,-270.0,1626.5"
+       "916.7,-260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10598,7 +10602,7 @@
        "--export",
        "CargoSpaceFore05_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10611,14 +10615,14 @@
        "--name",
        "CargoSpaceFore06_S3",
        "--loc",
-       "916.7,270.0,1626.5"
+       "916.7,260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10631,14 +10635,14 @@
        "--name",
        "CargoSpaceFore07_S3",
        "--loc",
-       "916.7,540.0,1626.5"
+       "916.7,520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10651,14 +10655,14 @@
        "--name",
        "CargoSpaceFore08_S3",
        "--loc",
-       "916.7,810.0,1626.5"
+       "916.7,780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10671,14 +10675,14 @@
        "--name",
        "CargoSpaceFore09_S3",
        "--loc",
-       "916.7,1080.0,1626.5"
+       "916.7,1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10691,14 +10695,14 @@
        "--name",
        "CargoSpaceFore10_S3",
        "--loc",
-       "916.7,1350.0,1626.5"
+       "916.7,1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10711,14 +10715,14 @@
        "--name",
        "CargoSpaceAft00_S3",
        "--loc",
-       "-3383.3,-1350.0,1626.5"
+       "-3383.3,-1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10731,14 +10735,14 @@
        "--name",
        "CargoSpaceAft01_S3",
        "--loc",
-       "-3383.3,-1080.0,1626.5"
+       "-3383.3,-1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10751,14 +10755,14 @@
        "--name",
        "CargoSpaceAft02_S3",
        "--loc",
-       "-3383.3,-810.0,1626.5"
+       "-3383.3,-780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10771,14 +10775,14 @@
        "--name",
        "CargoSpaceAft03_S3",
        "--loc",
-       "-3383.3,-540.0,1626.5"
+       "-3383.3,-520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10791,14 +10795,14 @@
        "--name",
        "CargoSpaceAft04_S3",
        "--loc",
-       "-3383.3,-270.0,1626.5"
+       "-3383.3,-260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10818,7 +10822,7 @@
        "--export",
        "CargoSpaceAft05_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10831,14 +10835,14 @@
        "--name",
        "CargoSpaceAft06_S3",
        "--loc",
-       "-3383.3,270.0,1626.5"
+       "-3383.3,260.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10851,14 +10855,14 @@
        "--name",
        "CargoSpaceAft07_S3",
        "--loc",
-       "-3383.3,540.0,1626.5"
+       "-3383.3,520.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10871,14 +10875,14 @@
        "--name",
        "CargoSpaceAft08_S3",
        "--loc",
-       "-3383.3,810.0,1626.5"
+       "-3383.3,780.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10891,14 +10895,14 @@
        "--name",
        "CargoSpaceAft09_S3",
        "--loc",
-       "-3383.3,1080.0,1626.5"
+       "-3383.3,1040.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10911,14 +10915,14 @@
        "--name",
        "CargoSpaceAft10_S3",
        "--loc",
-       "-3383.3,1350.0,1626.5"
+       "-3383.3,1300.0,1626.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_S3_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10931,14 +10935,14 @@
        "--name",
        "CargoSpaceFore00_B4",
        "--loc",
-       "3383.3,-1350.0,1888.5"
+       "3383.3,-1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10951,14 +10955,14 @@
        "--name",
        "CargoSpaceFore01_B4",
        "--loc",
-       "3383.3,-1080.0,1888.5"
+       "3383.3,-1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10971,14 +10975,14 @@
        "--name",
        "CargoSpaceFore02_B4",
        "--loc",
-       "3383.3,-810.0,1888.5"
+       "3383.3,-780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -10991,14 +10995,14 @@
        "--name",
        "CargoSpaceFore03_B4",
        "--loc",
-       "3383.3,-540.0,1888.5"
+       "3383.3,-520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11011,14 +11015,14 @@
        "--name",
        "CargoSpaceFore04_B4",
        "--loc",
-       "3383.3,-270.0,1888.5"
+       "3383.3,-260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11038,7 +11042,7 @@
        "--export",
        "CargoSpaceFore05_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11051,14 +11055,14 @@
        "--name",
        "CargoSpaceFore06_B4",
        "--loc",
-       "3383.3,270.0,1888.5"
+       "3383.3,260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11071,14 +11075,14 @@
        "--name",
        "CargoSpaceFore07_B4",
        "--loc",
-       "3383.3,540.0,1888.5"
+       "3383.3,520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11091,14 +11095,14 @@
        "--name",
        "CargoSpaceFore08_B4",
        "--loc",
-       "3383.3,810.0,1888.5"
+       "3383.3,780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11111,14 +11115,14 @@
        "--name",
        "CargoSpaceFore09_B4",
        "--loc",
-       "3383.3,1080.0,1888.5"
+       "3383.3,1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11131,14 +11135,14 @@
        "--name",
        "CargoSpaceFore10_B4",
        "--loc",
-       "3383.3,1350.0,1888.5"
+       "3383.3,1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11151,14 +11155,14 @@
        "--name",
        "CargoSpaceAft00_B4",
        "--loc",
-       "-916.7,-1350.0,1888.5"
+       "-916.7,-1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11171,14 +11175,14 @@
        "--name",
        "CargoSpaceAft01_B4",
        "--loc",
-       "-916.7,-1080.0,1888.5"
+       "-916.7,-1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11191,14 +11195,14 @@
        "--name",
        "CargoSpaceAft02_B4",
        "--loc",
-       "-916.7,-810.0,1888.5"
+       "-916.7,-780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11211,14 +11215,14 @@
        "--name",
        "CargoSpaceAft03_B4",
        "--loc",
-       "-916.7,-540.0,1888.5"
+       "-916.7,-520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11231,14 +11235,14 @@
        "--name",
        "CargoSpaceAft04_B4",
        "--loc",
-       "-916.7,-270.0,1888.5"
+       "-916.7,-260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11258,7 +11262,7 @@
        "--export",
        "CargoSpaceAft05_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11271,14 +11275,14 @@
        "--name",
        "CargoSpaceAft06_B4",
        "--loc",
-       "-916.7,270.0,1888.5"
+       "-916.7,260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11291,14 +11295,14 @@
        "--name",
        "CargoSpaceAft07_B4",
        "--loc",
-       "-916.7,540.0,1888.5"
+       "-916.7,520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11311,14 +11315,14 @@
        "--name",
        "CargoSpaceAft08_B4",
        "--loc",
-       "-916.7,810.0,1888.5"
+       "-916.7,780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11331,14 +11335,14 @@
        "--name",
        "CargoSpaceAft09_B4",
        "--loc",
-       "-916.7,1080.0,1888.5"
+       "-916.7,1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11351,14 +11355,14 @@
        "--name",
        "CargoSpaceAft10_B4",
        "--loc",
-       "-916.7,1350.0,1888.5"
+       "-916.7,1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_B4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11371,14 +11375,14 @@
        "--name",
        "CargoSpaceFore00_M4",
        "--loc",
-       "2150.0,-1350.0,1888.5"
+       "2150.0,-1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11391,14 +11395,14 @@
        "--name",
        "CargoSpaceFore01_M4",
        "--loc",
-       "2150.0,-1080.0,1888.5"
+       "2150.0,-1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11411,14 +11415,14 @@
        "--name",
        "CargoSpaceFore02_M4",
        "--loc",
-       "2150.0,-810.0,1888.5"
+       "2150.0,-780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11431,14 +11435,14 @@
        "--name",
        "CargoSpaceFore03_M4",
        "--loc",
-       "2150.0,-540.0,1888.5"
+       "2150.0,-520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11451,14 +11455,14 @@
        "--name",
        "CargoSpaceFore04_M4",
        "--loc",
-       "2150.0,-270.0,1888.5"
+       "2150.0,-260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11478,7 +11482,7 @@
        "--export",
        "CargoSpaceFore05_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11491,14 +11495,14 @@
        "--name",
        "CargoSpaceFore06_M4",
        "--loc",
-       "2150.0,270.0,1888.5"
+       "2150.0,260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11511,14 +11515,14 @@
        "--name",
        "CargoSpaceFore07_M4",
        "--loc",
-       "2150.0,540.0,1888.5"
+       "2150.0,520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11531,14 +11535,14 @@
        "--name",
        "CargoSpaceFore08_M4",
        "--loc",
-       "2150.0,810.0,1888.5"
+       "2150.0,780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11551,14 +11555,14 @@
        "--name",
        "CargoSpaceFore09_M4",
        "--loc",
-       "2150.0,1080.0,1888.5"
+       "2150.0,1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11571,14 +11575,14 @@
        "--name",
        "CargoSpaceFore10_M4",
        "--loc",
-       "2150.0,1350.0,1888.5"
+       "2150.0,1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11591,14 +11595,14 @@
        "--name",
        "CargoSpaceAft00_M4",
        "--loc",
-       "-2150.0,-1350.0,1888.5"
+       "-2150.0,-1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11611,14 +11615,14 @@
        "--name",
        "CargoSpaceAft01_M4",
        "--loc",
-       "-2150.0,-1080.0,1888.5"
+       "-2150.0,-1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11631,14 +11635,14 @@
        "--name",
        "CargoSpaceAft02_M4",
        "--loc",
-       "-2150.0,-810.0,1888.5"
+       "-2150.0,-780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11651,14 +11655,14 @@
        "--name",
        "CargoSpaceAft03_M4",
        "--loc",
-       "-2150.0,-540.0,1888.5"
+       "-2150.0,-520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11671,14 +11675,14 @@
        "--name",
        "CargoSpaceAft04_M4",
        "--loc",
-       "-2150.0,-270.0,1888.5"
+       "-2150.0,-260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11698,7 +11702,7 @@
        "--export",
        "CargoSpaceAft05_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11711,14 +11715,14 @@
        "--name",
        "CargoSpaceAft06_M4",
        "--loc",
-       "-2150.0,270.0,1888.5"
+       "-2150.0,260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11731,14 +11735,14 @@
        "--name",
        "CargoSpaceAft07_M4",
        "--loc",
-       "-2150.0,540.0,1888.5"
+       "-2150.0,520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11751,14 +11755,14 @@
        "--name",
        "CargoSpaceAft08_M4",
        "--loc",
-       "-2150.0,810.0,1888.5"
+       "-2150.0,780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11771,14 +11775,14 @@
        "--name",
        "CargoSpaceAft09_M4",
        "--loc",
-       "-2150.0,1080.0,1888.5"
+       "-2150.0,1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11791,14 +11795,14 @@
        "--name",
        "CargoSpaceAft10_M4",
        "--loc",
-       "-2150.0,1350.0,1888.5"
+       "-2150.0,1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_M4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11811,14 +11815,14 @@
        "--name",
        "CargoSpaceFore00_S4",
        "--loc",
-       "916.7,-1350.0,1888.5"
+       "916.7,-1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore00_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11831,14 +11835,14 @@
        "--name",
        "CargoSpaceFore01_S4",
        "--loc",
-       "916.7,-1080.0,1888.5"
+       "916.7,-1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore01_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11851,14 +11855,14 @@
        "--name",
        "CargoSpaceFore02_S4",
        "--loc",
-       "916.7,-810.0,1888.5"
+       "916.7,-780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore02_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11871,14 +11875,14 @@
        "--name",
        "CargoSpaceFore03_S4",
        "--loc",
-       "916.7,-540.0,1888.5"
+       "916.7,-520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore03_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11891,14 +11895,14 @@
        "--name",
        "CargoSpaceFore04_S4",
        "--loc",
-       "916.7,-270.0,1888.5"
+       "916.7,-260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore04_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11918,7 +11922,7 @@
        "--export",
        "CargoSpaceFore05_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11931,14 +11935,14 @@
        "--name",
        "CargoSpaceFore06_S4",
        "--loc",
-       "916.7,270.0,1888.5"
+       "916.7,260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore06_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11951,14 +11955,14 @@
        "--name",
        "CargoSpaceFore07_S4",
        "--loc",
-       "916.7,540.0,1888.5"
+       "916.7,520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore07_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11971,14 +11975,14 @@
        "--name",
        "CargoSpaceFore08_S4",
        "--loc",
-       "916.7,810.0,1888.5"
+       "916.7,780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore08_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -11991,14 +11995,14 @@
        "--name",
        "CargoSpaceFore09_S4",
        "--loc",
-       "916.7,1080.0,1888.5"
+       "916.7,1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore09_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12011,14 +12015,14 @@
        "--name",
        "CargoSpaceFore10_S4",
        "--loc",
-       "916.7,1350.0,1888.5"
+       "916.7,1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceFore10_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12031,14 +12035,14 @@
        "--name",
        "CargoSpaceAft00_S4",
        "--loc",
-       "-3383.3,-1350.0,1888.5"
+       "-3383.3,-1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft00_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12051,14 +12055,14 @@
        "--name",
        "CargoSpaceAft01_S4",
        "--loc",
-       "-3383.3,-1080.0,1888.5"
+       "-3383.3,-1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft01_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12071,14 +12075,14 @@
        "--name",
        "CargoSpaceAft02_S4",
        "--loc",
-       "-3383.3,-810.0,1888.5"
+       "-3383.3,-780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft02_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12091,14 +12095,14 @@
        "--name",
        "CargoSpaceAft03_S4",
        "--loc",
-       "-3383.3,-540.0,1888.5"
+       "-3383.3,-520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft03_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12111,14 +12115,14 @@
        "--name",
        "CargoSpaceAft04_S4",
        "--loc",
-       "-3383.3,-270.0,1888.5"
+       "-3383.3,-260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft04_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12138,7 +12142,7 @@
        "--export",
        "CargoSpaceAft05_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12151,14 +12155,14 @@
        "--name",
        "CargoSpaceAft06_S4",
        "--loc",
-       "-3383.3,270.0,1888.5"
+       "-3383.3,260.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft06_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12171,14 +12175,14 @@
        "--name",
        "CargoSpaceAft07_S4",
        "--loc",
-       "-3383.3,540.0,1888.5"
+       "-3383.3,520.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft07_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12191,14 +12195,14 @@
        "--name",
        "CargoSpaceAft08_S4",
        "--loc",
-       "-3383.3,810.0,1888.5"
+       "-3383.3,780.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft08_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12211,14 +12215,14 @@
        "--name",
        "CargoSpaceAft09_S4",
        "--loc",
-       "-3383.3,1080.0,1888.5"
+       "-3383.3,1040.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft09_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -12231,14 +12235,14 @@
        "--name",
        "CargoSpaceAft10_S4",
        "--loc",
-       "-3383.3,1350.0,1888.5"
+       "-3383.3,1300.0,1888.5"
       ],
       [
        "set-component-props",
        "--export",
        "CargoSpaceAft10_S4_GEN_VARIABLE",
        "--vec",
-       "RelativeScale3D=12.33:2.70:2.62",
+       "RelativeScale3D=12.33:2.60:2.62",
        "--enum",
        "CargoSpaceType=EMTCargoSpaceType::Container",
        "--bool",
@@ -15175,228 +15179,6 @@
        "--donor-component",
        "Tailgate_Left",
        "--name",
-       "GangwayStbd",
-       "--mesh",
-       "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairStbd",
-       "--drop",
-       "HingeSocketName",
-       "--vec",
-       "RotateAxis=1:0:0,FoldOutAxis=-0.7071:0.5417:-0.4545",
-       "--vec2",
-       "FoldOutDoorAngleRange=55:125",
-       "--float",
-       "DoorMaxAngleDegree=128,DoorAngleSpeed=8",
-       "--fname",
-       "FoldOutMeshComponentName=GangwayStbdLower"
-      ],
-      [
-       "move-scs-node",
-       "--name",
-       "GangwayStbd",
-       "--parent",
-       "Mesh",
-       "--loc",
-       "-3300,1644.5,707.3",
-       "--rot",
-       "0,0,0"
-      ],
-      [
-       "set-collision",
-       "--export",
-       "GangwayStbd_GEN_VARIABLE",
-       "--like",
-       "CargoSpace_GEN_VARIABLE",
-       "--enabled",
-       "QueryAndPhysics",
-       "--object-type",
-       "ECC_WorldDynamic",
-       "--responses",
-       "WorldStatic=Block,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
-      ],
-      [
-       "set-component-props",
-       "--export",
-       "GangwayStbd_GEN_VARIABLE",
-       "--bool",
-       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
-       "--drop",
-       "OverrideMaterials"
-      ],
-      [
-       "vehicle-mesh-component",
-       "--name",
-       "GangwayStbdLower",
-       "--mesh",
-       "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairStbdLower",
-       "--parent",
-       "Mesh",
-       "--loc",
-       "0,0,0",
-       "--sample",
-       "CargoSpace_GEN_VARIABLE"
-      ],
-      [
-       "set-component-props",
-       "--export",
-       "GangwayStbdLower_GEN_VARIABLE",
-       "--bool",
-       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
-       "--drop",
-       "OverrideMaterials"
-      ],
-      [
-       "set-collision",
-       "--export",
-       "GangwayStbdLower_GEN_VARIABLE",
-       "--like",
-       "CargoSpace_GEN_VARIABLE",
-       "--enabled",
-       "QueryAndPhysics",
-       "--object-type",
-       "ECC_WorldDynamic",
-       "--responses",
-       "WorldStatic=Block,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
-      ],
-      [
-       "move-scs-node",
-       "--name",
-       "GangwayStbdLower",
-       "--parent-node",
-       "GangwayStbd",
-       "--loc",
-       "-66,170.8943,-173.4217",
-       "--rot",
-       "0,0,0"
-      ],
-      [
-       "vehicle-donor-component",
-       "--donor",
-       "{vanilla}/Cars/Models/Trailer_Drover_Van/Trailer_Drover_Van.uasset",
-       "--donor-component",
-       "Tailgate_Left",
-       "--name",
-       "GangwayPort",
-       "--mesh",
-       "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairPort",
-       "--drop",
-       "HingeSocketName",
-       "--vec",
-       "RotateAxis=-1:0:0,FoldOutAxis=0.7071:0.5417:0.4545",
-       "--vec2",
-       "FoldOutDoorAngleRange=55:125",
-       "--float",
-       "DoorMaxAngleDegree=128,DoorAngleSpeed=8",
-       "--fname",
-       "FoldOutMeshComponentName=GangwayPortLower"
-      ],
-      [
-       "move-scs-node",
-       "--name",
-       "GangwayPort",
-       "--parent",
-       "Mesh",
-       "--loc",
-       "-3300,-1644.5,707.3",
-       "--rot",
-       "0,0,0"
-      ],
-      [
-       "set-collision",
-       "--export",
-       "GangwayPort_GEN_VARIABLE",
-       "--like",
-       "CargoSpace_GEN_VARIABLE",
-       "--enabled",
-       "QueryAndPhysics",
-       "--object-type",
-       "ECC_WorldDynamic",
-       "--responses",
-       "WorldStatic=Block,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
-      ],
-      [
-       "set-component-props",
-       "--export",
-       "GangwayPort_GEN_VARIABLE",
-       "--bool",
-       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
-       "--drop",
-       "OverrideMaterials"
-      ],
-      [
-       "vehicle-mesh-component",
-       "--name",
-       "GangwayPortLower",
-       "--mesh",
-       "/Game/DC/BoaterTown/Fit/SM_BT_Gear_StairPortLower",
-       "--parent",
-       "Mesh",
-       "--loc",
-       "0,0,0",
-       "--sample",
-       "CargoSpace_GEN_VARIABLE"
-      ],
-      [
-       "set-component-props",
-       "--export",
-       "GangwayPortLower_GEN_VARIABLE",
-       "--bool",
-       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
-       "--drop",
-       "OverrideMaterials"
-      ],
-      [
-       "set-collision",
-       "--export",
-       "GangwayPortLower_GEN_VARIABLE",
-       "--like",
-       "CargoSpace_GEN_VARIABLE",
-       "--enabled",
-       "QueryAndPhysics",
-       "--object-type",
-       "ECC_WorldDynamic",
-       "--responses",
-       "WorldStatic=Block,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
-      ],
-      [
-       "move-scs-node",
-       "--name",
-       "GangwayPortLower",
-       "--parent-node",
-       "GangwayPort",
-       "--loc",
-       "-66,-170.8943,-173.4217",
-       "--rot",
-       "0,0,0"
-      ],
-      [
-       "vehicle-seat-controls",
-       "--seat",
-       "GwPanelSeatS",
-       "--donor",
-       "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
-       "--donor-seat",
-       "CraneControlPanelSeat_L",
-       "--pick",
-       "Crane Up>GangwayStbd>Right stairs up>3>door+;Crane Down>GangwayStbd>Right stairs down>4>door-"
-      ],
-      [
-       "vehicle-seat-controls",
-       "--seat",
-       "GwPanelSeatP",
-       "--donor",
-       "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
-       "--donor-seat",
-       "CraneControlPanelSeat_L",
-       "--pick",
-       "Crane Up>GangwayPort>Left stairs up>3>door+;Crane Down>GangwayPort>Left stairs down>4>door-"
-      ],
-      [
-       "vehicle-donor-component",
-       "--donor",
-       "{vanilla}/Cars/Models/Trailer_Drover_Van/Trailer_Drover_Van.uasset",
-       "--donor-component",
-       "Tailgate_Left",
-       "--name",
        "SideRamp",
        "--mesh",
        "/Game/DC/BoaterTown/Fit/SM_BT_Gear_Ramp",
@@ -15500,6 +15282,460 @@
        "CraneControlPanelSeat_L",
        "--pick",
        "Crane Up>SideRamp>Side ramp out>3>door+;Crane Down>SideRamp>Side ramp in>4>door-"
+      ],
+      [
+       "vehicle-donor-component",
+       "--donor",
+       "{vanilla}/Cars/Models/Trailer_Drover_Van/Trailer_Drover_Van.uasset",
+       "--donor-component",
+       "Tailgate_Left",
+       "--name",
+       "Stair3Stbd",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdTop",
+       "--drop",
+       "HingeSocketName",
+       "--vec",
+       "RotateAxis=-1:0:0,FoldOutAxis=1:0:0",
+       "--vec2",
+       "FoldOutDoorAngleRange=-9.86:85.64",
+       "--float",
+       "DoorMaxAngleDegree=135.640,DoorAngleSpeed=12",
+       "--fname",
+       "FoldOutMeshComponentName=Stair3StbdMain"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3Stbd",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "-3300,1644.5,707.3",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3Stbd_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3Stbd_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "vehicle-mesh-component",
+       "--name",
+       "Stair3StbdMain",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdMain",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "0,0,0",
+       "--sample",
+       "CargoSpace_GEN_VARIABLE"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3StbdMain_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3StbdMain_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3StbdMain",
+       "--parent-node",
+       "Stair3Stbd",
+       "--loc",
+       "0,91.91837,213.88551",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "vehicle-mesh-component",
+       "--name",
+       "Stair3StbdExt",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdExt",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "0,0,0",
+       "--sample",
+       "CargoSpace_GEN_VARIABLE"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3StbdExt_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3StbdExt_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3StbdExt",
+       "--parent-node",
+       "Stair3StbdMain",
+       "--loc",
+       "0,0,0",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "vehicle-mesh-component",
+       "--name",
+       "Stair3StbdRungs",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_StbdRungs",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "0,0,0",
+       "--sample",
+       "CargoSpace_GEN_VARIABLE"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3StbdRungs_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3StbdRungs_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3StbdRungs",
+       "--parent-node",
+       "Stair3StbdMain",
+       "--loc",
+       "0,0,0",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "vehicle-donor-component",
+       "--donor",
+       "{vanilla}/Cars/Models/Bulko/Bulko.uasset",
+       "--donor-component",
+       "VehicleLadder",
+       "--name",
+       "Stair3StbdLadder",
+       "--vec",
+       "TopLandingFootOffset=242.51815:0:714.72706",
+       "--float",
+       "Height=960.0"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3StbdLadder",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "-3300,1627.72516,-33.56565",
+       "--rot",
+       "8.99994,-90,0"
+      ],
+      [
+       "vehicle-donor-component",
+       "--donor",
+       "{vanilla}/Cars/Models/Trailer_Drover_Van/Trailer_Drover_Van.uasset",
+       "--donor-component",
+       "Tailgate_Left",
+       "--name",
+       "Stair3Port",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortTop",
+       "--drop",
+       "HingeSocketName",
+       "--vec",
+       "RotateAxis=1:0:0,FoldOutAxis=-1:0:0",
+       "--vec2",
+       "FoldOutDoorAngleRange=-9.86:85.64",
+       "--float",
+       "DoorMaxAngleDegree=135.640,DoorAngleSpeed=12",
+       "--fname",
+       "FoldOutMeshComponentName=Stair3PortMain"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3Port",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "-3300,-1644.5,707.3",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3Port_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3Port_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "vehicle-mesh-component",
+       "--name",
+       "Stair3PortMain",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortMain",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "0,0,0",
+       "--sample",
+       "CargoSpace_GEN_VARIABLE"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3PortMain_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3PortMain_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3PortMain",
+       "--parent-node",
+       "Stair3Port",
+       "--loc",
+       "0,-91.91837,213.88551",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "vehicle-mesh-component",
+       "--name",
+       "Stair3PortExt",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortExt",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "0,0,0",
+       "--sample",
+       "CargoSpace_GEN_VARIABLE"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3PortExt_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3PortExt_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3PortExt",
+       "--parent-node",
+       "Stair3PortMain",
+       "--loc",
+       "0,0,0",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "vehicle-mesh-component",
+       "--name",
+       "Stair3PortRungs",
+       "--mesh",
+       "/Game/DC/BoaterTown/Fit/SM_BT_Stair3_PortRungs",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "0,0,0",
+       "--sample",
+       "CargoSpace_GEN_VARIABLE"
+      ],
+      [
+       "set-component-props",
+       "--export",
+       "Stair3PortRungs_GEN_VARIABLE",
+       "--bool",
+       "bVisible=1,bHiddenInGame=0,bCastShadowAsTwoSided=1",
+       "--drop",
+       "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "Stair3PortRungs_GEN_VARIABLE",
+       "--like",
+       "CargoSpace_GEN_VARIABLE",
+       "--enabled",
+       "QueryAndPhysics",
+       "--object-type",
+       "ECC_WorldDynamic",
+       "--responses",
+       "WorldStatic=Ignore,WorldDynamic=Block,Pawn=Block,Visibility=Block,Camera=Ignore,PhysicsBody=Block,Vehicle=Block,Destructible=Block,VehicleRay=Ignore,CargoSpace=Ignore,Cargo=Block,Interaction=Ignore"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3PortRungs",
+       "--parent-node",
+       "Stair3PortMain",
+       "--loc",
+       "0,0,0",
+       "--rot",
+       "0,0,0"
+      ],
+      [
+       "vehicle-donor-component",
+       "--donor",
+       "{vanilla}/Cars/Models/Bulko/Bulko.uasset",
+       "--donor-component",
+       "VehicleLadder",
+       "--name",
+       "Stair3PortLadder",
+       "--vec",
+       "TopLandingFootOffset=242.51815:0:714.72706",
+       "--float",
+       "Height=960.0"
+      ],
+      [
+       "move-scs-node",
+       "--name",
+       "Stair3PortLadder",
+       "--parent",
+       "Mesh",
+       "--loc",
+       "-3300,-1627.72516,-33.56565",
+       "--rot",
+       "8.99994,90,0"
+      ],
+      [
+       "vehicle-seat-controls",
+       "--seat",
+       "GwPanelSeatS",
+       "--donor",
+       "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+       "--donor-seat",
+       "CraneControlPanelSeat_L",
+       "--pick",
+       "Crane Up>Stair3Stbd>Right stairs up>3>door-;Crane Down>Stair3Stbd>Right stairs down>4>door+"
+      ],
+      [
+       "vehicle-seat-controls",
+       "--seat",
+       "GwPanelSeatP",
+       "--donor",
+       "{vanilla}/Cars/Models/GolimaRotator/GolimaRotator.uasset",
+       "--donor-seat",
+       "CraneControlPanelSeat_L",
+       "--pick",
+       "Crane Up>Stair3Port>Left stairs up>3>door-;Crane Down>Stair3Port>Left stairs down>4>door+"
       ],
       [
        "vehicle-mesh-component",
@@ -15862,7 +16098,8 @@
    "_navlights_22dec_r2": "22 Dec 2026 round 2 (user: the nav lights were bulbs at random spots, not fixtures): SM_BT_ShipNavLights (dc_work/factory/lights/ship_navlights.py, editor/import_shipnavlights.py), one hull-space mesh: boxed side lights with inboard screen, hood and tray on brackets set into the bridge wing end plates (stbd green, port red), a round white masthead lantern on an arm off the radar mast front, a white stern lantern facing aft on the transom top. Lenses are the always-lit glow MIs (fixed 22 Dec). The component name has no 'Beacon' prefix, so the Sea plugin leaves it steady; round 1's three bulb components are gone.",
    "_ramp_replicates_22dec": "22 Dec 2026 (MP test: 'the container ship is missing its ramp'): SideRamp is still in the data, the staged blueprint and the pak (SM_ContainerShip_SideRamp, Constraint_Ramp, RampPanel); nothing about it changed since 19 Dec. Its vanilla sample (Kira_Rollback Bed) replicates, ours did not, so on a client the jointed ramp and the four gangway halves were never synced -- bReplicates=1 on all five. Unconfirmed as the cause.",
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
-   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch"
+   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch",
+   "_stairs3": "26 Dec 2026: stairs as on the tug (door Stair3<Side> + fold-out, two sliders and the climbable ladder worked by mt_loader/plugins/stairs3.hpp), container rows 260 cm apart; dc_work/boats_1226/large/stairs3_cfg.py"
   },
   {
    "base": "Kuda_Flatbed_4x2",

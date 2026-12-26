@@ -33,17 +33,17 @@ CELL = "MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDN
 # the placement uses is Stinger's, proven on Biceps; per-car driving feel is a later pass.
 CARS = {
     "Exotic": {"new_id": "C0101_Exotic", "display": "Exotic", "cost": 150000, "spot": "between", "engine_pos": "mid", "paint": [240, 120, 10], "accent": [22, 22, 24],
-               "exhaust_at": [[-252.4, -75.5, 47.2, 180], [-252.4, 75.5, 47.2, 180]], "row": {"FinalDriveRatio": "105"},      # 26 Dec 2026: V10, mid-engined
+               "exhaust_at": [[-251.13, -68.92, 46.92, 180], [-251.13, 68.92, 46.92, -180], [-248.86, -82.16, 47.02, 180], [-248.86, 82.16, 47.02, -180]], "row": {"FinalDriveRatio": "105"},      # 26 Dec 2026: V10, mid-engined
                "drive": "awd", "ride_adj": [-4, 0], "seat_adj": {"driver": [3, 0, 2], "passenger": [3, 0, 2]},
                "no_paint": ["Dashboard_01"]},     # user 13 Nov: "for this car specifically, it makes no sense to color the dash"      # user 13 Nov: Huracan-like -> AWD; sits 4 cm high at the front
     "Sedan": {"new_id": "C0102_Sedan", "display": "Marshal", "cost": 38000, "spot": "front1", "paint": [172, 174, 178], "accent": [26, 27, 30],
-              "exhaust_at": [[-279, -53.5, 33.5, 180], [-279, 53.5, 33.5, 180]], "row": {"FinalDriveRatio": "105"}},      # 26 Dec 2026
+              "exhaust_at": [[-276.5, -53.5, 33.5, 180], [-276.5, 53.5, 33.5, -180]], "row": {"FinalDriveRatio": "105"}},      # 26 Dec 2026
     # the pack's police preset on vanilla Zydro_Police: same component names as Stinger, plus
     # MTPoliceVehicle, which flashes the EmergencyRed/Blue slots. Zydro paints Body_01, so the kit's
     # Body_0/Body_1 get their own entries cloned from it.
     "SedanPolice": {"new_id": "C0104_SedanPolice", "display": "Marshal Police", "cost": 52000, "spot": "front2",
                     "base": "Zydro_Police", "folder": "Zydro", "slot_from": "Body_01",
-                    "paint": [17, 18, 21], "accent": [236, 236, 238], "exhaust_at": [[-279, -53.5, 33.5, 180], [-279, 53.5, 33.5, 180]],
+                    "paint": [17, 18, 21], "accent": [236, 236, 238], "exhaust_at": [[-276.5, -53.5, 33.5, 180], [-276.5, 53.5, 33.5, -180]],
                     # Zydro's Mesh carries 16 OverrideMaterials: by slot index they repainted our body as a
                     # Zydro (user: "just a Zydro body"). Its row's FD_10.65 is electric gearing.
                     "pre_ops": [["set-component-props", "--export", "Mesh", "--drop", "OverrideMaterials"]],
@@ -615,6 +615,7 @@ RACE_ROW = [{"type": "row_field", "field": f, "value": v_} for f, v_ in
 LIGHT_COMPS = ["HeadLight_Left_GEN_VARIABLE", "HeadLight_Right_GEN_VARIABLE", "BlinkerLight_01_GEN_VARIABLE", "BlinkerLight_02_GEN_VARIABLE",
                "ReverseLight_01_GEN_VARIABLE", "ReverseLight_02_GEN_VARIABLE"]
 LIGHT_GROUPS = {"signals": ["BlinkerLight_01_GEN_VARIABLE", "BlinkerLight_02_GEN_VARIABLE"],
+                "front_signals": ["BlinkerLight_01_GEN_VARIABLE", "BlinkerLight_02_GEN_VARIABLE"],      # the tail lamps keep flashing
                 "reverse": ["ReverseLight_01_GEN_VARIABLE", "ReverseLight_02_GEN_VARIABLE"],
                 "head": ["HeadLight_Left_GEN_VARIABLE", "HeadLight_Right_GEN_VARIABLE"]}
 
@@ -634,9 +635,11 @@ def cabin_ops(car, c):
         out.append(["set-component-props", "--export", "RoomMirror_GEN_VARIABLE", "--vec", "RelativeLocation=" + v(*m["mirror"])])
     d = m.get("dome") or []
     if d:
-        out.append(["set-component-props", "--export", "FrontDomeLightSlot_GEN_VARIABLE", "--vec", "RelativeLocation=" + v(*d[0])])
+        out.append(["set-component-props", "--export", "FrontDomeLightSlot_GEN_VARIABLE", "--vec", "RelativeLocation=" + v(*d[0][:3])]
+                   + (["--rotator", f"RelativeRotation={d[0][3]:g}:0:0"] if len(d[0]) > 3 else []))       # 4th = pitch: -90 plus the headliner's slope (audit31/ceil.py)
     if len(d) > 1:
-        out.append(["set-component-props", "--export", "CabinDomeLightSlot_GEN_VARIABLE", "--vec", "RelativeLocation=" + v(*d[1])])
+        out.append(["set-component-props", "--export", "CabinDomeLightSlot_GEN_VARIABLE", "--vec", "RelativeLocation=" + v(*d[1][:3])]
+                   + (["--rotator", f"RelativeRotation={d[1][3]:g}:0:0"] if len(d[1]) > 3 else []))       # 4th = pitch: -90 plus the headliner's slope (audit31/ceil.py)
     if c.get("interior_light") is not False:      # (bare_ops removes both for race cars)
         out += [["remove-scs-node", "--name", n] for n in (("FrontDomeLightSlot",) if not d else ()) + (("CabinDomeLightSlot",) if len(d) < 2 else ())]
     return out
@@ -703,6 +706,9 @@ def bare_ops(car, c):
     return out
 
 
+def mirror_assets(i): return [g["mesh"] for g in (i.get("mirror_glass_l"), i.get("mirror_glass_r")) if g and g.get("mesh")]
+
+
 def mirror_ops(i):
     """Side mirrors (user's review 13 Nov 2026): the car keeps its own mirror; kit.py measured each glass (mirror_glass_l/r:
     centre 3 mm proud, normal, width/height cm) and the game's reflecting quad (Stinger's SideMirror, 17.79 x 11.61 cm, its
@@ -718,8 +724,10 @@ def mirror_ops(i):
             yaw, pitch = math.degrees(math.atan2(F[1], F[0])), math.degrees(math.asin(max(-1.0, min(1.0, F[2]))))
             out += [["set-component-props", "--export", comp, "--bool", "bHiddenInGame=0,bVisible=1"],
                     ["set-component-props", "--export", comp, "--vec",
-                     f"RelativeLocation={v(*g['c'])},RelativeScale3D={v(1, round(g['w'] / 17.79, 3), round(g['h'] / 11.61, 3))}",
+                     f"RelativeLocation={v(*g['c'])},RelativeScale3D={v(1, 1, 1) if g.get('mesh') else v(1, round(g['w'] / 17.79, 3), round(g['h'] / 11.61, 3))}",
                      "--rotator", f"RelativeRotation={round(pitch, 2):g}:{round(yaw, 2):g}:0"]]
+            if g.get("mesh"):     # 26 Dec 2026: the glass is cut to the housing's own opening (audit30/edit30.py), 5-10 mm inside its rim
+                out.append(["set-component-props", "--export", comp, "--object", "StaticMesh=" + g["mesh"], "--float", f"MirrorSize={g['size']:g}"])
         else:
             out.append(["set-component-props", "--export", comp, "--bool", "bHiddenInGame=1,bVisible=0"])
     return out
@@ -907,6 +915,8 @@ def patch_kept(entry):
         if fin.get("mirror_kit"):     # side mirrors on the car's own glass, as mirror_ops does for kit cars (review, 14 Nov)
             ki = json.load(open(os.path.join(KIT, fin["mirror_kit"], "info.json")))
             adds += [o for o in mirror_ops({k: ki[k] for k in ("mirror_glass_l", "mirror_glass_r") if k in ki}) if "RoomMirror" not in o[2]]
+            ship = next(m for m in entry["modifications"] if m["type"] == "ship_assets")["assets"]
+            ship += [p for p in mirror_assets(ki) if p not in ship]
             if ki.get("pipe_soot"):   # 26 Dec 2026: dark cups inside its two pipes, an own mesh (this body is never re-imported)
                 adds += [["vehicle-mesh-component", "--name", "PipeSoot", "--mesh", ki["pipe_soot"], "--parent", "Mesh", "--loc", "0,0,0", "--rot", "0,0,0",
                           "--sample", "UnHookLever_GEN_VARIABLE", "--sample-from", "{vanilla}/Cars/Models/Golima/Golima_Semi.uasset"],
@@ -922,8 +932,16 @@ def patch_kept(entry):
 KEPT_FINAL = {"Biceps": {
     "shift": {"DriverSeat_GEN_VARIABLE": [0, 0, 3], "CockpitCamera": [0, 0, 3], "Wheel0": [0, 0, 2], "Wheel1": [0, 0, 2], "Wheel2": [0, 0, 2], "Wheel3": [0, 0, 2]},
     "at": {"PassengerSeat1_GEN_VARIABLE": [16.0, 46.6, 56.0], "PassengerSeat2_GEN_VARIABLE": [-71.2, 40.7, 56.5],
-           "PassengerSeat3_GEN_VARIABLE": [-71.2, -40.7, 56.5], "RoomMirror_GEN_VARIABLE": [48.4, 0.0, 148.0]},
-    "remove": ["FrontDomeLightSlot", "CabinDomeLightSlot"], "mirror_kit": "SK_Veh_Preset_Muscle_01"}}
+           "PassengerSeat3_GEN_VARIABLE": [-71.2, -40.7, 56.5], "RoomMirror_GEN_VARIABLE": [48.4, 0.0, 148.0],
+           "FrontDomeLightSlot_GEN_VARIABLE": [50.0, 0.0, 67.1]},      # 26 Dec 2026: no roof, so a courtesy lamp flush under the dash
+    "remove": ["CabinDomeLightSlot"], "mirror_kit": "SK_Veh_Preset_Muscle_01"}}
+
+
+# cm the wheel comes out along its column, toward the driver: these two turned through the display / the column shifter
+# (dc_work/steer_1226/clear.py measures every car, 26 Dec 2026)
+WHEEL_BACK = {"VortexFormula": 3, "CrewHauler": 5.5, "CrimsonBolt": 3.5, "BlazeCoupe": 4, "DrakeGTS": 2, "CrimsonStrike": 2}
+# front signals with a dark lens until they blink (vanilla M_TurnSignalLight is orange plastic by day); import_kitcars.py assigns it
+DARK_TURN = ("DrakeGTS", "CrimsonStrike", "CrimsonBolt", "HarborBrute")
 
 
 def cockpit_ops(i):
@@ -976,7 +994,10 @@ def sockets(i):
     half_w = (bmax[1] - bmin[1]) / 2
     out["Exhaust_Left"] = ([bmin[0] + 4, -round(half_w * 0.45, 1), bmin[2] + 14], [0, 180, 0])
     out["Exhaust_Right"] = ([bmin[0] + 4, round(half_w * 0.45, 1), bmin[2] + 14], [0, 180, 0])
-    for side, e in zip(("Left", "Right"), i.get("exhaust_at") or []): out["Exhaust_" + side] = (e[:3], [0, e[3], 0])     # refs: the car's real pipe mouths, UE cm + yaw
+    if i.get("exhaust_at"):       # refs: the car's real pipe mouths, UE cm + yaw. The game smokes at EVERY body socket named Exhaust* (26 Dec 2026)
+        del out["Exhaust_Left"], out["Exhaust_Right"]
+        for side, e in zip(("Left", "Right", "Left2", "Right2"), i["exhaust_at"], strict=False):
+            a = math.radians(e[3]); out["Exhaust_" + side] = ([round(e[0] - 4 * math.cos(a), 2), round(e[1] - 4 * math.sin(a), 2), e[2]], [0, e[3], 0])   # 4 cm inside the mouth (user, 26 Dec 2026)
     return out
 
 
@@ -1329,6 +1350,7 @@ def vehicles():
                   for e in ("LeftDoor_GEN_VARIABLE", "RightDoor_GEN_VARIABLE") if c.get("base", "2") == "2"]   # Zydro has no doors: the op failed and the police car shipped as a vanilla Zydro
                + mirror_ops(i) + cabin_ops(car, c) + bare_ops(car, c)
                + cockpit_ops(i)
+               + ([["set-component-props", "--export", "SteeringWheel", "--vec", f"RelativeLocation={-WHEEL_BACK[car]}:0:0"]] if car in WHEEL_BACK else [])
                + seat_fix_ops(car)
                + ([["copy-cdo-prop", "--donor", "{vanilla}/Cars/Models/Pulse/Pulse.uasset", "--prop", "FuelTankCapacityInLiter"],
                    ["set-component-props", "--owns", "FuelTankCapacityInLiter", "--float",
@@ -1369,7 +1391,9 @@ def vehicles():
                     + ([f"/Game/DC/Vehicles/{car}/SM_{car}_Tailgate"] if i.get("tailgate") else [])
                     + ([f"/Game/DC/Vehicles/{car}/SM_{car}_SteeringWheel"] if i.get("steering_wheel_mesh") else [])
                     + [f"/Game/DC/Vehicles/{car}/SM_{car}_{n}" for n in i.get("doors", {})]
-                    + (wiper_assets(car) if car in FITTED_WIPERS else [])},
+                    + (wiper_assets(car) if car in FITTED_WIPERS else [])
+                    + (["/Game/DC/Materials/M_DC_TurnDark"] if car in DARK_TURN else [])
+                    + mirror_assets(i) + (["/Game/DC/Materials/M_DC_DashSoot"] if mirror_assets(i) or car in ("SprintKart",) else [])},
                 {"type": "injector_ops", "ops": ops},
                 # all-wheel drive AFTER the ops (a 6x6's middle axle must exist first): front and rear differentials
                 # on the gearbox, an added axle its own, the way vanilla AWD cars are built (one spool for every wheel

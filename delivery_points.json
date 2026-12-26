@@ -1370,11 +1370,21 @@
       "_": "20 Dec 2026 freight (user: the big bulk ships carry freight, not the truck rows): 1 IronOreFreight = 10 IronOre. Volume, weight and per-km pay are IronOre's x10 (CargoSpaceTypes stay Dump), so pay and mass per base unit stay vanilla. 20 Dec 2026 ironcap REVERTED (user: let greedy players overload and sink). Was (user: 3,000 units = 68,500 t capsized the ore carrier): VolumeSize 60 = loads by weight, like a real ore carrier: a full 30,000 Dump hold = 500 units x 24 t avg = 12,000 t = Ship_OreCarrier1 DesignLoadT (boats.ini; grain carrier 13,500). base_payment pins pricing.py."
     },
     {
+      "copy_from": "Container_40ft_01",
+      "new_id": "ShipContainer40",
+      "display_name": "Ship Container 40ft",
+      "MinDeliveryDistance": 1.0,
+      "MaxDeliveryDistance": 0,
+      "_": "30000 kg on a B5 rig over 3.77 km (Fishing_Grounds_West->BoaterTown_Harbor_Depot) = 1,739,700 flat. Computed by pricing.py \u2014 do not hand-edit.",
+      "BasePayment": 1739700,
+      "PaymentPer1Km": 0
+    },
+    {
       "copy_from": "BoxPallete_01",
       "new_id": "FreshFish",
       "display_source": "BoxPallete_01",
       "display_name": "Fresh Fish (coastal)",
-      "CargoType": "LargePackage",
+      "CargoType": "None",
       "WeightRange": [
         150,
         600
@@ -1394,7 +1404,7 @@
       "new_id": "FreshFishReef",
       "display_source": "BoxPallete_01",
       "display_name": "Fresh Fish (reef)",
-      "CargoType": "LargePackage",
+      "CargoType": "None",
       "WeightRange": [
         150,
         600
@@ -1414,7 +1424,7 @@
       "new_id": "FreshFishDeep",
       "display_source": "BoxPallete_01",
       "display_name": "Fresh Fish (deep sea)",
-      "CargoType": "LargePackage",
+      "CargoType": "None",
       "WeightRange": [
         150,
         600
@@ -1428,16 +1438,6 @@
       "NumCargoMax": 1,
       "ActorClass": "/Game/DC/BoaterTown/Fishing/BP_BT_FishSack_Deep.BP_BT_FishSack_Deep_C",
       "_": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py): Deep catch, one full net sack. Flat 2600 for a sack (no sender), 340/km on dock legs. base_payment pins pricing.py. Final actor /Game/DC/BoaterTown/Fishing/BP_BT_FishSack_Deep.BP_BT_FishSack_Deep_C"
-    },
-    {
-      "copy_from": "Container_40ft_01",
-      "new_id": "ShipContainer40",
-      "display_name": "Ship Container 40ft",
-      "MinDeliveryDistance": 1.0,
-      "MaxDeliveryDistance": 0,
-      "_": "30000 kg on a B5 rig over 3.77 km (Fishing_Grounds_West->BoaterTown_Harbor_Depot) = 1,739,700 flat. Computed by pricing.py \u2014 do not hand-edit.",
-      "BasePayment": 1739700,
-      "PaymentPer1Km": 0
     }
   ],
   "Galati_Port": {
@@ -1651,39 +1651,6 @@
         "_freight": "19 Dec 2026 freight (user): bundles move port to port only"
       },
       {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
         "inputs": {},
         "outputs": {
           "IronOreFreight": 500
@@ -1722,9 +1689,6 @@
       "GrainFreight": 6000,
       "CrudeFreight": 1000,
       "CrudeOil": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000,
       "CoalFreight": 6000
     },
     "storage": {
@@ -3734,39 +3698,6 @@
         "_freight": "19 Dec 2026 freight (user): bundles move port to port only"
       },
       {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
         "inputs": {},
         "outputs": {
           "IronOreFreight": 500
@@ -3804,9 +3735,6 @@
       "Container_20ft_01": 5000,
       "GrainFreight": 6000,
       "FuelFreight": 1000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000,
       "CoalFreight": 6000
     },
     "storage": {
@@ -5427,39 +5355,6 @@
         },
         "speed": 1.0,
         "time_seconds": 120.0
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "storage": {
@@ -5472,10 +5367,7 @@
     "demand": {
       "BoxPallete_01": 5000,
       "GroceryBag": 5000,
-      "OrangeBox": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "OrangeBox": 5000
     },
     "span": {
       "to": "Seoguipo_Loading",
@@ -5574,39 +5466,6 @@
         "speed": 5.0,
         "time_seconds": 1.0,
         "_freight": "19 Dec 2026 freight (user): bundles move port to port only"
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
@@ -5616,10 +5475,7 @@
       "Container_20ft_01": 100000,
       "Container_40ft_01": 100000,
       "FuelFreight": 1000,
-      "CrudeFreight": 1000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "CrudeFreight": 1000
     },
     "storage": {
       "CrudeOil": 5000,
@@ -5800,48 +5656,12 @@
         },
         "speed": 1.0,
         "time_seconds": 10.0
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
       "LiveFish_01": 5000,
       "SmallBox": 5000,
-      "GiftBox_01": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "GiftBox_01": 5000
     },
     "storage": {
       "GiftBox_01": 5000,
@@ -5887,48 +5707,12 @@
         },
         "speed": 1.0,
         "time_seconds": 10.0
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
       "LiveFish_01": 5000,
       "SmallBox": 5000,
-      "GroceryBag": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "GroceryBag": 5000
     },
     "storage": {
       "GroceryBag": 5000,
@@ -5972,7 +5756,27 @@
         },
         "speed": 1.0,
         "time_seconds": 180.0
-      },
+      }
+    ],
+    "demand": {
+      "SmallBox": 5000,
+      "AirlineMealPallet": 5000
+    },
+    "storage": {
+      "AirlineMealPallet": 5000,
+      "SmallBox": 5000,
+      "LiveFish_01": 50000
+    },
+    "span": {
+      "to": "Oedo_Loading",
+      "width": 30.0,
+      "margin": 15.0
+    }
+  },
+  "Hallim_Dock": {
+    "label": "Hallim Fishing Village",
+    "template": "warehouse",
+    "recipes": [
       {
         "inputs": {
           "FreshFish": 1
@@ -6008,76 +5812,12 @@
       }
     ],
     "demand": {
-      "SmallBox": 5000,
-      "AirlineMealPallet": 5000,
       "FreshFish": 10000,
       "FreshFishReef": 10000,
       "FreshFishDeep": 10000
     },
     "storage": {
-      "AirlineMealPallet": 5000,
-      "SmallBox": 5000,
       "LiveFish_01": 50000
-    },
-    "span": {
-      "to": "Oedo_Loading",
-      "width": 30.0,
-      "margin": 15.0
-    }
-  },
-  "Hallim_Dock": {
-    "label": "Hallim Fishing Village",
-    "template": "warehouse",
-    "recipes": [
-      {
-        "inputs": {
-          "BoxPallete_01": 1
-        },
-        "outputs": {
-          "BoxPallete_01": 1
-        },
-        "speed": 1.0,
-        "time_seconds": 10.0
-      },
-      {
-        "inputs": {
-          "Fuel": 1
-        },
-        "outputs": {
-          "Fuel": 1
-        },
-        "speed": 1.0,
-        "time_seconds": 10.0
-      },
-      {
-        "inputs": {
-          "LiveFish_01": 1
-        },
-        "outputs": {
-          "LiveFish_01": 1
-        },
-        "speed": 1.0,
-        "time_seconds": 10.0
-      },
-      {
-        "inputs": {
-          "LiveFish_01": 50
-        },
-        "outputs": {},
-        "speed": 1.0,
-        "time_seconds": 30.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      }
-    ],
-    "demand": {
-      "BoxPallete_01": 5000,
-      "Fuel": 5000,
-      "LiveFish_01": 50000
-    },
-    "storage": {
-      "BoxPallete_01": 5000,
-      "Fuel": 5000,
-      "LiveFish_01": 5000
     },
     "span": {
       "to": "Hallim_Loading",
@@ -6087,7 +5827,9 @@
         8.0,
         8.0
       ]
-    }
+    },
+    "max_send_m": 500,
+    "drop_only": true
   },
   "Pyosun_Dock": {
     "label": "Pyosun Fishing Village",
@@ -6122,48 +5864,12 @@
         },
         "speed": 1.0,
         "time_seconds": 10.0
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
       "BoxPallete_01": 5000,
       "Fuel": 5000,
-      "LiveFish_01": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "LiveFish_01": 5000
     },
     "storage": {
       "BoxPallete_01": 5000,
@@ -6203,18 +5909,6 @@
         "speed": 1.0,
         "time_seconds": 30.0,
         "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFish": 2,
-          "Fuel": 50
-        },
-        "outputs": {
-          "CrudeOil": 40000
-        },
-        "speed": 1.0,
-        "time_seconds": 30.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "storage": {
@@ -6223,7 +5917,6 @@
     },
     "demand": {
       "LiveFish_01": 5000,
-      "FreshFish": 2000,
       "Fuel": 50000
     },
     "_": "2 Dec 2026 (user): pickup/delivery testing done, the all-cargo test stock removed (it flooded the area with cargo props). Only bulk crude oil / grain left, in volume, to test the oil tanker and grain carrier."
@@ -7213,48 +6906,12 @@
         },
         "speed": 1.0,
         "time_seconds": 180.0
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
       "BoxPallete_01": 5000,
       "Fuel": 5000,
-      "SmallBox": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "SmallBox": 5000
     },
     "storage": {
       "BoxPallete_01": 5000,
@@ -7366,47 +7023,11 @@
         },
         "speed": 1.0,
         "time_seconds": 120.0
-      },
-      {
-        "inputs": {
-          "FreshFish": 1
-        },
-        "outputs": {
-          "LiveFish_01": 20
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishReef": 1
-        },
-        "outputs": {
-          "LiveFish_01": 25
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
-      },
-      {
-        "inputs": {
-          "FreshFishDeep": 1
-        },
-        "outputs": {
-          "LiveFish_01": 30
-        },
-        "speed": 1.0,
-        "time_seconds": 5.0,
-        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
       "Container_20ft_01": 5000,
-      "Container_40ft_01": 5000,
-      "FreshFish": 10000,
-      "FreshFishReef": 10000,
-      "FreshFishDeep": 10000
+      "Container_40ft_01": 5000
     },
     "storage": {
       "Container_20ft_01": 5000,
@@ -9634,5 +9255,34 @@
         "time_seconds": 45.0
       }
     ]
+  },
+  "_vanilla_points": {
+    "LiveFishSupplier": {
+      "recipes": [
+        {
+          "outputs": {
+            "LiveFish_01": 5
+          },
+          "speed": 1.0,
+          "time_seconds": 600.0
+        },
+        {
+          "inputs": {
+            "LiveFish_01": 1
+          },
+          "outputs": {
+            "LiveFish_01": 1
+          },
+          "speed": 1.0,
+          "time_seconds": 1.0
+        }
+      ],
+      "storage": {
+        "LiveFish_01": 50000
+      },
+      "demand": {
+        "LiveFish_01": 50000
+      }
+    }
   }
 }
