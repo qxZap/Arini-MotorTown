@@ -3364,7 +3364,7 @@ private static int RemoveScsBySlot(string[] args)
     // ratio) is plain data naming differentials by component name, so it carries over to any car
     // whose differentials have the same names. Object references cannot cross packages and are refused.
     // A delivery point's storage caps on its CDO (user 15 Nov 2026: the Harbor Depot held 6 coils / 10 pallets).
-    // set-dp-storage --uasset X --mappings M [--max N] --cargo Key=N,Key=N : writes MaxStorage and StorageConfigs
+    // set-dp-storage --uasset X --mappings M [--max N] [--keep-types 1] --cargo Key=N,Key=N : writes MaxStorage and StorageConfigs
     // (one FMTDeliveryStorageConfig per cargo key), replacing whatever the CDO had.
     private static int SetDpStorage(string[] args)
     {
@@ -3375,13 +3375,17 @@ private static int RemoveScsBySlot(string[] args)
         var pairs = f.GetValueOrDefault("cargo", "")!.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split('=')).ToList();
         if (pairs.Count == 0 || pairs.Any(x => x.Length != 2 || !int.TryParse(x[1], out _))) { Console.Error.WriteLine("  want --cargo Key=N,Key=N"); return 1; }
         foreach (var n in new[] { "MaxStorage", "StorageConfigs", "MTDeliveryStorageConfig", "CargoKey", "StructProperty" }) EnsureName(asset, n);
+        bool IsKeyed(PropertyData e) => e is StructPropertyData sp && sp.Value.OfType<NamePropertyData>().Any(n => n.Name.ToString() == "CargoKey" && n.Value != null && n.Value.ToString() != "None");
+        // --keep-types 1: the by-CargoType caps stay (the vanilla meat factory's 5 containers), only by-key ones are replaced
+        var kept = f.GetValueOrDefault("keep-types", "0") != "1" ? Array.Empty<PropertyData>()
+            : cdo.Data.OfType<ArrayPropertyData>().Where(p => p.Name.ToString() == "StorageConfigs").SelectMany(p => p.Value).Where(e => !IsKeyed(e)).ToArray();
         cdo.Data.RemoveAll(p => p.Name.ToString() is "StorageConfigs");
         var items = pairs.Select(x => { EnsureName(asset, x[0]); return (PropertyData)new StructPropertyData(FName.FromString(asset, "StorageConfigs"), FName.FromString(asset, "MTDeliveryStorageConfig"))
         {
             Value = new List<PropertyData> {
                 new NamePropertyData(FName.FromString(asset, "CargoKey")) { Value = FName.FromString(asset, x[0]) },
                 new IntPropertyData(FName.FromString(asset, "MaxStorage")) { Value = int.Parse(x[1]) } }
-        }; }).ToArray();
+        }; }).Concat(kept).ToArray();
         cdo.Data.Add(new ArrayPropertyData(FName.FromString(asset, "StorageConfigs")) { ArrayType = FName.FromString(asset, "StructProperty"), Value = items });
         if (f.TryGetValue("max", out var mx) && int.TryParse(mx, out int max))
         {

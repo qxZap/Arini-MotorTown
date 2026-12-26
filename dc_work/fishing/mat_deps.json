@@ -1,0 +1,194 @@
+{
+ "meshes": {
+  "/Game/DC/BoaterTown/Fishing/SM_BT_FishSack_Coastal": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Rope",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/SeaLife/M_DC_SeaLife",
+   "/Game/DC/BoaterTown/SeaLife/T_DC_OceanPalette"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_FishSack_Deep": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Rope",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/SeaLife/M_DC_SeaLife",
+   "/Game/DC/BoaterTown/SeaLife/T_DC_OceanPalette"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_FishSack_Reef": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Rope",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/SeaLife/M_DC_SeaLife",
+   "/Game/DC/BoaterTown/SeaLife/T_DC_OceanPalette"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_GaugeNeedle": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_GiantShark": [],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_HoistWire": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Rope"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetBagStowed": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneBase": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_GaugeFace",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneBaseBig": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_GaugeFace",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteelBig",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneBigPreview": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_GaugeFace",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCranePreview": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_GaugeFace",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneS1": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneS1Big": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteelBig",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneS2": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneS2Big": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteelBig",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneS3": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneS3Big": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteelBig",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneSlew": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetCraneSlewBig": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteelBig",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetFloat": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetHook": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_NetHookRing": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_RollNetDrum": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_GaugeFace",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_RollNetPreview": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_GaugeFace",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Glow",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_RollNetWrap": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_TrawlNet": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Galvanised",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Net",
+   "/Game/DC/BoaterTown/Fishing/M_BT_PaintedSteel",
+   "/Game/DC/BoaterTown/Fishing/M_BT_Rope",
+   "/Game/DC/BoaterTown/Fishing/M_BT_VC",
+   "/Game/DC/BoaterTown/Fishing/T_BT_AluD",
+   "/Game/DC/BoaterTown/Fishing/T_BT_NetMask",
+   "/Game/DC/BoaterTown/Fishing/T_BT_RustD"
+  ],
+  "/Game/DC/BoaterTown/Fishing/SM_BT_WireRope": [
+   "/Game/DC/BoaterTown/Fishing/M_BT_Rope"
+  ]
+ },
+ "bad": []
+}

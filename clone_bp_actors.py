@@ -438,7 +438,8 @@ def edit_vanilla_points() -> bool:
     d = "Objects/Mission/Delivery/DeliveryPoint/"
     return all(prepare_mod_bp_class({"bp_class": n + "_C", "target_bp_class": n + "_C", "target_bp_path": "/Game/" + d + n,
                                      "preload_bp": str(Path(str(GAME_CONTENT)) / (d + n + ".uasset")),
-                                     "production_recipes": v["recipes"], "storage": v.get("storage"), "demand": v.get("demand")})
+                                     "production_recipes": v["recipes"], "storage": v.get("storage"), "demand": v.get("demand"),
+                                     "keep_storage": v.get("keep_storage")})
                for n, v in cfg.items())
 
 
@@ -451,7 +452,8 @@ def _dp_storage_demand(tpl, dst_uasset):
         if r.returncode: print(r.stderr, file=sys.stderr)
         return r.returncode == 0
     st = tpl.get("storage")
-    if st and not run(["set-dp-storage", "--max", str(max(st.values())), "--cargo", ",".join(f"{k}={v}" for k, v in st.items())]):
+    # keep_storage: a vanilla class keeps its own by-type caps and general cap, ours are added
+    if st and not run(["set-dp-storage"] + (["--keep-types", "1"] if tpl.get("keep_storage") else ["--max", str(max(st.values()))]) + ["--cargo", ",".join(f"{k}={v}" for k, v in st.items())]):
         return False
     dm = tpl.get("demand")
     if dm:

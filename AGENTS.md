@@ -6115,3 +6115,10 @@ Check: `scene_check.py`.
 - `MTLadderComponent` is an ordinary vehicle component (vanilla `VehicleLadder` on tankers/fire engine): X towards the vehicle, Z up the ladder, TopLandingFootOffset in its own (tilted) frame.
 - Move a few vertices of an editor mesh with its mesh description (`s3_bollards.py`), never an FBX round trip (it drops coincident faces). LODs, slots and collision asserted after.
 - Saved container cargo carries CargoSpaceIndex + its own Location/Rotation: whether a loaded box snaps to a moved slot is unknown.
+
+### Oil rig life layer: motion by material, no plugin (26 Dec 2026, untested in game)
+- `/Game/DC/BoaterTown/Rig/SM_BT_RigLife` (`dc_work/rig/r26/build.py` -> `w_import.py` -> cook_dirs) sits at each SM_BT_OilRig's transform: helideck
+  paint, lamps, lit windows, and a second hoist, slewing crane, radar and flare flame that move in the shader. `w_level.py` adds it + 8 LampFlood per rig.
+- **Rigid motion without a plugin:** a copy of M_SB_PlantWind with the wind inputs at 0 and a Custom node in SimpleGrassWind's AdditionalWPO; vertex
+  alpha = part id. Rotate VertexNormalWS by the same angle, extend the mesh bounds over the sweep, distance field scale 0. Verified in the editor.
+- The lifeboats' orange is cell (0,4) of T_BT_OilRig_Palette.png, painted by hand: a rerun of rig_prep.py loses it.

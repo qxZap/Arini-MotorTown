@@ -1438,6 +1438,48 @@
       "NumCargoMax": 1,
       "ActorClass": "/Game/DC/BoaterTown/Fishing/BP_BT_FishSack_Deep.BP_BT_FishSack_Deep_C",
       "_": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py): Deep catch, one full net sack. Flat 2600 for a sack (no sender), 340/km on dock legs. base_payment pins pricing.py. Final actor /Game/DC/BoaterTown/Fishing/BP_BT_FishSack_Deep.BP_BT_FishSack_Deep_C"
+    },
+    {
+      "copy_from": "MilitarySupplyBox_01",
+      "new_id": "GiantShark",
+      "display_source": "MilitarySupplyBox_01",
+      "display_name": "Giant Shark",
+      "CargoType": "None",
+      "WeightRange": [
+        2700,
+        3300
+      ],
+      "VolumeSize": 1,
+      "BasePayment": 45000,
+      "base_payment": 45000,
+      "PaymentPer1Km": 0,
+      "bUseDamage": true,
+      "Fragile": 0.5,
+      "SpawnProbability": 0,
+      "NumCargoMin": 1,
+      "NumCargoMax": 1,
+      "ActorClass": "/Game/DC/BoaterTown/Fishing/BP_BT_GiantShark.BP_BT_GiantShark_C",
+      "_": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py): the big crane's rare deep catch"
+    },
+    {
+      "copy_from": "AirlineMealPallet",
+      "new_id": "SharkMeat",
+      "display_source": "AirlineMealPallet",
+      "display_name": "Shark Meat",
+      "CargoType": "None",
+      "WeightRange": [
+        130,
+        180
+      ],
+      "VolumeSize": 1,
+      "BasePayment": 0,
+      "base_payment": 0,
+      "PaymentPer1Km": 300,
+      "bTimer": false,
+      "SpawnProbability": 10,
+      "NumCargoMin": 2,
+      "NumCargoMax": 5,
+      "_": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py): pier -> meat factory"
     }
   ],
   "Galati_Port": {
@@ -5656,17 +5698,32 @@
         },
         "speed": 1.0,
         "time_seconds": 10.0
+      },
+      {
+        "inputs": {
+          "GiantShark": 1
+        },
+        "outputs": {
+          "LiveFish_01": 200,
+          "SharkMeat": 20
+        },
+        "speed": 1.0,
+        "time_seconds": 30.0,
+        "_fish": "20 Dec 2026 fishing chain (dc_work/fishing/fish_config.py)"
       }
     ],
     "demand": {
       "LiveFish_01": 5000,
       "SmallBox": 5000,
-      "GiftBox_01": 5000
+      "GiftBox_01": 5000,
+      "GiantShark": 100
     },
     "storage": {
       "GiftBox_01": 5000,
       "LiveFish_01": 50000,
-      "SmallBox": 5000
+      "SmallBox": 5000,
+      "GiantShark": 100,
+      "SharkMeat": 5000
     },
     "span": {
       "to": "Gapa_East_Pier_Loading",
@@ -9283,6 +9340,35 @@
       "demand": {
         "LiveFish_01": 50000
       }
+    },
+    "Factory_Meat": {
+      "recipes": [
+        {
+          "input_types": {
+            "Container": 1
+          },
+          "outputs": {
+            "MeatBox": 20
+          },
+          "speed": 1.0,
+          "time_seconds": 10.0
+        },
+        {
+          "inputs": {
+            "SharkMeat": 1
+          },
+          "outputs": {
+            "MeatBox": 5
+          },
+          "speed": 1.0,
+          "time_seconds": 5.0
+        }
+      ],
+      "storage": {
+        "SharkMeat": 500,
+        "MeatBox": 2000
+      },
+      "keep_storage": true
     }
   }
 }
