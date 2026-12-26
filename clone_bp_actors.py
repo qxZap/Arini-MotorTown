@@ -12,6 +12,7 @@ Add a new BP class by extending BP_TEMPLATES: point to a vanilla cell
 """
 
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -44,7 +45,7 @@ MOD_LABEL_STRINGTABLE = "ModLabels"
 
 # Actor types whose label must go through the table. Delivery points are
 # deliberately absent: PointName is MoreTuning's inline trick and it works.
-LABEL_TABLE_KEYS = ("BusStop", "AreaVolume")
+LABEL_TABLE_KEYS = ("BusStop", "BusTerminal", "AreaVolume")
 
 
 def _label_key(label: str) -> str:
@@ -415,11 +416,19 @@ def prepare_mod_bp_class(tpl: dict) -> bool:
         # No recipe override — just byte-clone the BP under the new name.
         needle  = src_short.encode("ascii")
         replace = tgt_short.encode("ascii")
+        # rename_class_only (23 Dec 2026): only the class (<name>_C, Default__<name>_C) and the package path (/<name>).
+        # Biker_Female_01's SCS component VARIABLE is also called Biker_Female_01; renaming it took the property away from
+        # the new class while the cloned level actor still carries it -> CloneBatch's write died with
+        # 'No valid property "Biker_Female_01" in class DiveShopStand01_C' (build_1223_full.log).
+        pairs = ([(needle + b"_C", replace + b"_C"), (b"/" + needle, b"/" + replace)]
+                 if tpl.get("rename_class_only") else [(needle, replace)])
         for ext in (".uasset", ".uexp"):
             s = src_uasset.with_suffix(ext)
             if not s.exists():
                 print(f"  ERROR: source BP missing {s}", file=sys.stderr); return False
-            (dst_uasset.parent / (tgt_short + ext)).write_bytes(s.read_bytes().replace(needle, replace))
+            data = s.read_bytes()
+            for a, b in pairs: data = data.replace(a, b)
+            (dst_uasset.parent / (tgt_short + ext)).write_bytes(data)
     print(f"  prepared mod BP class {tgt_class} at {tgt_path}")
     return True
 def _dp_storage_demand(tpl, dst_uasset):
@@ -439,7 +448,34 @@ def _dp_storage_demand(tpl, dst_uasset):
         for prop in ("DemandConfigs", "DemandPriority"):
             if not run(["copy-cdo-prop", "--donor", str(donor), "--prop", prop]): return False
         if not run(["set-dp-demand", "--cargo", ",".join(f"{k}={v}" for k, v in dm.items())]): return False
+    if tpl.get("destinations_any") and not _drop_cdo_props(dst_uasset, ("DestinationTypes", "DestinationCargoLimits", "DestinationExcludeTypes")):
+        return False
+    if tpl.get("drop_only") and not _drop_cdo_props(dst_uasset, ("PassiveSupplies", "Supplies", "MaxPassiveDeliveries")):
+        return False                                   # 24 Dec 2026: a drop-off point offers nothing (bp_registry drop_only)
     return True
+
+
+def _drop_cdo_props(dst_uasset, props):
+    """17 Dec 2026: take properties off the class default (absent = the native default; for Destination* that is 'any
+    point type'), through the injector's own uasset-json round trip, so no new verb is needed."""
+    tmp = Path(str(dst_uasset)).with_suffix(".cdo.json")
+    try:
+        r = subprocess.run([str(INJECTOR), "uasset-json", "--to", str(dst_uasset), "--mappings", MAPPINGS, "--out", str(tmp)],
+                           capture_output=True, text=True)
+        if r.returncode: print(r.stdout, r.stderr, file=sys.stderr); return False
+        a = json.loads(tmp.read_text(encoding="utf-8"))
+        n = 0
+        for e in a["Exports"]:
+            if str(e.get("ObjectName", "")).startswith("Default__") and isinstance(e.get("Data"), list):
+                k = len(e["Data"]); e["Data"] = [p for p in e["Data"] if p.get("Name") not in props]; n += k - len(e["Data"])
+        tmp.write_text(json.dumps(a), encoding="utf-8")
+        r = subprocess.run([str(INJECTOR), "uasset-json", "--from", str(tmp), "--mappings", MAPPINGS, "--out", str(dst_uasset)],
+                           capture_output=True, text=True)
+        if r.returncode: print(r.stdout, r.stderr, file=sys.stderr); return False
+        print(f"    class default: {n} of {', '.join(props)} dropped")
+        return True
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 # Fallback template cell used when creating a new WP cell for far coords.
@@ -455,7 +491,7 @@ def _dp_storage_demand(tpl, dst_uasset):
 # `0V18V8JBXKXUL8YILWZKCSMB4` was hand-picked and meets all three.
 # `auto_pick_template_cell()` falls back to scanning the `_Generated_`
 # folder if the preferred cell is missing (e.g. game update renamed it).
-_PREFERRED_TEMPLATE_CELL = "0V18V8JBXKXUL8YILWZKCSMB4"
+_PREFERRED_TEMPLATE_CELL = "66M9SM3WAPM5J7LPZPBOHV94A"  # 0.7.21: the same container-ship cell as 0.7.20's 0V18V8JBXKXUL8YILWZKCSMB4 (cell names are not stable across updates)
 _TEMPLATE_CACHE = Path(__file__).with_suffix(".template_cache")
 
 def auto_pick_template_cell() -> str:
@@ -494,10 +530,15 @@ def auto_pick_template_cell() -> str:
 TEMPLATE_CELL = auto_pick_template_cell()
 
 
+@functools.lru_cache(maxsize=None)   # 23k actors x ~10 hits stat'ed the same cells: 250k stats, ~11 s (25 Dec 2026)
+def _cell_exists(name: str) -> bool:
+    return (CELLS_DIR / f"{name}.umap").exists()
+
+
 def _pick_owner(hits: list[dict]) -> str | None:
     owners = [(int(h["level"]), h["grid"], h["owner"]) for h in hits]
     owners = [(lvl, grid, name) for (lvl, grid, name) in owners
-              if (CELLS_DIR / f"{name}.umap").exists() and lvl <= 2]
+              if lvl <= 2 and _cell_exists(name)]
     if not owners:
         return None
     owners.sort(key=lambda t: (t[0], 0 if t[1] == "MainGrid" else 1))
@@ -661,18 +702,41 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parent / "dc_work" / "metropolis"))
     import design as _mdesign
     _mx, _my = _mdesign.to_world(*_mdesign.coast())
+    # 24 Dec 2026: the airport's platform off the east tip (dc_work/metropolis/airport) counts as Mangalia (no shadow cells)
+    _ap = Path(__file__).resolve().parent / "dc_work" / "metropolis" / "airport" / "airport_layout.json"
+    if _ap.is_file():
+        import numpy as _np
+        _rv = _np.array(json.loads(_ap.read_text(encoding="utf-8"))["revetment"]) / 1000.0
+        _ax, _ay = _mdesign.to_world(_rv[:, 0], _rv[:, 1])
+        _mx, _my = _np.r_[_mx, _ax], _np.r_[_my, _ay]
+    import layout_bay as _mbay
+    # 16 Dec 2026: the stop actor stands SHELTER_BACK behind the bay's kerb; its stopping box goes to the bay lane's centre
+    MANGALIA_STOP_REACH_CM = round((_mbay.SHELTER_BACK + _mbay.BAY_W / 2) * 100)      # 375 (was 520 at 3.6 m / 3 m bays)
     MANGALIA_BOX = (_mx.min() * 100 - 50000, _mx.max() * 100 + 50000, _my.min() * 100 - 50000, _my.max() * 100 + 50000)
     _roads = []
     for _rp in (STATIC_MESHES_DIR / "roads.json", STATIC_MESHES_DIR / "roads_auto.json",
                 STATIC_MESHES_DIR / "roads_metropolis.json"):   # Constanta (dc_work/metropolis/city.py, 1 Dec 2026)
+        if _rp.name == "roads_metropolis.json" and os.environ.get("MTMI_METRO_ROADS", "1").strip() == "0":
+            print("  roads_metropolis.json skipped (MTMI_METRO_ROADS=0)"); continue   # 7 Dec 2026 bisect
         if _rp.is_file():
             _new = json.loads(_rp.read_text(encoding="utf-8"))
             if _rp.name == "roads_metropolis.json":   # 2,471 pieces: a road renders nothing, so no shadow cell each
                 for _r in _new:
                     _r["no_shadow"] = True
             _roads += _new
+    # 16 Dec 2026: the circuits' access roads as GPS roads (courses.json "gps_roads", RoadFlags 3: no traffic). Here, not
+    # with the courses below, so road_nav (same order) puts them in the graph; a road renders nothing: no shadow cell
+    _cj_gps = Path(__file__).resolve().parent / "dc_work" / "racetrack" / "courses.json"
+    if _cj_gps.is_file() and os.environ.get("MTMI_COURSES", "1") != "0":   # MTMI_COURSES=0: no racetrack roads/courses (22 Dec scaffold ladder)
+        for _c in json.loads(_cj_gps.read_text(encoding="utf-8"))["courses"].values():
+            _roads += [dict(_r, no_shadow=True) for _r in _c.get("gps_roads", [])]
     for r in _roads:
-        st = r.get("settings") or {}
+        st = dict(r.get("settings") or {})
+        # 7 Dec 2026: settings carry LaneWidth in METRES (road_nav reads them so); the actor property is cm, as every
+        # vanilla road (300-800). The 7 Dec "0 jobs with cm" was the save, not the pak: from the same 0-job save (8 Dec)
+        # cm gave 2,680 jobs by min 11 vs 1,678-2,110 for metres, and the minimap draws full-width roads. Default on.
+        if "LaneWidth" in st and os.environ.get("MTMI_ROAD_LANEWIDTH_CM", "1").strip() == "1":
+            st["LaneWidth"] = round(float(st["LaneWidth"]) * 100, 2)
         # MapDrawWidth (1 Dec 2026): Mangalia's invisible link road sets it ~0 so the map and minimap draw no line over the sea
         kinds = {"float": ("SpeedLimitKPH", "LaneWidth", "MapDrawWidth"), "int": ("NumForwardLanes", "NumBackwardLanes", "RoadFlags")}
         entries.append({
@@ -688,7 +752,7 @@ def main():
     # road, so the road clones road_nav numbers (roads.json, roads_auto, roads_metropolis) keep their numbers; the
     # course line stays out of the GPS graph that way, as vanilla's do.
     _cj = Path(__file__).resolve().parent / "dc_work" / "racetrack" / "courses.json"
-    if _cj.is_file():
+    if _cj.is_file() and os.environ.get("MTMI_COURSES", "1") != "0":
         for _key, _c in json.loads(_cj.read_text(encoding="utf-8"))["courses"].items():
             r = _c["course_road"]; st = r["settings"]
             entries.append({
@@ -701,7 +765,7 @@ def main():
             })
             for sec in _c["race_sections"]:
                 x, y, z = sec["location_game_cm"]
-                entries.append({"X": x, "Y": y, "Z": z, "Pitch": 0.0, "Yaw": sec["yaw_deg"], "Roll": 0.0,
+                entries.append({"X": x, "Y": y, "Z": z, "Pitch": sec.get("pitch_deg", 0.0), "Yaw": sec["yaw_deg"], "Roll": sec.get("roll_deg", 0.0),
                                 "asset_key": "RaceSection", "blueprint_class": REGISTRY["RaceSection"]["bp_class"],
                                 "ScaleX": sec["box_scale"][0], "ScaleY": sec["box_scale"][1], "ScaleZ": sec["box_scale"][2],
                                 "no_shadow": True,
@@ -755,6 +819,31 @@ def main():
             return cls in _skip or any(k in cls for k in _skip)
         entries = [e for e in entries if not _match(e)]
         print(f"  [debug] BP_SKIP={sorted(_skip)} — {before} -> {len(entries)} entries")
+    # 2 Dec 2026: deliveries vanished game-wide on the first build with Mangalia's 659 traffic lights (bisect).
+    # MTMI_TRAFFIC_LIGHTS: "probe" (default) keeps the first one only, "all" keeps every one, "0" none.
+    _tl = os.environ.get("MTMI_TRAFFIC_LIGHTS", "probe").strip().lower()
+    if _tl == "1": _tl = "all"   # 23 Dec: the 0.7.21 light probe uses MTMI_TRAFFIC_LIGHTS=1 (build.bat add-traffic-groups) = keep every pole
+    if _tl != "all":
+        _tls = [e for e in entries if e.get("asset_key") == "TrafficLight"]
+        _keep = _tls[:1] if _tl == "probe" else []
+        entries = [e for e in entries if e.get("asset_key") != "TrafficLight" or any(e is k for k in _keep)]
+        print(f"  traffic lights: {len(_keep)} of {len(_tls)} kept (MTMI_TRAFFIC_LIGHTS={_tl})")
+    # 7 Dec 2026 bisect (job generation dead since Mangalia): MTMI_MANGALIA_DPS=0 drops Mangalia's delivery points,
+    # MTMI_MANGALIA_POIS=0 its POI_ actors (by the Mangalia box). Default: both on.
+    _mdp_pre = ("DeliveryPoint_" + p for p in ("Constanta_", "Mangalia_", "Tomis_", "Ovidiu_", "Mamaia_", "Navodari_", "Midia_", "Agigea_"))
+    _mdp_pre = tuple(_mdp_pre)
+    if os.environ.get("MTMI_MANGALIA_DPS", "1").strip() == "0":
+        _n = len(entries); entries = [e for e in entries if not str(e.get("asset_key", "")).startswith(_mdp_pre)]
+        print(f"  Mangalia delivery points: {_n - len(entries)} dropped (MTMI_MANGALIA_DPS=0)")
+    if os.environ.get("MTMI_MANGALIA_POIS", "1").strip() == "0":
+        _poi = lambda e: str(e.get("asset_key", "")).startswith("POI") and MANGALIA_BOX[0] < e["X"] < MANGALIA_BOX[1] and MANGALIA_BOX[2] < e["Y"] < MANGALIA_BOX[3]
+        _n = len(entries); entries = [e for e in entries if not _poi(e)]
+        print(f"  Mangalia POIs: {_n - len(entries)} dropped (MTMI_MANGALIA_POIS=0)")
+    # 22 Dec 2026 scaffold ladder: MTMI_DROP_KEYS=<asset_key prefixes> leaves whole BP families out of a step build
+    _dk = tuple(x.strip() for x in os.environ.get("MTMI_DROP_KEYS", "").split(",") if x.strip())
+    if _dk:
+        _n = len(entries); entries = [e for e in entries if not str(e.get("asset_key", "")).startswith(_dk)]
+        print(f"  MTMI_DROP_KEYS: {_n - len(entries)} entries dropped ({','.join(_dk)})")
 
     # delivery_points.json `new_cargos` list: each entry clones a vanilla
     # cargo row into a new id and applies arbitrary field overrides
@@ -1053,8 +1142,17 @@ def main():
             _ae = e.get("actor_edits") or tpl.get("actor_edits")
             if _ae:
                 spec["actor_edits"] = _ae
-            if e.get("component_edits"):
-                spec["component_edits"] = e["component_edits"]
+            if e.get("component_edits") or tpl.get("component_edits"):   # 22 Dec 2026: a template may carry them (DiveShop)
+                spec["component_edits"] = e.get("component_edits") or tpl["component_edits"]
+            elif (e.get("asset_key") == "BusStop" and MANGALIA_BOX[0] < e["X"] < MANGALIA_BOX[1]
+                  and MANGALIA_BOX[2] < e["Y"] < MANGALIA_BOX[3]):
+                # 15 Dec 2026 (user: the stop's target sat 1-2 m up on the sidewalk): a Mangalia shelter stands 3.6 m
+                # behind its bay's kerb (layout), the BP's stopping box (BusStopInteractionMesh) only 3 m in front of
+                # it. Moved onto the bay lane: 3.6 m + 1.6 m (a bus centred 1.6 m off the kerb). By position, so the
+                # rule also holds for stops coming back from the hand-edit levels.
+                spec["component_edits"] = {"BusStopInteractionMesh": {"vec": f"RelativeLocation=0:-{MANGALIA_STOP_REACH_CM}:0"}}
+            if e.get("actor_guid"):
+                spec["actor_guid"] = e["actor_guid"]
             if e.get("interaction_box"):
                 spec["interaction_box"] = e["interaction_box"]
             if label_table and e.get("asset_key") in LABEL_TABLE_KEYS and e.get("actor_label"):
@@ -1064,6 +1162,12 @@ def main():
                 spec["actor_label"] = e.get("actor_label") or tpl["actor_label"]
             if tpl.get("hide_template_mesh"):
                 spec["hide_template_mesh"] = True
+            if tpl.get("fresh_child_actors"):
+                spec["fresh_child_actors"] = True
+            # 24 Dec 2026: a rename_class_only class keeps its SCS variable names, so the components' archetypes
+            # (<var>_GEN_VARIABLE) can move onto the new class; on the vanilla ones the shops sold Biker 02's list.
+            if tpl.get("rename_class_only") and tpl.get("target_bp_class"):
+                spec["scs_archetypes"] = True
             if tpl.get("output_storage_cap") is not None:
                 spec["output_storage_cap"] = tpl["output_storage_cap"]
             pb = tpl.get("preload_bp")

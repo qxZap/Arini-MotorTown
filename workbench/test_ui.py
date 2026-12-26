@@ -145,6 +145,9 @@ def main():
                             it.click(); R.check(veh, "scene items", "select " + iid, "scene")
                             if not a.quick: R.exercise(veh, "scene fields", "#fields", "scene")
                 extras(R, veh)
+            for veh in ("SuperYacht", "CarFerry"):       # lamp folders: the light carries its fixture meshes
+                R.open(veh); R.errors.clear(); R.goto("scene")
+                R.extra(veh, "lamp folder", lambda: lamp_folder(R))
             b.close()
     finally:
         srv.terminate()
@@ -154,6 +157,48 @@ def main():
     print(f"\n{sum(n for n, _ in R.rows.values())} actions, {len(R.fails)} failures")
     for f in R.fails[:60]: print("  FAIL", f)
     sys.exit(1 if R.fails else 0)
+
+
+def lamp_folder(R):
+    """a lamp with fixture meshes is a folder: clicking its mesh in the 3D view selects the lamp, G / R moves and turns
+    every member rigidly (offsets kept), ▸ opens it and a member moves alone"""
+    page = R.page
+    i = page.evaluate("wb.doc().spotlights.findIndex(l => l.members?.length)")
+    if i < 0: return "no lamp with fixture members"
+    page.click(f".tree .it[data-id='spot:{i}']"); page.keyboard.press("f")
+    # the member's mesh (an FBX, loaded async) must carry the FOLDER's id: wait for it, then click it on screen
+    page.wait_for_function(f"wb.items().some(it => it.id === 'lampm:{i}:0' && (() => {{ let ok = false; it.handle.traverse(o => {{ if (o.isMesh && o.userData.itemId === 'spot:{i}') ok = true; }}); return ok; }})())", timeout=30000)
+    page.keyboard.press("Escape")
+    xy = page.evaluate(f"""(() => {{ const it = wb.items().find(x => x.id === 'lampm:{i}:0'); let m = null;
+        it.handle.traverse(o => {{ if (!m && o.isMesh && o.userData.itemId === 'spot:{i}') m = o; }});
+        m.geometry.computeBoundingBox(); const v = m.geometry.boundingBox.getCenter(wb.camera.position.clone()).applyMatrix4(m.matrixWorld).project(wb.camera);
+        const r = document.querySelector('#view > canvas').getBoundingClientRect();
+        return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }})()""")
+    page.mouse.click(xy[0], xy[1]); page.wait_for_timeout(100)
+    got = page.evaluate("wb.selected()")
+    if got != f"spot:{i}": return f"clicking the fixture mesh selected {got}, wanted the lamp spot:{i}"
+    # move + turn the folder (what the gizmo does): +100 cm X, +30 deg yaw; every member keeps its offset and its relative
+    # turn in the light's frame (checked as quaternions: Euler angles alias at pitch -90)
+    r = page.evaluate(f"""(() => {{ const l = wb.doc().spotlights[{i}], it = wb.items().find(x => x.id === 'spot:{i}');
+        const D = Math.PI / 180, E = wb.camera.rotation.clone(), Q = () => wb.camera.quaternion.clone();
+        const rq = r => Q().setFromEuler(E.clone().set((r[2] || 0) * D, -(r[0] || 0) * D, -(r[1] || 0) * D, 'ZYX'));
+        const rel = (lr, mr) => rq(lr).invert().multiply(rq(mr));
+        const loc = v => wb.camera.position.clone().set(v[0], -v[1], v[2]);
+        const off = (lp, lr, mp) => loc(mp).sub(loc(lp)).applyQuaternion(rq(lr).invert());
+        const b = l.members.map(m => ({{ q: rel(l.rot, m.rot), o: off(l.loc, l.rot, m.loc), p: [...m.loc] }}));
+        it.handle.position.x += 100; it.handle.rotateOnWorldAxis(wb.camera.up.clone().set(0, 0, 1), -Math.PI / 6); it.fromHandle();
+        return l.members.map((m, k) => ({{ turn: rel(l.rot, m.rot).angleTo(b[k].q), off: off(l.loc, l.rot, m.loc).distanceTo(b[k].o),
+                                           moved: loc(m.loc).distanceTo(loc(b[k].p)) }})); }})()""")
+    for m in r:
+        if m["turn"] > 0.002 or m["off"] > 0.1: return f"a member did not move rigidly with its lamp: {r}"
+        if m["moved"] < 50: return f"a member did not move with its lamp: {r}"
+    # open the folder, select the member alone, move it: the lamp stays
+    page.locator(f".tree .it[data-id='spot:{i}'] .fold").click()
+    if not page.locator(f".tree .it[data-id='lampm:{i}:0']").count(): return "the folder did not open"
+    page.click(f".tree .it[data-id='lampm:{i}:0']")
+    r2 = page.evaluate(f"""(() => {{ const l = wb.doc().spotlights[{i}], it = wb.items().find(x => x.id === 'lampm:{i}:0'), l0 = [...l.loc];
+        it.handle.position.z += 30; it.fromHandle(); return {{ sel: wb.selected(), l0, l1: l.loc }}; }})()""")
+    if r2["sel"] != f"lampm:{i}:0" or r2["l0"] != r2["l1"]: return f"moving the member alone: {r2}"
 
 
 def extras(R, veh):

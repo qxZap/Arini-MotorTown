@@ -111,6 +111,26 @@ REQUIRED: dict[str, dict[str, str]] = {
         # Local fog volumes are off by default in a cooked build: the actors load
         # and draw nothing without this. Only shipped when the scene has some.
         **({"r.SupportLocalFogVolumes": "1"} if _local_fog_volumes() else {}),
+        # 18 Dec 2026 (user: shadows flicker everywhere, vanilla trees too): the sun moves all the time (a day is 30
+        # real minutes), so CSM texels crawl; bigger texels crawl visibly. 4096 maps make them 4x smaller in area
+        # (GPU time this PC has spare; the frame is game-thread bound). MTMI_SHADOW_RES=0 ships nothing.
+        **({"r.Shadow.MaxCSMResolution": _cfg("MTMI_SHADOW_RES", "4096"),
+            "r.Shadow.MaxResolution": _cfg("MTMI_SHADOW_RES", "4096")}
+           if _cfg("MTMI_SHADOW_RES", "4096") != "0" else {}),
+        # 18 Dec 2026 (user: the dithered LOD fade helped, "ramp it up"): foliage LOD changes twice as far out, where
+        # the fades are much harder to see. MTMI_FOLIAGE_LOD_SCALE=1 ships nothing.
+        **({"foliage.LODDistanceScale": _cfg("MTMI_FOLIAGE_LOD_SCALE", "2")}
+           if _cfg("MTMI_FOLIAGE_LOD_SCALE", "2") != "1" else {}),
+        # 18 Dec 2026 r4 (user: shadows "slightly further" than in front gap and flicker, all meshes, any quality): the
+        # 50-300 m band is distance-field shadows, traced at HALF resolution from one top-left depth texel per 2x2 block
+        # (ShadowFactorsUpsampleCommon.ush) -- with TAA jitter that texel hops between leaf and background every frame.
+        # No scalability tier sets r.DFFullResolution, hence "cinematic changes nothing". MTMI_DF_FULLRES=0 ships nothing.
+        **({"r.DFFullResolution": "1"} if _cfg("MTMI_DF_FULLRES", "1") != "0" else {}),
+        # Landscape has no mesh distance field: in 50-300 m only the far cascade shadowed it. Crisp Sky r4 drops the far
+        # cascade (it crawls with the moving sun and is MIN-combined over the DF band), so the hills trace as heightfields.
+        **({"r.HeightFieldShadowing": "1"} if _cfg("MTMI_HF_SHADOWS", "1") != "0" else {}),
+        # Diagnostic only: MTMI_DF_SHADOWS=0 turns the distance-field band off (sun shadows end at 50 m).
+        **({"r.DistanceFieldShadowing": "0"} if _cfg("MTMI_DF_SHADOWS", "") == "0" else {}),
         # DEDICATED SERVER only. Entering the island makes the server stream in
         # its cells, and stock settings load 4 at a time while BLOCKING the
         # game thread on slow streaming. The server survives it -- it logs a

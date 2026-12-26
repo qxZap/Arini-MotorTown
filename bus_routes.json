@@ -1,0 +1,200 @@
+{
+ "_README": [
+  "Bus routes players can drive as bus jobs (MTBusSystem1.Routes in Jeju_World), added by build.bat step 5",
+  "(MTBPInjector add-bus-routes) after the clone stage. A stop is named by its label: a BusStop_<Name> mesh's",
+  "<Name> (Tomis_22 == 'Tomis 22'), a terminal's name, or a vanilla stop's StringTable key. A name that matches",
+  "no stop, or several, fails the build.",
+  "KEYS NEVER CHANGE once shipped (a bus's Net_RouteKey and the player's save refer to it), like DP keys.",
+  "payment is the route's PaymentMultiplier (vanilla 1, JejuToGangJung 2).",
+  "terminals: world [X, Y, Z, Yaw] cm/deg of a cloned BusTerminal_01 actor. Its bay (where a bus loads) is a",
+  "50 x 2 m box at (-408, -300) cm in the actor's frame, its passenger box at (-116, 657). Every vanilla route",
+  "starts at a terminal."
+ ],
+ "terminals": [
+  {
+   "name": "Mangalia Terminal",
+   "world": [
+    -2086105.0,
+    -1511202.1,
+    -21874.0,
+    135.0
+   ],
+   "_where": "Market bus depot yard, bay along the yard over the depot's bus spawners, passengers on the street side"
+  },
+  {
+   "name": "Arini North Terminal",
+   "world": [
+    -1183173.5,
+    -504447.4,
+    -20824.9,
+    -59.0
+   ],
+   "_where": "Road_Auto_010, bay 45 m along the road from the Beach Lumber stop, on the stop's side (straight for 80 m)"
+  },
+  {
+   "name": "Arini Central Terminal",
+   "world": [
+    -980214.3,
+    166695.1,
+    -928.4,
+    -14.9
+   ],
+   "_where": "Road_Auto_125, bay 45 m along the road from the Cheese Factory stop, on the stop's side (straight for 90 m)"
+  }
+ ],
+ "routes": [
+  {
+   "key": "Mangalia_Agigea",
+   "name": "Mangalia: Market - Agigea Port",
+   "payment": 1.0,
+   "stops": [
+    "Mangalia Terminal",
+    "Piata_1",
+    "Port_10",
+    "Port_3",
+    "Agigea_18",
+    "Agigea_17",
+    "Agigea_16",
+    "Agigea_15",
+    "Agigea_24",
+    "Agigea_2"
+   ]
+  },
+  {
+   "key": "Mangalia_Tomis",
+   "name": "Mangalia: Market - Tomis - Causeway",
+   "payment": 1.0,
+   "stops": [
+    "Mangalia Terminal",
+    "Piata_2",
+    "Piata_3",
+    "Piata_4",
+    "Tomis_24",
+    "Tomis_23",
+    "Tomis_22",
+    "Tomis_21",
+    "Tomis_20",
+    "Tomis_5",
+    "Tomis_6",
+    "Tomis_7"
+   ]
+  },
+  {
+   "key": "Mangalia_Mamaia",
+   "name": "Mangalia: Market - Ovidiu - Mamaia",
+   "payment": 1.0,
+   "stops": [
+    "Mangalia Terminal",
+    "Palazu_17",
+    "Palazu_16",
+    "Palazu_15",
+    "Palazu_14",
+    "Palazu_13",
+    "Ovidiu_43",
+    "Ovidiu_41",
+    "Ovidiu_40",
+    "Ovidiu_39",
+    "Ovidiu_38",
+    "Ovidiu_37",
+    "Mamaia_19",
+    "Mamaia_18"
+   ]
+  },
+  {
+   "key": "Mangalia_Navodari",
+   "name": "Mangalia: Market - Navodari",
+   "payment": 1.0,
+   "stops": [
+    "Mangalia Terminal",
+    "Piata_12",
+    "Navodari_20",
+    "Navodari_21",
+    "Navodari_37",
+    "Navodari_4",
+    "Navodari_25"
+   ]
+  },
+  {
+   "key": "Mangalia_Arini_Express",
+   "name": "Mangalia - Arini Express",
+   "payment": 2.0,
+   "stops": [
+    "Mangalia Terminal",
+    "Arini North Terminal"
+   ],
+   "_note": "terminal to terminal over the causeway, like vanilla JejuToGangJung (pay 2)"
+  },
+  {
+   "key": "Arini_North",
+   "name": "Arini: North Coast",
+   "payment": 1.0,
+   "stops": [
+    "Arini North Terminal",
+    "Police_Station",
+    "East_Gas_Station",
+    "Micro_Ville",
+    "Abbandoned_Market"
+   ]
+  },
+  {
+   "key": "Arini_Dorna",
+   "name": "Arini: Dorna Mountain",
+   "payment": 1.0,
+   "stops": [
+    "Arini Central Terminal",
+    "Ela_Bottom",
+    "Industrial_Dorna",
+    "Dorna_Center",
+    "Dorna_Lumber"
+   ]
+  },
+  {
+   "key": "Arini_South",
+   "name": "Arini: South Depots",
+   "payment": 1.0,
+   "stops": [
+    "Arini Central Terminal",
+    "Galati_Intersection",
+    "Liquid_Storage",
+    "South_Depot_Split",
+    "South_Depot_Split2",
+    "South_Grain",
+    "Quarry"
+   ]
+  },
+  {
+   "key": "Arini_Jeju_Link",
+   "name": "Arini - Jeju Link",
+   "payment": 2.0,
+   "stops": [
+    "Arini Central Terminal",
+    "Hallim BusTerminal",
+    "JejuBusTerminal",
+    "Gang-Jung Terminal"
+   ],
+   "_why": "15 Dec 2026: passengers at our stops ride to vanilla destinations; vanilla terminals shared with Jeju's own routes let them transfer"
+  },
+  {
+   "key": "Mangalia_Jeju_Link",
+   "name": "Mangalia - Jeju Link",
+   "payment": 2.0,
+   "stops": [
+    "Mangalia Terminal",
+    "Arini North Terminal",
+    "Hallim BusTerminal",
+    "JejuBusTerminal"
+   ],
+   "_why": "15 Dec 2026: same, over the causeway"
+  },
+  {
+   "key": "Mangalia_Airport",
+   "name": "Mangalia: Market - Airport",
+   "payment": 1.5,
+   "stops": [
+    "Mangalia Terminal",
+    "Mangalia_Airport"
+   ],
+   "_doc": "24 Dec 2026: the airport bus (dc_work/metropolis/airport; its stop BusStop_Mangalia_Airport stands in front of the terminal). stage_install.py adds it to bus_routes.json together with the airport shard (a route naming a stop the build lacks fails add-bus-routes)"
+  }
+ ]
+}

@@ -147,6 +147,7 @@ def _stamp_key(v: dict, src: Path) -> str:
     """Everything a clone's blueprint is made from: its config entry, the base blueprint's bytes and the
     injector itself. Cooked meshes are referenced by path only, so a re-cook leaves the blueprint valid."""
     h = hashlib.sha1(json.dumps(v, sort_keys=True).encode())
+    h.update(str(MAPPINGS).encode())   # 22 Dec 2026: a game update (new mappings) rebuilds every clone
     # the injector's SOURCE, not its exe: a rebuild is not byte-identical, and every Arini build recompiles it
     for p in [src.with_suffix(e) for e in (".uasset", ".uexp")] + [Path(__file__).parent / "MTBPInjector" / "Program.cs"]:
         if p.exists(): h.update(p.read_bytes())

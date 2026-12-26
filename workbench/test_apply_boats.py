@@ -138,7 +138,9 @@ ops, _ = plan_of("SuperYacht", drop_lamp)
 gone = {o[2] for o in ops if o[0] == "remove-scs-node"}
 assert {sp["component"].removesuffix("_GEN_VARIABLE"), sp["mesh_component"].removesuffix("_GEN_VARIABLE")} <= gone, gone   # the barrel goes with its light
 # an old file that moved the fixture mesh itself: the lamp (light + barrel) moves, in the build and in the reloaded doc
-d = copy.deepcopy(seed); d["overrides"] = {sp["mesh_component"]: {"loc": [1, 2, 3], "rot": [0, 0, 0]}}
+d = copy.deepcopy(seed)
+for x in d["spotlights"]: x.pop("members", None)        # saved before lamp folders (17 Dec)
+d["overrides"] = {sp["mesh_component"]: {"loc": [1, 2, 3], "rot": [0, 0, 0]}}
 ops = [op for _, op in apply_boats.plan(d, ents["C0708_SuperYacht"])[0]]
 for c in (sp["component"], sp["mesh_component"]):
     assert any(o[:3] == ["set-component-props", "--export", c] and "RelativeLocation=1:2:3" in o for o in ops), (c, ops)
@@ -147,4 +149,61 @@ made = next(i for i, o in enumerate(res) if o[0] == "vehicle-mesh-component" and
 assert all(i > made for i, o in enumerate(res) if o[:3] == ["set-component-props", "--export", sp["mesh_component"]]), "the fixture is moved before it exists"
 m = serve.merge_boat(d, seed); assert next(x for x in m["spotlights"] if x["component"] == sp["component"])["loc"] == [1, 2, 3]
 assert serve.boat_overrides(m, seed)[sp["component"]]["loc"] == [1, 2, 3], "the migrated move does not survive the next Save"
+
+# 17 Dec: lamp folders. The yacht's projectors / floods: light + fixture mesh, one folder each; the coaster's lens 2.7 cm in
+# front of its light and the ferry's nav lens 25 cm off its beacon light are members too; the radars are not
+yseed = serve.seed_boat("SuperYacht", vs["SuperYacht"])
+fold = {x["component"]: [m["component"] for m in x.get("members") or []] for x in yseed["spotlights"]}
+assert fold["QX_DeckLight12_GEN_VARIABLE"] == ["YachtProjector4_GEN_VARIABLE"] and fold["QX_DeckLight1_GEN_VARIABLE"] == ["YachtFlood1_GEN_VARIABLE"], fold
+assert not any("Radar" in m for ms in fold.values() for m in ms), fold
+assert not any(c["component"].startswith(("YachtProjector", "YachtFlood")) for c in yseed["components"]), "a fixture listed twice"
+cseed = serve.seed_boat("CoasterCargo", vs["CoasterCargo"])
+assert any("ProjLens1_GEN_VARIABLE" in [m["component"] for m in x.get("members") or []] for x in cseed["spotlights"]), "lens 2.7 cm off"
+fseed = serve.seed_boat("CarFerry", vs["CarFerry"])
+assert [m["component"] for m in next(x for x in fseed["spotlights"] if x["component"] == "QX_BeaconLight1_GEN_VARIABLE")["members"]] == ["Beacon0_GEN_VARIABLE"]
+# the folder moved + turned (what the UI writes): EVERY member gets its own op, with its own place and turn
+lamp = "QX_DeckLight9_GEN_VARIABLE"
+def move_folder(d):
+    l = next(x for x in d["spotlights"] if x["component"] == lamp)
+    l["loc"] = serve.add(l["loc"], [100, 0, 0]); l["rot"] = [l["rot"][0], l["rot"][1] + 30, 0]
+    for m in l["members"]: m["loc"], m["rot"] = list(l["loc"]), list(l["rot"])
+ops, _ = plan_of("SuperYacht", move_folder)
+mv = lambda c: [o for o in ops if o[:3] == ["set-component-props", "--export", c] and "--vec" in o]
+assert len(mv(lamp)) == 1 and len(mv("YachtProjector1_GEN_VARIABLE")) == 1, ops
+lv = lambda o, k: o[o.index(k) + 1]
+assert lv(mv(lamp)[0], "--vec") == lv(mv("YachtProjector1_GEN_VARIABLE")[0], "--vec") and lv(mv(lamp)[0], "--rotator") == lv(mv("YachtProjector1_GEN_VARIABLE")[0], "--rotator"), "beam and barrel drifted apart"
+# the build replays to the same place and turn for both (no drift)
+d = copy.deepcopy(yseed); move_folder(d); d["overrides"] = serve.boat_overrides(d, yseed)
+pl = apply_boats.plan(d, ents["C0708_SuperYacht"])[0]
+e2 = copy.deepcopy(ents["C0708_SuperYacht"]); im = next(m for m in e2["modifications"] if m["type"] == "injector_ops"); im["ops"] = apply_boats.insert(im["ops"], pl)
+rc = serve.boat_components(e2)[0]
+for k in ("RelativeLocation", "RelativeRotation"):
+    assert all(abs(a - b) < 0.01 for a, b in zip(rc[lamp][k], rc["YachtProjector1_GEN_VARIABLE"][k])), (k, rc[lamp][k], rc["YachtProjector1_GEN_VARIABLE"][k])
+# a member moved ALONE (folder opened): only that member gets an op, the light stays
+def move_member(d):
+    m = next(x for x in d["spotlights"] if x["component"] == lamp)["members"][0]; m["loc"] = serve.add(m["loc"], [0, 0, 30])
+ops, _ = plan_of("SuperYacht", move_member)
+assert mv("YachtProjector1_GEN_VARIABLE") and not mv(lamp), ops
+# ... and on reload (merge) the member keeps its own place, the light the pipeline's
+d = copy.deepcopy(yseed); move_member(d); d["overrides"] = serve.boat_overrides(d, yseed)
+m = serve.merge_boat(d, yseed); ml = next(x for x in m["spotlights"] if x["component"] == lamp)
+assert ml["members"][0]["loc"][2] == yseed["spotlights"][[x["component"] for x in yseed["spotlights"]].index(lamp)]["loc"][2] + 30 and ml["loc"] == next(x for x in yseed["spotlights"] if x["component"] == lamp)["loc"]
+# the light moved alone: the barrel stays (a folder-aware file never drags the fixture along)
+def move_light(d): l = next(x for x in d["spotlights"] if x["component"] == lamp); l["loc"] = serve.add(l["loc"], [0, 0, 20])
+ops, _ = plan_of("SuperYacht", move_light)
+assert mv(lamp) and not mv("YachtProjector1_GEN_VARIABLE"), ops
+# an older file (no members) that moved only the light: the barrel goes along at the light's place AND turn -- the 2 Dec
+# yacht file wrote YachtProjector4 at 0,0,0 against its beam's -45,60,0
+d = copy.deepcopy(yseed); move_light(d)
+for x in d["spotlights"]: x.pop("members", None)
+d["overrides"] = serve.boat_overrides(d, yseed); ops = [op for _, op in apply_boats.plan(d, ents["C0708_SuperYacht"])[0]]
+o = mv("YachtProjector1_GEN_VARIABLE"); assert o and lv(o[0], "--vec") == lv(mv(lamp)[0], "--vec") and lv(o[0], "--rotator") == "RelativeRotation=-12:-25:0", ops
+m = serve.merge_boat(d, yseed); assert next(x for x in m["spotlights"] if x["component"] == lamp)["members"][0]["loc"] == next(x for x in m["spotlights"] if x["component"] == lamp)["loc"]
+# a removed lamp takes every member; an off lamp hides every member
+def drop9(d): d["spotlights"] = [x for x in d["spotlights"] if x.get("component") != lamp]
+ops, _ = plan_of("SuperYacht", drop9)
+assert ["remove-scs-node", "--name", "YachtProjector1"] in ops, ops
+def off9(d): next(x for x in d["spotlights"] if x["component"] == lamp)["enabled"] = False
+ops, _ = plan_of("SuperYacht", off9)
+assert ["set-component-props", "--export", "YachtProjector1_GEN_VARIABLE", "--bool", "bVisible=0,bHiddenInGame=1"] in ops, ops
 print("apply_boats test ok")

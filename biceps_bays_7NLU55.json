@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "fishingboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Fisher_Kd01",
+    "vehicle_key": "C0703_FishingBoat",
+    "X": -341911.3,
+    "Y": -10366.9,
+    "Z": -22363.4,
+    "Pitch": 0.0,
+    "Yaw": -71.7,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

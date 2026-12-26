@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "tugboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Tugboat_DC_Kuda1",
+    "vehicle_key": "C0700_Tugboat",
+    "X": -801891.3,
+    "Y": 1166199.6,
+    "Z": -22304.0,
+    "Pitch": 0.0,
+    "Yaw": 17.2,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

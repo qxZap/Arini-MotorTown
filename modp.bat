@@ -36,6 +36,9 @@ if exist "%~dp0.env" (
 )
 set "_K="
 set "_V="
+rem The build's Python, as in build.bat (MTMI_PYTHON).
+if not defined MTMI_PYTHON set "MTMI_PYTHON=python"
+if exist "%MTMI_PYTHON%" for %%P in ("%MTMI_PYTHON%") do set "PATH=%%~dpP;%PATH%"
 rem Auto-detect MT_GAME_DIR by probing common Steam drives when .env didn't
 rem set it (mirrors build.bat and mt_paths) so standalone deploy works too.
 if not defined MT_GAME_DIR if not defined MTMI_GAME_PAKDIR (
@@ -59,6 +62,22 @@ if not exist "%PAKDIR%" (
     exit /b 2
 )
 
+rem 15 Dec 2026, the user: the island and Boater Town ship as ONE mod. With MTMI_RELEASE_NAME in .env the base
+rem layer's pak is named after it (qxZap_BoaterTown_P.pak) and carries the staging folders in MTMI_MERGE_STAGES
+rem (default BoaterTown_P, built by build_boats.sh); the paks it replaces leave Paks for Content\_disabled_paks.
+set "MERGE_FROM="
+if /i "%MTMI_LAYER%"=="vanilla" if defined MTMI_RELEASE_NAME (
+    set "DEPLOY_PAK=%PFX%%MTMI_RELEASE_NAME%_P.pak"
+    if defined MTMI_MERGE_STAGES (set "MERGE_FROM=%MTMI_MERGE_STAGES%") else (set "MERGE_FROM=BoaterTown_P")
+)
+if defined MERGE_FROM (
+    if not exist "%PAKDIR%\..\_disabled_paks" mkdir "%PAKDIR%\..\_disabled_paks"
+    for %%P in ("%PFX%%MODNAME%.pak" "%MERGE_FROM%.pak") do if /i not "%%~P"=="%DEPLOY_PAK%" if exist "%PAKDIR%\%%~P" (
+        echo Superseded by %DEPLOY_PAK%: moving %%~P to Content\_disabled_paks
+        move /y "%PAKDIR%\%%~P" "%PAKDIR%\..\_disabled_paks\" >nul
+    )
+)
+
 REM Recursively remove all .bak files in the current directory and subdirectories
 echo Cleaning up old .bak files...
 del /S /Q "*.bak"
@@ -71,9 +90,15 @@ if exist "%PAKDIR%\%DEPLOY_PAK%" del /Q "%PAKDIR%\%DEPLOY_PAK%"
 REM Run repak (prefer vendored tools\repak.exe; fall back to PATH).
 set "REPAK=%~dp0tools\repak.exe"
 if not exist "%REPAK%" set "REPAK=repak"
+if defined MERGE_FROM (
+    python "%~dp0merge_pak.py" add ".\%MODNAME%" %MERGE_FROM%
+    if errorlevel 1 exit /b 1
+)
 echo Packing "%MODNAME%"...
 "%REPAK%" pack ".\%MODNAME%"
-if errorlevel 1 (
+set "PACK_RC=%errorlevel%"
+if defined MERGE_FROM python "%~dp0merge_pak.py" undo ".\%MODNAME%"
+if not "%PACK_RC%"=="0" (
     echo Error: repak failed!
     exit /b 1
 )

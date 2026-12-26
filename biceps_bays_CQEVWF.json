@@ -96,6 +96,18 @@
     "Roll": 0.0
    }
   ],
+  "trawler": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Trawler_Kd1",
+    "vehicle_key": "C0712_Trawler",
+    "X": -829807.0,
+    "Y": 1142943.0,
+    "Z": -22374.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
   "superyacht": [
    {
     "vehicle_path": "/Game/Cars/Models/Kuda/Boat_SuperYacht1",
@@ -112,11 +124,11 @@
    {
     "vehicle_path": "/Game/Cars/Models/Kuda/Ferry_Catamaran1",
     "vehicle_key": "C0715_CarFerry",
-    "X": -817268.5,
-    "Y": 1189197.2,
+    "X": -810439.0,
+    "Y": 1193909.4,
     "Z": -22437.0,
     "Pitch": 0.0,
-    "Yaw": 28.0,
+    "Yaw": -62.0,
     "Roll": 0.0
    }
   ],

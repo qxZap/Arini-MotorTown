@@ -658,16 +658,34 @@ def part_role(n):
     return "other"
 
 
-def lamp_pairs(comps, v, lights):
-    """{light export: fixture mesh export} for the lamps whose fixture mesh stands at the same place"""
-    out, paired = {}, set()
+# A lamp is a FOLDER: its light plus the fixture meshes that make it up (the yacht's SM_BT_BowSpot barrel / SM_BT_YachtFlood
+# housing, the coasters' SM_BT_ProjLens 2.7 cm in front of the light, the ferry's nav lens 25 cm off its beacon light).
+# Rule: a mesh on the hull (parent Mesh, not jointed, not a node child, not baked at 0,0,0) belongs to the lamp named
+# <light>Lens / <light>Body (what the workbench builds), else to the NEAREST hull light within LAMP_R cm. The radars on the
+# yacht / fishing boat stand 64-75 cm from a light, so they stay fittings.
+LAMP_R = 30.0
+
+
+def lamp_members(comps, lights):
+    """{light export: [fixture mesh exports]} (every light a key, [] when bare)"""
+    hull = lambda c: (c.get("parent") or "Mesh") == "Mesh"
+    placed = [ln for ln in lights if hull(comps[ln]) and any(comps[ln].get("RelativeLocation") or [])]
+    out = {ln: [] for ln in lights}
     for n, c in comps.items():
-        if not c.get("mesh") or not c.get("RelativeLocation"): continue
-        for ln, lc in lights.items():
-            if ln in out or not lc.get("RelativeLocation"): continue
-            if all(abs(a - b) < 1.0 for a, b in zip(c["RelativeLocation"], lc["RelativeLocation"])):
-                out[ln], _ = c, None; paired.add(n); break
-    return out, paired
+        if n in lights or not c.get("mesh") or not any(c.get("RelativeLocation") or []) or c.get("jointed") or not hull(c) or NOT_MOVABLE.match(n): continue
+        base = n.removesuffix("_GEN_VARIABLE")
+        ln = next((ln for ln in placed if re.fullmatch(re.escape(ln.removesuffix("_GEN_VARIABLE")) + "(Lens|Body)", base)), None)
+        if not ln:
+            d, ln = min(((math.dist(c["RelativeLocation"], comps[l]["RelativeLocation"]), l) for l in placed), default=(LAMP_R + 1, None))
+            if d > LAMP_R: continue
+        out[ln].append(n)
+    return out
+
+
+def lamp_pairs(comps, v, lights):
+    """({light export: [its fixture meshes]}, every fixture mesh) -- see lamp_members"""
+    out = lamp_members(comps, lights)
+    return out, {m for ms in out.values() for m in ms}
 
 
 def vehicle_parts(key, v):
@@ -676,7 +694,7 @@ def vehicle_parts(key, v):
     out = []
     if v.get("boat"):
         comps, _ = boat_components(v["boat"])
-        lights = {n: c for n, c in comps.items() if "Light" in (c.get("lineage") or "") or "Lamp" in (c.get("lineage") or "")}
+        lights = {n: c for n, c in comps.items() if ("Light" in (c.get("lineage") or "") or "Lamp" in (c.get("lineage") or "")) and not c.get("mesh")}
         _, paired = lamp_pairs(comps, v, lights)
         for n, c in comps.items():
             if n in paired: continue          # the fixture of a lamp: it is listed with the lamp
@@ -750,17 +768,19 @@ def seed_boat(key, v):
               "range": c.get("AttenuationRadius"), "intensity_ue": c.get("Intensity")}
              for n, c in comps.items() if "Light" in (c.get("lineage") or "") and "RelativeLocation" in c and not c.get("mesh")
              and not str(c.get("parent") or "").startswith("node:")]
-    # ONE item per lamp: the light component and the fixture mesh standing at the same place are the same lamp
-    paired = set()
+    # ONE folder per lamp: the light and its fixture meshes (lamp_members); the first (nearest) fixture is the lamp's body
+    # (mesh_component: the mesh the lamp's mesh picker swaps), every one is a member with its own place
+    members, paired = lamp_pairs(comps, v, [sp["component"] for sp in spots])
     for sp in spots:
-        # by place is only the same place in one frame: both on the hull (root / Mesh), never a part riding a boom or door
-        if not sp.get("loc") or (comps[sp["component"]].get("parent") or "Mesh") != "Mesh": continue
-        for n, c in comps.items():
-            if n in paired or not c.get("mesh") or not c.get("RelativeLocation") or (c.get("parent") or "Mesh") != "Mesh": continue
-            if all(abs(a - b) < 1.0 for a, b in zip(c["RelativeLocation"], sp["loc"])):
-                fb = fit_fbx(v, c["mesh"])
-                sp.update(mesh_component=n, mesh=c["mesh"], fbx=fb[0] if fb else None)
-                paired.add(n); break
+        ms = sorted(members.get(sp["component"]) or [], key=lambda n: math.dist(comps[n]["RelativeLocation"], sp["loc"]))
+        if not ms: continue
+        sp["members"] = []
+        for n in ms:
+            fb = fit_fbx(v, comps[n]["mesh"])
+            sp["members"].append({"name": n.replace("_GEN_VARIABLE", ""), "component": n, "mesh": comps[n]["mesh"], "fbx": fb[0] if fb else None,
+                                  "loc": loc(n), "rot": rot_of(n, comps[n])})
+        m0 = sp["members"][0]
+        sp.update(mesh_component=m0["component"], mesh=m0["mesh"], fbx=m0["fbx"])
     for sp in spots:                       # a lamp without a fixture of its own wears the stand-in of its role
         if sp.get("mesh"): continue
         body = LAMP_BODIES.get(sp.get("role"))
@@ -871,6 +891,8 @@ def boat_items(doc):
                 if lst == "spotlights":
                     for k in LIGHT_SETTINGS: 
                         if x.get(k) is not None: out[x["component"]][k] = x[k]
+                for m in x.get("members") or []:       # a lamp folder's fixture meshes: each one where it stands
+                    if m.get("component") and m.get("loc"): out[m["component"]] = {"loc": m["loc"], "rot": m.get("rot") or [0, 0, 0]}
     for x in doc.get("cargo_spaces") or []:
         if x.get("component") and x.get("loc"): out[x["component"]] = {"loc": x["loc"], "size_m": x.get("size_m"), "type": x.get("type", "Default")}
     dsh = doc.get("dashboard") or {}
@@ -915,24 +937,45 @@ def legacy_fix(saved, seed):
     return saved
 
 
-def lamp_overrides(ov, seed):
+def lamp_overrides(ov, seed, aware=()):
     """An override saved on a lamp's FIXTURE mesh (files from before one lamp = one item, 26 Nov) moves the whole lamp:
     the mesh is no longer an item of its own, so the build would move the barrel without its beam and the next Save would
-    drop the edit. Returns (overrides, the lamps that took one over)."""
+    drop the edit. Returns (overrides, the lamps that took one over). `aware`: the lamps saved as folders (with `members`,
+    17 Dec): there an override on a member is that member moved alone, never the lamp."""
     ov, moved = dict(ov), set()
     for sp in seed.get("spotlights") or []:
         mc, c = sp.get("mesh_component"), sp.get("component")
-        if not (mc in ov and c) or ov[mc].get("removed"): continue
+        if c in aware or not (mc in ov and c) or ov[mc].get("removed"): continue
         o = ov.pop(mc)
         if c not in ov: ov[c] = {k: x for k, x in o.items() if k in ("loc", "rot", "enabled")}; moved.add(c)
     return ov, moved
+
+
+def folder_lamps(doc):
+    """the lamps a doc saved as folders (their `members` written): their members move on their own"""
+    return {x.get("component") for x in doc.get("spotlights") or [] if x.get("component") and "members" in x}
+
+
+def merge_members(y, seed_item, ov, legacy):
+    """a lamp's members: a member the user moved keeps its override, every other one follows the pipeline; a lamp from a
+    file saved before lamp folders (legacy) that was moved carries its body along (one lamp = light + fixture at one place)"""
+    if not seed_item.get("members"): y.pop("members", None); return
+    c = y.get("component"); y["members"] = []
+    for m in seed_item["members"]:
+        m = copy.deepcopy(m); o = ov.get(m["component"]) or {}
+        if "loc" in o: m["loc"] = o["loc"]
+        if "rot" in o: m["rot"] = o["rot"]
+        if not o and legacy and c in ov and m["component"] == seed_item.get("mesh_component"):
+            m["loc"], m["rot"] = list(y.get("loc") or m["loc"]), list(y.get("rot") or m["rot"])
+        y["members"].append(m)
 
 
 def merge_boat(saved, seed):
     """The saved boat doc with every item the user did not move refreshed from the current pipeline seed."""
     saved = legacy_fix(saved, seed); ov = saved.get("overrides")
     if ov is None: ov = boat_overrides(saved, seed)     # a file saved before the override layer: its edits = what differs now
-    ov, lamps = lamp_overrides(ov, seed)
+    aware = folder_lamps(saved)
+    ov, lamps = lamp_overrides(ov, seed, aware)
     doc = copy.deepcopy(saved)
     for lst, key in BOAT_LISTS:
         mine = {x.get(key): x for x in saved.get(lst) or [] if x.get(key)}
@@ -942,11 +985,13 @@ def merge_boat(saved, seed):
             if (ov.get(c) or {}).get("removed"): continue
             # the user's item, with every field it lacks filled from the seed (2 Dec 2026: a lamp saved before lamps had a
             # fixture -- mesh, mesh_component, fbx -- drew no body; the yacht's QX_DeckLight10/12 lost their projectors)
-            if c in lamps: y = {**copy.deepcopy(x), **copy.deepcopy(mine.get(c) or {})}; y.update(ov[c]); out.append(y); continue
-            if c in ov and c in mine: out.append({**copy.deepcopy(x), **mine[c]}); continue
-            y = copy.deepcopy(x)
-            for k in ("issues", "show", "scale"):
-                if k in (mine.get(c) or {}): y[k] = mine[c][k]
+            if c in lamps: y = {**copy.deepcopy(x), **copy.deepcopy(mine.get(c) or {})}; y.update(ov[c])
+            elif c in ov and c in mine: y = {**copy.deepcopy(x), **copy.deepcopy(mine[c])}
+            else:
+                y = copy.deepcopy(x)
+                for k in ("issues", "show", "scale"):
+                    if k in (mine.get(c) or {}): y[k] = mine[c][k]
+            if lst == "spotlights": merge_members(y, x, ov, c not in aware)
             out.append(y)
         out += [x for x in saved.get(lst) or [] if not x.get(key) or (x.get(key) not in {y.get(key) for y in seed.get(lst) or []}
                                                                        and not x[key].endswith("_GEN_VARIABLE") and lst == "seats")]

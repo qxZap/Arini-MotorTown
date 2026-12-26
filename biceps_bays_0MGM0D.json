@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "oiltanker": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_OilTanker01",
+    "vehicle_key": "C0705_OilTanker",
+    "X": -840265.0,
+    "Y": 1165627.0,
+    "Z": -21141.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

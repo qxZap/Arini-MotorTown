@@ -43,7 +43,7 @@ from mt_paths import (CELLS_DIR, MAPPINGS, WORK_DIR, REPO_ROOT_P, MOD_CONTENT_RO
 from clone_bp_actors import cell_spec, make_cell_name, register_cells_batch
 
 INJECTOR = REPO_ROOT_P / "MTBPInjector" / "bin" / "Release" / "net8.0" / "MTBPInjector.exe"
-SHARDS = REPO_ROOT_P / "static_meshes_parts"
+SHARDS = Path(os.environ.get("MTMI_PARTS_DIR") or REPO_ROOT_P / "static_meshes_parts")   # MTMI_PARTS_DIR: A/B test builds (22 Dec)
 
 # UE's actor-partition grid for foliage. Vanilla Jeju uses 25600 for every
 # single IFA — see AGENTS.md. Don't change this without re-deriving it.
@@ -122,8 +122,11 @@ SPLIT_COLLISION = os.environ.get("MTMI_FOLIAGE_SPLIT_COLLISION", "") == "1"
 def is_floor_tile(mesh):
     """20 Nov 2026 (user: "you walk through the seafloor in places"): a seabed floor tile is ONE instance 0.5-4 km wide. A
     collision cell streams from its instances' positions (the tile centre) + COLL_PAD, so a tile's collision was gone a few
-    hundred metres from its centre. The ~1,000 floor tiles keep their collision in the long-range render cells instead."""
-    return "/SM_SB_Floor_" in str(mesh)
+    hundred metres from its centre. The ~1,000 floor tiles keep their collision in the long-range render cells instead.
+    24 Dec 2026 (user: "the park bridge has collision only on some parts"): Mangalia's street-surface tiles are the same
+    case -- one 512 m instance each, whose collision cell streamed only near its pivot. On land the terrain 6 cm under it
+    hid that; the lake boardwalk rides in tile 04_04 with water under it, so you fell through wherever that cell was out."""
+    return "/SM_SB_Floor_" in str(mesh) or "/SM_MP_Surf_" in str(mesh)
 # MTMI_SEABED_SHORT_CELLS=1 (22 Nov 2026 perf pass): seabed PROPS -- everything under /DC/Seabed/ except the floor
 # tiles -- leave the Landscape render cells (resident to ~4.3 km) for one cell per tile on MainGrid level 1, the grid the
 # collision cells use: resident within the MainGrid loading range + MTMI_SEABED_CELL_PAD of their instances (~0.5 km),
@@ -140,8 +143,19 @@ if SEABED_TILES not in SEABED_LEVELS:
     raise SystemExit(f"MTMI_SEABED_CELL_TILES must be 1, 2 or 4, not {SEABED_TILES}")
 
 
+# MTMI_FOLIAGE_SHORT_MESHES (22 Dec 2026 RAM pass): small land meshes (lowercase path substrings) that ride the seabed
+# props' short-range cells instead of the 4.1 km Landscape ones. Grass drew to 400 m but stayed resident to ~4.5 km: 747k
+# resident clumps at the worst spot, ~99k in short cells. A short cell is only GUARANTEED resident within the MainGrid
+# loading range (256 m), so every mesh listed here must cull by 25600 -- checked in main().
+SHORT_MESHES = tuple(x.strip().lower() for x in os.environ.get("MTMI_FOLIAGE_SHORT_MESHES", "").split(",") if x.strip())
+
+
 def is_seabed_prop(mesh):
-    return SEABED_SHORT and "/DC/Seabed/" in str(mesh) and not is_floor_tile(mesh)
+    """True for everything that goes into the short-range cells (seabed props, and the MTMI_FOLIAGE_SHORT_MESHES)."""
+    if not SEABED_SHORT or is_floor_tile(mesh):
+        return False
+    low = str(mesh).lower()
+    return "/dc/seabed/" in low or any(s in low for s in SHORT_MESHES)
 
 
 # How much earlier a collision cell streams in than its contents' own bounds.
@@ -224,6 +238,15 @@ for _rule in os.environ.get("MTMI_FOLIAGE_CULL_OVERRIDES", "").split(","):
             CULL_OVERRIDES.append((_p[0].strip().lower(), int(_p[1]), int(_p[2])))
         except ValueError:
             pass
+
+# Meshes that cast no shadow (substrings of the path): flat ground such as Mangalia's street surface, whose 1 cm paint
+# and kerb steps threw small black slivers under low headlights (15 Dec 2026).
+NO_SHADOW = tuple(x.strip().lower() for x in os.environ.get("MTMI_FOLIAGE_NO_SHADOW", "").split(",") if x.strip())
+# water3 (25 Dec 2026, the user: foliage casting shadows where it is not drawn): the distance-field scene keeps every
+# instance whatever its cull distance, so a mesh culled before the sun's DF shadow range (DistanceFieldShadowDistance,
+# 300 m) shadowed the ground from instances that are gone. Such meshes leave DF lighting (bAffectDistanceFieldLighting
+# false); inside the CSM range (~42 m) they still cast. 0 = off.
+DF_SHADOW_CM = int(os.environ.get("MTMI_FOLIAGE_DF_SHADOW_CM", "30000"))
 
 # Meshes promoted to persistent-level StaticMeshActors by import_meshes
 # (MTMI_FOLIAGE_AS_ACTORS). Same env var on both sides so the two paths
@@ -469,6 +492,18 @@ def load_cell_meshes() -> tuple[dict, dict, dict]:
     return groups, paths, culls
 
 
+def load_sma_rows() -> list:
+    """Placed StaticMeshActors import_meshes moved out of the persistent level (MTMI_SMA_CELLS, smacell_* shards). They are
+    inject-static'ed, as actors, into the render cell of their tile below. World coordinates already."""
+    return list(iter_entries(MAP_WORK_MESHES_DIR, prefix="smacell"))
+
+
+def sma_home(tile: tuple, land_xy: dict) -> tuple:
+    """The tile whose render cell takes an actor standing in `tile`: the one with land foliage at the same (tx, ty) if
+    there is one (a cell is keyed by X/Y only; land_xy maps (tx, ty) -> that tile), else `tile` itself."""
+    return land_xy.get(tile[:2], tile)
+
+
 def place_cell_meshes(by_tile: dict, cell_groups: dict, is_solid) -> tuple[dict, dict]:
     """tile -> extra (key, instances) for its render cell, and the same for its collision cell.
 
@@ -553,6 +588,10 @@ def main() -> int:
             cs, ce = cell_culls[mesh] * 9 // 10, cell_culls[mesh]
         out["cull_start"] = str(cs)
         out["cull_end"] = str(ce)
+        if any(k in mesh.lower() for k in NO_SHADOW):
+            out["cast_shadow"] = "0"       # absent = the class default (casts), so other cells keep their hash
+        if DF_SHADOW_CM and ce < DF_SHADOW_CM:
+            out["df_shadow"] = "0"         # absent = the class default (in DF lighting), so other cells keep their hash
         mats = src.get("override_materials")
         if mats:
             out["materials"] = json.dumps(mats)
@@ -572,11 +611,15 @@ def main() -> int:
             args.cull_zmax, args.cull_feather)
     groups, mesh_paths, src_folders = load_tiles(args.mesh_filter, cull)
     cell_groups, cell_paths, cell_culls = ({}, {}, {}) if args.mesh_filter else load_cell_meshes()
+    sma_rows = load_sma_rows()
+    if sma_rows and (args.mesh_filter or args.limit):
+        print("  ERROR: --mesh-filter/--limit would drop the placed meshes MTMI_SMA_CELLS moved here", file=sys.stderr)
+        return 1
     if cell_groups and not SPLIT_COLLISION:
         print("  ERROR: meshes were moved into cells, which needs MTMI_FOLIAGE_SPLIT_COLLISION=1", file=sys.stderr)
         return 1
     mesh_paths.update(cell_paths)
-    if not groups and not cell_groups:
+    if not groups and not cell_groups and not sma_rows:
         print("  no foliage entries — nothing to do")
         return 0
 
@@ -739,6 +782,12 @@ def main() -> int:
                           file=sys.stderr)
         except ValueError:
             pass
+    # short-cell land meshes must stop drawing inside the 256 m their cell is guaranteed resident for, or they pop out
+    late = sorted({mesh_paths[k] for k in mesh_paths if is_seabed_prop(k) and "/dc/seabed/" not in str(k).lower()
+                   and not 0 < resolve_cull(mesh_paths[k], settings.get(k) or {})[1] <= 25600})
+    if late:
+        raise SystemExit("MTMI_FOLIAGE_SHORT_MESHES: these short-cell meshes cull beyond 25600 (or never): "
+                         + ", ".join(late[:10]) + " -- add an MTMI_FOLIAGE_CULL_OVERRIDES rule <= 25600 before the default")
 
     print("  mesh set:")
     for folder, n in sorted(folders.items(), key=lambda kv: -kv[1]):
@@ -793,6 +842,27 @@ def main() -> int:
         by_tile, cell_groups, lambda m: comp_settings(m)["collision"] != "NoCollision") if cell_groups else ({}, {})
     for tile in cell_render:
         by_tile.setdefault(tile, [])
+    # MTMI_SMA_CELLS: each placed actor goes into the render cell of its tile. A tile with no land foliage gets a render
+    # cell anyway, holding one EMPTY component (primary FISMC, 0 instances: what server builds ship) next to the actors.
+    sma_by_tile: dict[tuple, list] = collections.defaultdict(list)
+    sma_bounds: dict[tuple, list] = collections.defaultdict(list)
+    if sma_rows:
+        land = {}
+        for t in sorted(by_tile):
+            if any(not is_seabed_prop(m) for m, _ in by_tile[t]) or t in cell_render:
+                land.setdefault(t[:2], t)
+        for e in sma_rows:
+            home = sma_home(tuple(int(float(e[k]) // GRID) for k in ("X", "Y", "Z")), land)
+            if land.get(home[:2]) != home:
+                key = f"smaonly#{len(land)}"
+                mesh_paths[key] = e["asset_path"]
+                mesh_collision[key] = "NoCollision"
+                by_tile.setdefault(home, []).append((key, []))
+                land[home[:2]] = home
+            sma_by_tile[home].append(e)
+            sma_bounds[home].append((float(e["X"]), float(e["Y"])))
+        print(f"  placed meshes (MTMI_SMA_CELLS): {len(sma_rows):,} actor(s) -> {len(sma_by_tile):,} render cell(s), "
+              f"{sum(1 for ms in by_tile.values() for m, _ in ms if m.startswith('smaonly#')):,} of them new")
     if cell_groups:
         print(f"  cell meshes: {sum(map(len, cell_groups.values())):,} instance(s) -> "
               f"{sum(map(len, cell_render.values())):,} drawn component(s), "
@@ -808,7 +878,8 @@ def main() -> int:
         # With the split, render components never collide, so collidable-only
         # empties all of them and keeps the collision cells.
         if NO_INSTANCES or (mesh in empty_meshes and not SPLIT_COLLISION) \
-                or (render and SPLIT_COLLISION and COLLIDABLE_ONLY):
+                or (render and SPLIT_COLLISION and COLLIDABLE_ONLY and not is_floor_tile(mesh)):
+            # floor tiles keep their collision IN the render cells (is_floor_tile), so a server must keep them too
             inst = []
         line = ('{"X":%r,"Y":%r,"Z":%r,"Pitch":%r,"Yaw":%r,"Roll":%r,'
                 '"ScaleX":%r,"ScaleY":%r,"ScaleZ":%r}' + os.linesep)        # linesep: the bytes a text-mode write gave
@@ -958,8 +1029,8 @@ def main() -> int:
         # 25600 tile but the runtime cell is 12800 wide, so the default
         # (cell-sized) bounds would cull the overhang at cell edges — exactly
         # the "missing patches" failure.
-        allx = [r[0] for _, inst in meshes for r in inst]
-        ally = [r[1] for _, inst in meshes for r in inst]
+        allx = [r[0] for _, inst in meshes for r in inst] + [b[0] for b in sma_bounds.get(tile, ())]
+        ally = [r[1] for _, inst in meshes for r in inst] + [b[1] for b in sma_bounds.get(tile, ())]
         # Streaming decides a cell is relevant from its BOUNDS. Report bounds
         # padded outward and the cell is pulled in before you reach it, which
         # is the cheap version of "load the neighbouring cells too" -- no extra
@@ -1082,8 +1153,46 @@ def main() -> int:
         pmap(remember, todo)
         live = {Path(j["cell"]).stem for j in jobs}
         pmap(forget, [d for d in (cache.iterdir() if cache.is_dir() else []) if d.name not in live and d.is_dir()])
+    if sma_by_tile and not inject_sma(sma_by_tile, gen_dir):
+        return 1
     print(f"  {len(jobs):,} foliage cell(s) in {gen_dir}")
     return 0
+
+
+def inject_sma(sma_by_tile: dict, gen_dir: Path) -> bool:
+    """inject-static each tile's placed meshes into its built render cell. Written beside it, then os.replace'd over it:
+    the cell may be a hard link into .foliage_cache, which must keep the foliage-only bytes its delta key stands for."""
+    work = WORK_DIR / "sma_cells"
+    work.mkdir(parents=True, exist_ok=True)
+
+    def one(item) -> str:
+        tile, rows = item
+        name = make_cell_name(f"fol|{tile}")
+        cell = gen_dir / f"{name}.umap"
+        d = work / name
+        d.mkdir(exist_ok=True)
+        for f in d.glob("*"):
+            f.unlink()
+        (d / "sma_00000.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        (d / "cfg.json").write_text(json.dumps({"static_meshes": {"_imported_shards": {"dir": str(d), "prefix": "sma"}}}),
+                                    encoding="utf-8")
+        tmp = gen_dir / f"{name}_sma.umap"           # same drive as the cell: os.replace cannot cross drives
+        r = subprocess.run([str(INJECTOR), "inject-static", "--main", str(cell), "--output", str(tmp),
+                            "--config", str(d / "cfg.json"), "--mappings", str(MAPPINGS)], capture_output=True, text=True)
+        if r.returncode or f"meshes={len(rows)} " not in r.stdout:
+            for ext in (".umap", ".uexp"):
+                tmp.with_suffix(ext).unlink(missing_ok=True)
+            return f"{name}: exit {r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}"
+        for ext in (".umap", ".uexp"):
+            os.replace(tmp.with_suffix(ext), cell.with_suffix(ext))
+        return ""
+
+    fails = [m for m in pmap(one, sorted(sma_by_tile.items())) if m]
+    if fails:
+        print(f"  placed meshes: {len(fails)} cell(s) failed, e.g. {fails[0]}", file=sys.stderr)
+        return False
+    print(f"  placed meshes: {sum(map(len, sma_by_tile.values())):,} actor(s) injected into {len(sma_by_tile):,} cell(s)")
+    return True
 
 
 if __name__ == "__main__":

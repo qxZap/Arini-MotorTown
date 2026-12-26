@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "submarine": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Sub_Explorer_Kd1",
+    "vehicle_key": "C0711_Submarine",
+    "X": -43801.0,
+    "Y": 167600.3,
+    "Z": -22624.0,
+    "Pitch": 0.0,
+    "Yaw": -179.6,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

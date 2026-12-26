@@ -13,6 +13,7 @@ Registered with DataTableFramework as an adopted VehicleParts table.
 """
 import copy
 import glob
+import json
 import os
 import sys
 
@@ -20,8 +21,12 @@ sys.path.insert(0, r"D:\MT\MoreTuning\Rebase")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MESH_DIR = os.path.join(HERE, "PackWheels_P", "MotorTown", "Content", "DC", "Wheels", "StreetRacer")
-DEST = os.path.join(HERE, "PackWheels_P", "MotorTown", "Content")
-PACKAGE = "/Game/DataAsset/VehicleParts/VehicleParts_PackWheels"
+DEST = os.environ.get("PW_DEST") or os.path.join(HERE, "PackWheels_P", "MotorTown", "Content")
+PACKAGE = os.environ.get("PW_PACKAGE") or "/Game/DataAsset/VehicleParts/VehicleParts_PackWheels"
+# PW_ONLY=row,row (25 Dec 2026): only these rows, e.g. the race cars' own wheels folded into Boater Town (dc_work/cars_1225/bt_cars.py)
+PW_ONLY = {r for r in os.environ.get("PW_ONLY", "").split(",") if r}
+# PW_NAMES=file (26 Dec 2026): Boater Town's shop names, prices and stock colours (dc_work/wheels_1226n/catalog.py)
+PW_NAMES = json.load(open(os.environ["PW_NAMES"], encoding="utf-8")) if os.environ.get("PW_NAMES") else {}
 MESHES = "/Game/DC/Wheels/StreetRacer"
 TEMPLATE = "CustomWheel_05"
 
@@ -209,6 +214,9 @@ def main():
     probes = {}   # dropped 8 Nov 2026: the user won't test them (was ZapProbe_Type/Truck/Garage, one vanilla gate each)
     van = next(r for r in channels.rows_of(src) if r["Name"] == "CustomWheel_01")
     specs += [(row, f"PROBE {gate}", f"gate probe: {gate} as vanilla CustomWheel_01", *specs[0][3:]) for row, gate in probes.items()]
+    if PW_ONLY:
+        specs = [s_ for s_ in specs if s_[0] in PW_ONLY]
+        assert {s_[0] for s_ in specs} == PW_ONLY, f"PW_ONLY rows not built: {sorted(PW_ONLY - {s_[0] for s_ in specs})}"
     for row, label, desc, meshes, prefix, n in specs:
         r = copy.deepcopy(tpl)
         if row in probes:
@@ -216,6 +224,9 @@ def main():
             vp = {p["Name"]: p for p in van["Value"]}
             r["Value"] = [copy.deepcopy(vp[p["Name"]]) if p["Name"] in keep and p["Name"] in vp else p for p in r["Value"]]
         r["Name"] = row
+        shop = PW_NAMES.get(row, {})
+        label, desc = shop.get("name", label), shop.get("desc", desc)
+        if shop: next(p for p in r["Value"] if p["Name"] == "Cost")["Value"] = shop["price"]
         r["Value"] = [text(label) if p["Name"] == "Name"
                       else text(desc, "Desciption") if p["Name"] == "Desciption"
                       else p for p in r["Value"]]
@@ -237,6 +248,7 @@ def main():
             if p["Name"] == "RequiredGarageFlags" and row != "ZapProbe_Garage": p["Value"] = 0
         # stock look = the pack's colours, not CustomWheel_04's 197/96 greys (user 6 Nov 2026: "white patches")
         col = colors.setdefault(prefix, colors_of(prefix))[n]
+        col = dict(col, **shop.get("colors", {}))
         slots = next(p for p in r["Value"] if p["Name"] == "ColorSlots")["Value"]
         # only the channels the mesh has (9 Nov 2026: "Wheel 2" listed but never painted on one-colour rims)
         slots[:] = [s for s in slots if s[0]["Value"] != "Wheel_02" or "Wheel_02" in col]

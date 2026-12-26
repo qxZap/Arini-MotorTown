@@ -119,9 +119,9 @@
  },
  "SK_Offroad_01": {
   "ref": "1990s heavy-duty crew-cab pickup with bull bar, Ford F-250 class",
-  "curb": 2300,
-  "front": 0.56,
-  "engine": "SmallBlock_240HP",
+  "curb": 3150,
+  "front": 0.57,
+  "engine": "BT_TurboDiesel_250HP",
   "awd": true,
   "display": "Crew Hauler",
   "offroad": true,
@@ -148,7 +148,45 @@
     10
    ],
    "pad": 9
-  }
+  },
+  "accent": [
+   122,
+   30,
+   26
+  ],
+  "exhaust_at": [
+   [
+    -318,
+    113,
+    57,
+    112
+   ],
+   [
+    -318,
+    113,
+    57,
+    112
+   ]
+  ],
+  "transmission": "BT_TruckAuto5",
+  "cost": 68000,
+  "pre_ops": [
+   [
+    "vehicle-clone-component",
+    "--from",
+    "PassengerSeat2_GEN_VARIABLE",
+    "--name",
+    "PassengerSeat4",
+    "--loc",
+    "-41.2,0,106.7"
+   ]
+  ],
+  "row": {
+   "FinalDriveRatio": "112",
+   "Turbocharger": "Turbocharger_Stage1",
+   "TrailerHitch": "TrailerHitch_Lower1"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group C block; ride heights are SUSP lift)"
  },
  "SK_Offroad_02": {
   "ref": "1996 Jeep Cherokee XJ",
@@ -557,9 +595,9 @@
  },
  "LP_Veh_Muscle_01": {
   "ref": "1967 Chevrolet Camaro SS 350",
-  "curb": 1450,
-  "front": 0.56,
-  "engine": "SmallBlock_320HP",
+  "curb": 1480,
+  "front": 0.55,
+  "engine": "BT_BigBlock_375HP",
   "awd": false,
   "display": "Blaze Coupe",
   "length_mm": 4697,
@@ -567,7 +605,36 @@
    220,
    90,
    20
-  ]
+  ],
+  "accent": [
+   228,
+   226,
+   220
+  ],
+  "exhaust_at": [
+   [
+    -236,
+    -45.5,
+    25.5,
+    180
+   ],
+   [
+    -236,
+    45.5,
+    25.5,
+    180
+   ]
+  ],
+  "transmission": "BT_Muscle4",
+  "cost": 45000,
+  "optional": [
+   "FrontBumper",
+   "RearWing"
+  ],
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)"
  },
  "LP_Veh_Muscle_02": {
   "ref": "1975 Chevrolet Camaro Z28",
@@ -642,9 +709,9 @@
  },
  "LP_Veh_Muscle_07": {
   "ref": "2020 Dodge Charger SRT Hellcat Widebody",
-  "curb": 2000,
-  "front": 0.55,
-  "engine": "SmallBlock_320HP",
+  "curb": 2075,
+  "front": 0.56,
+  "engine": "BT_WideV8_717HP",
   "awd": false,
   "display": "Harbor Brute",
   "length_mm": 5100,
@@ -653,7 +720,32 @@
    70,
    110
   ],
-  "label": "Charger"
+  "label": "Charger",
+  "accent": [
+   22,
+   22,
+   25
+  ],
+  "exhaust_at": [
+   [
+    -265,
+    -52.5,
+    30.5,
+    180
+   ],
+   [
+    -265,
+    52.5,
+    30.5,
+    180
+   ]
+  ],
+  "transmission": "BT_HDAuto8",
+  "cost": 95000,
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group C block; ride heights are SUSP lift)"
  },
  "LP_Veh_Muscle_08": {
   "ref": "1970 AMC Javelin AMX",
@@ -786,9 +878,9 @@
  },
  "LP_Veh_Muscle_19": {
   "ref": "2018 Dodge Challenger SRT Hellcat Widebody",
-  "curb": 1930,
+  "curb": 2020,
   "front": 0.56,
-  "engine": "SmallBlock_320HP",
+  "engine": "BT_BlownV8_717HP",
   "awd": false,
   "display": "Crimson Bolt",
   "length_mm": 5030,
@@ -796,7 +888,36 @@
    170,
    15,
    20
-  ]
+  ],
+  "accent": [
+   18,
+   18,
+   20
+  ],
+  "exhaust_at": [
+   [
+    -250,
+    -51.7,
+    33.7,
+    180
+   ],
+   [
+    -250,
+    51.7,
+    33.7,
+    180
+   ]
+  ],
+  "transmission": "BT_Auto8",
+  "cost": 90000,
+  "optional": [
+   "FrontBumper",
+   "RearWing"
+  ],
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)"
  },
  "LP_Veh_Muscle_20": {
   "ref": "2016 Chevrolet Camaro ZL1",
@@ -824,9 +945,9 @@
  },
  "LP_Veh_Muscle_22": {
   "ref": "2016 Dodge Viper ACR",
-  "curb": 1500,
-  "front": 0.52,
-  "engine": "SmallBlock_320HP",
+  "curb": 1530,
+  "front": 0.5,
+  "engine": "BT_V10_645HP",
   "awd": false,
   "display": "Drake GTS",
   "length_mm": 4463,
@@ -834,7 +955,35 @@
    45,
    130,
    60
-  ]
+  ],
+  "accent": [
+   20,
+   20,
+   22
+  ],
+  "exhaust_at": [
+   [
+    -64,
+    -92.5,
+    22,
+    -90
+   ],
+   [
+    -64,
+    92.5,
+    22,
+    90
+   ]
+  ],
+  "transmission": "BT_Manual6",
+  "cost": 110000,
+  "optional": [
+   "RearWing"
+  ],
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)"
  },
  "LP_Veh_Muscle_23": {
   "ref": "1971 Plymouth Barracuda 340",
@@ -1285,9 +1434,9 @@
  },
  "LP_Veh_Sports_07": {
   "ref": "Chevrolet Corvette C7 Stingray",
-  "curb": 1530,
-  "front": 0.51,
-  "engine": "SmallBlock_320HP",
+  "curb": 1600,
+  "front": 0.5,
+  "engine": "BT_BlownV8_650HP",
   "awd": false,
   "display": "Crimson Strike",
   "length_mm": 4495,
@@ -1295,7 +1444,36 @@
    170,
    15,
    20
-  ]
+  ],
+  "accent": [
+   18,
+   18,
+   20
+  ],
+  "exhaust_at": [
+   [
+    -219,
+    -12.3,
+    31.5,
+    180
+   ],
+   [
+    -219,
+    12.3,
+    31.5,
+    180
+   ]
+  ],
+  "transmission": "BT_Manual7",
+  "cost": 95000,
+  "optional": [
+   "FrontBumper",
+   "RearWing"
+  ],
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)"
  },
  "LP_Veh_Sports_08": {
   "ref": "De Tomaso Pantera",
@@ -1407,9 +1585,9 @@
  },
  "LP_Veh_Sports_15": {
   "ref": "Ford GT (2005)",
-  "curb": 1580,
-  "front": 0.42,
-  "engine": "SmallBlock_320HP",
+  "curb": 1600,
+  "front": 0.43,
+  "engine": "BT_BlownV8_550HP",
   "awd": false,
   "display": "Cobalt Blade",
   "length_mm": 4643,
@@ -1418,13 +1596,38 @@
    25,
    55,
    140
-  ]
+  ],
+  "accent": [
+   225,
+   225,
+   228
+  ],
+  "exhaust_at": [
+   [
+    -221,
+    -9.6,
+    39.8,
+    180
+   ],
+   [
+    -221,
+    9.6,
+    39.8,
+    180
+   ]
+  ],
+  "transmission": "BT_Blade6",
+  "cost": 120000,
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
  },
  "LP_Veh_Sports_16": {
   "ref": "Ford GT (2017)",
-  "curb": 1385,
-  "front": 0.41,
-  "engine": "V6Sport_400HP",
+  "curb": 1500,
+  "front": 0.43,
+  "engine": "BT_EcoV6_647HP",
   "awd": false,
   "display": "Azure Edge",
   "length_mm": 4763,
@@ -1433,7 +1636,33 @@
    40,
    120,
    200
-  ]
+  ],
+  "accent": [
+   205,
+   208,
+   212
+  ],
+  "exhaust_at": [
+   [
+    -228,
+    -10.7,
+    64.5,
+    180
+   ],
+   [
+    -228,
+    10.7,
+    64.5,
+    180
+   ]
+  ],
+  "transmission": "BT_DCT7",
+  "cost": 190000,
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
  },
  "LP_Veh_Sports_17": {
   "ref": "Hennessey Venom F5",
@@ -1925,7 +2154,7 @@
   "ref": "GT3 touring racer (M4 GT3 class)",
   "curb": 1300,
   "front": 0.48,
-  "engine": "V6Sport_400HP",
+  "engine": "BT_GT3I6_550HP",
   "awd": false,
   "engine_pos": "front",
   "paint": [
@@ -1938,16 +2167,41 @@
    "Wheel0": "ZapRacing_15",
    "Wheel1": "ZapRacing_15",
    "Wheel2": "ZapRacing_15",
-   "Wheel3": "ZapRacing_15"
+   "Wheel3": "ZapRacing_15",
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
   },
-  "race": true
+  "race": true,
+  "accent": [
+   190,
+   25,
+   28
+  ],
+  "exhaust_at": [
+   [
+    -259.2,
+    -4.1,
+    41.3,
+    180
+   ],
+   [
+    -259.2,
+    4.1,
+    41.3,
+    180
+   ]
+  ],
+  "transmission": "BT_GT3Seq6",
+  "interior_light": false,
+  "cost": 220000,
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
  },
  "PR_Rally_01": {
   "display": "Gravel Storm",
   "ref": "WRC rally hatchback (Rally1 class)",
   "curb": 1260,
   "front": 0.58,
-  "engine": "I6Sport_200HP",
+  "engine": "BT_RallyTurbo_380HP",
   "awd": true,
   "engine_pos": "front",
   "offroad": true,
@@ -1957,10 +2211,12 @@
    160
   ],
   "row": {
+   "Turbocharger": "Turbocharger_Stage1",
    "Wheel0": "ZapRacing_07",
    "Wheel1": "ZapRacing_07",
    "Wheel2": "ZapRacing_07",
-   "Wheel3": "ZapRacing_07"
+   "Wheel3": "ZapRacing_07",
+   "FinalDriveRatio": "110"
   },
   "race": true,
   "drive": "awd",
@@ -1977,14 +2233,71 @@
    0,
    3
   ],
-  "quad": false
+  "quad": false,
+  "cost": 120000,
+  "exhaust": [
+   [
+    -1.85,
+    0.05,
+    0.25,
+    1.37,
+    0.43,
+    0.51
+   ],
+   [
+    -2.51,
+    0.34,
+    0.39,
+    -2.26,
+    0.58,
+    0.54
+   ],
+   [
+    -2.42,
+    0.4,
+    0.23,
+    -1.83,
+    0.59,
+    0.43
+   ],
+   [
+    -2.46,
+    0,
+    0.39,
+    -2.26,
+    0.12,
+    0.54
+   ]
+  ],
+  "windshield": 0.2,
+  "transmission": "BT_Rally5",
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
+  "accent": [
+   225,
+   225,
+   228
+  ],
+  "exhaust_at": [
+   [
+    -250,
+    -45.5,
+    46,
+    180
+   ],
+   [
+    -250,
+    45.5,
+    46,
+    180
+   ]
+  ]
  },
  "PR_Prototype_01": {
   "display": "Lumen LMP",
   "ref": "Le Mans prototype (LMP2 class)",
   "curb": 950,
   "front": 0.44,
-  "engine": "V6Sport_400HP",
+  "engine": "BT_LMPV8_600HP",
   "awd": false,
   "engine_pos": "mid",
   "paint": [
@@ -1997,7 +2310,8 @@
    "Wheel0": "ZapRacing_15",
    "Wheel1": "ZapRacing_15",
    "Wheel2": "ZapRacing_15",
-   "Wheel3": "ZapRacing_15"
+   "Wheel3": "ZapRacing_15",
+   "FinalDriveRatio": "105"
   },
   "room_mirror": false,
   "race": true,
@@ -2114,14 +2428,38 @@
     4.5
    ]
   ],
-  "_r1_lamps": "13 Nov review: rear bumper 1 had no tail/reverse lamps (its corner panels, where bumpers 2/3 carry them); no exhaust -> two pipes at the exhaust sockets"
+  "_r1_lamps": "13 Nov review: rear bumper 1 had no tail/reverse lamps (its corner panels, where bumpers 2/3 carry them); no exhaust -> two pipes at the exhaust sockets",
+  "cost": 300000,
+  "_cost": "25 Dec: vanilla FormulaSCM 100k, Sports_01 300k, EnfoGT 80k; LMP 300k, F1 250k, NASCAR 150k, rally 120k, Brooklands 60k, kart 8k (vanilla karts 4-5k), hauler 120k (Cotra 40 50k)",
+  "windshield": 0.75,
+  "transmission": "BT_LMP6",
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
+  "accent": [
+   235,
+   235,
+   238
+  ],
+  "exhaust_at": [
+   [
+    -307,
+    -56.5,
+    24.5,
+    180
+   ],
+   [
+    -307,
+    56.5,
+    24.5,
+    180
+   ]
+  ]
  },
  "PR_OpenWheeler_01": {
   "display": "Vortex Formula",
   "ref": "open-wheel formula car (single seater)",
   "curb": 800,
   "front": 0.45,
-  "engine": "V12_400HP",
+  "engine": "BT_FormulaV10_850HP",
   "awd": false,
   "engine_pos": "mid",
   "paint": [
@@ -2134,7 +2472,8 @@
    "Wheel0": "ZapRacing_17",
    "Wheel1": "ZapRacing_17",
    "Wheel2": "ZapRacing_17",
-   "Wheel3": "ZapRacing_17"
+   "Wheel3": "ZapRacing_17",
+   "FinalDriveRatio": "110"
   },
   "room_mirror": false,
   "lamps": "brake",
@@ -2159,14 +2498,46 @@
   },
   "_tail_light": "13 Nov review: the rain light was at x -385, 83 cm behind the crash structure (tip -301.6); now 3 cm behind its tip",
   "mirror_y": 0.2,
-  "_mirror_y": "14 Nov: an F1's mirrors sit by the cockpit, not at the body's edge (the wheels make the body 2 m wide)"
+  "_mirror_y": "14 Nov: an F1's mirrors sit by the cockpit, not at the body's edge (the wheels make the body 2 m wide)",
+  "cost": 250000,
+  "exhaust": [
+   [
+    -3.4,
+    0,
+    0.55,
+    -1.83,
+    0.12,
+    0.83
+   ]
+  ],
+  "transmission": "BT_Formula7",
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
+  "accent": [
+   25,
+   45,
+   120
+  ],
+  "exhaust_at": [
+   [
+    -333,
+    0,
+    72.5,
+    180
+   ],
+   [
+    -333,
+    0,
+    72.5,
+    180
+   ]
+  ]
  },
  "PR_Stock_Car_01": {
   "display": "Oval King",
   "ref": "NASCAR Cup stock car",
   "curb": 1550,
   "front": 0.52,
-  "engine": "SmallBlock_320HP",
+  "engine": "BT_StockV8_670HP",
   "awd": false,
   "engine_pos": "front",
   "paint": [
@@ -2179,7 +2550,8 @@
    "Wheel0": "ZapRacing_09",
    "Wheel1": "ZapRacing_09",
    "Wheel2": "ZapRacing_09",
-   "Wheel3": "ZapRacing_09"
+   "Wheel3": "ZapRacing_09",
+   "FinalDriveRatio": "105"
   },
   "_todo": "real NASCAR has no lamps; user wants headlights, indicators and tails added (decals), 6 Nov",
   "race": true,
@@ -2193,14 +2565,36 @@
    "reverse"
   ],
   "_review_r1": "13 Nov user review: see dc_work/DC_REVIEW_R1.md",
-  "add_mirrors": true
+  "add_mirrors": true,
+  "cost": 150000,
+  "transmission": "BT_Stock5",
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
+  "accent": [
+   30,
+   30,
+   34
+  ],
+  "exhaust_at": [
+   [
+    -60,
+    -118,
+    15.5,
+    -125
+   ],
+   [
+    -60,
+    118,
+    15.5,
+    125
+   ]
+  ]
  },
  "PR_Kart_01": {
   "display": "Sprint Kart",
   "ref": "125cc racing kart with driver",
   "curb": 170,
   "front": 0.42,
-  "engine": "I4_50HP",
+  "engine": "BT_Kart_30HP",
   "awd": false,
   "engine_pos": "rear",
   "paint": [
@@ -2213,7 +2607,8 @@
    "Wheel0": "ZapKart_01",
    "Wheel1": "ZapKart_01",
    "Wheel2": "ZapKart_05",
-   "Wheel3": "ZapKart_05"
+   "Wheel3": "ZapKart_05",
+   "FinalDriveRatio": "110"
   },
   "room_mirror": false,
   "lamps": "none",
@@ -2223,14 +2618,41 @@
    6,
    6
   ],
-  "_ride_adj": "13 Nov review: 'stuck, can't move ... no suspension': the floor sat 2.4 cm off the ground on 35/43 cm wheels, so the body touched down at any compression; 6 cm more clearance"
+  "_ride_adj": "13 Nov review: 'stuck, can't move ... no suspension': the floor sat 2.4 cm off the ground on 35/43 cm wheels, so the body touched down at any compression; 6 cm more clearance",
+  "cost": 8000,
+  "exhaust": [
+   [
+    -0.79,
+    0,
+    0.235,
+    -0.38,
+    0.45,
+    0.48
+   ]
+  ],
+  "transmission": "BT_Kart2",
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
+  "exhaust_at": [
+   [
+    -75,
+    -24.5,
+    40.5,
+    180
+   ],
+   [
+    -75,
+    -24.5,
+    40.5,
+    180
+   ]
+  ]
  },
  "PR_Vintage_01": {
   "display": "Brooklands 30",
   "ref": "1930s vintage racer",
   "curb": 900,
   "front": 0.5,
-  "engine": "SmallBlock_140HP",
+  "engine": "BT_Straight8_300HP",
   "awd": false,
   "engine_pos": "front",
   "paint": [
@@ -2242,7 +2664,8 @@
    "Wheel0": "ZapRacing_16",
    "Wheel1": "ZapRacing_16",
    "Wheel2": "ZapRacing_16",
-   "Wheel3": "ZapRacing_16"
+   "Wheel3": "ZapRacing_16",
+   "FinalDriveRatio": "112"
   },
   "room_mirror": false,
   "lamps": "none",
@@ -2259,7 +2682,47 @@
     0,
     4
    ]
-  }
+  },
+  "cost": 60000,
+  "exhaust": [
+   [
+    -1.33,
+    0.16,
+    0.1,
+    -0.61,
+    0.48,
+    0.42
+   ],
+   [
+    -2.24,
+    0.3,
+    0.19,
+    -1.29,
+    0.45,
+    0.34
+   ]
+  ],
+  "transmission": "BT_Vintage4",
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (ride_adj is not used there: its heights are SUSP lift)",
+  "accent": [
+   170,
+   165,
+   140
+  ],
+  "exhaust_at": [
+   [
+    -223,
+    -37.5,
+    30,
+    180
+   ],
+   [
+    -223,
+    37.5,
+    30,
+    180
+   ]
+  ]
  },
  "FX_Chaser_01": {
   "ref": "1998 Toyota Chaser Tourer V (JZX100), 1JZ-GTE turbo straight-six, RWD",
@@ -4385,9 +4848,9 @@
   "pr_weld": true,
   "rig": {
    "hook": [
-    -60.0,
     0.0,
-    94.0
+    0.0,
+    98.0
    ],
    "wheel_r": 50.48,
    "w45_at_front": true,
@@ -4399,12 +4862,12 @@
    ],
    "cargo_comp": "CargoSpace_GEN_VARIABLE",
    "cargo": [
-    -870.0,
+    -900.0,
     0.0,
-    140.0,
-    1200.0,
-    300.0,
-    160.0
+    179.0,
+    1160.0,
+    290.0,
+    245.0
    ],
    "ops": [
     [
@@ -4414,7 +4877,7 @@
      "--vec",
      "RotateAxis=0:1:0",
      "--float",
-     "DoorMaxAngleDegree=-100"
+     "DoorMaxAngleDegree=-104"
     ],
     [
      "set-component-props",
@@ -4430,37 +4893,125 @@
      "--export",
      "LandingGear_GEN_VARIABLE",
      "--vec",
-     "RelativeLocation=0:0:-28.3,RelativeScale3D=1:1:1.333"
+     "RelativeLocation=0:0:-16,RelativeScale3D=1:1:1.188"
     ],
     [
-     "vehicle-utility-slot",
-     "--parent",
-     "Body",
-     "--add",
-     "Utility0:-233,91,62:90,0,0;Utility1:-233,-91,62:90,0,0"
+     "set-component-props",
+     "--export",
+     "Mesh",
+     "--names",
+     "ComponentTags=WheelStrapPoint"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Sidegate_R_GEN_VARIABLE",
+     "--float",
+     "DoorMaxAngleDegree=110"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel0",
+     "--bool",
+     "bSteerBy5thWheel=0",
+     "--float",
+     "MaxSteeringAngleDegree=0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel1",
+     "--bool",
+     "bSteerBy5thWheel=0",
+     "--float",
+     "MaxSteeringAngleDegree=0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel4_GEN_VARIABLE",
+     "--bool",
+     "bSteerBy5thWheel=0",
+     "--float",
+     "MaxSteeringAngleDegree=0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "Wheel5_GEN_VARIABLE",
+     "--bool",
+     "bSteerBy5thWheel=0",
+     "--float",
+     "MaxSteeringAngleDegree=0"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "TaliLight_01_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-1511:-124.1:96"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "TaliLight_02_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=-1511:124.1:96"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "BlinkerLight_01_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=0:0:26.7"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "BlinkerLight_02_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=0:0:26.7"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ReverseLight_01_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=0:0:-26.3"
+    ],
+    [
+     "set-component-props",
+     "--export",
+     "ReverseLight_02_GEN_VARIABLE",
+     "--vec",
+     "RelativeLocation=0:0:-26.3"
     ]
    ],
-   "lift": 35,
-   "cargo_type": "CarCarrier"
+   "lift": 22,
+   "cargo_type": "CarCarrier",
+   "_cargo_1225": "25 Dec: measured interior floor 0.575 m (side tracks) to ceiling 3.51 m, x -14.8..-3.2 m, width 3.0 m (2.47 at the wheel wells): two race cars",
+   "_1226_cars27": "26 Dec (user): the LoboVan base steers its front bogie axle from the fifth wheel -> off; hook on the modelled kingpin (x 0, was 60 cm behind it) at 120 cm over the ground like every vanilla semi trailer; trailer level (lift 35 -> 22); no Utility cabinets",
+   "no_utility": true,
+   "_1226_lamps": "26 Dec: the rear lamp components sat at the LoboVan's own tail (x -920, inside our trailer); now 3 cm behind our three round lamps each side (signal on top, tail in the middle, reverse below)"
   },
   "doors": [
    {
     "name": "RL",
-    "islands": true,
     "boxes": [
      [
       -15.12,
       -1.62,
-      0.2,
+      0.465,
       -14.8,
       1.62,
       3.75
      ]
     ],
     "hinge_at": [
-     -14.95,
+     -15.005,
      0.0,
-     0.25
+     0.452
     ],
     "rot": [
      0.0,
@@ -4473,25 +5024,35 @@
      -1,
      0,
      0
-    ]
+    ],
+    "_ramp_1225": "25 Dec (user OK): hinged at the interior floor (0.58 m) so the lowered door is a ramp with no sill step; was islands z 0.2..3.75 hinged at 0.25 (a 32 cm step at the sill)",
+    "split_z": 0.465,
+    "girth": 0,
+    "cap": true,
+    "keep_rim": -14.86,
+    "shift": [
+     -0.006,
+     0,
+     0
+    ],
+    "_ramp_1226": "26 Dec review: the leaf is the pack's own closed solid (it was solidified a second time, and took the body's wall ends with it); the opening's rim stays on the body; hinged on the hinges' axis at the sill, the lowered ramp starts flush with the tracks (z 0.575)"
    },
    {
     "name": "SR",
-    "islands": true,
     "boxes": [
      [
-      -3.78,
-      -1.64,
-      0.3,
-      -2.82,
+      -3.72,
+      -1.7,
+      0.33,
+      -2.62,
       -1.5,
-      2.1
+      2.42
      ]
     ],
     "hinge_at": [
-     -2.86,
-     -1.57,
-     1.2
+     -3.735,
+     -1.645,
+     1.38
     ],
     "rot": [
      0.0,
@@ -4499,7 +5060,9 @@
      0.0
     ],
     "into": "Sidegate_R_GEN_VARIABLE",
-    "hull": true
+    "hull": true,
+    "girth": 0,
+    "_door_1226": "26 Dec review: was 0.9 x 1.75 m and hinged on its handle's side; now 1.06 x 2.07 m clear, hinged on the rear edge, built by hauler_doors.py"
    },
    {
     "name": "LandingGear",
@@ -4548,10 +5111,6 @@
     1.22
    ]
   ],
-  "row": {
-   "Utility0": "Inventory_Small_01",
-   "Utility1": "Inventory_Small_01"
-  },
   "hull_boxes": [
    [
     -2.14,
@@ -4616,6 +5175,70 @@
     1.31,
     2.81,
     3.61
+   ],
+   [
+    -4.45,
+    -2.1,
+    -1.22,
+    0.05,
+    0.26,
+    0.575
+   ],
+   [
+    -4.45,
+    -2.6,
+    -1.606,
+    -1.22,
+    0.24,
+    0.33
+   ],
+   [
+    -2.6,
+    -2.1,
+    -1.59,
+    -1.22,
+    0.24,
+    0.575
+   ],
+   [
+    -4.45,
+    -3.7,
+    -1.626,
+    -1.5,
+    0.24,
+    3.6
+   ],
+   [
+    -2.64,
+    -2.1,
+    -1.626,
+    -1.5,
+    0.24,
+    3.6
+   ],
+   [
+    -2.1,
+    -1.66,
+    -1.59,
+    -1.5,
+    1.13,
+    3.6
+   ],
+   [
+    -3.72,
+    -2.62,
+    -1.626,
+    -1.5,
+    2.4,
+    3.6
+   ],
+   [
+    -3.72,
+    -2.62,
+    -1.9,
+    -1.55,
+    -0.03,
+    0.01
    ]
   ],
   "cut": {
@@ -4710,6 +5333,52 @@
      1.32
     ]
    ]
+  ],
+  "cost": 120000,
+  "person_door": {
+   "x": [
+    -3.72,
+    -2.62
+   ],
+   "z": [
+    0.33,
+    2.42
+   ],
+   "axis": [
+    -3.735,
+    -1.645
+   ],
+   "hinges": [
+    0.5,
+    1.3,
+    2.1
+   ],
+   "step": {
+    "y": -1.9,
+    "z": 0.01
+   }
+  },
+  "ramp_hinges": {
+   "axis": [
+    -15.005,
+    0.452
+   ],
+   "y": [
+    -1.44,
+    -0.72,
+    0,
+    0.72,
+    1.44
+   ],
+   "width": 0.24,
+   "sill_x": -14.982,
+   "door_x": -14.939
+  },
+  "hull_skip": [
+   17,
+   19,
+   67,
+   69
   ]
  },
  "PR_Food_Truck_01": {

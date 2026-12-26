@@ -10,6 +10,12 @@ import boat_physics, mt_paths
 TABLE = sys.argv[1] if len(sys.argv) > 1 else "BoaterTown_P/MotorTown/Content/DataAsset/Vehicles/Vehicles_BoaterTown.uasset"
 CONFIG = sys.argv[2] if len(sys.argv) > 2 else "vehicles_boats.json"     # the boats moved to Boater Town, 13 Nov 2026
 INJ = os.path.abspath("MTBPInjector/bin/Release/net8.0/MTBPInjector.exe")
+def garage_size(b):
+    """Hull length (cm): tender/speedboat/fishing boat/sub < 15 m Small, tug..coasters/ferry/trawler/yacht < 100 m Medium,
+    the 145 m bulk ships Large. A "garage_size" key in the boat spec overrides."""
+    L = b["hull"][1] - b["hull"][0]
+    return b.get("garage_size") or ("Small" if L < 1500 else "Medium" if L < 10000 else "Large")
+assert [garage_size({"hull": [0, x]}) for x in (464, 4128, 14466)] == ["Small", "Medium", "Large"]
 n = 0
 for v in json.load(open(CONFIG, encoding="utf-8"))["vehicles"]:
     if not v.get("boat") and not v.get("prop_wheels"): continue
@@ -25,6 +31,21 @@ for v in json.load(open(CONFIG, encoding="utf-8"))["vehicles"]:
                          "--vectors", ";".join(":".join(str(c) for c in p) for p in e["VectorValues"])], capture_output=True, text=True)
      print(r.stdout.strip() or r.stderr.strip()[-300:])
      if r.returncode: sys.exit(1)
+     # 24 Dec 2026: Tow to Garage / summon take only a garage whose GameplayTags match this query (empty = any garage,
+     # car garages included). The Boater Town plugin tags its [G*] garages with the sizes they take (Sizes=).
+     r = subprocess.run([INJ, "set-row-tag-query", "--uasset", TABLE, "--mappings", str(mt_paths.MAPPINGS), "--row", v["new_id"],
+                         "--field", "GarageGameplayTagQuery", "--donor", str(mt_paths.GAME_CONTENT / "DataAsset/Vehicles/Vehicles.uasset"),
+                         "--donor-row", "Terra", "--tag", "Vehicle.Boat." + garage_size(v["boat"])], capture_output=True, text=True)
+     print(r.stdout.strip() or r.stderr.strip()[-300:])
+     if r.returncode: sys.exit(1)
+    # 21 Dec 2026: extra PartValues per slot (the net crane factory-fitted in Attachment0, FISHING_DESIGN.md 7)
+    for pv in v.get("part_values", []):
+        r = subprocess.run([INJ, "set-row-partvalues", "--uasset", TABLE, "--mappings", str(mt_paths.MAPPINGS), "--row", v["new_id"],
+                            "--slot", pv["slot"], "--int64s", ",".join(str(x) for x in pv.get("int64s", [])),
+                            "--strings", ",".join(pv.get("strings", [])),
+                            "--vectors", ";".join(":".join(str(c) for c in p_) for p_ in pv.get("vectors", []))], capture_output=True, text=True)
+        print(r.stdout.strip() or r.stderr.strip()[-300:])
+        if r.returncode: sys.exit(1)
     # wheels only at the propellers (moretuning-d8 12 Nov: the tug took car wheels at the front): every other wheel slot
     # asks for a tag no part carries; prop slots ask for the tag only our props carry (biceps_parts.py)
     props = v.get("prop_wheels") or v["boat"].get("prop_wheels", ["Wheel2", "Wheel3"])

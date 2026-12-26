@@ -229,6 +229,7 @@ const GROUPS = [
 const FIT_COL = { radar: 0x33ffee, panel: 0xff66cc, door: 0xc08040, winch: 0xaaaaff, interaction: 0x66ff66, mesh: 0xdddd55, component: 0x88ff88 };
 const PART_COL = { lights: 0xfff0a0, radar: 0x33ffee, seats: 0xffcc99, winches: 0xaaaaff, panels: 0xff66cc, props: 0x9fb4c8, other: 0x88ff88 };
 const openSeats = new Set();   // seat folders expanded in the tree
+const openLamps = new Set();   // lamp folders expanded in the tree
 const ADDABLE = { exhausts: addExhaust, seats: addPassenger, interior_lights: addInteriorLight, spotlights: addSpot, custom_sockets: addCustom, cargo_spaces: addCargo, extra_mirrors: () => addExtraMirror() };
 const gvis = g => doc.view.groups[g] !== false;
 
@@ -291,8 +292,31 @@ function rebuild() {
   doc.seats.forEach((s, i) => addSeatItems(s, i));
   (doc.interior_lights || []).forEach((l, i) => addItem('ilight:' + i, 'interior_lights', lightName(l.name) + (l.enabled === false ? ' (off)' : ''), l,
     { rot: false, col: 0xffee88, visual: () => bulb(l), remove: () => doc.interior_lights.splice(i, 1) }));
-  (doc.spotlights || []).forEach((l, i) => addItem('spot:' + i, 'spotlights', lampLabel(l), l,
-    { col: 0xffffff, size: 2, visual: () => spot(l), remove: l.removable === false ? null : () => doc.spotlights.splice(i, 1) }));
+  (doc.spotlights || []).forEach((l, i) => {
+    const id = 'spot:' + i;
+    let prev = { loc: [...(l.loc || [0, 0, 0])], rot: [...(l.rot || [0, 0, 0])] };   // the pose before this move (a field edit writes l.loc first)
+    // a lamp is a FOLDER (17 Dec): the light carries its fixture meshes (members) rigidly -- G / R on the lamp moves the
+    // projector barrel, the housing, the lens with it, offsets and turns kept; ▸ in the tree opens it to move one alone
+    const it = addItem(id, 'spotlights', lampLabel(l), l,
+      { col: 0xffffff, size: 2, visual: () => spot(l, id), remove: l.removable === false ? null : () => doc.spotlights.splice(i, 1),
+        fromHandle: () => {
+          const h = it.handle, loc0 = prev.loc, rot0 = prev.rot, p0 = ue2w(loc0), q0 = rotToQuat(rot0);
+          const dq = h.quaternion.clone().multiply(q0.clone().invert());
+          l.loc = w2ue(h.position); l.rot = quatToRot(h.quaternion); prev = { loc: [...l.loc], rot: [...l.rot] };
+          (l.members || []).forEach((m, j) => {
+            if (sameVec(m.loc, loc0) && sameVec(m.rot || [0, 0, 0], rot0)) { m.loc = [...l.loc]; m.rot = [...l.rot]; }   // the body AT the light stays exactly on it
+            else { m.loc = w2ue(ue2w(m.loc).sub(p0).applyQuaternion(dq).add(h.position)); m.rot = quatToRot(dq.clone().multiply(rotToQuat(m.rot || [0, 0, 0]))); }
+            const mh = items.get(`lampm:${i}:${j}`)?.handle; if (mh) { mh.position.copy(ue2w(m.loc)); mh.quaternion.copy(rotToQuat(m.rot)); }
+          });
+        } });
+    (l.members || []).forEach((m, j) => {
+      const mi = addItem(`lampm:${i}:${j}`, 'spotlights', `  ${l.name}.${m.name}`, m,
+        { col: 0xffffff, size: 1.5, visual: () => fitVisual(m, id), remove: null, issueTarget: l });   // its mesh selects the folder
+      mi.lampOf = i;
+      mi.handle.material.visible = false; mi.handle.raycast = () => {};     // picked from the tree only (folder open)
+      mi.handle.traverse(o => { if (o !== mi.handle) o.userData.itemId = id; });   // anything of it in the view = the whole lamp
+    });
+  });
   (doc.custom_sockets || []).forEach((c, i) => addItem('custom:' + i, 'custom_sockets', c.name, c,
     { col: 0x88ff88, size: 2, visual: () => new THREE.AxesHelper(15), remove: () => doc.custom_sockets.splice(i, 1) }));
   (doc.components || []).forEach((c, i) => { if (c.socket) return addWinch(c, i);
@@ -521,7 +545,8 @@ function domeBeams(colour, len = 60) {
   }
   return g;
 }
-function spot(l) {
+const sameVec = (a, b) => a && b && a.length === b.length && a.every((x, k) => Math.abs(x - b[k]) < 0.005);
+function spot(l, id) {
   if (/DomeLightSlot$/.test(l.name)) {     // a part slot, not a lamp: show what the fitted dome part really lights
     const g = domeBeams(l.colour);
     if (lightsOn && l.enabled !== false) for (const yaw of [20, -20]) {
@@ -535,10 +560,11 @@ function spot(l) {
   const reach = l.range || 1500, len = Math.min(reach, 3000), ang = (l.angle_deg || 35) * D2R;
   const off = l.enabled === false || l.intensity_ue === 0;      // off: a grey cone, so it is obvious it is out
   const g = new THREE.Group();
-  if (l.fbx && cur.files.includes(l.fbx)) {       // the fixture it stands in (the barrel, the flood housing)
+  if (!l.members?.length && l.fbx && cur.files.includes(l.fbx)) {       // the body it wears (a stand-in / own mesh); a folder's fixtures draw themselves
     (fitCache.get(l.fbx) || fitCache.set(l.fbx, loadFbx(l.fbx)).get(l.fbx)).then(raw => {
       const w = new THREE.Group(), o = raw.clone(); w.add(o); w.rotation.x = Math.PI / 2;
-      o.traverse(m => { if (m.isMesh) { m.material = fitMat(m.material?.name || 'mat'); } });
+      // loaded after addItem tagged the visual: tag it here, or a click on the body falls through to whatever is behind it
+      o.traverse(m => { if (m.isMesh) { m.material = fitMat(m.material?.name || 'mat'); if (id) m.userData.itemId = id; } });
       g.add(w);
     }).catch(() => {});
   }
@@ -827,7 +853,7 @@ renderer.domElement.addEventListener('pointermove', e => {      // the lamp unde
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
   const hits = ray.intersectObjects(itemsRoot.children, true).filter(h => h.object.userData.itemId && visibleChain(h.object) && !h.object.isLight);
-  const id = hits.length ? hits[0].object.userData.itemId : null;
+  const id = pickId(hits);
   if (id !== hoveredItem) { hoveredItem = id; updateBeams(); }
 });
 renderer.domElement.addEventListener('pointerup', e => {
@@ -836,8 +862,10 @@ renderer.domElement.addEventListener('pointerup', e => {
   ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
   if (pick.on) return pickAt(e);
   const hits = ray.intersectObjects(itemsRoot.children, true).filter(h => h.object.userData.itemId && visibleChain(h.object) && !h.object.isLight);
-  if (hits.length) select(hits[0].object.userData.itemId);
+  if (hits.length) select(pickId(hits));
 });
+// the read-only Parts overview draws a box round every part: an editable item inside it (a lamp's barrel) wins the click
+const pickId = hits => (hits.find(x => !x.object.userData.itemId.startsWith('part:')) || hits[0])?.object.userData.itemId ?? null;
 const visibleChain = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 
 addEventListener('keydown', e => {
@@ -1009,9 +1037,13 @@ function fillTree(tree) {
     for (const it of its) {
       const sj = it.id.match(/^seat:(\d+):(\w+)$/), si = sj ? +sj[1] : it.fitSeat, folder = sj && sj[2] === 'bum';
       if (si != null && !folder && !openSeats.has(si)) continue;       // a seat's parts show while its folder is open
+      if (it.lampOf != null && !openLamps.has(it.lampOf)) continue;     // a lamp's fixtures show while its folder is open
+      const lm = it.id.match(/^spot:(\d+)$/), li = lm && doc.spotlights[+lm[1]]?.members?.length ? +lm[1] : null;
       const d = h('div', { class: 'it' + (it.id === selected ? ' sel' : ''), 'data-id': it.id, onclick: () => select(it.id) });
       if (folder) d.append(h('span', { class: 'fold', title: "show / hide this seat's parts", onclick: ev => { ev.stopPropagation();
         openSeats.has(si) ? openSeats.delete(si) : openSeats.add(si); renderTree(); } }, openSeats.has(si) ? '▾' : '▸'));
+      if (li != null) d.append(h('span', { class: 'fold', title: "show / hide this lamp's fixture meshes", onclick: ev => { ev.stopPropagation();
+        openLamps.has(li) ? openLamps.delete(li) : openLamps.add(li); renderTree(); } }, openLamps.has(li) ? '▾' : '▸'));
       d.append(it.label);
       if (it.remove) d.append(h('span', { class: 'x', title: 'remove', onclick: ev => { ev.stopPropagation(); removeItem(it); } }, '✕'));
       box.append(d);
@@ -1035,8 +1067,10 @@ function refreshFields() {
     f.append(vec('loc (UE cm)', o.loc, v => { o.loc = v; rehandle(); }));
     if (it.rot && o.rot) f.append(vec('rot P/Y/R °', o.rot, v => { o.rot = v; rehandle(); }, 1, ['p', 'y', 'r']));
   }
-  const g = it.group;
-  if ('name' in (o || {}) && g !== 'seats') f.append(row('name', txt(o.name, v => { o.name = v; live().label = v; renderTree(); })));
+  const g = it.lampOf != null ? 'lamp_member' : it.group;
+  if (g === 'lamp_member') f.append(h('p', { class: 'small' }, `${o.component} (${o.mesh || ''}): one fixture of the lamp ${doc.spotlights[it.lampOf]?.name}, moved ALONE here. ` +
+    'Select the lamp row (or click its mesh in the view) to move the whole lamp. Saved as its own override; the build writes it.'));
+  if ('name' in (o || {}) && g !== 'seats' && g !== 'lamp_member') f.append(row('name', txt(o.name, v => { o.name = v; live().label = v; renderTree(); })));
   if (g === 'exhausts') f.append(row('radius cm', num(o.r, v => { o.r = v; rebuild(); })), row('', chk(o.add_mesh, v => { o.add_mesh = v; rebuild(); }, 'add a pipe mesh (refs add_exhaust)')));
   if (g === 'room_mirror' || g === 'side_mirrors' || g === 'extra_mirrors') f.append(row('', chk(o.enabled !== false, v => { o.enabled = v; rebuild(); markDirty(); }, 'enabled')), h('p', { class: 'small' }, 'Glass shape: Mirrors tab.'));
   if (g === 'interior_lights') f.append(row('', chk(o.enabled !== false, v => { o.enabled = v; rebuild(); markDirty(); }, 'enabled')), h('p', { class: 'small' }, 'Bulb and lamp material: Lights tab.'));
@@ -1112,7 +1146,9 @@ function refreshFields() {
       h('span', { class: 'small' }, o.mesh ? o.mesh.split('/').pop() : 'no mesh')));
     f.append(row('', txt(o.mesh || '', v => { o.mesh = v || undefined; rebuild(); markDirty(); }, '/Game/DC/...'), h('span', { class: 'small' }, 'or type a path')));
   }
-  if (g === 'spotlights') f.append(h('p', { class: 'small' }, o.mesh_component
+  if (g === 'spotlights') f.append(h('p', { class: 'small' }, o.members?.length
+    ? `One lamp (a folder): the light ${o.component || ''} and its fixture${o.members.length > 1 ? 's' : ''} ${o.members.map(m => m.name).join(', ')}. G / R moves and turns them all together; ▸ in the tree opens it to move one alone.`
+    : o.mesh_component
     ? `One lamp: the light ${o.component || ''} and its fixture ${o.mesh_component.replace(/_GEN_VARIABLE$/, '')} (${o.mesh || ''}). Moving it moves both.`
     : `A bare light${o.mesh ? ' with a fixture mesh of its own' : ''} (no fixture mesh).`));
   if (g === 'spotlights' && it.obj?.component) f.append(row('', h('button', { onclick: () => removeItem(it) }, 'remove'),
@@ -1415,5 +1451,5 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 loadList(); renderTabs();
 
 // console handle for debugging: wb.hit() names what is under the view centre
-window.wb = { scene, camera, doc: () => doc, items: () => [...items.values()], get designer() { return designer; }, hit() { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(0, 0), camera);
+window.wb = { scene, camera, doc: () => doc, items: () => [...items.values()], selected: () => selected, get designer() { return designer; }, hit() { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(0, 0), camera);
   return r.intersectObjects(scene.children, true).filter(h => visibleChain(h.object)).slice(0, 4).map(h => `${h.object.geometry?.type} ${h.object.name || h.object.material?.name || ''} d=${r1(h.distance)} item=${h.object.userData.itemId || ''}`); } };

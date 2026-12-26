@@ -9,13 +9,16 @@ Usage:
 """
 
 import json
+import collections
 import hashlib
+import math
 import os
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 from mesh_shards import ShardWriter, iter_entries, has_shards, split_json_file
 
@@ -298,6 +301,9 @@ TARGET_GROUP = "imported"
 # MTMI_ROCKS_IN_CELLS=1: the MTMI_FOLIAGE_AS_ACTORS set (rocks) stops being one always-loaded actor per instance.
 # MTMI_PLACED_SIZE_TIERS=1: allowlisted small placed props follow, drawn to 400 m / 1 km / 2 km by world radius.
 ROCKS_IN_CELLS = os.environ.get("MTMI_ROCKS_IN_CELLS", "") == "1"
+_MD = pathlib.Path(__file__).resolve().parent / "dc_work" / "metropolis" / "stage" / "mangalia_draw.json"
+_MANGALIA_DRAW = (json.loads(_MD.read_text(encoding="utf-8"))["ld"]
+                  if os.environ.get("MTMI_MANGALIA_DRAW", "1") != "0" and _MD.exists() else {})
 SIZE_TIERS = os.environ.get("MTMI_PLACED_SIZE_TIERS", "") == "1"
 TIER_CULL = ((400, 40000), (1500, 100000), (4000, 200000))       # radius below this (cm) -> cull end
 CELL_PROPS = pathlib.Path(__file__).resolve().parent / "dc_work" / "perf_next" / "cell_props.json"
@@ -310,6 +316,77 @@ def placed_cull(entry: dict, radii: dict) -> int | None:
         return None
     r = radius * max(abs(entry["ScaleX"]), abs(entry["ScaleY"]), abs(entry["ScaleZ"]))
     return next((end for limit, end in TIER_CULL if r < limit), None)
+
+# MTMI_SMA_CELLS=1 (24 Dec 2026, RAM pass): placed StaticMeshActors that are only seen up close leave the always-loaded
+# persistent level for the foliage render cell of their 256 m tile (Landscape grid, resident to the Landscape range,
+# >= 1.5 km on every quality). They stay real StaticMeshActors (inject-static into that cell, inject_foliage_cells.py),
+# so materials, per-object window variation, LDMaxDrawDistance and collision are exactly as before. What stays
+# persistent: markers and the harbour (below), MotorTownRoad actors (never meshes here), anything drawn at any
+# distance (draw_distance 0: racetracks, far forest, city proxy), LD draw over SMA_DRAW_MAX, MTMI_SMA_KEEP paths, and
+# tall/wide meshes without an LD draw (seen from far) unless MTMI_SMA_GROUND says they are flat ground/road/quay.
+# Needs the foliage stage: off when the layer ships no foliage (server) -- build.bat also clears it for
+# --skip-foliage-cells. AGENTS.md "Placed meshes into cells".
+SMA_CELLS = os.environ.get("MTMI_SMA_CELLS", "") == "1" and os.environ.get("MTMI_NO_FOLIAGE", "") != "1"
+SMA_KEEP = tuple(s.strip().lower() for s in os.environ.get(
+    "MTMI_SMA_KEEP", "/metropolis/terrain,/racetrack/,/farforest/,/cityproxy/,/dc/meshes/landscape/,/env/ground/").split(",") if s.strip())
+SMA_GROUND = tuple(s.strip().lower() for s in os.environ.get(
+    "MTMI_SMA_GROUND", "road,ground,path,bridge,pontoon,portedge,pier,quay,dock,ramp,pavement,sidewalk").split(",") if s.strip())
+SMA_FAR_HEIGHT = float(os.environ.get("MTMI_SMA_FAR_HEIGHT", "3000"))     # cm of world height: taller is seen from far
+SMA_FAR_RADIUS = float(os.environ.get("MTMI_SMA_FAR_RADIUS", "10000"))    # cm of world bounds radius: wider likewise
+SMA_MAX_RADIUS = 51200.0      # a cell is picked by pivot: bigger than one Landscape square could stand outside its reach
+SMA_DRAW_MAX = float(os.environ.get("MTMI_SMA_DRAW_MAX", "300000"))       # LD draw beyond this outlives the cell
+
+
+def sma_cell_reason(entry: dict, extent) -> str:
+    """'cell' if this placed mesh may live in a streaming cell, else why it stays persistent.
+    extent = the mesh's (x, y, z) bounds half-size in cm, or None when unknown."""
+    path = entry["asset_path"].lower()
+    if entry.get("draw_distance") == 0:
+        return "keep:draw-any-distance"
+    if any(s in path for s in SMA_KEEP):
+        return "keep:path"
+    ld = float(entry.get("ld_draw_distance") or 0)
+    if ld > SMA_DRAW_MAX:
+        return "keep:ld-far"
+    if extent is None:
+        return "keep:no-bounds"
+    sx, sy, sz = (abs(float(entry.get(k, 1.0))) for k in ("ScaleX", "ScaleY", "ScaleZ"))
+    radius = math.sqrt((extent[0] * sx) ** 2 + (extent[1] * sy) ** 2 + (extent[2] * sz) ** 2)
+    if radius >= SMA_MAX_RADIUS:
+        return "keep:huge"
+    if ld == 0 and not any(s in path.rsplit("/", 1)[-1] for s in SMA_GROUND) and (
+            2 * extent[2] * sz >= SMA_FAR_HEIGHT or radius >= SMA_FAR_RADIUS):
+        return "keep:seen-from-far"
+    return "cell"
+
+
+def mesh_extents(asset_paths) -> dict:
+    """package path -> (x, y, z) half-size of the cooked mesh's bounds, for every one MTBPInjector can find on disk."""
+    from mt_paths import MOD_CONTENT_ROOT, GAME_CONTENT, MAPPINGS
+    roots = [str(MOD_CONTENT_ROOT), str(GAME_CONTENT)] + ([os.environ["MT_FMODEL_EXPORT"]] if os.environ.get("MT_FMODEL_EXPORT") else [])
+    files = {}
+    for p in asset_paths:
+        rel = game_path_to_disk(p)
+        for root in roots if rel else ():
+            f = os.path.join(root, rel.replace("/", os.sep) + ".uasset")
+            if os.path.isfile(f):
+                files[os.path.normcase(os.path.abspath(f))] = p.split(".")[0]
+                break
+    if not files:
+        return {}
+    lst = os.path.join(tempfile.gettempdir(), f"mtmi_sma_bounds_{os.getpid()}.txt")
+    with open(lst, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(files))
+    inj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "MTBPInjector", "bin", "Release", "net8.0", "MTBPInjector.exe")
+    r = subprocess.run([inj, "dump-mesh-bounds", "--mappings", str(MAPPINGS), "--list", lst, "--xyz"], capture_output=True, text=True)
+    os.remove(lst)
+    out = {}
+    for line in r.stdout.splitlines():
+        m = re.match(r"(.+?)\t.*\sextent ([-\d.]+),([-\d.]+),([-\d.]+)\s*$", line)
+        key = m and files.get(os.path.normcase(os.path.abspath(m.group(1))))
+        if key:
+            out[key] = tuple(float(v) for v in m.groups()[1:])
+    return out
 
 from bp_registry import REGISTRY as _BP_REGISTRY, asset_keys as _bp_asset_keys
 
@@ -331,6 +408,9 @@ from bp_registry import REGISTRY as _BP_REGISTRY, asset_keys as _bp_asset_keys
 # bar for being in this set.
 SKIP_KEYS = {
     "SM_SkySphere", "SM_Env_Unreal_Water_DC",
+    # 25 Dec 2026: Explorer is self-contained (ExploreLab_P + mt_plugin_Explore.dll, which spawns its merchant); the
+    # BTExplorerShop_Agigea marker in Mangalia_Port must not ship as the island's merchant nor as a placeholder mesh
+    "ExplorerShop",
 }
 
 # Placeholder asset_keys (from bp_registry) become blueprint_actors entries
@@ -364,6 +444,37 @@ def game_path_to_disk(asset_path):
 
 
 _VEHICLE_PATH_CACHE = {}
+_BT_ROWS = None
+
+
+def _boatertown_row(veh_key):
+    """25 Dec 2026: Boater Town's own vehicle rows (the race cars, the Biceps, the Paddock Hauler, the rescue cage) live in
+    BoaterTown_P staging's Vehicles_BoaterTown, which ships INSIDE the island's own pak -- and the installed-table lookup
+    excludes our own output pak, so those dealer placeholders were all skipped ("not found in game content"). The staged
+    table answers; its row only counts when the row's blueprint is staged too (else the spawner would reference nothing)."""
+    global _BT_ROWS
+    if _BT_ROWS is None:
+        _BT_ROWS = {}
+        here = pathlib.Path(__file__).resolve().parent
+        stage = here / "BoaterTown_P" / "MotorTown" / "Content"
+        table = stage / "DataAsset" / "Vehicles" / "Vehicles_BoaterTown.uasset"
+        try:
+            from mt_paths import MAPPINGS
+            from unlock_vehicles import INJECTOR
+            if table.is_file() and INJECTOR.is_file():
+                r = subprocess.run([str(INJECTOR), "dump-table", "--uasset", str(table), "--mappings", str(MAPPINGS),
+                                    "--fields", "VehicleClass"], capture_output=True, text=True)
+                for line in r.stdout.splitlines():
+                    q = line.split("\t")
+                    if len(q) == 2 and q[1].strip().startswith("/Game/") and \
+                            (stage / (q[1].strip()[len("/Game/"):] + ".uasset")).is_file():
+                        _BT_ROWS[q[0].strip()] = q[1].strip()
+        except Exception as e:
+            print(f"  spawner: Boater Town staged table unreadable ({e})", file=sys.stderr)
+    path = _BT_ROWS.get(veh_key)
+    if path:
+        print(f"  spawner: '{veh_key}' is a Boater Town row (staged Vehicles_BoaterTown) -> {path}")
+    return path
 
 
 def resolve_vehicle_path_by_key(veh_key):
@@ -430,6 +541,8 @@ def resolve_vehicle_path_by_key(veh_key):
         print(f"  spawner: vehicle-table lookup unavailable ({e}) — "
               f"falling back to a filename scan", file=sys.stderr)
     if not path:
+        path = _boatertown_row(veh_key)
+    if not path:
         from mt_paths import GAME_CONTENT
         for base in (GAME_CONTENT / "Cars", GAME_CONTENT):
             if not base.is_dir():
@@ -493,7 +606,9 @@ def _copy_if_changed(src, dst):
     """
     try:
         if os.path.exists(dst):
-            if os.path.getsize(src) == os.path.getsize(dst) and _sha(src) == _sha(dst):
+            s, d = os.stat(src), os.stat(dst)
+            # copy2 keeps mtime, so same size + same mtime = the file we copied last run; hashing 2,500 pairs cost ~18 s
+            if s.st_size == d.st_size and (s.st_mtime_ns == d.st_mtime_ns or _sha(src) == _sha(dst)):
                 _COPY_STATS["same"] += 1
                 return False
         shutil.copy2(src, dst)
@@ -606,6 +721,31 @@ def copy_asset_to_mod(relative_path, script_dir):
     return "copied"
 
 
+LEVEL_OWNED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dc_work", "metropolis", "level_owned.json")
+
+
+def level_owned(parts_dir):
+    """Generated rows an editor level has taken over (26 Dec 2026, dc_work/metropolis/SCENE_SYNC.md).
+
+    Returns (all shards listed, {shard: "all" or set of actor labels to skip}). An entry counts only once the level's export
+    is newer than the hand-over, so a build from an older export still ships the generated row. Unlike the label rule in
+    _iter_source_entries it works per level, and a row the user deleted in the editor stays deleted."""
+    import glob
+    listed, skip = set(), {}
+    if os.path.isfile(LEVEL_OWNED):
+        with open(LEVEL_OWNED, encoding="utf-8") as f:
+            for e in json.load(f):
+                listed.add(e["shard"])
+                files = glob.glob(os.path.join(parts_dir, e["export"] + "_*.jsonl"))
+                if not files or min(map(os.path.getmtime, files)) < e["applied"]:
+                    print(f"  {e['shard']}: no export of {e['export']} since the level took it over, generated rows still used")
+                elif e["labels"] == "all":
+                    skip[e["shard"]] = "all"
+                elif skip.get(e["shard"]) != "all":
+                    skip.setdefault(e["shard"], set()).update(e["labels"])
+    return listed, skip
+
+
 def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
     """Yield raw editor-export entries one at a time (bounded memory).
 
@@ -654,9 +794,20 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
     # build can ship it from the last export. Once the saved level's export (sm_*) carries actors labelled <Label>_*, the
     # level is the source and the shard is skipped -- never both (two copies of a delivery point share one key).
     import glob as _glob
-    sm_text = "".join(open(p, encoding="utf-8").read() for p in _glob.glob(os.path.join(parts_dir, "sm_*.jsonl")))
+    # smmang_*: the per-district Mangalia exports (from_editor, 16 Dec 2026)
+    sm_text = "".join(open(p, encoding="utf-8").read() for p in _glob.glob(os.path.join(parts_dir, "sm_*.jsonl"))
+                      + _glob.glob(os.path.join(parts_dir, "smmang_*.jsonl")))
+    listed, owned = level_owned(parts_dir)
+    owned_labels = set().union(*(v for v in owned.values() if v != "all"))
     for p in _glob.glob(os.path.join(parts_dir, "mp_*_*.jsonl")):
         lab = os.path.basename(p).split("_")[1]
+        if "mp_" + lab in listed:
+            how = owned.get("mp_" + lab)
+            if how == "all":
+                excl = tuple(excl or ()) + ("mp_" + lab,)
+            if how:
+                print(f"  {os.path.basename(p)}: {'every row' if how == 'all' else f'{len(how):,} rows'} now edited in a level, skipped here")
+            continue
         if f'"actor_label": "{lab}_' in sm_text:
             excl = tuple(excl or ()) + ("mp_" + lab,)
             print(f"  {os.path.basename(p)}: the level carries {lab}_* now, shard skipped")
@@ -676,7 +827,9 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
                 if i % every_n == 0:
                     yield e
             return
-        yield from iter_entries(parts_dir, exclude_prefixes=excl)
+        for e in iter_entries(parts_dir, exclude_prefixes=excl):
+            if not (e.get("world_coords") and e.get("actor_label") in owned_labels):      # world_coords: a shard row, not the level's
+                yield e
         if skip_foliage and as_actors:
             n = 0
             # 1 Dec 2026: the promoted rocks bypass inject_foliage_cells, so they get its racetrack footprint cull here
@@ -716,7 +869,7 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
                 yield from items
 
 
-def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0):
+def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0, offset_m=None):
     """InteractionCube transform, relative to the actor root at `near`, covering `near` and `far` (dicts with X/Y/Z/Yaw):
     a box along the near->far line, `margin_m` past both ends, `width_m` across, from `below_m` under the lower marker to
     `above_m` over the higher one. The cube mesh is a 1 m cube centred on its origin (/Game/Objects/InteractionCube),
@@ -726,6 +879,8 @@ def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0):
     yaw = math.radians(near.get("Yaw", 0.0))
     lo, hi = min(near["Z"], far["Z"]) - below_m * 100, max(near["Z"], far["Z"]) + above_m * 100
     cx, cy, cz = dx / 2, dy / 2, (lo + hi) / 2 - near["Z"]
+    if offset_m:   # 20 Dec 2026: [east, south] world metres added to the box centre (grow one side, e.g. Hallim east+south)
+        cx, cy = cx + offset_m[0] * 100, cy + offset_m[1] * 100
     loc = [round(cx * math.cos(yaw) + cy * math.sin(yaw), 1), round(-cx * math.sin(yaw) + cy * math.cos(yaw), 1), round(cz, 1)]
     rel_yaw = round(math.degrees(math.atan2(dy, dx)) - near.get("Yaw", 0.0), 2)
     return {"loc": loc, "rot": [0.0, rel_yaw, 0.0],
@@ -767,6 +922,8 @@ def main():
     mesh_writer = ShardWriter(str(MAP_WORK_MESHES_DIR), prefix="mesh")
     # Opened with the knobs off too: that is what clears the last run's cellmesh_* shards.
     cell_writer = ShardWriter(str(MAP_WORK_MESHES_DIR), prefix="cellmesh")
+    sma_writer = ShardWriter(str(MAP_WORK_MESHES_DIR), prefix="smacell")      # opened always: clears the last run's
+    sma_pending = []
     if (ROCKS_IN_CELLS or SIZE_TIERS) and os.environ.get("MTMI_FOLIAGE_SPLIT_COLLISION") != "1":
         raise SystemExit("MTMI_ROCKS_IN_CELLS / MTMI_PLACED_SIZE_TIERS need MTMI_FOLIAGE_SPLIT_COLLISION=1")
     prop_radii = json.loads(CELL_PROPS.read_text(encoding="utf-8"))["meshes"] if SIZE_TIERS else {}
@@ -846,7 +1003,7 @@ def main():
             raw_path = entry.get("asset_path", "")
             rel_path = game_path_to_disk(raw_path)
             if (rel_path and rel_path not in copied_paths
-                    and not rel_path.startswith("DC/Actors")):
+                    and not rel_path.startswith(("DC/Actors", "DC/Editor"))):   # DC/Editor: BoatBay_ previews/arrows, editor-only (18 Dec 2026)
                 status = copy_asset_to_mod(rel_path, script_dir)
                 copied_paths.add(rel_path)
                 if status == "unset":
@@ -920,6 +1077,17 @@ def main():
                 # blueprint_class (e.g. FarmCorn + FarmTransformer both use
                 # Farm_Corn_C), so a class-based lookup is ambiguous.
                 base_entry["asset_key"] = key
+                if entry.get("actor_guid"):   # 23 Dec 2026: a fixed actor FGuid (the dive shops: ItemSellers keys sellers by it)
+                    base_entry["actor_guid"] = entry["actor_guid"]
+                elif key in ("DiveShop", "BoatShop", "ExplorerShop") and entry.get("actor_label"):
+                    # 24 Dec 2026: an editor-placed shop (a copied folder too) gets the same label-derived FGuid as
+                    # dc_work/suits/suits.py shop_guid, so its ItemSellers entry stays valid across builds
+                    base_entry["actor_guid"] = hashlib.sha1(("MTLiveMap-ActorGuid|" + entry["actor_label"]).encode()).hexdigest()[:32].upper()
+                # a placeholder's scale is normally discarded (free for authoring); a generated row that sizes its actor
+                # (15 Dec 2026: Mangalia's parking spaces, scaled to their stalls) says so with bp_scale
+                if entry.get("bp_scale"):
+                    for _k in ("ScaleX", "ScaleY", "ScaleZ"):
+                        base_entry[_k] = float(entry.get(_k, 1.0))
                 parking.append(base_entry)
             else:
                 # MTMI_MESH_REMAP ("from=to,from=to") rewrites the mesh a
@@ -938,8 +1106,26 @@ def main():
                 base_entry["ScaleZ"] = float(entry.get("ScaleZ", 1.0))
                 # 2 Dec 2026: an injected mesh is culled at 1 km (inject-static's blob writes CachedMaxDrawDistance 100000),
                 # which cut the circuits' 250 m track chunks off in game; their pieces draw at any distance
-                if base_entry["asset_path"].startswith("/Game/Racetrack/"):
+                # 18 Dec 2026: the far forest tiles (dc_work/farforest) exist only to be seen from afar
+                # 24 Dec 2026: Mangalia Airport's platform (dc_work/metropolis/airport), 1.9 km of runway seen from the air
+                if base_entry["asset_path"].startswith(("/Game/Racetrack/", "/Game/DC/FarForest/", "/Game/DC/Metropolis/CityProxy/",
+                                                        "/Game/DC/Metropolis/Airport/")):
                     base_entry["draw_distance"] = 0
+                # 22 Dec 2026: Mangalia's placed meshes draw to a finite distance (LDMaxDrawDistance, scaled in game by
+                # r.ViewDistanceScale: Low 0.4 .. Epic 1.0) -- before, none had one: UE resets the blob's cached 1 km to the
+                # LD value (0) at world init, and the city lies outside Jeju's CullDistanceVolume, so all ~60k drew at any
+                # distance. Per mesh from dc_work/metropolis/stage/mangalia_draw.json (city_proxy.py); the far skyline is
+                # the CityProxy tiles. MTMI_MANGALIA_DRAW=0 = the old behaviour.
+                if _MANGALIA_DRAW and str(entry.get("actor_label") or "").startswith("Mangalia"):
+                    _ld = _MANGALIA_DRAW.get(base_entry["asset_path"].split(".")[0])
+                    if _ld:
+                        base_entry["draw_distance"] = base_entry["ld_draw_distance"] = float(_ld)
+                # the far forest follows the player's Effects quality (r.DetailMode: Low 0, Medium/High 1, Epic/Cine 3):
+                # MTMI_FARFOREST_DETAIL = the lowest r.DetailMode that draws it (default 1: off on Low only; -1 = always)
+                if base_entry["asset_path"].startswith("/Game/DC/FarForest/"):
+                    _dm = int(os.environ.get("MTMI_FARFOREST_DETAIL", "1"))
+                    if _dm >= 0:
+                        base_entry["detail_mode"] = _dm
                 # A mesh named BusStop_<Something> is a station: the stop actor
                 # takes its place, named after the suffix, and the marker mesh
                 # itself is dropped -- whatever you point at is a stand-in for
@@ -978,6 +1164,9 @@ def main():
                     if end:
                         base_entry["cull_end"] = end
                         writer = cell_writer
+                if writer is mesh_writer and SMA_CELLS and not _mk and not label.startswith("Harbour_"):
+                    sma_pending.append(base_entry)       # decided after the loop, once the mesh bounds are known
+                    continue
                 writer.write(base_entry)
 
     # --- Hand-placed meshes (fog_placements.json) --------------------------
@@ -1021,8 +1210,22 @@ def main():
     except Exception as exc:
         print(f"  [fog] fog_placements.json ignored: {exc}", file=sys.stderr)
 
+    if sma_pending:
+        ext = mesh_extents({e["asset_path"] for e in sma_pending})
+        split = collections.Counter()
+        for e in sma_pending:
+            why = sma_cell_reason(e, ext.get(e["asset_path"].split(".")[0]))
+            (sma_writer if why == "cell" else mesh_writer).write(e)
+            fam = e["asset_path"].split(".")[0].rsplit("/", 2)[-2]
+            split[(why, fam)] += 1
+        print(f"  MTMI_SMA_CELLS: {sma_writer.count:,} placed mesh(es) into streaming cells, "
+              f"{len(sma_pending) - sma_writer.count:,} kept persistent (bounds for {len(ext)} of "
+              f"{len({e['asset_path'].split('.')[0] for e in sma_pending})} meshes)")
+        for (why, fam), n in sorted(split.items(), key=lambda kv: -kv[1])[:40]:
+            print(f"    {n:>7,}  {why:<22} {fam}")
     mesh_writer.close()
     cell_writer.close()
+    sma_writer.close()
     if cell_writer.count:
         print(f"  {cell_writer.count:,} mesh(es) moved out of the always-loaded map into instanced cells")
     imported_count = mesh_writer.count
@@ -1036,10 +1239,13 @@ def main():
     n_dealers = 0
     try:
         from mt_paths import DEALERSHIPS_JSON
-        if os.path.exists(DEALERSHIPS_JSON):
-            with open(DEALERSHIPS_JSON, "r", encoding="utf-8") as f:
+        # + boat_bays_main.json: Boater Town's open-sea ship bays, written by kit_cars.py bays (24 Dec 2026)
+        for _dfile in (DEALERSHIPS_JSON, os.path.join(os.path.dirname(os.path.abspath(__file__)), "boat_bays_main.json")):
+          if not os.path.exists(_dfile):
+            continue
+          with open(_dfile, "r", encoding="utf-8") as f:
                 dsrc = json.load(f)
-            for group_name, items in (dsrc.get("dealerships") or {}).items():
+          for group_name, items in (dsrc.get("dealerships") or {}).items():
                 if group_name.startswith("_") or not isinstance(items, list):
                     continue
                 out_group = []
@@ -1125,6 +1331,25 @@ def main():
             })
             print(f"  busstop: '{st.get('name')}' at world "
                   f"({w[0]:,.0f}, {w[1]:,.0f}, {w[2]:,.0f})")
+
+    # Bus terminals (9 Dec 2026), from bus_routes.json: world [X, Y, Z, Yaw] of the TERMINAL ACTOR, whose bay is a
+    # 50 x 2 m box at (-408, -300) cm in its own frame and its passenger box at (-116, 657). Routes start here.
+    try:
+        _routes = json.loads(pathlib.Path("bus_routes.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        _routes = {}
+    for t in _routes.get("terminals") or []:
+        w = t["world"]
+        parking.append({
+            "X": float(w[0]), "Y": float(w[1]), "Z": float(w[2]),
+            "Pitch": 0.0, "Roll": 0.0, "Yaw": float(w[3]),
+            "world_coords": True,
+            "blueprint_path": "/Game/Objects/Mission/Bus/BusTerminal_01",
+            "blueprint_class": "BusTerminal_01_C",
+            "asset_key": "BusTerminal",
+            "actor_label": t["name"],
+        })
+        print(f"  busterminal: '{t['name']}' at world ({w[0]:,.0f}, {w[1]:,.0f}, {w[2]:,.0f})")
 
     # Stations named by their mesh. Same actor as above, but the position and
     # the label both come from the mesh, so placing one in the editor is the
@@ -1370,7 +1595,7 @@ def main():
         if far is None:
             print(f"  delivery: '{d['delivery_key']}' spans to '{sp['to']}', which has no marker -- default area", file=sys.stderr)
             continue
-        d["interaction_box"] = span_box(d, far, sp.get("width", 30.0), sp.get("margin", 15.0))
+        d["interaction_box"] = span_box(d, far, sp.get("width", 30.0), sp.get("margin", 15.0), offset_m=sp.get("offset_m"))
         b = d["interaction_box"]
         print(f"  delivery: '{d['delivery_key']}' area {b['scale'][0]:.0f} x {b['scale'][1]:.0f} x {b['scale'][2]:.0f} m "
               f"to '{sp['to']}'")
@@ -1380,13 +1605,16 @@ def main():
     # and exported to a sidecar by ue.py. MT's build has the engine class
     # (it is in the .usmap) but places none itself, so we rebuild each one
     # at inject time. Radius comes from the actor's scale.
-    fog_path = STATIC_MESHES_DIR / "fog_volumes.json"
+    # fog_volumes_extra.json (20 Dec 2026): generated volumes (forest veil) that are in no level, so an editor
+    # export, which rewrites fog_volumes.json, cannot drop them.
     fog = []
-    if fog_path.is_file():
+    for fog_path in (STATIC_MESHES_DIR / "fog_volumes.json", STATIC_MESHES_DIR / "fog_volumes_extra.json"):
+        if not fog_path.is_file():
+            continue
         try:
-            fog = json.loads(fog_path.read_text(encoding="utf-8")) or []
+            fog += json.loads(fog_path.read_text(encoding="utf-8")) or []
         except Exception as e:
-            print(f"  fog: {fog_path} unreadable ({e}) — no fog volumes injected",
+            print(f"  fog: {fog_path} unreadable ({e}) — its fog volumes are not injected",
                   file=sys.stderr)
     for f_ in fog:
         world = bool(f_.get("world_coords", False))

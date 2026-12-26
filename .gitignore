@@ -160,3 +160,4 @@ mappings/*.usmap
 # workbench reference reader build output
 workbench/refdump/bin/
 workbench/refdump/obj/
+.venv315/

@@ -16,6 +16,8 @@ The user's editor is never made to work (22 Nov 2026: these steps froze it for o
 or closed. If it is open with UNSAVED level edits the build stops and asks for Ctrl+S: they would silently not ship.
 The level is never saved.
 """
+import glob
+import json
 import os
 import shutil
 import subprocess
@@ -29,6 +31,8 @@ UE = r"D:\Program Files\Epic Games\UE_5.5\Engine\Binaries\Win64\UnrealEditor-Cmd
 PROJ = r"C:\Users\Milea\Documents\Unreal Projects\MTMapAddon\MTMapAddon.uproject"
 ASSET = "/Game/UI/InGame/Map/WorldMap/T_WorldMap_Jeju"
 SCRATCH = os.path.join(HERE, "dc_work", "cook_worldmap")
+# Mangalia's hand-edited level (dc_work/metropolis/EDITING_MANGALIA.md)
+MANGALIA_DIR = os.path.join(os.path.dirname(PROJ), "Content", "Mangalia")      # Mangalia_<district>.umap
 
 
 def editor(script_or_code, runner):
@@ -41,8 +45,8 @@ def editor(script_or_code, runner):
 def saved_level():
     """Abort if the open editor holds unsaved level edits (the export reads the file on disk)."""
     q = ("import unreal\n"
-         "print('LEVEL_DIRTY', '/Game/testeziarna' in "
-         "[p.get_name() for p in unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages()])")
+         "print('LEVEL_DIRTY', any(n == '/Game/testeziarna' or n.startswith('/Game/Mangalia/') for n in "
+         "[p.get_name() for p in unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages()]))")
     try:
         r = subprocess.run([sys.executable, EXEC, q], cwd=HERE, capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
@@ -54,11 +58,49 @@ def saved_level():
         sys.exit(f"from_editor: could not ask the open editor about unsaved edits: {out[-300:]}")
 
 
+def check_map_png():
+    """Refuse a 0-byte, unreadable or wrong-size map.png (map_stitch only renames a verified file, this catches the rest)."""
+    from PIL import Image
+    parts = os.path.join(HERE, "static_meshes_parts")
+    with open(os.path.join(parts, "map_bounds.json"), encoding="utf-8") as fh:
+        n = json.load(fh)["size_px"]
+    try:
+        with Image.open(os.path.join(parts, "map.png")) as im:
+            im.load()
+            ok = im.size == (n, n)
+    except Exception as e:
+        sys.exit(f"from_editor: static_meshes_parts/map.png is unreadable ({e})")
+    if not ok:
+        sys.exit(f"from_editor: map.png is {im.size}, map_bounds.json says {n} px")
+
+
 def export_level():
-    # map.py twice: the painted-sea material compiles on first use, so a fresh editor's first capture is black
-    s = [os.path.join(HERE, n) for n in ("ue.py", "map.py", "map.py")]
+    # map.py once: it warms up itself (24 Dec 2026, tiled capture: a whole-frame shot, then frames, then the tiles)
+    s = [os.path.join(HERE, n) for n in ("ue.py", "map.py")]
+    if os.environ.get("MTMI_FROM_EDITOR_NO_MAP") == "1":     # keep the last map.png: the capture needs ~20-40 GB of commit
+        s = s[:1]
     if subprocess.run([sys.executable, "-u", LEVEL_WORKER, *s], cwd=HERE).returncode:
         sys.exit("from_editor: the off-screen level export failed")
+    if len(s) > 1:
+        check_map_png()
+    # hand-edited Mangalia (16 Dec 2026): each district level is exported in its OWN off-screen editor to
+    # static_meshes_parts/smmang_<District>_*.jsonl (ue.py MTMI_UE_SHARD). All 7 streamed into one editor ran it out of
+    # commit. Stale smmang_* go first: import_meshes skips mp_Mangalia_* as soon as any of them carries Mangalia_ labels,
+    # so a partial set must never survive a failed run. MTMI_FROM_EDITOR_NO_MANGALIA=1: keep shipping the shard.
+    parts = os.path.join(HERE, "static_meshes_parts")
+    for p in glob.glob(os.path.join(parts, "smmang_*.jsonl")):
+        os.remove(p)
+    if os.environ.get("MTMI_FROM_EDITOR_NO_MANGALIA") == "1":
+        return
+    for umap in sorted(glob.glob(os.path.join(MANGALIA_DIR, "Mangalia_*.umap"))):
+        name = os.path.splitext(os.path.basename(umap))[0]
+        env = {**os.environ, "UE_LEVEL_WORKER_LEVEL": "/Game/Mangalia/" + name,
+               "MTMI_UE_SHARD": "smmang_" + name[len("Mangalia_"):]}
+        print(f"[from_editor] {name}: export", flush=True)
+        if subprocess.run([sys.executable, "-u", LEVEL_WORKER, s[0]], cwd=HERE, env=env).returncode:
+            for p in glob.glob(os.path.join(parts, "smmang_*.jsonl")):
+                os.remove(p)
+            sys.exit(f"from_editor: the export of {name} failed (all smmang_* removed: the build would mix level and shard)")
 
 
 REIMPORT = f'''

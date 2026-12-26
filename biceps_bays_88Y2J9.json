@@ -1,0 +1,88 @@
+{
+ "dealerships": {
+  "tugboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Tugboat_DC_Kuda1",
+    "vehicle_key": "C0700_Tugboat",
+    "X": -829807.0,
+    "Y": 1145943.0,
+    "Z": -22453.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "containership": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_Container01",
+    "vehicle_key": "C0701_ContainerShip",
+    "X": -828265.0,
+    "Y": 1159627.0,
+    "Z": -21176.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "tenderboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Tender_Kd01",
+    "vehicle_key": "C0702_TenderBoat",
+    "X": -829807.0,
+    "Y": 1149443.0,
+    "Z": -22367.5,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "fishingboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Fisher_Kd01",
+    "vehicle_key": "C0703_FishingBoat",
+    "X": -829807.0,
+    "Y": 1152443.0,
+    "Z": -22363.4,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "speedboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Speedy_Kd01",
+    "vehicle_key": "C0704_SpeedBoat",
+    "X": -829807.0,
+    "Y": 1155443.0,
+    "Z": -22409.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "submarine": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Sub_Explorer_Kd1",
+    "vehicle_key": "C0711_Submarine",
+    "X": -828607.0,
+    "Y": 1155443.0,
+    "Z": -22624.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "trawler": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Trawler_Kd1",
+    "vehicle_key": "C0712_Trawler",
+    "X": -829807.0,
+    "Y": 1142943.0,
+    "Z": -22374.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

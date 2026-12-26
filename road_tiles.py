@@ -321,9 +321,39 @@ def self_test():
     print("self-test ok")
 
 
+OUTPUTS = ("roads_auto.json", "roads_auto_preview.png", "roads_overlay.png", "roads_on_map.jpg")
+
+
+def input_key(src):
+    """Hash of everything the outputs depend on: the tiles, this script, the offset, the map frame and image."""
+    import hashlib
+    from mt_paths import IMPORT_OFFSET_X, IMPORT_OFFSET_Y, IMPORT_OFFSET_Z
+    h = hashlib.sha256(f"{IMPORT_OFFSET_X},{IMPORT_OFFSET_Y},{IMPORT_OFFSET_Z}".encode())
+    for f in (Path(src), Path(__file__), MAP / "map_bounds.json"):
+        h.update(f.read_bytes() if f.is_file() else b"-")
+    try:
+        img = MAP / json.load(open(MAP / "map_bounds.json"))["image"]
+        h.update(f"{img.stat().st_size},{img.stat().st_mtime_ns}".encode())
+    except (OSError, ValueError, KeyError):
+        h.update(b"no image")
+    return h.hexdigest()
+
+
+def main_cached(src, out_dir):
+    """main(), skipped when the inputs hash to the stamp the last run left (~90 s; the tiles rarely change)."""
+    out = Path(out_dir)
+    stamp, key = out / "roads_auto.stamp", input_key(src)
+    if stamp.is_file() and stamp.read_text() == key and all((out / f).is_file() for f in OUTPUTS):
+        print(f"road tiles unchanged since the last run: {out / 'roads_auto.json'} kept")
+        return
+    stamp.unlink(missing_ok=True)
+    main(src, out_dir)
+    stamp.write_text(key)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
     else:
         a = sys.argv[1:]
-        main(a[0] if a else STATIC_MESHES_DIR / "road_tiles.json", a[1] if len(a) > 1 else STATIC_MESHES_DIR)
+        main_cached(a[0] if a else STATIC_MESHES_DIR / "road_tiles.json", a[1] if len(a) > 1 else STATIC_MESHES_DIR)

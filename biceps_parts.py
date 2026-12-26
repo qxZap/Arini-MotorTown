@@ -25,6 +25,11 @@ KIT = r"D:\MTLiveMap\dc_work\factory\kit"
 BOATS = os.environ.get("BOATS") == "1"
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "BoaterTown_P" if BOATS else "Biceps_P", "MotorTown", "Content")
 PACKAGE = "/Game/DataAsset/VehicleParts/VehicleParts_" + ("BoaterTown" if BOATS else "Biceps")
+# 25 Dec 2026 (user: the race cars ship inside Boater Town): with BOATS=1 these kit cars' tuning parts join the boat parts.
+# BT_CARS env (comma list) overrides; "-" = none. dc_work/cars_1225/bt_cars.py moves the same cars into vehicles_boats_0721.json.
+BT_CARS_DEFAULT = ["Biceps", "LumenLMP", "VortexFormula", "OvalKing", "GravelStorm", "Brooklands30", "SprintKart", "PaddockHauler", "BlazeCoupe", "CrimsonBolt", "CrimsonStrike", "DrakeGTS", "ApexGT3", "AzureEdge", "CobaltBlade", "Exotic", "Sedan", "SedanPolice", "HarborBrute", "CrewHauler"]
+_btc = os.environ.get("BT_CARS")
+BT_CARS = [] if _btc == "-" else (_btc.split(",") if _btc else BT_CARS_DEFAULT)
 # Every kit car of the mod: its kit frame, the vehicle row its parts lock to, where its meshes live.
 CARS = {
     "Biceps": {"frame": "SK_Veh_Preset_Muscle", "vehicle": "C0100_Biceps", "presets": ["01", "02", "03", "04"],
@@ -82,6 +87,9 @@ GAME_SLOT = {"Louvers": "RearWindowLouvers", "RollCage": "FrontWindowSunVisor", 
 LABEL = {"FrontBumper": "Front Bumper", "RearBumper": "Rear Bumper", "SideSkirt": "Side Skirt",
          "RearWing": "Rear Wing", "Bonnet": "Bonnet", "Fender": "Fenders", "Roof": "Roof",
          "Louvers": "Rear Window Louvers", "Bullbar": "Nudge Bar", "RollCage": "Roll Cage", "SpareWheel": "Spare Wheel"}
+# shop names that differ from the key (26 Dec 2026)
+SHOP = {"Sedan": "Marshal", "SedanPolice": "Marshal Police", "HarborBrute": "Charger", "CrewHauler": "Crew Hauler"}
+SHOP_PART = {"HarborBrute_FrontBumper_P2": "Charger Front Splitter", "HarborBrute_SideSkirt_P2": "Charger Side Skirts", "HarborBrute_RearWing_P2": "Charger Ducktail Spoiler", "HarborBrute_RearWing_P3": "Charger GT Wing", "HarborBrute_Bonnet_P2": "Charger Hood Scoop", "HarborBrute_Louvers_P2": "Charger Rear Window Louvers", "CrewHauler_Roof_P2": "Crew Hauler Roof Rack With Light Bar", "CrewHauler_Bullbar_P2": "Crew Hauler Brush Guard", "CrewHauler_SideSkirt_P2": "Crew Hauler Side Steps", "CrewHauler_RollCage_P2": "Crew Hauler Sport Bar", "CrewHauler_Bonnet_P2": "Crew Hauler Hood Scoop", "SedanPolice_Bullbar_P5": "Marshal Police Push Bar", "SedanPolice_Roof_P5": "Marshal Police Light Bar"}
 # Part-level paint channels every car gets for a slot (a roll cage is always its own colour).
 SLOT_COLORS = {"RollCage": [("RollCage_01", "Roll Cage", (30, 30, 32))]}
 # The factory build: preset 1 is the car as sold (its stripped body carries none of these).
@@ -187,7 +195,7 @@ def main():
     by_name = {r["Name"]: r for r in channels.rows_of(src)}
     vista_query = copy.deepcopy(prop(by_name["Vista_RearWing_01"], "VehicleRowGameplayTagQuery"))
     rows, names, colors = [], [], {}
-    for car, c in ({} if BOATS else CARS).items():
+    for car, c in (({k: CARS[k] for k in BT_CARS if k in CARS}) if BOATS else CARS).items():
         names += [c["vehicle"]] + c.get("also", [])
         lpr = lpr_info(car)["labels"]
         # the shop's numbers run 1, 2, 3 per slot over the parts actually kept (user's review 13 Nov 2026: duplicates dropped,
@@ -198,9 +206,11 @@ def main():
         for slot, preset in _kept:
             r = copy.deepcopy(by_name[TEMPLATE[slot]])
             r["Name"] = row_name(slot, preset, car)
-            label = c.get("names", {}).get(f"{slot}_{preset}", f"{car} {LABEL[slot]} {_nth[(slot, preset)]}")
+            label = c.get("names", {}).get(f"{slot}_{preset}", f"{SHOP.get(car, car)} {LABEL[slot]} {_nth[(slot, preset)]}")
+            label = SHOP_PART.get(f"{car}_{slot}_{preset}", label)
             if f"{slot}_{preset}" in lpr: label = f"{c['ref']['display']} {lpr[f'{slot}_{preset}']}"
             r["Value"] = [text(label) if p["Name"] == "Name" else p for p in r["Value"]]
+            if car == "SprintKart": prop(r, "MassKg")["Value"] = 3.0      # Vista's 30 kg bumpers made four plastic pods weigh 71 kg on a 200 kg kart
             if slot in PART_TYPE: prop(r, "PartType")["Value"] = PART_TYPE[slot]
             aero_fields(r, car, slot, preset)
             # a part that carries cargo (user's review 13 Nov 2026, Trail Wagon: "if you're buying the [roof] upgrade, it
@@ -232,7 +242,7 @@ def main():
     # only cars whose config ships the rig: a row naming an asset the pak lacks is a dead part
     _cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vehicles_biceps.json"), encoding="utf-8"))
     shipped = {x for e in _cfg["vehicles"] for m in e["modifications"] if m["type"] == "ship_assets" for x in m["assets"]}
-    for car, c in ({} if BOATS else CARS).items():
+    for car, c in (({k: CARS[k] for k in BT_CARS if k in CARS}) if BOATS else CARS).items():
         if f"/Game/DC/Vehicles/{car}/Popup/SK_{car}_Popup" not in shipped: continue
         r = copy.deepcopy(hl_src["Panther_Headlight_01"])
         r["Name"] = f"{car}_Headlight_P1"
@@ -262,7 +272,7 @@ def main():
     for rname, label, body, base, bkeys, cost in (
             ("C0700_TugWinch", "Tug Tow Winch (stern drum)", "SM_Tugboat_CutWinchStern", "Winch_Tow_04", ("C0700_Tugboat", "C0701_ContainerShip", "C0705_OilTanker", "C0706_GrainCarrier", "C0707_OreCarrier", "C0715_CarFerry"), 250000),
             ("C0700_TugBowWinch", "Tug Bow Winch (bow drum)", "SM_Tugboat_CutWinchBow", "Winch_Tow_04", ("C0700_Tugboat", "C0701_ContainerShip", "C0705_OilTanker", "C0706_GrainCarrier", "C0707_OreCarrier", "C0715_CarFerry"), 250000),
-            ("C0700_BoatWinch", "Boat Winch (light)", None, "Winch_01", ("C0702_TenderBoat", "C0703_FishingBoat", "C0704_SpeedBoat", "C0711_Submarine", "C0715_CarFerry"), 15000)) if BOATS else ():
+            ("C0700_BoatWinch", "Boat Winch (light)", None, "Winch_01", ("C0702_TenderBoat", "C0703_FishingBoat", "C0704_SpeedBoat", "C0711_Submarine", "C0715_CarFerry", "C0712_Trawler"), 15000)) if BOATS else ():
         w = copy.deepcopy(next(r for r in channels.rows_of(vp0) if r["Name"] == base))
         w["Name"] = rname
         w["Value"] = [text(label) if q["Name"] == "Name" else q for q in w["Value"]]
@@ -406,7 +416,7 @@ def main():
     # this storage box, like holding up ten, five item slots"): vanilla Inventory_01 (its own crate mesh), more slots, this
     # car only, factory-fitted in the slot kit_cars puts by the tailgate (refs "storage")
     usrc_c = channels.vanilla("UtilityParts")
-    for car, st in ({} if BOATS else CAR_STORAGE).items():
+    for car, st in (({k: v for k, v in CAR_STORAGE.items() if k in BT_CARS}) if BOATS else CAR_STORAGE).items():
         if car not in CARS: continue
         cb = copy.deepcopy(next(r for r in channels.rows_of(usrc_c) if r["Name"] == "Inventory_01"))
         cb["Name"] = f"{car}_CargoBox"
@@ -433,7 +443,7 @@ def main():
     # vanilla TruckAirHorn_01's row with our looping horns (factory/horns/horns.py); each wave carries its own long
     # attenuation (editor import: ATT_DC_*), so how far it carries ships with the sound, not with the part
     hsrc = channels.vanilla("Horns")
-    BIG = ("C0701_ContainerShip", "C0705_OilTanker", "C0706_GrainCarrier", "C0707_OreCarrier", "C0708_SuperYacht", "C0715_CarFerry", "C0720_CoasterCargo", "C0721_CoasterContainer")   # 23 Nov: + the car ferry
+    BIG = ("C0701_ContainerShip", "C0705_OilTanker", "C0706_GrainCarrier", "C0707_OreCarrier", "C0708_SuperYacht", "C0715_CarFerry", "C0720_CoasterCargo", "C0721_CoasterContainer", "C0712_Trawler")   # 23 Nov: + the car ferry; 20 Dec: + the trawler
     for rname, label, snd, keys, fin, fout in ((("C0700_ShipHorn", "Ship's Horn", "SW_DC_ShipHorn", BIG, 0.35, 0.8),
                                                 ("C0700_TugHorn", "Tug Horn", "SW_DC_TugHorn", ("C0700_Tugboat",), 0.25, 0.6))   # small boats: the car horn (user)
                                                if BOATS else ()):
@@ -456,6 +466,34 @@ def main():
                                                   im["ClassPackage"], im["ClassName"])
         colors[h["Name"]] = []
         rows.append(h)
+    # 21 Dec 2026 (user: the trawler sounds like a tank; MoreTuning stays untouched): Boater Town's OWN marine engine and gear
+    # rows, NEW keys copied from MoreTuning's built C0001_ rows (their engine / gearbox assets stay MoreTuning's, by soft
+    # path), keyed to the trawler only. Add places, not parts: MoreTuning's rows are read, never shipped or overridden.
+    if BOATS:
+        from pipeline import to_json
+        mt_path = r"D:\MT\MoreTuning\qxZap_MoreTuning_P\MotorTown\Content\DataAsset\VehicleParts\VehicleParts_MoreTuning.uasset"
+        mt = framework.load(to_json(mt_path, os.path.join(os.environ.get("TEMP", "."), "bt_mt_parts.json")))
+        mt_rows = {r["Name"]: r for r in mt["Exports"][0]["Table"]["Data"]}
+        for src_row, new_name, label, keys in (("C0001_Marine3508C_1200HP", "BT_Marine_Cat3508C", "Caterpillar 3508C Marine 1200HP (Trawler)", ("C0712_Trawler",)),
+                                               ("C0001_MarineGear_Coastal", "BT_MarineGear_3to1", "Marine Reverse-Reduction Gear 3:1 (Trawler)", ("C0712_Trawler",))):
+            m_ = copy.deepcopy(mt_rows[src_row])
+            m_["Name"] = new_name
+            m_["Value"] = [text(label) if q["Name"] == "Name" else q for q in m_["Value"]]
+            vk = prop(m_, "VehicleKeys")
+            vk["Value"] = [dict(vk["Value"][0], Value=k, Name=str(i), ArrayIndex=i) for i, k in enumerate(keys)]
+            for q in m_["Value"]:
+                if q.get("$type", "").startswith("UAssetAPI.PropertyTypes.Objects.ObjectPropertyData") and isinstance(q.get("Value"), int) and q["Value"] < 0:
+                    im = mt["Imports"][-q["Value"] - 1]; pk = mt["Imports"][-im["OuterIndex"] - 1]
+                    names.extend([pk["ObjectName"], im["ObjectName"], im["ClassName"]])
+                    q["Value"] = framework.add_import(src, im["ObjectName"], framework.add_import(src, pk["ObjectName"], 0, "/Script/CoreUObject", "Package"),
+                                                      im["ClassPackage"], im["ClassName"])
+            colors[m_["Name"]] = []
+            rows.append(m_)
+    # 26 Dec 2026: the race cars' own engines and gearboxes (rows here, their data assets beside the table)
+    import race_drive
+    _dr, _dn = race_drive.rows(channels, framework, src, text, prop)
+    rows += _dr; names += _dn
+    print("  engines + gearboxes:", len(race_drive.write_assets(DEST)) // 2)
     # Part-level paint channels, the way vanilla custom rims declare Wheel_01: the convertible
     # roof's folded top is its own colour (material slot SoftTop on SM_Biceps_Roof_P1).
     wheel_cs = prop(next(r for r in channels.rows_of(channels.vanilla("Wheels")) if r["Name"] == "CustomWheel_05"), "ColorSlots")

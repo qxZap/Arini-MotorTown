@@ -143,33 +143,7 @@
     "housing": true
    },
    "screens": {},
-   "panel_shape": "rounded",
-   "_designer": {
-    "pods": [
-     {
-      "uid": 1
-     },
-     {
-      "uid": 2
-     },
-     {
-      "uid": 3
-     }
-    ],
-    "meta": {
-     "panel": {}
-    },
-    "order": [
-     "pod:1",
-     "pod:2",
-     "pod:3",
-     "gauge:RPM",
-     "gauge:Speed",
-     "gauge:Fuel",
-     "gauge:Temp",
-     "tablet"
-    ]
-   }
+   "panel_shape": "rounded"
   },
   "sockets": {
    "SteeringWheel": {
@@ -2408,6 +2382,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood1",
+     "component": "YachtFlood1_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      -500,
+      0,
+      830
+     ],
+     "rot": [
+      -90,
+      0,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood1_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2438,6 +2430,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood2",
+     "component": "YachtFlood2_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      200,
+      -362,
+      570
+     ],
+     "rot": [
+      -50,
+      -90,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood2_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2468,6 +2478,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood3",
+     "component": "YachtFlood3_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      200,
+      362,
+      570
+     ],
+     "rot": [
+      -50,
+      90,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood3_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2481,9 +2509,9 @@
     "deck_flood"
    ],
    "loc": [
-    1200,
-    -362,
-    570
+    1148.22,
+    -364.74,
+    527.67
    ],
    "rot": [
     -50,
@@ -2498,6 +2526,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood4",
+     "component": "YachtFlood4_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      1148.22,
+      -364.74,
+      527.67
+     ],
+     "rot": [
+      -50,
+      -90,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood4_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2511,9 +2557,9 @@
     "deck_flood"
    ],
    "loc": [
-    1200,
-    362,
-    570
+    1148.22,
+    364.74,
+    527.67
    ],
    "rot": [
     -50,
@@ -2528,6 +2574,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood5",
+     "component": "YachtFlood5_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      1148.22,
+      364.74,
+      527.67
+     ],
+     "rot": [
+      -50,
+      90,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood5_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2541,9 +2605,9 @@
     "deck_flood"
    ],
    "loc": [
-    -1100,
+    -888.94,
     0,
-    335
+    608.61
    ],
    "rot": [
     -60,
@@ -2558,6 +2622,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood6",
+     "component": "YachtFlood6_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      -888.94,
+      0,
+      608.61
+     ],
+     "rot": [
+      -60,
+      180,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood6_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2573,10 +2655,10 @@
    "loc": [
     -1550,
     0,
-    280
+    267.99
    ],
    "rot": [
-    -45,
+    -31.98,
     180,
     0
    ],
@@ -2588,6 +2670,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood7",
+     "component": "YachtFlood7_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      -1550,
+      0,
+      267.99
+     ],
+     "rot": [
+      -31.98,
+      180,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood7_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2601,12 +2701,12 @@
     "deck_flood"
    ],
    "loc": [
-    2000,
+    1096.47,
     0,
-    430
+    616.84
    ],
    "rot": [
-    -45,
+    -16.14,
     0,
     0
    ],
@@ -2618,6 +2718,24 @@
    "inner_deg": null,
    "range": null,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtFlood8",
+     "component": "YachtFlood8_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
+     "fbx": "fit/SM_BT_YachtFlood.fbx",
+     "loc": [
+      1096.47,
+      0,
+      616.84
+     ],
+     "rot": [
+      -16.14,
+      0,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtFlood8_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_YachtFlood",
    "fbx": "fit/SM_BT_YachtFlood.fbx"
@@ -2753,7 +2871,7 @@
    "loc": [
     575,
     -150,
-    570
+    604.94
    ],
    "rot": [
     -90,
@@ -3083,11 +3201,11 @@
    "loc": [
     2650,
     -330,
-    320
+    353.54
    ],
    "rot": [
     -12,
-    -25,
+    5,
     0
    ],
    "enabled": true,
@@ -3098,6 +3216,24 @@
    "inner_deg": 10,
    "range": 12000,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtProjector1",
+     "component": "YachtProjector1_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      2650,
+      -330,
+      353.54
+     ],
+     "rot": [
+      -12,
+      5,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtProjector1_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
    "fbx": "fit/SM_BT_BowSpot.fbx"
@@ -3127,7 +3263,28 @@
    "angle_deg": 30,
    "inner_deg": 10,
    "range": 12000,
-   "intensity_ue": null
+   "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtProjector2",
+     "component": "YachtProjector2_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      2650,
+      330,
+      353.54
+     ],
+     "rot": [
+      -12,
+      0,
+      0
+     ]
+    }
+   ],
+   "mesh_component": "YachtProjector2_GEN_VARIABLE",
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+   "fbx": "fit/SM_BT_BowSpot.fbx"
   },
   {
    "name": "QX_DeckLight11",
@@ -3138,9 +3295,9 @@
     "deck_flood"
    ],
    "loc": [
-    300,
-    -330,
-    690
+    291.43,
+    -365.11,
+    618.92
    ],
    "rot": [
     -45,
@@ -3155,6 +3312,24 @@
    "inner_deg": 16,
    "range": 6000,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtProjector3",
+     "component": "YachtProjector3_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      291.43,
+      -365.11,
+      618.92
+     ],
+     "rot": [
+      -45,
+      -60,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtProjector3_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
    "fbx": "fit/SM_BT_BowSpot.fbx"
@@ -3168,9 +3343,9 @@
     "deck_flood"
    ],
    "loc": [
-    327.31,
-    330,
-    690
+    291.43,
+    365.11,
+    618.92
    ],
    "rot": [
     -45,
@@ -3184,7 +3359,28 @@
    "angle_deg": 40,
    "inner_deg": 16,
    "range": 6000,
-   "intensity_ue": null
+   "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtProjector4",
+     "component": "YachtProjector4_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      291.43,
+      365.11,
+      618.92
+     ],
+     "rot": [
+      -45,
+      60,
+      0
+     ]
+    }
+   ],
+   "mesh_component": "YachtProjector4_GEN_VARIABLE",
+   "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+   "fbx": "fit/SM_BT_BowSpot.fbx"
   },
   {
    "name": "QX_DeckLight13",
@@ -3195,9 +3391,9 @@
     "deck_flood"
    ],
    "loc": [
-    -1800,
-    -300,
-    280
+    -1516.33,
+    -439.95,
+    242.74
    ],
    "rot": [
     -30,
@@ -3212,6 +3408,24 @@
    "inner_deg": 16,
    "range": 4000,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtProjector5",
+     "component": "YachtProjector5_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      -1516.33,
+      -439.95,
+      242.74
+     ],
+     "rot": [
+      -30,
+      160,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtProjector5_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
    "fbx": "fit/SM_BT_BowSpot.fbx"
@@ -3225,9 +3439,9 @@
     "deck_flood"
    ],
    "loc": [
-    -1800,
-    300,
-    280
+    -1516.33,
+    439.95,
+    242.74
    ],
    "rot": [
     -30,
@@ -3242,6 +3456,24 @@
    "inner_deg": 16,
    "range": 4000,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtProjector6",
+     "component": "YachtProjector6_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      -1516.33,
+      439.95,
+      242.74
+     ],
+     "rot": [
+      -30,
+      -160,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtProjector6_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
    "fbx": "fit/SM_BT_BowSpot.fbx"
@@ -3272,6 +3504,24 @@
    "inner_deg": 6,
    "range": 15000,
    "intensity_ue": null,
+   "members": [
+    {
+     "name": "YachtSearchlight",
+     "component": "YachtSearchlight_GEN_VARIABLE",
+     "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
+     "fbx": "fit/SM_BT_BowSpot.fbx",
+     "loc": [
+      -520,
+      -160,
+      880
+     ],
+     "rot": [
+      -8,
+      0,
+      0
+     ]
+    }
+   ],
    "mesh_component": "YachtSearchlight_GEN_VARIABLE",
    "mesh": "/Game/DC/BoaterTown/Yacht/SM_BT_BowSpot",
    "fbx": "fit/SM_BT_BowSpot.fbx"
@@ -3295,7 +3545,9 @@
     0,
     0
    ],
-   "mesh": null
+   "mesh": null,
+   "enabled": true,
+   "removable": false
   },
   {
    "name": "PassengerSeatInteractionSphere",
@@ -3618,6 +3870,127 @@
     748.03
    ]
   },
+  "QX_DeckLight4_GEN_VARIABLE": {
+   "loc": [
+    1148.22,
+    -364.74,
+    527.67
+   ]
+  },
+  "YachtFlood4_GEN_VARIABLE": {
+   "loc": [
+    1148.22,
+    -364.74,
+    527.67
+   ]
+  },
+  "QX_DeckLight5_GEN_VARIABLE": {
+   "loc": [
+    1148.22,
+    364.74,
+    527.67
+   ]
+  },
+  "YachtFlood5_GEN_VARIABLE": {
+   "loc": [
+    1148.22,
+    364.74,
+    527.67
+   ]
+  },
+  "QX_DeckLight6_GEN_VARIABLE": {
+   "loc": [
+    -888.94,
+    0,
+    608.61
+   ]
+  },
+  "YachtFlood6_GEN_VARIABLE": {
+   "loc": [
+    -888.94,
+    0,
+    608.61
+   ]
+  },
+  "QX_DeckLight7_GEN_VARIABLE": {
+   "loc": [
+    -1550,
+    0,
+    267.99
+   ],
+   "rot": [
+    -31.98,
+    180,
+    0
+   ]
+  },
+  "YachtFlood7_GEN_VARIABLE": {
+   "loc": [
+    -1550,
+    0,
+    267.99
+   ],
+   "rot": [
+    -31.98,
+    180,
+    0
+   ]
+  },
+  "QX_DeckLight8_GEN_VARIABLE": {
+   "loc": [
+    1096.47,
+    0,
+    616.84
+   ],
+   "rot": [
+    -16.14,
+    0,
+    0
+   ]
+  },
+  "YachtFlood8_GEN_VARIABLE": {
+   "loc": [
+    1096.47,
+    0,
+    616.84
+   ],
+   "rot": [
+    -16.14,
+    0,
+    0
+   ]
+  },
+  "QX_CabinLight3_GEN_VARIABLE": {
+   "loc": [
+    575,
+    -150,
+    604.94
+   ]
+  },
+  "QX_DeckLight9_GEN_VARIABLE": {
+   "loc": [
+    2650,
+    -330,
+    353.54
+   ],
+   "rot": [
+    -12,
+    5,
+    0
+   ]
+  },
+  "YachtProjector1_GEN_VARIABLE": {
+   "loc": [
+    2650,
+    -330,
+    353.54
+   ],
+   "rot": [
+    -12,
+    5,
+    0
+   ]
+  },
   "QX_DeckLight10_GEN_VARIABLE": {
    "loc": [
     2650,
@@ -3630,11 +4003,72 @@
     0
    ]
   },
+  "YachtProjector2_GEN_VARIABLE": {
+   "loc": [
+    2650,
+    330,
+    353.54
+   ],
+   "rot": [
+    -12,
+    0,
+    0
+   ]
+  },
+  "QX_DeckLight11_GEN_VARIABLE": {
+   "loc": [
+    291.43,
+    -365.11,
+    618.92
+   ]
+  },
+  "YachtProjector3_GEN_VARIABLE": {
+   "loc": [
+    291.43,
+    -365.11,
+    618.92
+   ]
+  },
   "QX_DeckLight12_GEN_VARIABLE": {
    "loc": [
-    327.31,
-    330,
-    690
+    291.43,
+    365.11,
+    618.92
+   ]
+  },
+  "YachtProjector4_GEN_VARIABLE": {
+   "loc": [
+    291.43,
+    365.11,
+    618.92
+   ]
+  },
+  "QX_DeckLight13_GEN_VARIABLE": {
+   "loc": [
+    -1516.33,
+    -439.95,
+    242.74
+   ]
+  },
+  "YachtProjector5_GEN_VARIABLE": {
+   "loc": [
+    -1516.33,
+    -439.95,
+    242.74
+   ]
+  },
+  "QX_DeckLight14_GEN_VARIABLE": {
+   "loc": [
+    -1516.33,
+    439.95,
+    242.74
+   ]
+  },
+  "YachtProjector6_GEN_VARIABLE": {
+   "loc": [
+    -1516.33,
+    439.95,
+    242.74
    ]
   },
   "DriverSeatInteractionSphere": {
@@ -3788,7 +4222,7 @@
    "removed": true
   }
  },
- "saved_at": "2026-12-02 00:40:03",
+ "saved_at": "2026-12-17 10:40:14",
  "parts": [
   {
    "name": "HeadLight_Left",
@@ -3897,9 +4331,9 @@
    "component": "QX_DeckLight4_GEN_VARIABLE",
    "role": "lights",
    "loc": [
-    1200,
-    -362,
-    570
+    1148.22,
+    -364.74,
+    527.67
    ],
    "rot": [
     -50,
@@ -3914,9 +4348,9 @@
    "component": "QX_DeckLight5_GEN_VARIABLE",
    "role": "lights",
    "loc": [
-    1200,
-    362,
-    570
+    1148.22,
+    364.74,
+    527.67
    ],
    "rot": [
     -50,
@@ -4290,7 +4724,7 @@
    "loc": [
     2650,
     -330,
-    320
+    353.54
    ],
    "rot": [
     -12,
@@ -4307,7 +4741,7 @@
    "loc": [
     2650,
     330,
-    320
+    353.54
    ],
    "rot": [
     -12,
@@ -4322,9 +4756,9 @@
    "component": "QX_DeckLight11_GEN_VARIABLE",
    "role": "lights",
    "loc": [
-    300,
-    -330,
-    690
+    291.43,
+    -365.11,
+    618.92
    ],
    "rot": [
     -45,
@@ -4339,9 +4773,9 @@
    "component": "QX_DeckLight12_GEN_VARIABLE",
    "role": "lights",
    "loc": [
-    300,
-    330,
-    690
+    291.43,
+    365.11,
+    618.92
    ],
    "rot": [
     -45,
@@ -4356,9 +4790,9 @@
    "component": "QX_DeckLight13_GEN_VARIABLE",
    "role": "lights",
    "loc": [
-    -1800,
-    -300,
-    280
+    -1516.33,
+    -439.95,
+    242.74
    ],
    "rot": [
     -30,
@@ -4373,9 +4807,9 @@
    "component": "QX_DeckLight14_GEN_VARIABLE",
    "role": "lights",
    "loc": [
-    -1800,
-    300,
-    280
+    -1516.33,
+    439.95,
+    242.74
    ],
    "rot": [
     -30,

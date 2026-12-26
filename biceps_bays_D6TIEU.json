@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "trawler": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Trawler_Kd1",
+    "vehicle_key": "C0712_Trawler",
+    "X": -327860.9,
+    "Y": -20333.7,
+    "Z": -22374.0,
+    "Pitch": 0.0,
+    "Yaw": -88.0,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

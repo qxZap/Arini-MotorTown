@@ -41,6 +41,7 @@ fi
 
 echo "== restage"
 rm -rf "$PAK/MotorTown/Content/DC" "$PAK/MotorTown/Content/Cars" "$PAK/MotorTown/Content/DataAsset" "$PAK/MotorTown/Content/Objects"
+python -X utf8 dc_work/fishing/fish_stage.py   # 21 Dec 2026: the restage wipes DC/ and DataAsset/ -- the fishing net's staged assets go back in
 
 echo "== workbench"   # positions the user moved in the Vehicle Workbench (workbench/vehicles/<boat>.json) win over every entry script
 python -X utf8 workbench/apply_boats.py || { echo "STOP: workbench/apply_boats.py failed, nothing built"; exit 1; }
@@ -73,7 +74,12 @@ python kit_cars.py bays 2>&1 | tail -1
 python mt_loader/tools/boat_points_from_editor.py   # BoatPoint_S1/G1 arrows in the editor -> seller/garage in the installed plugin ini
 # parts the game would reject (wrong slot, keys, gates, slot query): check_boat_parts.py, 19 Nov 2026
 python check_boat_parts.py --pak-dir ./$PAK | grep -E "^FAIL|rejected"
+# 23 Dec 2026: the dive suits right before the pack (the 17:46 pak shipped their tables but not one SK_BT_ mesh, so no
+# suit ever showed). Fatal: a suit row without its mesh is a costume that does nothing.
+python -X utf8 dc_work/suits/suits.py --stage || { echo "STOP: dive suits not staged (dc_work/suits/w_import_suits.py + cook_dirs.py /Game/DC/BoaterTown/Suits), nothing packed"; exit 1; }
 tools/repak.exe pack ./$PAK 2>&1 | tail -1
 if tasklist | grep -qi "MotorTown-Win64-Shipping"; then echo "GAME RUNNING - staged only: $PAK.pak"
 elif [ "$BOATS_NO_DEPLOY" = "1" ]; then echo "STAGED (BOATS_NO_DEPLOY): $PAK.pak"
+elif grep -qE '^MTMI_RELEASE_NAME=.' .env; then   # 15 Dec 2026: one mod -- modp.bat folds ./$PAK into the island pak
+  echo "STAGED: ./$PAK goes into the one mod pak at the island's next pack (build.bat --only-pack), not deployed alone"
 else cp $PAK.pak "D:/SteamLibrary/steamapps/common/Motor Town/MotorTown/Content/Paks/" && echo "DEPLOYED $PAK.pak"; fi

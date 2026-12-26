@@ -68,6 +68,11 @@ if not defined MTMI_MAPPINGS_TAG (
 if not defined MTMI_REPO_ROOT set "MTMI_REPO_ROOT=%~dp0"
 if not defined MTMI_COOKED_CONTENT set "MTMI_COOKED_CONTENT="
 if not defined MTMI_GAME_CONTENT set "MTMI_GAME_CONTENT=%~dp0vanilla_extract\MotorTown\Content"
+rem 25 Dec 2026: the build's Python. MTMI_PYTHON (.env) names an interpreter, e.g. the repo's .venv315\Scripts\python.exe
+rem (CPython 3.15). Its folder goes first on PATH for this run only, so every `python` below (and in modp.bat, and
+rem sys.executable in the scripts) is that one. Unset or MTMI_PYTHON=python: whatever `python` is on PATH, as before. AGENTS.md "Build Python".
+if not defined MTMI_PYTHON set "MTMI_PYTHON=python"
+if exist "%MTMI_PYTHON%" for %%P in ("%MTMI_PYTHON%") do set "PATH=%%~dpP;%PATH%"
 rem Drop foliage that ended up below sea level, at BUILD time. Editor-space Z
 rem (the number you read in the viewport). Non-destructive: your level keeps
 rem the instances, they just don't ship. CULL_MESHES empty = cull nothing.
@@ -407,6 +412,8 @@ if defined MTMI_LAYER (
     set "UMAP=!MODCONTENT!\Maps\Jeju\Jeju_World.umap"
     set "GENDIR=!MODCONTENT!\Maps\Jeju\Jeju_World\_Generated_"
     set "DEPLOYED=%MTMI_GAME_PAKDIR%\!MTMI_PAK_PREFIX!!MTMI_MOD_NAME!.pak"
+    rem 15 Dec 2026: the base ships as ONE mod (island + Boater Town) named MTMI_RELEASE_NAME; modp.bat merges and names it.
+    if /i "%MTMI_LAYER%"=="vanilla" if defined MTMI_RELEASE_NAME set "DEPLOYED=!MTMI_GAME_PAKDIR!\!MTMI_PAK_PREFIX!!MTMI_RELEASE_NAME!_P.pak"
     echo   layer !MTMI_LAYER!: building !MTMI_MOD_NAME!, hiding !MTMI_EXCLUDE_PAKS!
 
     rem A compat layer patches DATA. It must not build the island: it mounts
@@ -495,6 +502,7 @@ rem These two move meshes out of the map and into the foliage cells: without tha
 if "%STEP_FOLIAGE%"=="0" (
     set "MTMI_ROCKS_IN_CELLS=0"
     set "MTMI_PLACED_SIZE_TIERS=0"
+    set "MTMI_SMA_CELLS=0"
 )
 set "ROADS_EARLY="
 if "%STEP_MESHES%"=="1" if "%STEP_ACTORS%"=="1" if exist "%~dp0static_meshes_parts\road_tiles.json" set "ROADS_EARLY=1"
@@ -603,14 +611,38 @@ if "%STEP_CONVERT%"=="1" (
         if errorlevel 1 exit /b 1
         set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_pop_%%A.umap"
     )
+    rem 23 Dec 2026: tow-job caps (MTAIVehicleSpawnSystem1.SpawnSettings, dc_work\metropolis\wrecker\WRECKER_CAP.md): x MTMI_TOW_SCALE
+    rem on the vanilla min/max of Tow_LD 1/2, Tow 3/6, TowHeavy 1/3, Rescue 3/4, HeavyRescue 3/5; deliveries untouched.
+    rem Default 0 = vanilla: the Tow plugin raises them at world load instead, and the two would multiply.
+    if not defined MTMI_TOW_SCALE set "MTMI_TOW_SCALE=0"
+    if not "!MTMI_TOW_SCALE!"=="0" (
+        set /a "T1=1*!MTMI_TOW_SCALE!, T2=2*!MTMI_TOW_SCALE!, T3=3*!MTMI_TOW_SCALE!, T4=4*!MTMI_TOW_SCALE!, T5=5*!MTMI_TOW_SCALE!, T6=6*!MTMI_TOW_SCALE!"
+        "%INJECTOR%" set-spawn-setting --cell "!INJECT_SRC!" --mappings "%MTMI_MAPPINGS%" --class MTAIVehicleSpawnSystem --row Tow_LD:!T1!:!T2! --row Tow:!T3!:!T6! --row TowHeavy:!T1!:!T3! --row Rescue:!T3!:!T4! --row HeavyRescue:!T3!:!T5! --output "%MTMI_WORK_DIR%\Jeju_World_tow.umap"
+        if errorlevel 1 exit /b 1
+        set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_tow.umap"
+    )
+    rem 9 Dec 2026: bus routes players drive as bus jobs (bus_routes.json). After the clone stage, so the stops and
+    rem terminals exist; before inject-static, on the small map. A stop name that matches nothing fails the build.
+    if exist "%~dp0bus_routes.json" if not "%MTMI_SKIP_BUS_ROUTES%"=="1" (
+        "%INJECTOR%" add-bus-routes --cell "!INJECT_SRC!" --mappings "%MTMI_MAPPINGS%" --routes "%~dp0bus_routes.json" --output "%MTMI_WORK_DIR%\Jeju_World_bus.umap"
+        if errorlevel 1 exit /b 1
+        set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_bus.umap"
+    )
     echo   source: !INJECT_SRC!
     "%INJECTOR%" inject-static --main "!INJECT_SRC!" --output "%UMAP%" --mappings "%MTMI_MAPPINGS%" --config "%MAP_WORK_JSON%" --fog-distance %MTMI_FOG_DISTANCE% --fog-props "%MTMI_FOG_PROPS%" --fog-props-file "%~dp0static_meshes_parts\height_fog.json" --debug-mesh-for "%MTMI_DEBUG_MESH_FOR%" --debug-mesh "%MTMI_DEBUG_MESH%" --debug-mesh-scale %MTMI_DEBUG_MESH_SCALE%
     if errorlevel 1 exit /b 1
     rem GPS routes on the baked MotorTownNavigation graph, not on road actors:
     rem add our road clones to it, on the final map so their export numbers hold
     set "MTMI_INJECTOR=%INJECTOR%"
-    python road_nav.py "%UMAP%"
+    if not "%MTMI_SKIP_ROAD_NAV%"=="1" python road_nav.py "%UMAP%"
     if errorlevel 1 exit /b 1
+    rem 23 Dec 2026: 0.7.21 traffic-light groups (Mangalia probe), OFF unless MTMI_TRAFFIC_LIGHTS=1. After road_nav: they
+    rem name road exports. Input from dc_work\metropolis\pedestrians_lights\lights_export.py --install (the poles ship via
+    rem static_meshes_parts\mp_MangaliaTLProbe_00000.jsonl, bp_registry TrafficLight).
+    if "%MTMI_TRAFFIC_LIGHTS%"=="1" (
+        "%INJECTOR%" add-traffic-groups --cell "%UMAP%" --mappings "%MTMI_MAPPINGS%" --json "%~dp0static_meshes_parts\mangalia_lights.json"
+        if errorlevel 1 exit /b 1
+    )
 ) else ( echo [%TIME%] [5/7] skipped )
 
 if not "%MTMI_SKIP_VEHICLES%"=="1" (

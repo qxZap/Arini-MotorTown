@@ -261,7 +261,7 @@ STATIC_MESHES_JSON: Path = REPO_ROOT / "static_meshes.json"   # editor export (u
 # the single file — ue.py writes here so a multi-GB export never has to be
 # loaded whole. import_meshes reads this if present, else falls back to (and
 # auto-splits) STATIC_MESHES_JSON.
-STATIC_MESHES_DIR: Path  = REPO_ROOT / "static_meshes_parts"
+STATIC_MESHES_DIR: Path  = Path(_cfg("MTMI_PARTS_DIR") or REPO_ROOT / "static_meshes_parts")  # MTMI_PARTS_DIR: a filtered copy for test builds (19 Dec 2026)
 DEALERSHIPS_JSON: Path   = REPO_ROOT / "dealership_modifications.json"  # hand-authored dealer spawns
 
 # World-placement offset applied by import_meshes.py to every editor-
@@ -340,6 +340,51 @@ MOD_CONTENT_ROOT: Path = MOD_ROOT / "MotorTown" / "Content"
 # MTMI_PAK_PREFIX_SET: build.bat resolved the layer's prefix, possibly to none (cmd drops empty vars).
 DEPLOY_PAK_PREFIX: str = _cfg("MTMI_PAK_PREFIX", "" if _cfg("MTMI_PAK_PREFIX_SET") else "zzzz_")
 DEPLOY_PAK_NAME: str = f"{DEPLOY_PAK_PREFIX}{MOD_NAME}.pak"
+# 15 Dec 2026: the base layer ships as ONE mod with Boater Town's content, named by MTMI_RELEASE_NAME (modp.bat
+# merges and names it; build.bat's DEPLOYED and verify_build follow this). Staging stays MOD_ROOT.
+RELEASE_NAME: str = _cfg("MTMI_RELEASE_NAME")
+
+
+def _base_mod_name() -> str:
+    import json
+    try:
+        return json.loads((REPO_ROOT / "mods.json").read_text(encoding="utf-8"))["layers"]["vanilla"]["mod_name"]
+    except (OSError, KeyError, ValueError):
+        return ""
+
+
+if RELEASE_NAME and _cfg("MTMI_LAYER", "vanilla") == "vanilla" and MOD_NAME == _base_mod_name():
+    DEPLOY_PAK_NAME = f"{DEPLOY_PAK_PREFIX}{RELEASE_NAME}_P.pak"
+
+
+_PAK_LISTS: dict = {}
+
+
+def pak_list(pak: Path) -> list[str] | None:
+    """`repak list` of one pak as stripped lines, None if repak fails.
+
+    Cached in-process and on disk (WORK_DIR/pak_lists, keyed by name + size + mtime): every effective_asset call
+    used to list every installed pak again, 877 repak runs / ~20 s in import_meshes alone (25 Dec 2026)."""
+    st = pak.stat()
+    key = f"{pak.name}.{st.st_size}.{st.st_mtime_ns}"
+    if key in _PAK_LISTS:
+        return _PAK_LISTS[key]
+    cache = WORK_DIR / "pak_lists" / f"{key}.txt"
+    if cache.is_file():
+        out = cache.read_text(encoding="utf-8").splitlines()
+    else:
+        args = [str(REPAK)] + (["--aes-key", MT_AES_KEY] if pak.name.lower() == "motortown-windows.pak" else [])
+        r = subprocess.run(args + ["list", str(pak)], capture_output=True, text=True)
+        if r.returncode != 0:
+            _PAK_LISTS[key] = None
+            return None
+        out = [ln.strip() for ln in r.stdout.splitlines()]
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cache.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text("\n".join(out), encoding="utf-8")
+        os.replace(tmp, cache)
+    _PAK_LISTS[key] = out
+    return out
 
 
 def effective_pak_entries(entry: str) -> list[tuple[str, Path]]:
@@ -375,10 +420,10 @@ def effective_pak_entries(entry: str) -> list[tuple[str, Path]]:
         args = [str(REPAK)]
         if pak.name.lower() == "motortown-windows.pak":
             args += ["--aes-key", MT_AES_KEY]
-        r = subprocess.run(args + ["list", str(pak)], capture_output=True, text=True)
-        if r.returncode != 0:
+        lines = pak_list(pak)
+        if lines is None:
             continue
-        if not any(ln.strip().replace("\\", "/") == entry for ln in r.stdout.splitlines()):
+        if not any(ln.replace("\\", "/") == entry for ln in lines):
             continue
         dst = dst_dir / f"{pak.stem}__{Path(entry).name}"
         with open(dst, "wb") as fh:
@@ -462,14 +507,13 @@ def effective_asset(rel: str) -> Path:
             if only.lower() not in pak.name.lower():
                 continue
             entry_ = f"MotorTown/Content/{rel}".replace("\\", "/")
-            r = subprocess.run([str(REPAK), "list", str(pak)],
-                               capture_output=True, text=True)
-            if r.returncode != 0 or not any(ln.strip() == entry_ for ln in r.stdout.splitlines()):
+            lines = pak_list(pak)
+            if lines is None or entry_ not in lines:
                 return vanilla          # that pak does not touch this asset
             dst_dir = WORK_DIR / "mod_base" / Path(rel).parent
             dst_dir.mkdir(parents=True, exist_ok=True)
             stem_ = entry_.rsplit(".", 1)[0]
-            for e in (ln.strip() for ln in r.stdout.splitlines()):
+            for e in lines:
                 if e.rsplit(".", 1)[0] != stem_:
                     continue
                 with open(dst_dir / Path(e).name, "wb") as fh:
@@ -494,9 +538,8 @@ def effective_asset(rel: str) -> Path:
         # someone diffs the tables.
         if any(x in pak.name.lower() for x in _EXCLUDE_PAKS):
             continue
-        r = subprocess.run([str(REPAK), "list", str(pak)],
-                           capture_output=True, text=True)
-        if r.returncode == 0 and any(ln.strip() == entry for ln in r.stdout.splitlines()):
+        lines = pak_list(pak)
+        if lines is not None and entry in lines:
             winner = pak
 
     if winner is None:
@@ -504,9 +547,7 @@ def effective_asset(rel: str) -> Path:
 
     dst_dir = WORK_DIR / "mod_base" / Path(rel).parent
     dst_dir.mkdir(parents=True, exist_ok=True)
-    listing = subprocess.run([str(REPAK), "list", str(winner)],
-                             capture_output=True, text=True).stdout.splitlines()
-    for e in (ln.strip() for ln in listing):
+    for e in pak_list(winner) or []:
         if e.rsplit(".", 1)[0] != stem:
             continue
         out = dst_dir / Path(e).name

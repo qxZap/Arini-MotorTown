@@ -71,8 +71,7 @@
       },
       "material": {
         "existing": "DC/Materials/Mat_Snow",
-        "parent": "/Game/PolygonTown/Materials/Misc/Mat_Road_Snow",
-        "parent_class": "Material"
+        "_parent_note": "25 Dec 2026: NOT reparented to PolygonTown Mat_Road_Snow -- that vanilla Material lacks bUsedWithInstancedStaticMeshes, and Mat_Snow is on the snowy SM_RockBig* rocks, which MTMI_ROCKS_IN_CELLS draws as instances: 4,116 rocks rendered with no material. It keeps the editor's MI_curbWhite -> M_BaseColor parent (ISM-ready)."
       },
       "_": "Untouched wilderness snow: 10% deeper than the agreed (12.5,50). 23 landscape/path meshes. Speed and resistance stay as tuned -- only DEPTH is scaled, since depth is what reads as sinking."
     },
@@ -157,7 +156,8 @@
       "_": "2 Dec 2026: the racetracks' gravel traps (and the sand paths/lots) drove like asphalt: their pack material declared no PhysMaterial. MI_DC_GravelTrap is MI_DC_DirtBase in a gravel colour (dc_work/racetrack/design/w_gravel_mi.py); its surface is vanilla PM_Sand unchanged (RollingResistance 15, friction 0.4, digging 5-35) -- a clone only because the physmat must live at our own path. 2 Dec review: a stuck car could not crawl out (friction 0.4, digging 5-35 at resistance 6): friction 0.8, digging 2-12 at resistance 3; RollingResistance 15 still slows."
     }
   ],
-  "fx_map_entries": [
+  "_fx_map_entries_0721": "22 Dec 2026 (0.7.21): DataAsset/FX no longer ships in the island pak (qxZap_SmokeFactory_P ships a whole FX and sorts after us, and MotorTownFXAsset gained 4 fields). The snow-spray entries below are handed to SmokeFactory rebuild; rename back to fx_map_entries to ship them here again.",
+  "_fx_map_entries_moved": [
     {
       "asset": "DataAsset/FX.uasset",
       "prop": "WheelSurfaceParticles",

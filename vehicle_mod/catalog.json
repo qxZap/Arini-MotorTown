@@ -31,8 +31,8 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "XZZZ_NewCarsTest_P",
     "zzProxyTechDuallys_P",
-    "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
   },
@@ -45,8 +45,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Muscle_01/Stinger",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Muscle_01/Body",
+   "bounds": {
+    "x": [
+     -263.5,
+     292.0
+    ],
+    "y": [
+     -112.8,
+     112.8
+    ],
+    "z": [
+     24.8,
+     148.7
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -63,14 +76,31 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Maity/Maity",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Maity/Body_6x4",
+   "bounds": {
+    "x": [
+     -303.1,
+     361.2
+    ],
+    "y": [
+     -122.2,
+     122.2
+    ],
+    "z": [
+     42.7,
+     268.9
+    ]
+   },
    "utility_slots": [],
-   "utility_sockets": [],
+   "utility_sockets": [
+    "Utility0",
+    "Utility1"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -83,8 +113,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Spider/Spider",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Spider/Body",
+   "bounds": {
+    "x": [
+     -254.9,
+     229.7
+    ],
+    "y": [
+     -106.9,
+     106.9
+    ],
+    "z": [
+     19.8,
+     124.0
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -104,16 +147,16 @@
    "body_mesh": "Cars/Models/Campy/Body",
    "bounds": {
     "x": [
-     -361.6,
-     364.0
+     -359.0,
+     366.0
     ],
     "y": [
-     -144.5,
-     136.8
+     -135.0,
+     135.0
     ],
     "z": [
-     13.5,
-     306.8
+     14.0,
+     308.0
     ]
    },
    "utility_slots": [],
@@ -132,8 +175,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Cervos/Cervos",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Cervos/Body",
+   "bounds": {
+    "x": [
+     -311.0,
+     292.9
+    ],
+    "y": [
+     -106.5,
+     106.5
+    ],
+    "z": [
+     28.1,
+     153.8
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -184,16 +240,16 @@
    "body_mesh": "Cars/Models/Cora/Body",
    "bounds": {
     "x": [
-     -225.8,
-     223.1
+     -225.0,
+     225.0
     ],
     "y": [
-     -89.8,
-     89.8
+     -89.0,
+     89.0
     ],
     "z": [
-     19.9,
-     141.7
+     19.0,
+     140.3
     ]
    },
    "utility_slots": [],
@@ -246,16 +302,16 @@
    "body_mesh": "Cars/Models/Duke/Body",
    "bounds": {
     "x": [
-     -250.1,
-     228.7
+     -248.0,
+     233.4
     ],
     "y": [
-     -90.0,
-     90.0
+     -84.0,
+     84.0
     ],
     "z": [
-     28.5,
-     139.0
+     30.3,
+     135.4
     ]
    },
    "utility_slots": [],
@@ -371,15 +427,15 @@
    "bounds": {
     "x": [
      -216.3,
-     210.1
+     212.0
     ],
     "y": [
-     -91.1,
-     91.1
+     -92.2,
+     92.2
     ],
     "z": [
-     24.0,
-     148.8
+     25.2,
+     148.2
     ]
    },
    "utility_slots": [],
@@ -401,16 +457,16 @@
    "body_mesh": "Cars/Models/Essam/Body",
    "bounds": {
     "x": [
-     -196.1,
-     195.0
+     -202.0,
+     198.0
     ],
     "y": [
-     -81.4,
-     81.4
+     -77.0,
+     77.0
     ],
     "z": [
-     23.3,
-     125.1
+     24.0,
+     122.0
     ]
    },
    "utility_slots": [],
@@ -463,16 +519,16 @@
    "body_mesh": "Cars/Models/Fortem/Body",
    "bounds": {
     "x": [
-     -218.6,
-     198.6
+     -220.0,
+     203.0
     ],
     "y": [
-     -88.7,
-     88.7
+     -84.7,
+     84.7
     ],
     "z": [
-     18.3,
-     126.8
+     21.2,
+     125.7
     ]
    },
    "utility_slots": [],
@@ -492,7 +548,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Fox/Fox",
    "body_mesh": "Cars/Models/Fox/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -161.8,
+     193.7
+    ],
+    "y": [
+     -89.3,
+     89.3
+    ],
+    "z": [
+     41.2,
+     181.4
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -510,7 +579,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Kart_01/Kart_01",
    "body_mesh": "Cars/Models/Kart_01/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -90.2,
+     110.2
+    ],
+    "y": [
+     -62.8,
+     62.8
+    ],
+    "z": [
+     5.8,
+     54.2
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -527,14 +609,34 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Kira/Kira_Box",
-   "body_mesh": null,
-   "bounds": null,
-   "utility_slots": [],
-   "utility_sockets": [],
+   "body_mesh": "Cars/Models/Kira/Kira_Truck_Chassis",
+   "bounds": {
+    "x": [
+     -285.7,
+     291.2
+    ],
+    "y": [
+     -103.4,
+     103.4
+    ],
+    "z": [
+     36.3,
+     242.3
+    ]
+   },
+   "utility_slots": [
+    "Utility0",
+    "Utility1"
+   ],
+   "utility_sockets": [
+    "Utility0",
+    "Utility1"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -547,17 +649,34 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Kira/Kira_Flatbed",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Kira/Kira_Truck_Chassis",
+   "bounds": {
+    "x": [
+     -285.7,
+     291.2
+    ],
+    "y": [
+     -103.4,
+     103.4
+    ],
+    "z": [
+     36.3,
+     242.3
+    ]
+   },
    "utility_slots": [
     "Utility0",
     "Utility1"
    ],
-   "utility_sockets": [],
+   "utility_sockets": [
+    "Utility0",
+    "Utility1"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -597,6 +716,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
@@ -613,16 +733,16 @@
    "body_mesh": "Cars/Models/Koma/Body",
    "bounds": {
     "x": [
-     -147.4,
-     146.6
+     -150.0,
+     147.0
     ],
     "y": [
-     -70.6,
-     70.6
+     -64.6,
+     64.6
     ],
     "z": [
-     23.2,
-     134.0
+     24.5,
+     130.8
     ]
    },
    "utility_slots": [],
@@ -641,14 +761,28 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Kuda/Kuda_Semi",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Kuda/Body",
+   "bounds": {
+    "x": [
+     -282.2,
+     294.5
+    ],
+    "y": [
+     -131.8,
+     131.8
+    ],
+    "z": [
+     41.1,
+     386.5
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -662,7 +796,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Liliput/Liliput",
    "body_mesh": "Cars/Models/Liliput/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -268.6,
+     246.0
+    ],
+    "y": [
+     -100.1,
+     100.1
+    ],
+    "z": [
+     21.5,
+     255.1
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -827,6 +974,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -844,16 +992,16 @@
    "body_mesh": "Cars/Models/Muhan/Body",
    "bounds": {
     "x": [
-     -254.9,
-     256.2
+     -252.6,
+     256.4
     ],
     "y": [
-     -106.2,
-     106.2
+     -98.5,
+     98.5
     ],
     "z": [
-     37.5,
-     196.3
+     43.0,
+     194.8
     ]
    },
    "utility_slots": [],
@@ -985,8 +1133,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Panther/Panther",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Panther/Body",
+   "bounds": {
+    "x": [
+     -199.8,
+     192.7
+    ],
+    "y": [
+     -85.5,
+     85.5
+    ],
+    "z": [
+     16.0,
+     118.9
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -1025,7 +1186,6 @@
    "carrier_template": false,
    "overridden_by": [
     "zzProxyTechDuallys_P",
-    "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
   },
@@ -1153,8 +1313,9 @@
    ],
    "crane_sockets": [],
    "fitted": {},
-   "carrier_template": false,
+   "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -1214,11 +1375,15 @@
     ]
    },
    "utility_slots": [],
-   "utility_sockets": [],
+   "utility_sockets": [
+    "Utility0",
+    "Utility1"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -1356,8 +1521,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Titan/Titan",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Titan/Body",
+   "bounds": {
+    "x": [
+     -416.5,
+     297.2
+    ],
+    "y": [
+     -140.4,
+     140.4
+    ],
+    "z": [
+     53.2,
+     295.8
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [
     "Utility0",
@@ -1367,6 +1545,7 @@
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -1453,6 +1632,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -1465,8 +1645,21 @@
    "hidden": true,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Trophy/Trophy_Air",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Trophy/Body",
+   "bounds": {
+    "x": [
+     -203.0,
+     205.0
+    ],
+    "y": [
+     -77.2,
+     77.2
+    ],
+    "z": [
+     31.8,
+     142.1
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -1486,16 +1679,16 @@
    "body_mesh": "Cars/Models/Trophy/Body",
    "bounds": {
     "x": [
-     -205.1,
-     204.5
+     -203.0,
+     205.0
     ],
     "y": [
-     -82.0,
-     82.0
+     -77.2,
+     77.2
     ],
     "z": [
-     28.3,
-     144.3
+     31.8,
+     142.1
     ]
    },
    "utility_slots": [],
@@ -1517,16 +1710,16 @@
    "body_mesh": "Cars/Models/Tuscan/Body",
    "bounds": {
     "x": [
-     -232.6,
-     232.2
+     -228.0,
+     231.0
     ],
     "y": [
-     -87.0,
-     87.0
+     -83.3,
+     83.3
     ],
     "z": [
-     27.6,
-     130.1
+     25.4,
+     124.0
     ]
    },
    "utility_slots": [],
@@ -1577,15 +1770,27 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Voltex/Voltex",
    "body_mesh": "Cars/Models/Voltex/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -251.2,
+     263.4
+    ],
+    "y": [
+     -97.6,
+     97.6
+    ],
+    "z": [
+     31.2,
+     166.5
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
-    "zzProxyTechDuallys_P",
-    "zzzzzz_VehicleLabs_1_P"
+    "zzProxyTechDuallys_P"
    ]
   },
   {
@@ -1628,8 +1833,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Zydro/Zydro",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Zydro/Body",
+   "bounds": {
+    "x": [
+     -235.8,
+     246.5
+    ],
+    "y": [
+     -99.1,
+     99.1
+    ],
+    "z": [
+     17.3,
+     129.5
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -1723,7 +1941,9 @@
      285.5
     ]
    },
-   "utility_slots": [],
+   "utility_slots": [
+    "Utility0"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
@@ -1804,7 +2024,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Bike/Gunthoo/Gunthoo_Police",
    "body_mesh": "Cars/Models/Bike/Gunthoo/Police_Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -88.1,
+     73.6
+    ],
+    "y": [
+     -27.6,
+     27.6
+    ],
+    "z": [
+     25.4,
+     121.0
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -1865,6 +2098,37 @@
     "z": [
      14.9,
      116.6
+    ]
+   },
+   "utility_slots": [],
+   "utility_sockets": [],
+   "crane_sockets": [],
+   "fitted": {},
+   "carrier_template": false,
+   "overridden_by": []
+  },
+  {
+   "row": "Albatros",
+   "table": "Vehicles_Bus",
+   "name": "Albatros",
+   "type": "Bus",
+   "truck_class": "HeavyDuty",
+   "hidden": false,
+   "in_vanilla_game": true,
+   "blueprint": "Cars/Models/Albatros/Albatros",
+   "body_mesh": "Cars/Models/Albatros/Body",
+   "bounds": {
+    "x": [
+     -666.0,
+     666.0
+    ],
+    "y": [
+     -137.0,
+     137.0
+    ],
+    "z": [
+     30.0,
+     377.0
     ]
    },
    "utility_slots": [],
@@ -1965,8 +2229,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Civo/Civo",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Civo/Body",
+   "bounds": {
+    "x": [
+     -610.0,
+     594.1
+    ],
+    "y": [
+     -117.7,
+     117.7
+    ],
+    "z": [
+     36.4,
+     311.1
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -2006,6 +2283,39 @@
    "overridden_by": []
   },
   {
+   "row": "Trailer_Maru",
+   "table": "Vehicles_Caravan",
+   "name": "CaravanTrailer",
+   "type": "Caravan",
+   "truck_class": "LightDuty",
+   "hidden": false,
+   "in_vanilla_game": true,
+   "blueprint": "Cars/Models/CaravanTrailer/CaravanTrailer",
+   "body_mesh": "Cars/Models/CaravanTrailer/Body",
+   "bounds": {
+    "x": [
+     -286.0,
+     337.6
+    ],
+    "y": [
+     -104.0,
+     104.0
+    ],
+    "z": [
+     45.7,
+     267.3
+    ]
+   },
+   "utility_slots": [],
+   "utility_sockets": [],
+   "crane_sockets": [],
+   "fitted": {
+    "Utility0": "Trailer_Maru_SideStorage"
+   },
+   "carrier_template": false,
+   "overridden_by": []
+  },
+  {
    "row": "Crany",
    "table": "Vehicles_Deprecated",
    "name": "Crany",
@@ -2014,17 +2324,33 @@
    "hidden": true,
    "in_vanilla_game": false,
    "blueprint": "Cars/Models/Crany/Crany",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Crany/Body",
+   "bounds": {
+    "x": [
+     -579.5,
+     384.1
+    ],
+    "y": [
+     -164.5,
+     164.5
+    ],
+    "z": [
+     39.0,
+     300.3
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
-   "crane_sockets": [],
+   "crane_sockets": [
+    "Crane0"
+   ],
    "fitted": {
     "Crane0": "Winch_Tow_01"
    },
    "carrier_template": false,
    "overridden_by": [
-    "Arini_P"
+    "Arini_P",
+    "qxZap_Arini_P"
    ]
   },
   {
@@ -2068,7 +2394,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Savannah/Savannah",
    "body_mesh": "Cars/Models/Savannah/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -206.9,
+     155.1
+    ],
+    "y": [
+     -78.2,
+     78.2
+    ],
+    "z": [
+     27.6,
+     146.6
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -2165,8 +2504,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Monarch/Monarch_Limo",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Monarch/Limo_Body",
+   "bounds": {
+    "x": [
+     -324.7,
+     323.1
+    ],
+    "y": [
+     -94.2,
+     94.2
+    ],
+    "z": [
+     25.2,
+     141.6
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -2186,16 +2538,16 @@
    "body_mesh": "Cars/Models/Nuke/Body",
    "bounds": {
     "x": [
-     -244.6,
-     247.9
+     -247.0,
+     250.3
     ],
     "y": [
-     -90.6,
-     90.6
+     -87.1,
+     87.1
     ],
     "z": [
-     19.6,
-     139.3
+     23.1,
+     139.2
     ]
    },
    "utility_slots": [],
@@ -2348,6 +2700,70 @@
    "overridden_by": []
   },
   {
+   "row": "Ventura",
+   "table": "Vehicles_Small",
+   "name": "Ventura",
+   "type": "Small",
+   "truck_class": "None",
+   "hidden": false,
+   "in_vanilla_game": true,
+   "blueprint": "Cars/Models/Ventura/Ventura",
+   "body_mesh": "Cars/Models/Ventura/Body",
+   "bounds": {
+    "x": [
+     -211.7,
+     207.1
+    ],
+    "y": [
+     -83.4,
+     83.4
+    ],
+    "z": [
+     26.1,
+     141.3
+    ]
+   },
+   "utility_slots": [],
+   "utility_sockets": [
+    "Utility0"
+   ],
+   "crane_sockets": [],
+   "fitted": {},
+   "carrier_template": false,
+   "overridden_by": []
+  },
+  {
+   "row": "Ant",
+   "table": "Vehicles_Special",
+   "name": "Ant",
+   "type": "HeavyMachinery",
+   "truck_class": "HeavyDuty",
+   "hidden": false,
+   "in_vanilla_game": true,
+   "blueprint": "Cars/Models/Ant/Ant",
+   "body_mesh": "Cars/Models/Ant/Body",
+   "bounds": {
+    "x": [
+     -95.0,
+     72.0
+    ],
+    "y": [
+     -50.0,
+     50.0
+    ],
+    "z": [
+     12.0,
+     163.6
+    ]
+   },
+   "utility_slots": [],
+   "utility_sockets": [],
+   "crane_sockets": [],
+   "fitted": {},
+   "carrier_template": false,
+   "overridden_by": []
+  },
+  {
    "row": "Brutus_FireEngine",
    "table": "Vehicles_Special",
    "name": "Brutus_FireEngine",
@@ -2359,7 +2775,7 @@
    "body_mesh": "Cars/Models/Brutus/FireEngine_Body",
    "bounds": {
     "x": [
-     -394.2,
+     -374.9,
      300.5
     ],
     "y": [
@@ -2503,6 +2919,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -2548,8 +2965,21 @@
    "hidden": true,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Trailer_01/Trailer_01",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Trailer_01/Body",
+   "bounds": {
+    "x": [
+     -581.4,
+     517.8
+    ],
+    "y": [
+     -148.6,
+     148.0
+    ],
+    "z": [
+     34.9,
+     412.5
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -2618,6 +3048,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
@@ -2759,13 +3190,26 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Conter/Conter_Lead_40ft",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Conter/Lead_40ft",
+   "bounds": {
+    "x": [
+     -597.2,
+     978.7
+    ],
+    "y": [
+     -127.4,
+     127.4
+    ],
+    "z": [
+     51.4,
+     146.5
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
-   "carrier_template": false,
+   "carrier_template": true,
    "overridden_by": []
   },
   {
@@ -3053,7 +3497,7 @@
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
-   "carrier_template": false,
+   "carrier_template": true,
    "overridden_by": []
   },
   {
@@ -3065,8 +3509,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Dooly/Dooly_D2",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Dooly/Dooly_D2_Body",
+   "bounds": {
+    "x": [
+     -226.1,
+     156.8
+    ],
+    "y": [
+     -108.7,
+     108.7
+    ],
+    "z": [
+     28.9,
+     101.1
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -3102,7 +3559,7 @@
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
-   "carrier_template": false,
+   "carrier_template": true,
    "overridden_by": []
   },
   {
@@ -3177,7 +3634,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Trailer_EastWood/Eastwood",
    "body_mesh": "Cars/Models/Trailer_EastWood/EastwoodBody",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -694.0,
+     668.1
+    ],
+    "y": [
+     -126.8,
+     126.8
+    ],
+    "z": [
+     62.6,
+     414.2
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [
     "Utility0",
@@ -3453,7 +3923,8 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
-    "zzProxysOversizeCargoV4-7.19_P"
+    "zzProxysOversizeCargoV4-7.19_P",
+    "zzProxysOversizeCargoV5-0.7.20_P"
    ]
   },
   {
@@ -3486,6 +3957,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
@@ -3621,7 +4093,8 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
-    "zzProxysOversizeCargoV4-7.19_P"
+    "zzProxysOversizeCargoV4-7.19_P",
+    "zzProxysOversizeCargoV5-0.7.20_P"
    ]
   },
   {
@@ -3634,7 +4107,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Shobed/Shobed_10",
    "body_mesh": "Cars/Models/Shobed/Shobed10",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -482.4,
+     513.8
+    ],
+    "y": [
+     -131.1,
+     131.1
+    ],
+    "z": [
+     49.4,
+     292.0
+    ]
+   },
    "utility_slots": [
     "Utility0"
    ],
@@ -3689,7 +4175,7 @@
    "body_mesh": "Cars/Models/Shotan/Shotan10",
    "bounds": {
     "x": [
-     -472.3,
+     -451.9,
      513.3
     ],
     "y": [
@@ -3707,6 +4193,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
@@ -3723,7 +4210,7 @@
    "body_mesh": "Cars/Models/Shotan/Shotan7",
    "bounds": {
     "x": [
-     -472.3,
+     -459.8,
      209.8
     ],
     "y": [
@@ -3741,6 +4228,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
@@ -3817,7 +4305,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Trailer_Small_Cage/Trailer_Small_Cage_01",
    "body_mesh": "Cars/Models/Trailer_Small_Cage/SM_Trailer_Small_Cage",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -249.7,
+     254.0
+    ],
+    "y": [
+     -126.0,
+     126.0
+    ],
+    "z": [
+     22.3,
+     205.8
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -3838,7 +4339,7 @@
    "bounds": {
     "x": [
      -597.2,
-     592.5
+     591.0
     ],
     "y": [
      -120.4,
@@ -3846,7 +4347,7 @@
     ],
     "z": [
      51.4,
-     327.7
+     324.8
     ]
    },
    "utility_slots": [],
@@ -3855,6 +4356,7 @@
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P",
@@ -3873,16 +4375,16 @@
    "body_mesh": "Cars/Models/Taber/Taber_Rear_Body",
    "bounds": {
     "x": [
-     -479.3,
-     480.4
+     -465.1,
+     484.6
     ],
     "y": [
-     -120.4,
-     120.4
+     -119.9,
+     120.8
     ],
     "z": [
      51.4,
-     327.7
+     324.8
     ]
    },
    "utility_slots": [],
@@ -3891,6 +4393,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P",
@@ -3931,6 +4434,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P",
@@ -3961,7 +4465,10 @@
      160.0
     ]
    },
-   "utility_slots": [],
+   "utility_slots": [
+    "Utility0",
+    "Utility1"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
@@ -3993,7 +4500,10 @@
     ]
    },
    "utility_slots": [],
-   "utility_sockets": [],
+   "utility_sockets": [
+    "Utility0",
+    "Utility1"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
@@ -4032,6 +4542,7 @@
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -4071,6 +4582,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4098,7 +4610,12 @@
      325.1
     ]
    },
-   "utility_slots": [],
+   "utility_slots": [
+    "Utility0",
+    "Utility1",
+    "Utility2",
+    "Utility3"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
@@ -4129,12 +4646,15 @@
      325.1
     ]
    },
-   "utility_slots": [],
+   "utility_slots": [
+    "Utility0"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -4172,6 +4692,7 @@
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -4200,12 +4721,15 @@
      325.1
     ]
    },
-   "utility_slots": [],
+   "utility_slots": [
+    "Utility0"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "ZZZZZ_TankersFuelPump_Arini_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
@@ -4219,14 +4743,30 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Atlas/Atlas_6x4_Semi",
-   "body_mesh": null,
-   "bounds": null,
-   "utility_slots": [],
+   "body_mesh": "Cars/Models/Atlas/Cab",
+   "bounds": {
+    "x": [
+     247.2,
+     464.9
+    ],
+    "y": [
+     -123.1,
+     123.1
+    ],
+    "z": [
+     32.8,
+     325.1
+    ]
+   },
+   "utility_slots": [
+    "Utility0"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
-   "carrier_template": false,
+   "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -4261,6 +4801,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -4276,7 +4817,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Bora/Bora",
    "body_mesh": "Cars/Models/Bora/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -226.9,
+     226.2
+    ],
+    "y": [
+     -100.0,
+     100.0
+    ],
+    "z": [
+     32.1,
+     208.0
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -4296,16 +4850,16 @@
    "body_mesh": "Cars/Models/Brutus/Tanker",
    "bounds": {
     "x": [
-     -358.4,
+     -348.2,
      300.5
     ],
     "y": [
-     -113.6,
-     113.6
+     -114.4,
+     114.4
     ],
     "z": [
      54.4,
-     302.5
+     300.0
     ]
    },
    "utility_slots": [],
@@ -4410,11 +4964,15 @@
     ]
    },
    "utility_slots": [],
-   "utility_sockets": [],
+   "utility_sockets": [
+    "Utility0",
+    "Utility1"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -4429,8 +4987,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Duro/Duro",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Duro/Body",
+   "bounds": {
+    "x": [
+     -326.9,
+     329.3
+    ],
+    "y": [
+     -223.9,
+     223.9
+    ],
+    "z": [
+     38.0,
+     208.1
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -4448,7 +5019,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Maity/Compacty",
    "body_mesh": "Cars/Models/Maity/Body_4x2_Short",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -242.6,
+     361.2
+    ],
+    "y": [
+     -122.2,
+     122.2
+    ],
+    "z": [
+     42.7,
+     268.9
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [
     "Utility0",
@@ -4458,6 +5042,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -4472,8 +5057,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Golima/Golima_Semi",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Golima/Semi_Body",
+   "bounds": {
+    "x": [
+     -252.5,
+     630.2
+    ],
+    "y": [
+     -133.3,
+     133.3
+    ],
+    "z": [
+     33.8,
+     310.0
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -4483,6 +5081,7 @@
    },
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -4497,7 +5096,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Jemusi/Jemusi",
    "body_mesh": "Cars/Models/Jemusi/Cab",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     41.7,
+     317.1
+    ],
+    "y": [
+     -104.8,
+     104.8
+    ],
+    "z": [
+     48.2,
+     252.5
+    ]
+   },
    "utility_slots": [
     "Utility0"
    ],
@@ -4506,6 +5118,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4541,6 +5154,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4576,6 +5190,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4604,11 +5219,14 @@
     ]
    },
    "utility_slots": [],
-   "utility_sockets": [],
+   "utility_sockets": [
+    "Utility0"
+   ],
    "crane_sockets": [],
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4644,6 +5262,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "X_qxZap_CapitalistEconomyVehicleCargoBoost_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzz_VehicleLabs_CapEcon_2_P"
@@ -4683,6 +5302,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4696,7 +5316,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Kuda/Kuda_Dyrvan_4x2",
    "body_mesh": "Cars/Models/Kuda/4x2_Frame",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -539.6,
+     290.0
+    ],
+    "y": [
+     -131.8,
+     131.8
+    ],
+    "z": [
+     41.1,
+     381.5
+    ]
+   },
    "utility_slots": [
     "Utility0",
     "Utility1"
@@ -4706,6 +5339,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4742,6 +5376,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4754,8 +5389,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Kuda/Kuda_LiveFishTank_4x2",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Kuda/Body_Fishtank_4x2",
+   "bounds": {
+    "x": [
+     -539.6,
+     290.0
+    ],
+    "y": [
+     -131.8,
+     131.8
+    ],
+    "z": [
+     41.1,
+     381.5
+    ]
+   },
    "utility_slots": [
     "Utility1",
     "Utility2"
@@ -4765,6 +5413,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4823,12 +5472,16 @@
      403.5
     ]
    },
-   "utility_slots": [],
+   "utility_slots": [
+    "Utility0",
+    "Utility1"
+   ],
    "utility_sockets": [],
    "crane_sockets": [],
    "fitted": {},
-   "carrier_template": false,
+   "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
@@ -4843,7 +5496,20 @@
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Longhorn_Semi_4x2/Longhorn_Semi_4x2",
    "body_mesh": "Cars/Models/Longhorn_Semi_4x2/Body",
-   "bounds": null,
+   "bounds": {
+    "x": [
+     -300.1,
+     300.8
+    ],
+    "y": [
+     -129.3,
+     129.3
+    ],
+    "z": [
+     33.9,
+     306.6
+    ]
+   },
    "utility_slots": [
     "Utility0",
     "Utility1"
@@ -4853,9 +5519,41 @@
    "fitted": {},
    "carrier_template": true,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P",
     "zzzzzzzz_Arini_VehicleLab_3_P"
    ]
+  },
+  {
+   "row": "Rocco",
+   "table": "Vehicles_Truck",
+   "name": "Rocco",
+   "type": "Pickup",
+   "truck_class": "LightDuty",
+   "hidden": false,
+   "in_vanilla_game": true,
+   "blueprint": "Cars/Models/Rocco/Rocco",
+   "body_mesh": "Cars/Models/Rocco/Body",
+   "bounds": {
+    "x": [
+     -282.8,
+     243.0
+    ],
+    "y": [
+     -97.5,
+     97.5
+    ],
+    "z": [
+     28.0,
+     140.9
+    ]
+   },
+   "utility_slots": [],
+   "utility_sockets": [],
+   "crane_sockets": [],
+   "fitted": {},
+   "carrier_template": false,
+   "overridden_by": []
   },
   {
    "row": "Boxy",
@@ -4897,8 +5595,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/EVan/EVan",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/EVan/Body",
+   "bounds": {
+    "x": [
+     -289.1,
+     291.0
+    ],
+    "y": [
+     -107.1,
+     107.1
+    ],
+    "z": [
+     19.8,
+     290.9
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -4918,16 +5629,16 @@
    "body_mesh": "Cars/Models/Kira/Kira_Van_Body",
    "bounds": {
     "x": [
-     -294.9,
-     293.7
+     -348.9,
+     294.6
     ],
     "y": [
-     -103.4,
-     103.4
+     -214.2,
+     214.2
     ],
     "z": [
-     39.2,
-     255.0
+     -43.0,
+     326.8
     ]
    },
    "utility_slots": [],
@@ -4936,6 +5647,7 @@
    "fitted": {},
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },
@@ -4948,8 +5660,21 @@
    "hidden": false,
    "in_vanilla_game": true,
    "blueprint": "Cars/Models/Lamas/Lamas",
-   "body_mesh": null,
-   "bounds": null,
+   "body_mesh": "Cars/Models/Lamas/Body",
+   "bounds": {
+    "x": [
+     -174.9,
+     174.4
+    ],
+    "y": [
+     -71.7,
+     71.7
+    ],
+    "z": [
+     36.0,
+     191.2
+    ]
+   },
    "utility_slots": [],
    "utility_sockets": [],
    "crane_sockets": [],
@@ -4979,6 +5704,37 @@
     "z": [
      34.0,
      210.3
+    ]
+   },
+   "utility_slots": [],
+   "utility_sockets": [],
+   "crane_sockets": [],
+   "fitted": {},
+   "carrier_template": false,
+   "overridden_by": []
+  },
+  {
+   "row": "TavanRV",
+   "table": "Vehicles_Van",
+   "name": "TavanRV",
+   "type": "Motorhome",
+   "truck_class": "MediumDuty",
+   "hidden": false,
+   "in_vanilla_game": true,
+   "blueprint": "Cars/Models/TavanRV/TavanRV",
+   "body_mesh": "Cars/Models/TavanRV/Body",
+   "bounds": {
+    "x": [
+     -379.9,
+     256.6
+    ],
+    "y": [
+     -121.8,
+     121.8
+    ],
+    "z": [
+     38.3,
+     316.0
     ]
    },
    "utility_slots": [],
@@ -5208,6 +5964,7 @@
    },
    "carrier_template": false,
    "overridden_by": [
+    "VehicleLabs_1_P",
     "zzzzzz_VehicleLabs_1_P"
    ]
   },

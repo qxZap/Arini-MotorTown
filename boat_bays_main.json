@@ -1,0 +1,160 @@
+{
+ "dealerships": {
+  "boater_town_open_sea": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Tugboat_DC_Kuda1",
+    "vehicle_key": "C0700_Tugboat",
+    "world_coords": true,
+    "X": -801951.6,
+    "Y": 1166181.0,
+    "Z": -22304.0,
+    "Pitch": 0.0,
+    "Yaw": 17.2,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_Container01",
+    "vehicle_key": "C0701_ContainerShip",
+    "world_coords": true,
+    "X": -1687208.1,
+    "Y": -304789.7,
+    "Z": -21077.0,
+    "Pitch": 0.0,
+    "Yaw": -56.4,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Tender_Kd01",
+    "vehicle_key": "C0702_TenderBoat",
+    "world_coords": true,
+    "X": 256269.5,
+    "Y": 77396.5,
+    "Z": -22358.0,
+    "Pitch": 0.0,
+    "Yaw": 40.1,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Fisher_Kd01",
+    "vehicle_key": "C0703_FishingBoat",
+    "world_coords": true,
+    "X": -341948.1,
+    "Y": -10255.9,
+    "Z": -22363.4,
+    "Pitch": 0.0,
+    "Yaw": -71.7,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Speedy_Kd01",
+    "vehicle_key": "C0704_SpeedBoat",
+    "world_coords": true,
+    "X": 256718.5,
+    "Y": 76705.0,
+    "Z": -22409.0,
+    "Pitch": 0.0,
+    "Yaw": 47.1,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Sub_Explorer_Kd1",
+    "vehicle_key": "C0711_Submarine",
+    "world_coords": true,
+    "X": -44015.5,
+    "Y": 167598.8,
+    "Z": -22624.0,
+    "Pitch": 0.0,
+    "Yaw": -179.6,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_OilTanker01",
+    "vehicle_key": "C0705_OilTanker",
+    "world_coords": true,
+    "X": 98933.8,
+    "Y": -1184799.7,
+    "Z": -21077.0,
+    "Pitch": 0.0,
+    "Yaw": 91.8,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_GrainBulk01",
+    "vehicle_key": "C0706_GrainCarrier",
+    "world_coords": true,
+    "X": -665554.4,
+    "Y": -675492.0,
+    "Z": -21077.0,
+    "Pitch": 0.0,
+    "Yaw": -0.4,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_OreCarrier1",
+    "vehicle_key": "C0707_OreCarrier",
+    "world_coords": true,
+    "X": -864265.0,
+    "Y": 1165627.0,
+    "Z": -21147.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Trawler_Kd1",
+    "vehicle_key": "C0712_Trawler",
+    "world_coords": true,
+    "X": -327843.3,
+    "Y": -20831.5,
+    "Z": -22374.0,
+    "Pitch": 0.0,
+    "Yaw": -88.0,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_SuperYacht1",
+    "vehicle_key": "C0708_SuperYacht",
+    "world_coords": true,
+    "X": 404575.2,
+    "Y": 1440498.7,
+    "Z": -22456.0,
+    "Pitch": 0.0,
+    "Yaw": 126.1,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ferry_Catamaran1",
+    "vehicle_key": "C0715_CarFerry",
+    "world_coords": true,
+    "X": -810439.0,
+    "Y": 1193909.4,
+    "Z": -22437.0,
+    "Pitch": 0.0,
+    "Yaw": -62.0,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_CoasterBox1",
+    "vehicle_key": "C0720_CoasterCargo",
+    "world_coords": true,
+    "X": -831337.8,
+    "Y": 1190703.4,
+    "Z": -22306.1,
+    "Pitch": 0.0,
+    "Yaw": 159.9,
+    "Roll": 0.0
+   },
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_CoasterCtr1",
+    "vehicle_key": "C0721_CoasterContainer",
+    "world_coords": true,
+    "X": -829970.8,
+    "Y": 1194444.4,
+    "Z": -22306.1,
+    "Pitch": 0.0,
+    "Yaw": 159.9,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

@@ -24,7 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(HERE, "delivery_points.json")
-CONTAINERS = ("Container_20ft_01", "Container_40ft_01", "Container_30ft_5t", "Container_30ft_10t", "Container_30ft_20t")
+CONTAINERS = ("Container_20ft_01", "Container_40ft_01")
 STOCK = 5000            # per cargo at a port: "a fuck ton of everything" (user, 17 Nov)
 
 PORTS = {
@@ -50,12 +50,16 @@ PORTS = {
     "Oedo":              {"label": "Oedo Dock", "quay": "Oedo_Dock",
                           "sea_in": ["SmallBox"], "sea_out": ["AirlineMealPallet"],
                           "make": {"AirlineMealPallet": (10, 180)}},
+    # 20 Dec 2026 (fishing chain, dc_work/fishing/FISHING_DESIGN.md): Hallim is the live-fish MARKET now -- trucks bring
+    # LiveFish_01 made from the boats' catch at the fishing docks; it no longer makes any from nothing. Its area grows east
+    # and south (span offset_m: world metres east, south). The fish recipes/demand live in delivery_points.json
+    # (dc_work/fishing/fish_config.py) and survive reruns of this script.
     "Hallim":            {"label": "Hallim Fishing Village", "quay": "Hallim_Dock",
                           "sea_in": ["BoxPallete_01", "Fuel"], "sea_out": ["LiveFish_01"],
-                          "make": {"LiveFish_01": (8, 120)}},
+                          "span": {"width": 46.0, "offset_m": [8.0, 8.0]}},
+    # 20 Dec 2026: Pyosun turns the boats' catch into live fish (fish_config.py) instead of making it from nothing
     "Pyosun":            {"label": "Pyosun Fishing Village", "quay": "Pyosun_Dock",
-                          "sea_in": ["BoxPallete_01", "Fuel"], "sea_out": ["LiveFish_01"],
-                          "make": {"LiveFish_01": (8, 120)}},
+                          "sea_in": ["BoxPallete_01", "Fuel"], "sea_out": ["LiveFish_01"]},
     # Arini's ports get a water side; their quay entries keep everything they had and gain the sea lanes
     "Galati":            {"label": "Arini Galati Port", "quay": "Galati_Port",
                           "sea_in": ["SunflowerSeed", "CornPallet", "Coal", "Container_40ft_01"], "sea_out": ["IronOre", "Container_20ft_01"]},
@@ -72,17 +76,8 @@ PORTS = {
 SINGLES = {
     # far out in the north: crude for Dasa (user: "a place you grab oil from ... probably just Dasa")
     "Oil_Rig_North":        {"label": "North Oil Rig", "template": "liquid", "make": {"CrudeOil": (20, 120)}},
-    # open sea, 5 km west of Dasa (user: "grab some fish ... bring it to Dasa harbor")
-    # 18 Nov (user, TEST: "carry a fuck ton of containers" from the Harbor Depot out here; drop it afterwards): takes 10,000
-    # of every container size, no recipe needed (demand alone)
-    # 18 Nov later (user, TEST: "put some containers at the fishing place ... actually load them in"): 1000 of each per minute,
-    # in batches of 50 every 3 s -- a 1000 batch never fit the ~200 the point showed as space, so nothing was ever made
-    "Fishing_Grounds_West": {"label": "West Fishing Grounds", "make": {"LiveFish_01": (10, 60),
-                                                                       **{c: (50, 3) for c in ("Container_20ft_01", "Container_40ft_01",
-                                                                          "Container_30ft_5t", "Container_30ft_10t", "Container_30ft_20t")}},
-                             "stock": 100000,
-                             "take": {c: 10000 for c in ("Container_20ft_01", "Container_40ft_01", "Container_30ft_5t",
-                                                         "Container_30ft_10t", "Container_30ft_20t")}},
+    # Fishing_Grounds_West: owned by delivery_points.json since the 2 Dec ship test (18 Dec: the every-boat route with the
+    # Harbor Depot); this script used to rebuild it from scratch and would wipe that.
 }
 RETIRED = ("_Loading", "_Unload")   # 23 Nov 2026: the old water-side points, merged into the quay; main() drops them
 SPAN = {"width": 30.0, "margin": 15.0}   # the area: 30 m across, 15 m past the quay marker and past the berth marker

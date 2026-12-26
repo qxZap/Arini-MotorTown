@@ -1,0 +1,28 @@
+{
+ "dealerships": {
+  "coastercargo": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_CoasterBox1",
+    "vehicle_key": "C0720_CoasterCargo",
+    "X": -850800.0,
+    "Y": 1179000.0,
+    "Z": -22407.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ],
+  "coastercontainer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_CoasterCtr1",
+    "vehicle_key": "C0721_CoasterContainer",
+    "X": -850800.0,
+    "Y": 1183100.0,
+    "Z": -22407.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

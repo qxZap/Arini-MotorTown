@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "superyacht": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_SuperYacht1",
+    "vehicle_key": "C0708_SuperYacht",
+    "X": 404189.3,
+    "Y": 1441028.0,
+    "Z": -22456.0,
+    "Pitch": 0.0,
+    "Yaw": 126.1,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

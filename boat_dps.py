@@ -25,7 +25,7 @@ POINTS = {
         "demand_from": "Factory_Raven",
         "ramp": 2,
         # 19 Nov (user): and the bulk ships' cargo from the West Fishing Grounds (tanker, dry bulk, dump)
-        "take": {c: 100000 for c in ("Container_20ft_01", "Container_40ft_01", "Container_30ft_5t", "Container_30ft_10t", "Container_30ft_20t",
+        "take": {c: 100000 for c in ("Container_20ft_01", "Container_40ft_01",
                                      "CrudeOil", "Fuel", "Oil", "Cement", "SunflowerSeed", "Coal", "IronOre", "Sand")}},
     # 1.5 km south-west of the depot, out on its own pontoon (user 16 Nov)
     "BoaterTown_Island_Harbor": {"name": "Island Harbor", "at": (-1049830.0, 1046720.0, SEA + 100), "yaw": 0.0,

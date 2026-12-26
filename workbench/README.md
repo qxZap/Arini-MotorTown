@@ -23,6 +23,16 @@ the pipeline files and only writes `workbench/vehicles/<key>.json` (+ `.bak` of 
   Selecting never switches the tab: an item's fields (and its issue notes) are in the Scene tab.
   Axes: red = forward (+X), green = the car's LEFT (the view is Blender's frame), blue = up. Values shown are always Unreal.
 
+## Cars (car mode, 25 Dec 2026): the race cars, the Biceps and the Paddock Hauler
+
+The cars that ride in Boater Town are in the list under their own names: **Lumen LMP**, **Vortex Formula**, **Oval King**,
+**Gravel Storm**, **Brooklands 30**, **Sprint Kart**, **Paddock Hauler** (and the **Biceps**). Open one, move the seats
+(driver, passengers) and the driver's eye (the cockpit camera, `pov`), Save. On the next boats build
+(`dc_work/update_1222/build_boats_0721.sh`: `kit_cars.py vehicles` -> `dc_work/cars_1225/bt_cars.py config`) a SAVED car file
+wins for those: what you placed is what the game gets (kit_cars.workbench_seats). Everything else in a car file (lamps,
+dashboard, mirrors, parts) is still recorded only, as before. The Biceps keeps its hand-tuned entry: its seats follow its
+DC_ sockets, not the workbench.
+
 ## Boats: arranging seats, radar, panels, lights, ... (and getting it into the game)
 
 1. Pick the boat in the list (e.g. "Harbor Coaster (Cargo)"). Every value is hull space; the view loads what the pipeline
@@ -92,7 +102,17 @@ the pipeline files and only writes `workbench/vehicles/<key>.json` (+ `.bak` of 
    fixture mesh standing at the same place (the projector barrel, the flood housing) are ONE row -- "YachtProjector2 -
    deck flood / spotlight" -- carrying the roles, the mesh it draws, the intensity / range / cones / colour and the place.
    Moving it writes **both** components (the light and the barrel), so the beam and the fixture cannot drift apart; the
-   fixture is not listed a second time under Fittings. Every light and every fitting has an
+   fixture is not listed a second time under Fittings.
+   **Lamp folders** (17 Dec): a lamp with fixture meshes is a folder (▸), like a seat. Click its row -- or click ANY of its
+   meshes in the 3D view (the yacht's projector barrel, a flood housing, a lens) -- and you have the WHOLE lamp: G moves and
+   R turns the light and every fixture together, rigidly (offsets and turns kept). ▸ opens the folder: each fixture is a
+   row of its own, moved alone (the light stays). What belongs to a lamp: every mesh on the hull named `<light>Lens` /
+   `<light>Body`, else every hull mesh within 30 cm of its nearest light (not baked at 0,0,0, not jointed, not riding a
+   door or boom). On the yacht that is each `QX_DeckLightN` spot light + its `YachtProjectorK` (`SM_BT_BowSpot`) or
+   `YachtFloodK` (`SM_BT_YachtFlood`), at the same place and turn; the coasters' `SM_BT_ProjLens` 2.7 cm in front of its
+   projector light and the ferry's nav lenses 25 cm off their beacon lights join their lamps too; the radars (64-75 cm off a
+   light) stay fittings. Save writes every member that moved (its own place and turn), so the build places each one
+   where you left it. Two lights at one spot (a ship's low + high projector) stay two rows. Every light and every fitting has an
    **on/off** switch ("on (built)") and a **remove** button: off = the component is built hidden (`bVisible=0`,
    `bHiddenInGame=1`, and `Intensity=0` for a real light), removed = the component is dropped (`remove-scs-node`). Both are
    saved in the vehicle file and reach the game at the next Boater Town build. A component that belongs to the vehicle's
@@ -243,4 +263,5 @@ File format and the mapping to the pipeline: `SCHEMA.md`.
 
 Loads a car and a boat, visits every tab, clicks every non-destructive button (confirm dialogs accepted), changes every
 number, select and checkbox, and after each action checks the tab did not change and nothing logged an error; then WASD,
-G/R, mirror create and the designer (add, undo, redo, drag). Prints a pass/fail table, exit 1 on any failure. Never saves.
+G/R, mirror create and the designer (add, undo, redo, drag), and the lamp folders on the yacht and the ferry (clicking a
+fixture mesh selects its lamp, moving the lamp carries every member rigidly, ▸ opens it, a member moves alone). Prints a pass/fail table, exit 1 on any failure. Never saves.

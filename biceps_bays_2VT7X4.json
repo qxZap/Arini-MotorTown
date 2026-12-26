@@ -1,0 +1,28 @@
+{
+ "dealerships": {
+  "tenderboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Tender_Kd01",
+    "vehicle_key": "C0702_TenderBoat",
+    "X": 256136.5,
+    "Y": 77284.4,
+    "Z": -22358.0,
+    "Pitch": 0.0,
+    "Yaw": 40.1,
+    "Roll": 0.0
+   }
+  ],
+  "speedboat": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Speedy_Kd01",
+    "vehicle_key": "C0704_SpeedBoat",
+    "X": 256709.3,
+    "Y": 76695.1,
+    "Z": -22409.0,
+    "Pitch": 0.0,
+    "Yaw": 47.1,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

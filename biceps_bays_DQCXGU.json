@@ -1,0 +1,40 @@
+{
+ "dealerships": {
+  "carferry": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ferry_Catamaran1",
+    "vehicle_key": "C0715_CarFerry",
+    "X": -810439.0,
+    "Y": 1193909.4,
+    "Z": -22437.0,
+    "Pitch": 0.0,
+    "Yaw": -62.0,
+    "Roll": 0.0
+   }
+  ],
+  "coastercargo": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_CoasterBox1",
+    "vehicle_key": "C0720_CoasterCargo",
+    "X": -831337.8,
+    "Y": 1190703.4,
+    "Z": -22306.1,
+    "Pitch": 0.0,
+    "Yaw": 159.9,
+    "Roll": 0.0
+   }
+  ],
+  "coastercontainer": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_CoasterCtr1",
+    "vehicle_key": "C0721_CoasterContainer",
+    "X": -829970.8,
+    "Y": 1194444.4,
+    "Z": -22306.1,
+    "Pitch": 0.0,
+    "Yaw": 159.9,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

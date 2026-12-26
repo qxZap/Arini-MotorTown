@@ -344,6 +344,8 @@ def main() -> int:
         u = updates.get(entry.get("new_id"))
         if not u:
             continue
+        if "base_payment" in entry and entry.get("PaymentPer1Km"):
+            continue    # fixed row with its own per-km rate (19 Dec 2026: the freight bundles): leave it whole
         pay, kg, batch, km, route = u
         entry["BasePayment"] = pay
         entry["PaymentPer1Km"] = 0

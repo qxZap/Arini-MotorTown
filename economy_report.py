@@ -57,7 +57,7 @@ def coords(dps) -> dict:
     except Exception:
         OX = OY = 0.0
     co = {}
-    for f in glob.glob(str(SHARDS / "sm_*.jsonl")):
+    for f in glob.glob(str(SHARDS / "sm_*.jsonl")) + glob.glob(str(SHARDS / "smmang_*.jsonl")):   # 17 Dec: Mangalia's district levels
         with open(f, encoding="utf-8") as fh:
             for line in fh:
                 if "elivery" not in line:

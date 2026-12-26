@@ -32,7 +32,7 @@ import tempfile
 from pathlib import Path
 
 from mt_paths import (GAME_PAKDIR, MAPPINGS, MOD_NAME, REPAK, REPO_ROOT, WORK_DIR,
-                      MAP_WORK_JSON, _cfg)
+                      MAP_WORK_JSON, _cfg, DEPLOY_PAK_NAME, RELEASE_NAME)
 
 MODNAME = MOD_NAME
 # Prefix follows the layer: the MTNet variants ship as zzzzzz_ so they sort
@@ -41,6 +41,8 @@ MODNAME = MOD_NAME
 # MTMI_PAK_PREFIX_SET: the layer chose its prefix, possibly none; cmd drops empty variables.
 _PAK_PREFIX = os.environ.get('MTMI_PAK_PREFIX', '' if os.environ.get('MTMI_PAK_PREFIX_SET') else 'zzzz_')
 DEPLOYED_PAK = GAME_PAKDIR / f"{_PAK_PREFIX}{MODNAME}.pak"
+if RELEASE_NAME and DEPLOY_PAK_NAME.endswith(f"{RELEASE_NAME}_P.pak"):   # 15 Dec 2026: the one merged mod (mt_paths)
+    DEPLOYED_PAK = GAME_PAKDIR / DEPLOY_PAK_NAME
 INJECTOR = REPO_ROOT / "MTBPInjector" / "bin" / "Release" / "net8.0" / "MTBPInjector.exe"
 DP_JSON = REPO_ROOT / "delivery_points.json"
 

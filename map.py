@@ -31,6 +31,8 @@ Knobs, edited right here — this file is meant to be read and changed:
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
 
 import unreal
@@ -112,7 +114,7 @@ HIDE_MATCHING = ["SM_SkySphere"]
 # POI placeholders (place_arini_pois.py) widen the frame like scenery but are hidden for the shot -- they are survey
 # stakes, not map content. Real meshes placed at them (the oil rig, POI_OilRig) draw and frame normally.
 FRAME_ONLY_PREFIXES = ["POI_spot"]
-HIDE_PREFIXES = ["BusStop_", "Border_", "Zone_", "Spawn_", "Dealership_",
+HIDE_PREFIXES = ["BusStop_", "Border_", "Zone_", "Spawn_", "Dealership_", "BoatBay_", "BoatPoint_",   # BoatPoint_: plugin garage arrows (24 Dec); BoatBay_: vehicle previews (spawn_previews.py), 18 Dec 2026
                  "DeliveryPoint_", "Delivery_Point_",
                  "SM_SB_", "SB_SM_SB_"]   # the seabed (19 Nov 2026, seabed_place.py): under water, never on the map
                              # Every name import_meshes consumes without
@@ -143,6 +145,11 @@ PLACEHOLDER_ROOT = "/Game/DC/Actors/"
                              # the SM_Env_WaterEdge shoreline pieces, which
                              # belong in the picture.
 HIDE = ["Cloud", "Atmosphere", "Fog", "LightShafts"]
+TILE_PX = 2048       # tile size (MTMI_MAP_TILE overrides); scene textures, and so commit, scale with it
+MARGIN_PX = 64       # rendered round each tile and cropped away
+WARMUP_FRAMES = 240  # frames drawn after the warm-up capture, as the level worker waits after loading
+TILE_FRAMES = 2      # frames between tiles
+TILE_FLAGS_OFF = ["TemporalAA", "MotionBlur", "EyeAdaptation", "Bloom", "Vignette", "LensFlares", "Grain"]
                              # Show flags switched off for the capture. Clouds
                              # and atmosphere sit between an overhead camera and
                              # the ground; fog washes out the far edges of a
@@ -503,35 +510,43 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             unreal.log_warning(f"[map] could not lay the sea plane ({_e})")
 
     world = unreal.EditorLevelLibrary.get_editor_world()
+    # 24 Dec 2026: TILES. One size x size capture needed 20-40 GB of commit at MTMI_MAP_SCALE=2 (scene textures scale with
+    # the target), and a failed one left a 0-byte map.png. Now the same ortho camera shoots TILE_PX squares (+ MARGIN_PX
+    # on every side, cropped away: screen-space effects differ near a frame edge), each exported to map_tiles/ and
+    # stitched by map_stitch.py into the SAME size x size image, same world rectangle, same pixel grid.
+    # Pixel (px, py) of the map is world (min_x + (px + .5) * uu_per_px, ...); a tile whose crop starts at map pixel x0
+    # has its camera at min_x + (x0 - MARGIN_PX + rt_px / 2) * uu_per_px, rt_px even, so tile pixels land exactly on it.
+    tile_px = max(256, int(_cfg("MTMI_MAP_TILE", str(TILE_PX)) or TILE_PX))
+    rt_px = tile_px + 2 * MARGIN_PX
+    uu_per_px = span / float(size)
+    n_t = -(-size // tile_px)
+    tile_dir = os.path.join(out_dir, "map_tiles")
+    os.makedirs(tile_dir, exist_ok=True)
+    for f in os.listdir(tile_dir):
+        os.remove(os.path.join(tile_dir, f))
     # RGBA8, NOT the RTF_RGBA16f default. ExportRenderTarget picks its file
     # format from the render target, not from the filename you hand it: a float
-    # target writes OpenEXR and cheerfully calls it map.png. An 8-bit target is
-    # what makes it an actual PNG, and paired with SCS_FINAL_COLOR_LDR below
-    # there is no HDR range to lose anyway.
+    # target writes OpenEXR and cheerfully calls it .png.
     rt = unreal.RenderingLibrary.create_render_target2d(
-        world, size, size, unreal.TextureRenderTargetFormat.RTF_RGBA8)
+        world, rt_px, rt_px, unreal.TextureRenderTargetFormat.RTF_RGBA8)
     # Set the rotator FIELD BY FIELD. Python's unreal.Rotator constructor takes
-    # (roll, pitch, yaw) -- NOT (pitch, yaw, roll) like C++'s FRotator. Passing
-    # (-90, 0, 0) therefore sets ROLL, and the camera looks at the horizon lying
-    # on its side instead of straight down. Naming each field cannot be got
-    # wrong by anyone reading or editing this later.
+    # (roll, pitch, yaw) -- NOT (pitch, yaw, roll) like C++'s FRotator.
     #
     # pitch -90 aims it at the ground. yaw -90 orients the frame so screen-right
     # is world +X and screen-down is world +Y, which is what the bounds maths
-    # below assumes. A downward camera cannot have BOTH +X right and +Y up --
-    # that basis is left-handed, i.e. a mirror image -- so one axis has to run
-    # the other way, and +Y down is the convention images already use.
+    # assumes. A downward camera cannot have BOTH +X right and +Y up --
+    # that basis is left-handed, i.e. a mirror image.
     rot = unreal.Rotator()
     rot.roll = 0.0
     rot.pitch = -90.0
     rot.yaw = -90.0
     cap = unreal.EditorLevelLibrary.spawn_actor_from_class(
         unreal.SceneCapture2D, unreal.Vector(cx, cy, top), rot)
+    tiles = []
     try:
         c = cap.capture_component2d
         c.set_editor_property("projection_type",
                               unreal.CameraProjectionMode.ORTHOGRAPHIC)
-        c.set_editor_property("ortho_width", span)
         c.set_editor_property("texture_target", rt)
         # Final tone-mapped colour: what the viewport shows, ready to look at.
         c.set_editor_property("capture_source",
@@ -544,13 +559,8 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             except Exception as _e:
                 unreal.log_warning(f"[map] could not hide actors ({_e}) - the "
                                    f"water will still be in the picture")
-            # Belt and braces. HiddenActors is a list the capture consults for
-            # primitives it owns the drawing of, and it silently does nothing
-            # for anything reaching the frame by another route -- an HLOD proxy
-            # or a Level Instance draws the mesh without the actor in that list
-            # ever being asked. Hiding the actor outright is a different code
-            # path and catches those. Restored in the finally below, so the
-            # level is exactly as it was whether or not the capture succeeds.
+            # Belt and braces: HiddenActors does nothing for an HLOD proxy or a
+            # Level Instance; hiding the actor outright catches those. Restored below.
             for a in hidden:
                 try:
                     a.set_is_temporarily_hidden_in_editor(True)
@@ -560,27 +570,44 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             c.set_editor_property("auto_calculate_ortho_planes", True)
         except Exception:
             pass                      # not present on every engine build
-        # Turn off what sits between the camera and the ground.
+        # Turn off what sits between the camera and the ground, and every effect that varies per frame or is sized
+        # by the SCREEN (a tile's screen is a fraction of the old one): those would show as seams.
         try:
             c.set_editor_property("show_flag_settings", [
                 unreal.EngineShowFlagsSetting(show_flag_name=n, enabled=False)
-                for n in HIDE])
+                for n in HIDE + TILE_FLAGS_OFF])
         except Exception as _e:
             unreal.log_warning(f"[map] could not set show flags ({_e}) - "
-                               f"expect clouds or haze in the image")
+                               f"expect clouds, haze or seams in the image")
+
+        # Warm-up: the whole frame once into the same small target, then frames for the materials it met to compile
+        # (a fresh editor's first capture is black). Under the level worker the yields draw real frames.
+        # A 512 px target: the materials are what has to warm, and a whole-island view at tile resolution was the one
+        # step that pushed the worker under its commit floor (24 Dec 2026).
+        warm = unreal.RenderingLibrary.create_render_target2d(world, 512, 512, unreal.TextureRenderTargetFormat.RTF_RGBA8)
+        c.set_editor_property("texture_target", warm)
+        c.set_editor_property("ortho_width", span)
         c.capture_scene()
-        unreal.RenderingLibrary.export_render_target(world, rt, out_dir, "map.png")
-        # Verify it really is a PNG. Silently getting an EXR under a .png
-        # name is the kind of thing nobody notices until it will not open.
-        PNG_MAGIC = bytes([137, 80, 78, 71, 13, 10, 26, 10])
-        try:
-            with open(os.path.join(out_dir, 'map.png'), 'rb') as _fh:
-                if _fh.read(8) != PNG_MAGIC:
-                    unreal.log_warning(
-                        '[map] map.png is not PNG data - the render target '
-                        'format did not take. Check RTF_RGBA8 above.')
-        except Exception:
-            pass
+        c.set_editor_property("texture_target", rt)
+        unreal.RenderingLibrary.resize_render_target2d(warm, 8, 8)
+        for _ in range(WARMUP_FRAMES):
+            yield
+        c.set_editor_property("ortho_width", rt_px * uu_per_px)
+        unreal.log(f"[map] {n_t}x{n_t} tiles of {tile_px} px (+{MARGIN_PX} margin, target {rt_px} px)")
+        for j in range(n_t):
+            for i in range(n_t):
+                x0, y0 = i * tile_px, j * tile_px
+                cap.set_actor_location(unreal.Vector(min_x + (x0 - MARGIN_PX + rt_px / 2.0) * uu_per_px,
+                                                     min_y + (y0 - MARGIN_PX + rt_px / 2.0) * uu_per_px, top),
+                                       False, False)
+                c.capture_scene()
+                f = f"t_{j:02d}_{i:02d}.png"
+                unreal.RenderingLibrary.export_render_target(world, rt, tile_dir, f)
+                if not os.path.isfile(os.path.join(tile_dir, f)):
+                    raise RuntimeError(f"[map] tile {f} was not written")
+                tiles.append({"file": f, "x": x0, "y": y0})
+                for _ in range(TILE_FRAMES):
+                    yield
     finally:
         for c, i, mat in painted:
             try:
@@ -595,16 +622,13 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
         # Always clean up, even if the capture threw: a stray SceneCapture2D
         # left in the level would be exported as scene content next run.
         unreal.EditorLevelLibrary.destroy_actor(cap)
-        # the undo history keeps the destroyed capture, and it keeps rt: 512 MB at scale 2, per run, inside the 1 GB
-        # texture pool (22 Nov: two of them starved every texture in the user's editor). Shrinking is what frees it.
+        # the undo history keeps the destroyed capture, and it keeps rt (22 Nov: starved the texture pool). Shrink it.
         unreal.RenderingLibrary.resize_render_target2d(rt, 8, 8)
-        # in the editor the scene textures only ever GROW: after an 11447 px capture every viewport rendered at 131 Mpx
-        # (22 Nov 2026: "video memory exhausted, 7 GB over", lit, unlit and wireframe alike)
+        # in the editor the scene textures only ever GROW (22 Nov 2026: 11447 px left every viewport at 131 Mpx)
         unreal.SystemLibrary.execute_console_command(world, "r.ResetRenderTargetsExtent")
         if sea_plane:
             unreal.EditorLevelLibrary.destroy_actor(sea_plane)
 
-    uu_per_px = span / float(size)
     bounds = {
         "image": "map.png",
         "size_px": size,
@@ -627,14 +651,33 @@ def export_map_png(out_dir, size=SIZE, only_z_above=ONLY_Z_ABOVE):
             "world +X and screen-down is world +Y, matching image convention.",
         ],
     }
-    path = os.path.join(out_dir, "map_bounds.json")
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(bounds, fh, indent=2)
-    unreal.log(f"[map] wrote map.png ({size}x{size}, {uu_per_px:.1f} uu/px) "
+    with open(os.path.join(tile_dir, "tiles.json"), "w", encoding="utf-8") as fh:
+        json.dump({"size_px": size, "tile_px": tile_px, "margin_px": MARGIN_PX, "rt_px": rt_px,
+                   "out_dir": out_dir, "tiles": tiles, "bounds": bounds}, fh, indent=1)
+    # PIL lives in the pipeline's Python, not the editor's; map_stitch writes map.png + map_bounds.json only once the
+    # stitched image re-opens at the right size (temp file + rename), so a failed run leaves the last good map.
+    # Under the level worker the stitch runs AFTER the editor has exited (its ~1 GB on top of the editor's 11 GB put
+    # the worker under its commit floor, 24 Dec 2026).
+    if globals().get("__levelworker__"):
+        unreal.log(f"[map] {len(tiles)} tiles in {tile_dir}; ue_level_worker stitches them once this editor exits")
+        return
+    py = os.environ.get("MTMI_PYTHON") or shutil.which("python") or shutil.which("py")
+    root = os.environ.get("MTMI_REPO_ROOT", "").strip().strip('"') or "D:/MTLiveMap"
+    r = subprocess.run([py, os.path.join(root, "map_stitch.py"), tile_dir], capture_output=True, text=True)
+    unreal.log(f"[map] {(r.stdout + r.stderr).strip()}")
+    if r.returncode:
+        raise RuntimeError(f"[map] map_stitch.py failed ({py}); map.png left as it was")
+    unreal.log(f"[map] wrote map.png ({size}x{size}, {uu_per_px:.1f} uu/px, {len(tiles)} tiles) "
                f"and map_bounds.json in {out_dir}")
-    return bounds
 
 
+# Run as a generator: under ue_level_worker.py (which passes __levelworker__) every yield draws a frame, so materials
+# compile between the warm-up and the tiles; exec'd in a plain editor console it just runs straight through.
 _out = _resolve_output_dir()
 if _out:
-    export_map_png(_out)
+    _steps = export_map_png(_out)
+    if globals().get("__levelworker__"):
+        LEVELWORKER_STEPS = _steps
+    else:
+        for _ in _steps:
+            pass

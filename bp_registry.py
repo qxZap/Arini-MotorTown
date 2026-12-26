@@ -45,6 +45,17 @@ REGISTRY: dict[str, dict] = {
         "preload_bp":       GAME_CONTENT / "Objects/Mission/Bus/BusStop_01.uasset",
         "inject_into_main": True,
     },
+    # Bus terminal (9 Dec 2026): where bus_routes.json routes start, like every vanilla route. Its only child actor
+    # is a VehicleDeliveryDestination; fresh_child_actors keeps the clone from taking over the source terminal's one.
+    "BusTerminal": {
+        "bp_path":            "/Game/Objects/Mission/Bus/BusTerminal_01",
+        "bp_class":           "BusTerminal_01_C",
+        "source_umap":        JEJU_MAIN,
+        "source_actor":       "JejuBusTerminal",
+        "preload_bp":         GAME_CONTENT / "Objects/Mission/Bus/BusTerminal_01.uasset",
+        "inject_into_main":   True,
+        "fresh_child_actors": True,
+    },
     # Treasure (19 Nov 2026, user: a treasure hunt on the seabed, delivered beside Dasa): the vanilla military-box
     # spawner (native MTCargoSpawner; 10 of them around the base, each respawning its box after a random cooldown)
     # cloned with its cargo switched to SunkenTreasure. SpawnerGuid ends in Guid, so the clone path makes it
@@ -112,6 +123,16 @@ REGISTRY: dict[str, dict] = {
         "source_actor":     "POI_Jeju_Office9",
         "preload_bp":       GAME_CONTENT / "Objects/PointOfInterest/POI_Office.uasset",
         "inject_into_main": True,
+    },
+    # Mangalia's garbage rounds (2 Dec 2026): vanilla bin and bag spawners from Jeju_World's persistent level
+    "TrashBin": {
+        "bp_path": "/Game/Objects/Mission/Delivery/CargoSpawner/TrashBin_Spawner_01", "bp_class": "TrashBin_Spawner_01_C",
+        "source_umap": JEJU_MAIN, "source_actor": "TrashBin_Spawner10_27", "preload_bp": None, "inject_into_main": True,
+    },
+    "TrashBags": {
+        "bp_path": "/Game/Objects/Mission/Delivery/CargoSpawner/TrashBagSpawner_01", "bp_class": "TrashBagSpawner_01_C",
+        "source_umap": JEJU_MAIN, "source_actor": "AlwaysloadedChildActor_UAID_345A604161155FF502_1598513070",
+        "preload_bp": None, "inject_into_main": True,
     },
     # Mangalia's commutes (2 Dec 2026): workplaces besides offices -- shops and industry, as vanilla Jeju has them
     "POICommercial": {
@@ -240,10 +261,69 @@ REGISTRY: dict[str, dict] = {
         # a proper NormalExport, so DeepCloneProp's FName rebase + prop-ref
         # remap make it safe to clone into a WP cell like any other actor.
     },
+    # Boater Town dive shop (22 Dec 2026, user: Dasa next to the Treasure Office and Hallim next to our dock): a clone of the
+    # vanilla Biker 02 costume stand (the cleanest vendor: root mesh + MTInteractable + MTVendor, nothing else), retargeted
+    # to DiveShopStand01_C, a byte-renamed copy of a PREBUILT source (dc_work/suits/suits.py --diveshop: the stand with the
+    # 20 suits as SellItems and the vanilla beach wetsuit rack as its mesh). Persistent level, like the pumps. The vanilla
+    # stand's instance must be discovered first (bRequiresDiscovery + its Motorpedia GUID): both dropped on our clones.
+    # Marker rows: static_meshes_parts/mp_BTDiveShop_00000.jsonl (suits.py --install-shops).
+    "DiveShop": {
+        "bp_path":      "/Game/Objects/Item/Vendor/Biker_Female_01",
+        "bp_class":     "Biker_Female_01_C",
+        "source_umap":  CELLS_DIR / "CVY80L8H0XRJU0QXPU3VYP939.umap",
+        "source_actor": "StaticMeshActor_UAID_345A60416115BAC002_1516846318",
+        "preload_bp":   [Path(__file__).resolve().parent / "dc_work/suits/stage/diveshop_src/Biker_Female_01.uasset",
+                         MOD_CONTENT_ROOT / "Objects/Item/Vendor/DiveShopStand01.uasset"],
+        "target_bp_path":  "/Game/Objects/Item/Vendor/DiveShopStand01",
+        "target_bp_class": "DiveShopStand01_C",
+        "rename_class_only": True,   # keep the SCS variable 'Biker_Female_01' (the cloned actor names it), see clone_bp_actors
+        "inject_into_main": True,
+        # 23 Dec 2026: the clone's components keep the VANILLA stand's templates (TemplateIndex -> Biker_Female_01_C's
+        # Biker_Female_01_GEN_VARIABLE, checked in the built map), so the shops drew the vanilla sitting biker statue, whose
+        # pivot is at her hips (bounds Z -85..+107 cm): half in the deck, on a bike that is a separate prop in vanilla.
+        # The mesh is therefore set on the instance. The rack stands on its pivot (Z 0..192). A standing person instead:
+        # /Game/Objects/Item/Mesh/Costume_Hunter_Female_01 (pivot at the feet, Z 0..194).
+        # suits3 (23 Dec 2026, user: no clothes rack as the vendor): the standing figure, 4,588 tris (the rack was 10,312, one LOD).
+        "component_edits": {"MTVendor": {"drop": "bRequiresDiscovery,MotorpediaDiscoveryGuid"},
+                            "Biker_Female_01": {"object": "StaticMesh=/Game/Objects/Item/Mesh/Costume_Hunter_Female_01"}},
+    },
+    # Boater Town boat shop (24 Dec 2026, user: the shops split by what they sell): the same vanilla stand clone as DiveShop,
+    # retargeted to BoatShopStand01_C (same length as Biker_Female_01), whose prebuilt source (dc_work/suits/suits.py
+    # --boatshop) sells the net cranes, the roll net, the anchors S/M/L and the deck control unit. The dive shop now sells the
+    # 20 suits + the dive air compressor only; the Biker 02 stand is vanilla again. Placeholder /Game/DC/Actors/BoatShop
+    # (dc_work/suits/w_boatshop_placeholder.py): any actor using that mesh becomes a boat shop. Marker rows for Dasa and
+    # Hallim: static_meshes_parts/mp_BTBoatShop_00000.jsonl (suits.py --install-shops). The standing figure is a placeholder
+    # until the shop buildings (another agent) replace it.
+    "BoatShop": {
+        "bp_path":      "/Game/Objects/Item/Vendor/Biker_Female_01",
+        "bp_class":     "Biker_Female_01_C",
+        "source_umap":  CELLS_DIR / "CVY80L8H0XRJU0QXPU3VYP939.umap",
+        "source_actor": "StaticMeshActor_UAID_345A60416115BAC002_1516846318",
+        "preload_bp":   [Path(__file__).resolve().parent / "dc_work/suits/stage/boatshop_src/Biker_Female_01.uasset",
+                         MOD_CONTENT_ROOT / "Objects/Item/Vendor/BoatShopStand01.uasset"],
+        "target_bp_path":  "/Game/Objects/Item/Vendor/BoatShopStand01",
+        "target_bp_class": "BoatShopStand01_C",
+        "rename_class_only": True,
+        "inject_into_main": True,
+        "component_edits": {"MTVendor": {"drop": "bRequiresDiscovery,MotorpediaDiscoveryGuid"},
+                            "Biker_Female_01": {"object": "StaticMesh=/Game/Objects/Item/Mesh/Costume_Hunter_Female_01"}},
+    },
+    # (25 Dec 2026: the Explorer merchant left the island -- Explorer is self-contained in ExploreLab_P; mt_plugin_Explore.dll
+    #  spawns its stand, /Game/DC/Explore/Merchant/ExplorerStand01, built by dc_work/explore/explore_items.py)
+    # EV charger (17 Dec 2026, Agigea quay, behind the user's pumps): vanilla EVCharger_02, six in Jeju's persistent level
+    # beside FuelPump2 & co. Persistent level for the map icon, exactly like GasStation. Placeholder /Game/DC/Actors/EVCharger.
+    "EVCharger": {
+        "bp_path":      "/Game/Objects/Fuel/EVCharger_02",
+        "bp_class":     "EVCharger_02_C",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "EVCharger_C_0",
+        "preload_bp":   GAME_CONTENT / "Objects/Fuel/EVCharger_02.uasset",
+        "inject_into_main": True,
+    },
     "ParkingLarge": {
         "bp_path":      "/Game/Objects/ParkingSpace/ParkingSpace_Large_01",
         "bp_class":     "ParkingSpace_Large_01_C",
-        "source_umap":  CELLS_DIR / "0MYO9WO9JBZ10BIDLXVFRXAOG.umap",
+        "source_umap":  CELLS_DIR / "85SSZMRVBC865Q4S5W1Q68770.umap",
         "source_actor": "ParkingSpace_Large_01_UAID_2CF05D790A1CFFDB01_1915517403",
         "preload_bp":   GAME_CONTENT / "Objects/ParkingSpace/Interaction_ParkingSpace_Large.uasset",
         # Persistent level for the 0.7.20 ParkingSpace map icon (see Garage),
@@ -261,27 +341,63 @@ REGISTRY: dict[str, dict] = {
         "source_umap":  CELLS_DIR / "8LKLKH5DOGQ1N1YKNO9YKSJGX.umap",
         "source_actor": "Streetlamp_09_C_UAID_345A60416115E76602_1187819836",
         "preload_bp":   GAME_CONTENT / "Objects/Light/Streetlamp_09.uasset",
+        "inject_into_main": True,   # 2 Dec 2026: a cell each was spiralled away from the lamp (unlit heads)
     },
     "LampWall": {            # wall lamp, shines along +Y from its back plate
         "bp_path":      "/Game/Objects/Light/WallLight_03",
         "bp_class":     "WallLight_03_C",
-        "source_umap":  CELLS_DIR / "3561OSDAYPR5K35VIZAZPIPOU.umap",
+        "source_umap":  CELLS_DIR / "CCT61HTMP2NG9MCL5OP02P25G.umap",
         "source_actor": "WallLight_03_C_UAID_2CF05D790A1CAAF801_1598833199",
         "preload_bp":   GAME_CONTENT / "Objects/Light/WallLight_03.uasset",
+        "inject_into_main": True,   # 2 Dec 2026: a cell each was spiralled away from the lamp (unlit heads)
     },
     "LampFlood": {           # site floodlight on a stand, light 3.6 m up, aimed along +Y and 10 deg down
         "bp_path":      "/Game/Objects/Light/FloodLight_02",
         "bp_class":     "FloodLight_02_C",
-        "source_umap":  CELLS_DIR / "B25BAWN9Q9EULJX0J9EWCXBVU.umap",
+        "source_umap":  CELLS_DIR / "6JPKVLCTW8UXA0VOWCWT86TI7.umap",
         "source_actor": "FloodLight_02_C_UAID_2CF05D790A1CE81A02_1924820041",
         "preload_bp":   GAME_CONTENT / "Objects/Light/FloodLight_02.uasset",
+        "inject_into_main": True,   # 2 Dec 2026: a cell each was spiralled away from the lamp (unlit heads)
+    },
+    # 25 Dec 2026: LampMast (SpotLight_02), LampPole (SpotLight_04) and LampCeiling (CeilLight_22) were added here for the
+    # airport and REMOVED the same day: their persistent-level clones crashed every load (AsyncLoading.cpp:1437 "540
+    # AddedNodes"; a build with MTMI_DROP_KEYS=LampMast,LampPole,LampCeiling loaded). Don't re-add a lamp class without a
+    # one-actor load test; LampStreet / LampWall / LampFlood are the proven ones.
+    # Breakable bushes (7 Dec 2026, Mangalia's roundabout islands): vanilla MTBreakable BPs from Objects/Brakeable (sic),
+    # the ones along Jeju's roads that snap off when a car hits them. Persistent level like the lamps (inside Mangalia's
+    # box no shadow cell is made).
+    "BushBreak02": {
+        "bp_path":      "/Game/Objects/Brakeable/Bush_02",
+        "bp_class":     "Bush_02_C",
+        "source_umap":  CELLS_DIR / "6K1J1ZFYSS2PLW0RKNMC7RTFX.umap",
+        "source_actor": "Bush_02_C_UAID_345A6041611507F502_1418018552",
+        "preload_bp":   GAME_CONTENT / "Objects/Brakeable/Bush_02.uasset",
+        "inject_into_main": True,
+    },
+    "BushBreak04": {
+        "bp_path":      "/Game/Objects/Brakeable/Bush_04",
+        "bp_class":     "Bush_04_C",
+        "source_umap":  CELLS_DIR / "6K1J1ZFYSS2PLW0RKNMC7RTFX.umap",
+        "source_actor": "Bush_04_C_UAID_345A6041611507F502_1417312473",
+        "preload_bp":   GAME_CONTENT / "Objects/Brakeable/Bush_04.uasset",
+        "inject_into_main": True,
+    },
+    # Runway edge lights (24 Dec 2026, Mangalia Airport, dc_work/metropolis/airport): Jeju airport's own RunwayLight_01, an
+    # MTBreakable with an emissive lens (no light component, so it costs no light), persistent level like the bushes.
+    "RunwayLight": {
+        "bp_path":      "/Game/Objects/Brakeable/RunwayLight_01",
+        "bp_class":     "RunwayLight_01_C",
+        "source_umap":  CELLS_DIR / "EHCNX7CH0X3LWAKIVC31SQUZX.umap",
+        "source_actor": "SM_Prop_Runway_Light_108",
+        "preload_bp":   GAME_CONTENT / "Objects/Brakeable/RunwayLight_01.uasset",
+        "inject_into_main": True,
     },
     # Gull calls (1 Dec 2026, Mangalia's lake and harbour): the vanilla ambient sound Blueprint BP_Gull_01 (Sounds/Env), a
     # cell clone like the lamps -- the game has no bird or duck actors, so the lake's birds are heard, not seen.
     "GullSound": {
         "bp_path":      "/Game/Sounds/Env/BP_Gull_01",
         "bp_class":     "BP_Gull_01_C",
-        "source_umap":  CELLS_DIR / "0KLZJB1X2F16YUA0SHSVHJ3ZV.umap",
+        "source_umap":  CELLS_DIR / "E86YFC940P4OU5JFVWUOR274P.umap",
         "source_actor": "BP_Gull_01_C_UAID_345A60416115BD0E03_1299627741",
         "preload_bp":   GAME_CONTENT / "Sounds/Env/BP_Gull_01.uasset",
     },
@@ -289,12 +405,32 @@ REGISTRY: dict[str, dict] = {
     # poles + arm with MTTrafficLightComponent (LightState Green/Yellow/Red/blinking, a material switch) and a spotlight.
     # Its Blueprint has no event graph and nothing in it, MotorTownRoad or the road graph names a light, so whether the
     # light cycles and whether AI traffic stops for it is what the probe answers. Cell clone like the lamps.
+    # 23 Dec 2026 (0.7.21): TrafficLight_01_C / TrafficLight_56 are gone from the map. 0.7.21 lights are
+    # TrafficLightModular_C poles driven by an MTTrafficLightGroup (MTBPInjector add-traffic-groups). Source: the pole
+    # vanilla Site 52 binds as "TrafficLight_TrafficLight_Pole-B" for its road-2822 approach (Pole-B + CrosswalkLight-A
+    # on, Arm off); its head faces the pole's +X, i.e. yaw = incoming heading + 180. Cell names reshuffle on every update:
+    # re-find with inspect-by-class --class TrafficLightModular_C. Persistent level, so a group's soft path is simply
+    # /Game/Maps/Jeju/Jeju_World.Jeju_World:PersistentLevel.<clone>.
     "TrafficLight": {
-        "bp_path":      "/Game/Objects/Light/TrafficLight_01",
-        "bp_class":     "TrafficLight_01_C",
-        "source_umap":  CELLS_DIR / "0CQVO96316ODFBXZTYO1EOVIS.umap",
-        "source_actor": "TrafficLight_56",
-        "preload_bp":   GAME_CONTENT / "Objects/Light/TrafficLight_01.uasset",
+        "bp_path":      "/Game/Objects/Light/TrafficLightModular",
+        "bp_class":     "TrafficLightModular_C",
+        "source_umap":  CELLS_DIR / "8D0LVILFCV8FS5PGJQ0C0LCM1.umap",
+        "source_actor": "TrafficLightModular_C_UAID_345A60416115951E03_1292189816",
+        "preload_bp":   GAME_CONTENT / "Objects/Light/TrafficLightModular.uasset",
+        "inject_into_main": True,
+    },
+    # 23 Dec 2026, PEDESTRIAN PROBE (dc_work/metropolis/pedestrians_lights/PLAN.md route A): a copy of vanilla's one
+    # NavMeshBoundsVolume (export 6715, a +-100 cm brush scaled 4000 x 2500 x 500 over central Jeju). The navmesh is built
+    # at RUNTIME inside such volumes, and AI characters (pedestrians, residents, bus passengers) walk POI to POI on it,
+    # so Mangalia -- outside vanilla's box -- has none and its people stand still. Same package as the destination:
+    # CloneBatch passes the Model / BodySetup refs through. The placement row carries bp_scale (box = 2 x 100 x scale cm).
+    "NavBounds": {
+        "bp_path":      "/Script/Engine",
+        "bp_class":     "NavMeshBoundsVolume",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "NavMeshBoundsVolume",
+        "preload_bp":   None,
+        "inject_into_main": True,
     },
     # A sittable bench (1 Dec 2026, racetrack grandstands, PROBE): the vanilla Seats_01 Blueprint, six MTSeats along
     # its X (-1.35..+1.35 m, 46 cm up), sitters facing +Y, one MTInteractable. Placeholder /Game/DC/Actors/SeatRow
@@ -302,7 +438,7 @@ REGISTRY: dict[str, dict] = {
     "SeatRow": {
         "bp_path":      "/Game/Objects/Furniture/Seats_01",
         "bp_class":     "Seats_01_C",
-        "source_umap":  CELLS_DIR / "4FCL2844CLDCWITJAY1CS24WY.umap",
+        "source_umap":  CELLS_DIR / "3CBGHNCHHHXRZ0AAZZDTRVVRY.umap",
         "source_actor": "bench_UAID_2CF05D790A1C79CD01_1205532309",
         "preload_bp":   GAME_CONTENT / "Objects/Furniture/Seats_01.uasset",
     },
@@ -319,6 +455,14 @@ REGISTRY: dict[str, dict] = {
         "preload_bp":   None,
         "inject_into_main": True,
     },
+    "DealerIcon": {          # icon-only actor (26 Dec 2026): the map's Car Dealer icon, MapIcons row CarDealership
+        "bp_path":      "/Game/Objects/Nav/CarDealershipMapIconActor",
+        "bp_class":     "CarDealershipMapIconActor_C",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "CarSeller3",
+        "preload_bp":   None,
+        "inject_into_main": True,
+    },
     "RaceTrackIcon": {       # the course's map icon and name
         "bp_path":      "/Game/Objects/Mission/Race/RaceTrackMapObject",
         "bp_class":     "RaceTrackMapObject_C",
@@ -330,7 +474,7 @@ REGISTRY: dict[str, dict] = {
     "RaceGrid": {            # one starting slot (GridIndex), with its own grid-box decal mesh
         "bp_path":      "/Game/Road/RaceGrid",
         "bp_class":     "RaceGrid_C",
-        "source_umap":  CELLS_DIR / "2FB8ZT6Q2W8N96FOHZU5YYQK9.umap",
+        "source_umap":  CELLS_DIR / "6H0CKVWLAA70GST5I1Z6IH4HX.umap",
         "source_actor": "RaceGrid1",
         "preload_bp":   None,
     },
@@ -340,7 +484,7 @@ REGISTRY: dict[str, dict] = {
         # which already works — no inner-ChildActor refs to remap.
         "bp_path":      "/Game/Objects/ParkingSpace/Interaction_ParkingSpace_Small",
         "bp_class":     "Interaction_ParkingSpace_Small_C",
-        "source_umap":  CELLS_DIR / "0Y7AAM17BE5AI5AAH9BGUE9CG.umap",
+        "source_umap":  CELLS_DIR / "C3QDT8XJLPZD1NC2WT3P6UB1T.umap",
         "source_actor": "Interaction_ParkingSpace_Small_C_UAID_345A60416115A7A802_1236712312",
         "preload_bp":   GAME_CONTENT / "Objects/ParkingSpace/Interaction_ParkingSpace_Small.uasset",
         # Persistent level for the 0.7.20 ParkingSpace map icon (see Garage),
@@ -363,6 +507,7 @@ REGISTRY: dict[str, dict] = {
 import hashlib as _hashlib
 import json as _json
 import sys as _sys
+import os as _os
 from pathlib import Path as _Path
 
 _DP_PATH = _Path(__file__).with_name("delivery_points.json")
@@ -475,6 +620,34 @@ def _load_deprecated() -> set[str]:
 
 _DEPRECATED_CARGO = _load_deprecated()
 
+
+def _load_container_cargos() -> set[str]:
+    """Rows with CargoType Container (Container_20ft_01, _40ft_01, the 30ft ones)."""
+    p = _Path("CargoImport/cargos/catalog.json")
+    try:
+        return {r["Name"] for r in _json.loads(p.read_text(encoding="utf-8")) if r.get("CargoType") == "Container"}
+    except Exception:
+        return {"Container_20ft_01", "Container_40ft_01", "Container_30ft_5t", "Container_30ft_10t", "Container_30ft_20t"}
+
+
+_CONTAINER_CARGO = _load_container_cargos()
+
+
+def _accepts_container(recipes: list, demand: dict | None) -> bool:
+    """A point a container can be delivered TO: a recipe input or a demand entry names one (or the Container type)."""
+    for r in recipes or []:
+        if not isinstance(r, dict):
+            continue
+        if set(r.get("inputs") or {}) & _CONTAINER_CARGO or "Container" in (r.get("input_types") or []):
+            return True
+    return bool(set(demand or {}) & _CONTAINER_CARGO)
+
+
+assert _accepts_container([{"inputs": {"Container_40ft_01": 1}}], None)
+assert _accepts_container([{"input_types": ["Container"]}], None)
+assert _accepts_container([], {"Container_20ft_01": 10})
+assert not _accepts_container([{"inputs": {}, "outputs": {"Container_20ft_01": 2}}], {"Fuel": 5})
+
 # delivery_points.json `new_cargos` adds rows to Cargos_01.uasset; their
 # new_id values must be accepted by recipe validation. Populated lazily
 # at module-load time after the JSON is parsed (see _load_delivery_points).
@@ -548,7 +721,7 @@ def _expand_dp_entry(key: str, cfg: dict) -> dict | None:
     }
     recipes = cfg.get("recipes") or cfg.get("production_recipes")
     if recipes:
-        entry["production_recipes"] = _validate_recipes(key, recipes)
+        entry["production_recipes"] = _split_free_outputs(_validate_recipes(key, recipes))
     # Per-point vertical nudge, in uu. Each delivery point has its own
     # placeholder mesh and those do not share a pivot height, so identical
     # editor placement lands some actors buried and others floating. Tune
@@ -565,6 +738,15 @@ def _expand_dp_entry(key: str, cfg: dict) -> dict | None:
     # copied from "demand_from", vanilla Factory_Raven by default, then one entry per cargo via set-dp-demand)
     for k in ("storage", "demand", "demand_from"):
         if cfg.get(k): entry[k] = cfg[k]
+    # 18 Dec 2026: a point with no "storage" ran on its TEMPLATE's caps -- supermarket CDO MaxStorage 3 / SmallPackage 5
+    # (Dorna Old Market's CheeseBox stopped at 50 under CapEcon x10), Warehouse_Ranch's instance SmallPackage 3 /
+    # LargePackage 10, LiquidSupplier_2's instance MaxStorage 50. Give every output an explicit cap instead
+    # (output_storage_cap, reserved since Nov, is that number), so the template's caps are dropped below.
+    if not cfg.get("storage"):
+        outs = sorted({c for r in entry.get("production_recipes") or [] if isinstance(r, dict) and not r.get("requires")
+                       for c in (r.get("outputs") or {})})
+        if outs:
+            entry["storage"] = {c: int(cfg.get("output_storage_cap", _DEFAULT_DP_STORAGE)) for c in outs}
     entry["share_key"] = key
     if cfg.get("inventory_share"):
         entry["inventory_share"] = list(cfg["inventory_share"])
@@ -581,13 +763,68 @@ def _expand_dp_entry(key: str, cfg: dict) -> dict | None:
     # vehicle must be in) stretched from its own marker to that marker (a harbour: quay + ship berth in one point)
     if "span" in cfg:
         entry["span"] = cfg["span"]
+    # 17 Dec 2026: the cloned template ACTOR carries instance overrides that mask our class default. LiquidSupplier_2 has its
+    # own ProductionConfigs (CrudeOil -> -, - -> Fuel) + DemandConfigs + MaxStorage 50, so all 11 liquid points made Fuel
+    # whatever their recipes said; Warehouse_Ranch has StorageConfigs + MaxStorage 200, so set-dp-storage never applied and a
+    # 5000-unit recipe (West Fishing Grounds) never fit. Drop them on the clone so the class (our config) decides.
+    # 18 Dec 2026: PizzaCounter2_2 / BurgerCounter2_2 carry an InputInventoryShare to a vanilla Jeju point, so the Mangalia
+    # clones drew on (and drained) that point's input stock; our own "inventory_share" is written after this drop.
+    drop = (["ProductionConfigs", "DemandConfigs"] + (["StorageConfigs", "MaxStorage"] if entry.get("storage") else [])
+            + ([] if cfg.get("inventory_share") else ["InputInventoryShare"])
+            # 24 Dec 2026: the template's SupplyContractOverrides (Warehouse_Ranch: Fuel/BoxPallete) name cargo our recipes
+            # may not make; 0.7.21 then answers "Contract options are unavailable or have changed" (exe +5acbe20). Always drop.
+            + ["SupplyContractOverrides"])
+    # 24 Dec 2026 (user: the Dasa Treasure Office must be drop-off only): "drop_only" takes the template's own offers away
+    # too -- Warehouse_C's class default carries PassiveSupplies (LargePackage + SmallPackage pickups, MaxPassiveDeliveries 7)
+    # and the Warehouse_Ranch instance SupplyContractOverrides (Fuel, BoxPallete contracts). Recipes stay as configured.
+    if cfg.get("drop_only"):
+        entry["drop_only"] = True
+        drop += ["PassiveSupplies"]
+    entry["actor_edits"] = {"drop": ",".join(drop)}
+    # 19 Dec 2026 (user: "deliver a container, it should be consumed"): MTDeliveryPoint.bConsumeContainer is false on every
+    # vanilla class but Container_ExportImport_C, so a container delivered to one of our points turned into an EMPTY
+    # container (MTCargo.Net_bIsEmptyContainer) left on the vehicle. Set it on every point a container can be delivered to.
+    if _accepts_container(entry.get("production_recipes"), cfg.get("demand")) and not cfg.get("keep_empty_container"):
+        entry["actor_edits"]["bool"] = "bConsumeContainer=1"
+    # Supermarket_C's CDO sends only to Errand points (Resident_C, which receive within 5 km) and never within its own zone:
+    # no Resident_C stands on Arini or Mangalia, so none of the 24 supermarket-template points ever offered a job (DpProbe).
+    if template == "supermarket" and not cfg.get("keep_destinations"):
+        entry["destinations_any"] = True
     return entry
+
+
+# 18 Dec 2026: the per-output cap a point gets when delivery_points.json names none (CapEcon's [Storage] x10 makes it 5000)
+_DEFAULT_DP_STORAGE = 500
+
+
+def _split_free_outputs(recipes: list) -> list:
+    """18 Dec 2026: a recipe stops when ANY of its outputs is full, so a from-nothing recipe making four cargos froze all
+    four once its least-carried one filled (Dorna Old Market's CheeseBox froze its GroceryBag too). Each config has its
+    own progress (Net_ProductionStatuses), so one recipe per output keeps every rate and lets each stop alone. Recipes
+    with inputs stay whole: splitting them would take the inputs once per output."""
+    out = []
+    for r in recipes:
+        o = r.get("outputs") if isinstance(r, dict) else None
+        if isinstance(o, dict) and len(o) > 1 and not r.get("inputs") and not r.get("input_types"):
+            out += [{**r, "outputs": {c: n}} for c, n in o.items()]
+        else:
+            out.append(r)
+    return out
+
+
+assert _split_free_outputs([{"inputs": {}, "outputs": {"A": 2, "B": 4}, "time_seconds": 60},
+                            {"inputs": {"X": 1}, "outputs": {"A": 1, "B": 1}}]) == [
+    {"inputs": {}, "outputs": {"A": 2}, "time_seconds": 60}, {"inputs": {}, "outputs": {"B": 4}, "time_seconds": 60},
+    {"inputs": {"X": 1}, "outputs": {"A": 1, "B": 1}}]
 
 
 def _validate_recipes(key: str, recipes: list) -> list:
     """Drop unknown cargo names / types from each recipe and log them.
     Loaded set may be empty if the user hasn't run import_cargo_data.py
     yet — in that case we skip validation rather than reject everything."""
+    # 2 Dec 2026 bisect: MTMI_ECON_FROM_NOTHING=0 drops the from-nothing recipes tagged "_econ" that day
+    if _os.environ.get("MTMI_ECON_FROM_NOTHING", "1").strip() == "0":
+        recipes = [r for r in recipes if not (isinstance(r, dict) and r.get("_econ"))]
     if not _VALID_CARGO_NAMES and not _VALID_CARGO_TYPES:
         return recipes
     cleaned = []

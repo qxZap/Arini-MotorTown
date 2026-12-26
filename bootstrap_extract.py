@@ -85,12 +85,12 @@ BUNDLES: dict[str, dict[str, list[str]]] = {
     # template for newly-registered mod cells.
     "map_cells": {
         "globs": [
-            "Maps/Jeju/Jeju_World/_Generated_/0V18V8JBXKXUL8YILWZKCSMB4.umap",
-            "Maps/Jeju/Jeju_World/_Generated_/0V18V8JBXKXUL8YILWZKCSMB4.uexp",
+            "Maps/Jeju/Jeju_World/_Generated_/66M9SM3WAPM5J7LPZPBOHV94A.umap",
+            "Maps/Jeju/Jeju_World/_Generated_/66M9SM3WAPM5J7LPZPBOHV94A.uexp",
         ],
         "includes": [
-            "Maps/Jeju/Jeju_World/_Generated_/0V18V8JBXKXUL8YILWZKCSMB4.umap",
-            "Maps/Jeju/Jeju_World/_Generated_/0V18V8JBXKXUL8YILWZKCSMB4.uexp",
+            "Maps/Jeju/Jeju_World/_Generated_/66M9SM3WAPM5J7LPZPBOHV94A.umap",
+            "Maps/Jeju/Jeju_World/_Generated_/66M9SM3WAPM5J7LPZPBOHV94A.uexp",
         ],
     },
     # The complete WP cell tree (~12k files, ~2.7GB). Fetched lazily by

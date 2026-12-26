@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -133,6 +133,7 @@ internal static class Program
                 "dump-row" => DumpRow(args.Skip(1).ToArray()),
                 "set-props" => SetProps(args.Skip(1).ToArray()),
                 "add-slot-queries" => AddSlotQueries(args.Skip(1).ToArray()),
+                "set-row-tag-query" => SetRowTagQuery(args.Skip(1).ToArray()),
                 "set-row-array" => SetRowArray(args.Skip(1).ToArray()),
                 "edit-row-map" => EditRowMap(args.Skip(1).ToArray()),
                 "set-row-partvalues" => SetRowPartValues(args.Skip(1).ToArray()),
@@ -160,10 +161,17 @@ internal static class Program
                 "move-scs-node" => MoveScsNode(args.Skip(1).ToArray()),
                 "shift-root-children" => ShiftRootChildren(args.Skip(1).ToArray()),
                 "set-export-prop" => SetExportProp(args.Skip(1).ToArray()),
+                "set-spawn-setting" => SetSpawnSetting(args.Skip(1).ToArray()),
+                "add-fog-volumes" => AddFogVolumes(args.Skip(1).ToArray()),
+                "add-bus-routes" => AddBusRoutes(args.Skip(1).ToArray()),
+                "add-traffic-groups" => AddTrafficGroups(args.Skip(1).ToArray()),
                 "water-zone" => WaterZoneCmd(args.Skip(1).ToArray()),
                 "world-bounds" => WorldBoundsCmd(args.Skip(1).ToArray()),
                 "set-mi-vector" => SetMiVector(args.Skip(1).ToArray()),
                 "raw-export" => RawExportIO(args.Skip(1).ToArray()),
+                "nav-json" => NavJson(args.Skip(1).ToArray()),
+                "uasset-json" => UassetJson(args.Skip(1).ToArray()),
+                "extras-scan" => ExtrasScan(args.Skip(1).ToArray()),
                 "run-chain" => RunChain(args.Skip(1).ToArray()),
                 _ => Fail($"Unknown command: {args[0]}"),
             };
@@ -586,6 +594,73 @@ internal static class Program
 
     // Body of register-new-cell, reusable against an already-loaded asset so
     // a batch command can register N cells in one save.
+    // UE 5.5 FSquare2DGridHelper (RuntimeSpatialHashGridHelper.cpp/.h): the level's coords of (x, y), its width in
+    // cells, its cell size and the grid origin.
+    internal static (long cx, long cy, long levelG, long levelCell, double ox, double oy) GridCoords(
+        UAsset asset, UAssetAPI.PropertyTypes.Structs.StructPropertyData sgrid, int level, double x, double y)
+    {
+        PropertyData P(UAssetAPI.PropertyTypes.Structs.StructPropertyData s, string n) => s.Value.First(p => p.Name.ToString() == n);
+        long cell = ((UAssetAPI.PropertyTypes.Objects.IntPropertyData)P(sgrid, "CellSize")).Value;
+        var o = (sgrid.Value.FirstOrDefault(p => p.Name.ToString() == "Origin") as UAssetAPI.PropertyTypes.Structs.StructPropertyData)?.Value
+                    .OfType<UAssetAPI.PropertyTypes.Structs.VectorPropertyData>().FirstOrDefault()?.Value ?? new FVector(0, 0, 0);
+        var wbs = sgrid.Value.FirstOrDefault(p => p.Name.ToString() == "WorldBounds") as UAssetAPI.PropertyTypes.Structs.StructPropertyData;
+        // Aligned or not is decided from the grid's own data: the vanilla mapping entries' keys against their cells'
+        // RuntimeCellData.Position, tried both ways (Settings.bUseAlignedGridLevels may be omitted as a default).
+        // shortcut: Jeju's WorldBounds reads back empty, so the 13,107,200 cm world 0.7.20 decoded stands in for it
+        // (MainGrid 1024 / Landscape 256 cells); read the box if a future map carries one.
+        double ext = 6_553_600;
+        if (wbs != null && wbs.Value.Count > 0 && wbs.Value[0] is UAssetAPI.PropertyTypes.Structs.BoxPropertyData bx && bx.Value.IsValid != 0)
+        {
+            var wb = bx.Value;
+            ext = new[] { Math.Abs(wb.Min.X - o.X), Math.Abs(wb.Min.Y - o.Y), Math.Abs(wb.Max.X - o.X), Math.Abs(wb.Max.Y - o.Y) }.Max();
+        }
+        long g = Math.Max(1, 2 * (long)Math.Ceiling(ext / cell));
+        if ((g & (g - 1)) != 0) g = 1L << (int)Math.Ceiling(Math.Log2(g));
+        int levels = (int)Math.Log2(g) + 1;
+        long levelG = g >> level, levelCell = cell << level;
+        if (level != levels - 1 && !AlignedFromData(asset, sgrid, level, levelG, levelCell, o.X, o.Y)) levelG += 1;
+        long cx = (long)Math.Floor((x - o.X) / levelCell + levelG * 0.5);
+        long cy = (long)Math.Floor((y - o.Y) / levelCell + levelG * 0.5);
+        return (cx, cy, levelG, levelCell, o.X, o.Y);
+    }
+
+    static readonly Dictionary<(UAsset, string, int), bool> _alignedCache = new();
+    // True when the level's existing LayerCellsMapping keys follow a G-wide lattice, false when they follow G+1.
+    static bool AlignedFromData(UAsset asset, UAssetAPI.PropertyTypes.Structs.StructPropertyData sgrid, int level,
+                                long g, long cell, double ox, double oy)
+    {
+        string gname = ((UAssetAPI.PropertyTypes.Objects.NamePropertyData)sgrid.Value.First(p => p.Name.ToString() == "GridName")).Value.ToString();
+        if (_alignedCache.TryGetValue((asset, gname, level), out var hit)) return hit;
+        var lvl = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)((ArrayPropertyData)sgrid.Value.First(p => p.Name.ToString() == "GridLevels")).Value[level];
+        var cells = (ArrayPropertyData)lvl.Value.First(p => p.Name.ToString() == "LayerCells");
+        var map = (UAssetAPI.PropertyTypes.Objects.MapPropertyData)lvl.Value.First(p => p.Name.ToString() == "LayerCellsMapping");
+        int[] votes = new int[2];   // [aligned, non-aligned]
+        int seen = 0;
+        foreach (var kv in map.Value)
+        {
+            if (seen >= 200) break;
+            if (kv.Key is not UAssetAPI.PropertyTypes.Objects.Int64PropertyData k64 || kv.Value is not UAssetAPI.PropertyTypes.Objects.IntPropertyData vi) continue;
+            if (vi.Value < 0 || vi.Value >= cells.Value.Length) continue;
+            var gc = (ArrayPropertyData)((UAssetAPI.PropertyTypes.Structs.StructPropertyData)cells.Value[vi.Value]).Value.First(p => p.Name.ToString() == "GridCells");
+            if (gc.Value.Length == 0 || gc.Value[0] is not UAssetAPI.PropertyTypes.Objects.ObjectPropertyData op || op.Value.Index <= 0) continue;
+            if (asset.Exports[op.Value.Index - 1] is not NormalExport ce) continue;
+            var rcdRef = ce.Data.OfType<UAssetAPI.PropertyTypes.Objects.ObjectPropertyData>().FirstOrDefault(p => p.Name.ToString() == "RuntimeCellData");
+            if (rcdRef == null || rcdRef.Value.Index <= 0 || asset.Exports[rcdRef.Value.Index - 1] is not NormalExport rcd) continue;
+            var pos = rcd.Data.OfType<UAssetAPI.PropertyTypes.Structs.StructPropertyData>().FirstOrDefault(p => p.Name.ToString() == "Position");
+            if (pos == null || pos.Value.Count == 0 || pos.Value[0] is not UAssetAPI.PropertyTypes.Structs.VectorPropertyData vp) continue;
+            for (int h = 0; h < 2; h++)
+            {
+                long G = g + h;
+                long cx = (long)Math.Floor((vp.Value.X - ox) / cell + G * 0.5), cy = (long)Math.Floor((vp.Value.Y - oy) / cell + G * 0.5);
+                if (cy * G + cx == k64.Value) votes[h]++;
+            }
+            seen++;
+        }
+        if (votes[0] == votes[1]) throw new InvalidOperationException($"grid {gname} level {level}: cannot tell the lattice from {seen} cells ({votes[0]}/{votes[1]})");
+        Console.WriteLine($"  grid {gname} level {level}: {(votes[0] > votes[1] ? "aligned" : "non-aligned (+1)")} lattice ({votes[0]}/{votes[1]} of {seen} cells)");
+        return _alignedCache[(asset, gname, level)] = votes[0] > votes[1];
+    }
+
     private static void RegisterOneCell(UAsset asset, Dictionary<string, string> f, RegisterBatch? batch = null)
     {
         batch ??= new RegisterBatch();
@@ -718,11 +793,45 @@ internal static class Program
             }
         }
 
+        // Append to StreamingGrids[0].GridLevels[gridLevelsIndex].LayerCells
+        // + mapping entry key = (gridX + 524800) + gridY * 1024
+        int hashIdx = batch.HashIdx;
+        for (int i = 0; hashIdx < 0 && i < asset.Exports.Count; i++)
+        {
+            var cls = asset.Exports[i].ClassIndex.IsImport() ? asset.Exports[i].ClassIndex.ToImport(asset).ObjectName.ToString() : "";
+            if (cls == "WorldPartitionRuntimeSpatialHash") hashIdx = i;
+        }
+        batch.HashIdx = hashIdx;
+        if (hashIdx < 0) throw new InvalidOperationException("No RuntimeSpatialHash export");
+        var hash = (NormalExport)asset.Exports[hashIdx];
+        // Mark new cell export as dep of hash (CBSD chain)
+        hash.CreateBeforeSerializationDependencies.Add(new FPackageIndex(newCellNum));
+
+        var grids = hash.Data.OfType<ArrayPropertyData>().First(a => a.Name.ToString() == "StreamingGrids");
+        int gridEntryIdx = -1;
+        for (int i = 0; i < grids.Value.Length; i++)
+        {
+            var s = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)grids.Value[i];
+            var gn2 = (UAssetAPI.PropertyTypes.Objects.NamePropertyData)s.Value.First(p => p.Name.ToString() == "GridName");
+            if (gn2.Value.ToString() == gridName) { gridEntryIdx = i; break; }
+        }
+        if (gridEntryIdx < 0) throw new InvalidOperationException($"No grid '{gridName}'");
+        var sgrid = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)grids.Value[gridEntryIdx];
+        var gridLevels = (ArrayPropertyData)sgrid.Value.First(p => p.Name.ToString() == "GridLevels");
+        var level0 = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)gridLevels.Value[gridLevelsIndex];
+        var layerCells = (ArrayPropertyData)level0.Value.First(p => p.Name.ToString() == "LayerCells");
+        var mapping = (UAssetAPI.PropertyTypes.Objects.MapPropertyData)level0.Value.First(p => p.Name.ToString() == "LayerCellsMapping");
+
+        // 22 Dec 2026 (0.7.21): grid coords the way UE's FSquare2DGridHelper does them. 0.7.21 is cooked with
+        // Settings.bUseAlignedGridLevels off, so every level but the top one is GridSize+1 cells wide and the cells
+        // sit half a cell off 0.7.20's lattice (key = coords.Y * G + coords.X, coords = floor(p/cell + G/2)).
+        var (gcx, gcy, levelG, levelCell, gOx, gOy) = GridCoords(asset, sgrid, gridLevelsIndex, tx, ty);
+        long key = gcy * levelG + gcx;
         // Fix RCD: Position + Extent + ContentBounds + GridName + HierarchicalLevel.
         // Cell center aligned to grid (cell width = extent*2).
-        double cellWidthR = extent * 2;
-        double ccx = Math.Floor(tx / cellWidthR) * cellWidthR + extent;
-        double ccy = Math.Floor(ty / cellWidthR) * cellWidthR + extent;
+        double ccx = gOx + (gcx - levelG * 0.5 + 0.5) * levelCell;
+        double ccy = gOy + (gcy - levelG * 0.5 + 0.5) * levelCell;
+        if (Math.Abs(levelCell - extent * 2) > 1) Console.WriteLine($"  WARNING extent {extent} is not half the level cell {levelCell}");
         foreach (var p in newRcdExp.Data)
         {
             if (p is UAssetAPI.PropertyTypes.Structs.StructPropertyData sp && p.Name.ToString() == "Position"
@@ -764,9 +873,7 @@ internal static class Program
 
         // Also patch RCD Extras: vanilla had "<Jeju_World_MainGrid_L-1_X_Y>\0" ish string+null.
         // Easiest: derive a fresh label and write count(=len+1)+string+null.
-        double cellWidth2 = extent * 2;
-        int gridX = (int)Math.Floor(tx / cellWidth2);
-        int gridY = (int)Math.Floor(ty / cellWidth2);
+        long gridX = gcx, gridY = gcy;
         string rcdName = $"Jeju_World_{gridName}_L{hierLevel}_X{gridX}_Y{gridY}";
         newRcdExp.Extras = MakeCStringExtras(rcdName);
 
@@ -781,35 +888,6 @@ internal static class Program
         asset.Exports.Add(newRcdExp);
         asset.Exports.Add(newLsExp);
 
-        // Append to StreamingGrids[0].GridLevels[gridLevelsIndex].LayerCells
-        // + mapping entry key = (gridX + 524800) + gridY * 1024
-        int hashIdx = batch.HashIdx;
-        for (int i = 0; hashIdx < 0 && i < asset.Exports.Count; i++)
-        {
-            var cls = asset.Exports[i].ClassIndex.IsImport() ? asset.Exports[i].ClassIndex.ToImport(asset).ObjectName.ToString() : "";
-            if (cls == "WorldPartitionRuntimeSpatialHash") hashIdx = i;
-        }
-        batch.HashIdx = hashIdx;
-        if (hashIdx < 0) throw new InvalidOperationException("No RuntimeSpatialHash export");
-        var hash = (NormalExport)asset.Exports[hashIdx];
-        // Mark new cell export as dep of hash (CBSD chain)
-        hash.CreateBeforeSerializationDependencies.Add(new FPackageIndex(newCellNum));
-
-        var grids = hash.Data.OfType<ArrayPropertyData>().First(a => a.Name.ToString() == "StreamingGrids");
-        int gridEntryIdx = -1;
-        for (int i = 0; i < grids.Value.Length; i++)
-        {
-            var s = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)grids.Value[i];
-            var gn2 = (UAssetAPI.PropertyTypes.Objects.NamePropertyData)s.Value.First(p => p.Name.ToString() == "GridName");
-            if (gn2.Value.ToString() == gridName) { gridEntryIdx = i; break; }
-        }
-        if (gridEntryIdx < 0) throw new InvalidOperationException($"No grid '{gridName}'");
-        var sgrid = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)grids.Value[gridEntryIdx];
-        var gridLevels = (ArrayPropertyData)sgrid.Value.First(p => p.Name.ToString() == "GridLevels");
-        var level0 = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)gridLevels.Value[gridLevelsIndex];
-        var layerCells = (ArrayPropertyData)level0.Value.First(p => p.Name.ToString() == "LayerCells");
-        var mapping = (UAssetAPI.PropertyTypes.Objects.MapPropertyData)level0.Value.First(p => p.Name.ToString() == "LayerCellsMapping");
-
         // Build a new LayerCell struct with GridCells array containing our new cell ref
         var tplLayerCell = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)layerCells.Value[0];
         var newLayerCell = (UAssetAPI.PropertyTypes.Structs.StructPropertyData)tplLayerCell.Clone();
@@ -820,22 +898,8 @@ internal static class Program
         newObj.Value = new FPackageIndex(newCellNum);
         newGridCells.Value = new PropertyData[] { newObj };
 
-        // LayerCellsMapping key packing is PER GRID, not a constant.
-        //   MainGrid  cells 12800 -> 1024 wide -> key = (x+512) + (y+512)*1024
-        //   Landscape cells 51200 ->  256 wide -> key = (x+128) + (y+128)*256
-        // Both grids cover the same 13,107,200 uu world, so the lattice is
-        // world/cellSize cells across and the origin sits at half of that.
-        // Hardcoding MainGrid's 512/1024 put every cell registered into
-        // Landscape at a key outside its range, and the engine found none of
-        // them -- the island's foliage simply did not appear.
-        const long WORLD_EXTENT = 13_107_200L;
-        int gridCellSize = ((UAssetAPI.PropertyTypes.Objects.IntPropertyData)
-            sgrid.Value.First(p => p.Name.ToString() == "CellSize")).Value;
-        long levelCellSize = (long)gridCellSize << gridLevelsIndex;
-        long gridDim = WORLD_EXTENT / levelCellSize;
-        long half = gridDim / 2;
-        long key = (gridX + half) + (long)(gridY + half) * gridDim;
-
+        // LayerCellsMapping key: computed above (GridCoords), per grid and per level from the grid's own
+        // WorldBounds/Origin/Settings -- 0.7.20's hardcoded 13,107,200 world and aligned levels broke on 0.7.21.
         // A GRID cell can hold MANY content cells -- GridCells is an array for
         // exactly that reason. Blindly adding a second mapping entry under the
         // same key silently drops one of them, because the map keeps one value
@@ -984,6 +1048,226 @@ internal static class Program
     // raw-export --cell M --mappings U --name N (--dump out.bin | --data in.bin --output O [--cbsd-add 1,2,3])
     // Reads or replaces the bytes of an export UAssetAPI keeps raw -- MotorTownNavigation's
     // road graph (road_nav.py builds the bytes). --cbsd-add lists exports it now references.
+    // 9 Dec 2026 (server agent): road_nav for a VERSIONED map. The dedicated server's MotorTownNavigation_1 parses as
+    // properties, not raw bytes, so road_nav had skipped it and the server's graph held none of our roads (no traffic,
+    // no routes in Mangalia on a dedicated server). This dumps GraphData as road_nav's own dicts and writes them back.
+    //     nav-json --cell M --mappings U --dump out.json
+    //     nav-json --cell M --mappings U --load in.json --output out.umap [--cbsd-add 1,2,3]
+    // JSON: {"nodes": [{field: value}], "bounds": [minx,miny,minz,maxx,maxy,maxz]}; a missing field = struct default.
+    /// <summary>uasset-json --to in.uasset out.json --mappings U | --from in.json out.uasset [--mappings U]: UAssetGUI's
+    /// tojson/fromjson on this repo's UAssetAPI. The vendored UAssetGUI mis-writes VERSIONED (server-cooked) blueprints
+    /// (SimpleConstructionScript serial size 42 vs 43, a fatal load on the dedicated server, 9 Dec 2026).</summary>
+    /// <summary>Rebinds the FNames of a versioned tagged-property stream (UE 5.5 FPropertyTag: name, type name tree,
+    /// int32 size, flags byte, value) from src's name map to dst's. Values are skipped, not rebased. null = not a stream.</summary>
+    private static byte[]? RebaseTaggedStream(byte[] x, int start, UAsset src, UAsset dst)
+    {
+        var names = src.GetNameMapIndexList();
+        var o = (byte[])x.Clone(); int p = start;
+        string? Name()
+        {
+            if (p + 8 > o.Length) return null;
+            int i = BitConverter.ToInt32(o, p);
+            if (i < 0 || i >= names.Count) return null;
+            string s = names[i].Value;
+            BitConverter.GetBytes(dst.AddNameReference(new FString(s))).CopyTo(o, p);
+            p += 8; return s;
+        }
+        bool Type(int depth)
+        {
+            if (depth > 8 || Name() == null || p + 4 > o.Length) return false;
+            int n = BitConverter.ToInt32(o, p); p += 4;
+            if (n < 0 || n > 8) return false;
+            for (int k = 0; k < n; k++) if (!Type(depth + 1)) return false;
+            return true;
+        }
+        for (int guard = 0; guard < 64; guard++)
+        {
+            string? pn = Name();
+            if (pn == null) return null;
+            if (pn == "None") return p == o.Length || o.Skip(p).All(b => b == 0) ? o : null;
+            if (!Type(0) || p + 5 > o.Length) return null;
+            int size = BitConverter.ToInt32(o, p); p += 4;
+            byte fl = o[p]; p += 1;
+            if ((fl & 0x04) != 0) return null;      // property extensions: not handled
+            if ((fl & 0x01) != 0) p += 4;           // array index
+            if ((fl & 0x02) != 0) p += 16;          // property guid
+            if (size < 0 || p + size > o.Length) return null;
+            p += size;
+        }
+        return null;
+    }
+
+    /// <summary>extras-scan --cell M --mappings U: per class, how many exports' Extras hold a versioned tag stream
+    /// whose names decode (ending in None) at offset 0/4/8, split vanilla vs _MOD clones. Read-only diagnostic.</summary>
+    private static int ExtrasScan(string[] args)
+    {
+        var f = ParseFlags(args);
+        var a = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        var names = a.GetNameMapIndexList();
+        bool Decodes(byte[] x, int start)
+        {
+            int p = start;
+            string? Nm() { if (p + 8 > x.Length) return null; int i = BitConverter.ToInt32(x, p); if (i < 0 || i >= names.Count) return null; p += 8; return names[i].Value; }
+            bool Ty(int d) { if (d > 8 || Nm() == null || p + 4 > x.Length) return false; int n = BitConverter.ToInt32(x, p); p += 4; if (n < 0 || n > 8) return false; for (int k = 0; k < n; k++) if (!Ty(d + 1)) return false; return true; }
+            for (int g = 0; g < 64; g++)
+            {
+                string? pn = Nm(); if (pn == null) return false;
+                if (pn == "None") return g > 0 || p == x.Length;
+                if (!pn.EndsWith("Property") && !Ty(0)) return false;
+                if (p + 5 > x.Length) return false;
+                int size = BitConverter.ToInt32(x, p); p += 5;
+                if ((x[p - 1] & 0x04) != 0) return false;
+                if ((x[p - 1] & 0x01) != 0) p += 4; if ((x[p - 1] & 0x02) != 0) p += 16;
+                if (size < 0 || p + size > x.Length) return false; p += size;
+            }
+            return false;
+        }
+        var stat = new SortedDictionary<string, int[]>();   // class -> [vanilla n, vanilla decodes, mod n, mod decodes]
+        for (int i = 0; i < a.Exports.Count; i++)
+        {
+            var e = a.Exports[i];
+            if (e.Extras == null || e.Extras.Length <= 16 || e.IsInheritedInstance) continue;
+            string c = e.GetExportClassType()?.Value?.Value ?? "?";
+            bool mod = false; for (var o = e; o != null; o = o.OuterIndex.IsExport() ? o.OuterIndex.ToExport(a) : null) if (o.ObjectName.ToString().Contains("_MOD")) { mod = true; break; }
+            bool dec = Decodes(e.Extras, 0) || Decodes(e.Extras, 4) || Decodes(e.Extras, 8);
+            if (!stat.TryGetValue(c, out var s)) stat[c] = s = new int[4];
+            s[mod ? 2 : 0]++; if (dec) s[mod ? 3 : 1]++;
+        }
+        Console.WriteLine("class	vanilla	vanilla_tagged	mod	mod_tagged");
+        foreach (var kv in stat) Console.WriteLine($"{kv.Key}	{kv.Value[0]}	{kv.Value[1]}	{kv.Value[2]}	{kv.Value[3]}");
+        return 0;
+    }
+
+    private static int UassetJson(string[] args)
+    {
+        var f = ParseFlags(args);
+        if (f.TryGetValue("to", out var src))
+        {
+            var a = new UAsset(src, EngineVer, LoadMappings(f["mappings"]));
+            File.WriteAllText(f["out"], a.SerializeJson());
+        }
+        else
+        {
+            var a = UAsset.DeserializeJson(File.ReadAllText(f["from"]));
+            if (f.TryGetValue("mappings", out var m)) a.Mappings = LoadMappings(m);
+            a.Write(f["out"]);
+        }
+        return 0;
+    }
+
+    private static int NavJson(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        var ex = asset.Exports.FirstOrDefault(e => e.ObjectName.ToString() == "MotorTownNavigation_1") as NormalExport
+                 ?? throw new Exception("MotorTownNavigation_1 is missing or not a NormalExport");
+        var graph = (StructPropertyData)ex.Data.First(p => p.Name.ToString() == "GraphData");
+        var nodesProp = (ArrayPropertyData)graph.Value.First(p => p.Name.ToString() == "Nodes");
+        var boundsProp = (StructPropertyData)graph.Value.First(p => p.Name.ToString() == "Bounds");
+        var box = boundsProp.Value.OfType<BoxPropertyData>().FirstOrDefault()
+                  ?? throw new Exception("nav-json: Bounds holds " + string.Join(",", boundsProp.Value.Select(p => p.Name + ":" + p.GetType().Name)));
+
+        JToken Val(PropertyData p) => p switch
+        {
+            IntPropertyData i => i.Value,
+            FloatPropertyData fl => fl.Value,
+            UInt32PropertyData u => u.Value,
+            ObjectPropertyData o => o.Value.Index,
+            StructPropertyData s when s.Value.Count == 1 && s.Value[0] is VectorPropertyData v => new JArray(v.Value.X, v.Value.Y, v.Value.Z),
+            ArrayPropertyData a => new JArray(a.Value.Select(x => (JToken)StructJ((StructPropertyData)x))),
+            _ => throw new Exception($"nav-json: unhandled {p.Name} {p.GetType().Name}")
+        };
+        JObject StructJ(StructPropertyData s)
+        {
+            var o = new JObject();
+            foreach (var p in s.Value) if (p.Name.ToString() != "Debug_NavPoints") o[p.Name.ToString()] = Val(p);
+            return o;
+        }
+
+        if (f.TryGetValue("dump", out var dump))
+        {
+            FVector bmin = box.Value.Min, bmax = box.Value.Max;
+            var root = new JObject
+            {
+                ["nodes"] = new JArray(nodesProp.Value.Select(n => (JToken)StructJ((StructPropertyData)n))),
+                ["bounds"] = new JArray(bmin.X, bmin.Y, bmin.Z, bmax.X, bmax.Y, bmax.Z),
+            };
+            File.WriteAllText(dump, root.ToString(Formatting.None));
+            Console.WriteLine($"nav-json: {nodesProp.Value.Length} nodes -> {dump}");
+            return 0;
+        }
+
+        // one prototype per field name (node and edge), taken from the vanilla graph
+        var proto = new Dictionary<string, PropertyData>();
+        StructPropertyData? nodeTpl = null, edgeTpl = null;
+        foreach (StructPropertyData n in nodesProp.Value)
+        {
+            nodeTpl ??= n;
+            foreach (var p in n.Value)
+            {
+                proto.TryAdd(p.Name.ToString(), p);
+                if (p is ArrayPropertyData a) foreach (StructPropertyData e in a.Value)
+                {
+                    edgeTpl ??= e;
+                    foreach (var q in e.Value) proto.TryAdd("Edge." + q.Name.ToString(), q);
+                }
+            }
+        }
+        PropertyData Make(string key, JToken v)
+        {
+            if (!proto.TryGetValue(key, out var pr)) throw new Exception($"nav-json: no vanilla node carries {key}");
+            var c = (PropertyData)pr.Clone();
+            switch (c)
+            {
+                case IntPropertyData i: i.Value = (int)v; break;
+                case FloatPropertyData fl: fl.Value = (float)v; break;
+                case UInt32PropertyData u: u.Value = (uint)(long)v; break;
+                case ObjectPropertyData o: o.Value = new FPackageIndex((int)v); break;
+                case StructPropertyData s when s.Value.Count == 1 && s.Value[0] is VectorPropertyData:
+                    var vp = (VectorPropertyData)s.Value[0].Clone();
+                    vp.Value = new FVector((double)v[0]!, (double)v[1]!, (double)v[2]!);
+                    s.Value = new List<PropertyData> { vp }; break;
+                case ArrayPropertyData a:
+                    a.Value = ((JArray)v).Select(e => (PropertyData)Build(edgeTpl!, (JObject)e, "Edge.")).ToArray(); break;
+                default: throw new Exception($"nav-json: cannot set {key} ({c.GetType().Name})");
+            }
+            return c;
+        }
+        StructPropertyData Build(StructPropertyData tpl, JObject j, string prefix)
+        {
+            var s = (StructPropertyData)tpl.Clone();
+            s.Value = j.Properties().Select(p => Make(prefix + p.Name, p.Value)).ToList();
+            return s;
+        }
+
+        var root2 = JObject.Parse(File.ReadAllText(f["load"]));
+        var jn = (JArray)root2["nodes"]!;
+        var old = nodesProp.Value;
+        var outNodes = new PropertyData[jn.Count];
+        for (int k = 0; k < jn.Count; k++)
+        {
+            var built = Build(nodeTpl!, (JObject)jn[k], "");
+            // a vanilla node keeps its debug points (road_nav does not read them)
+            if (k < old.Length && ((StructPropertyData)old[k]).Value.FirstOrDefault(p => p.Name.ToString() == "Debug_NavPoints") is PropertyData dbg)
+                built.Value.Add(dbg);
+            outNodes[k] = built;
+        }
+        nodesProp.Value = outNodes;
+        var bj = (JArray)root2["bounds"]!;
+        box.Value = new TBox<FVector>(new FVector((double)bj[0]!, (double)bj[1]!, (double)bj[2]!),
+                                      new FVector((double)bj[3]!, (double)bj[4]!, (double)bj[5]!), 1);
+        if (f.TryGetValue("cbsd-add", out var adds) && adds.Length > 0)
+            foreach (var s in adds.Split(','))
+            {
+                var pi = new FPackageIndex(int.Parse(s));
+                if (!ex.CreateBeforeSerializationDependencies.Any(p => p.Index == pi.Index))
+                    ex.CreateBeforeSerializationDependencies.Add(pi);
+            }
+        asset.Write(f["output"]);
+        Console.WriteLine($"nav-json: {old.Length} -> {outNodes.Length} nodes -> {f["output"]}");
+        return 0;
+    }
+
     private static int RawExportIO(string[] args)
     {
         var f = ParseFlags(args);
@@ -1126,12 +1410,21 @@ internal static class Program
                 if (bx < 1000 || by < 1000) { Console.Error.WriteLine($"  {ex.ObjectName}: unreadable cooked bounds -- not scaled"); return 1; }
                 ocean = oc; sc = new FVector(ext[0] / bx, ext[1] / by, 1.0);
             }
-            if (ocean == null) { Console.Error.WriteLine("  no ocean water info mesh found -- ocean not scaled"); return 1; }
+            // a server cook has no water info mesh (render-only class): keep scale 1, the box below still gets size + depth
+            if (ocean == null && !asset.HasUnversionedProperties)
+            {
+                ocean = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.GetExportClassType()?.Value?.Value == "WaterBodyOceanComponent");
+                sc = new FVector(1, 1, 1);
+                if (ocean != null) Console.WriteLine($"  -> {ocean.ObjectName}: no water info mesh (server cook), scale stays 1");
+            }
+            else if (ocean != null) {
             EnsureName(asset, "RelativeScale3D"); EnsureName(asset, "Vector");
             ocean.Data.RemoveAll(p => p.Name.ToString() == "RelativeScale3D");
             ocean.Data.Add(new StructPropertyData(FName.FromString(asset, "RelativeScale3D"), FName.FromString(asset, "Vector"))
             { Value = new List<PropertyData> { new UAssetAPI.PropertyTypes.Structs.VectorPropertyData(FName.FromString(asset, "RelativeScale3D")) { Value = sc } } });
             Console.WriteLine($"  -> {ocean.ObjectName} scale {sc.X:F3} x {sc.Y:F3} (water info mesh now covers {ext[0]:F0} x {ext[1]:F0})");
+            }
+            if (ocean == null) { Console.Error.WriteLine("  no ocean water info mesh found -- ocean not scaled"); return 1; }
             foreach (var ex in asset.Exports)
             {
                 if (ex is not NormalExport be || !ex.ObjectName.ToString().StartsWith("OceanCollisionBoxComponent")) continue;
@@ -1161,6 +1454,313 @@ internal static class Program
             if (changed == 0) { Console.Error.WriteLine($"  no WaterZone labelled '{want}'"); return 1; }
             asset.Write(f.GetValueOrDefault("output", f["cell"]));
         }
+        return 0;
+    }
+
+    /// <summary>
+    /// add-bus-routes --cell M --mappings U --routes bus_routes.json [--output O] [--list]
+    /// Appends (or replaces, by Key) MTBusSystem.Routes rows from bus_routes.json "routes":
+    /// {key, name, payment, stops: [label, ...]}. A stop is found by its shown label (BusStopName.Texts[0] or
+    /// BusStopDisplayName: inline string or StringTable key), spaces == underscores, case ignored. A label that
+    /// matches no stop or several fails the whole run: a route with a hole would ship silently broken.
+    /// The row is a copy of a vanilla route whose DisplayName is a Base text (Gang-Jung_Town_1): its source string
+    /// shows when no culture has the key, the form vanilla routes display with.
+    /// </summary>
+    private static int AddBusRoutes(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        static string Norm(string s) => s.Trim().Replace(' ', '_').ToLowerInvariant();
+        string? TextOf(PropertyData p) => p is TextPropertyData t ? (t.CultureInvariantString?.Value ?? t.Value?.Value) : null;
+
+        var byLabel = new Dictionary<string, List<int>>();
+        NormalExport? sys = null; int sysNum = 0;
+        for (int i = 0; i < asset.Exports.Count; i++)
+        {
+            if (asset.Exports[i] is not NormalExport ne) continue;
+            if (ne.GetExportClassType()?.Value?.Value == "MTBusSystem") { sys = ne; sysNum = i + 1; continue; }
+            if (!ne.Data.Any(p => p.Name.ToString() == "BusStopGuid")) continue;
+            var labels = new HashSet<string>();
+            foreach (var p in ne.Data)
+            {
+                string pn = p.Name.ToString();
+                if (pn == "BusStopDisplayName" && TextOf(p) is string a) labels.Add(Norm(a));
+                if (pn == "BusStopName" && p is StructPropertyData sp)
+                    foreach (var ap in sp.Value.OfType<ArrayPropertyData>())
+                        foreach (var t in ap.Value) if (TextOf(t) is string b) labels.Add(Norm(b));
+            }
+            foreach (var l in labels) { if (!byLabel.TryGetValue(l, out var lst)) byLabel[l] = lst = new(); lst.Add(i + 1); }
+        }
+        if (sys == null) { Console.Error.WriteLine("  add-bus-routes: no MTBusSystem export"); return 1; }
+        if (f.ContainsKey("list"))
+            foreach (var kv in byLabel.OrderBy(k => k.Key)) Console.WriteLine($"  {kv.Key}: #{string.Join(", #", kv.Value)}");
+
+        var routesProp = sys.Data.OfType<ArrayPropertyData>().First(p => p.Name.ToString() == "Routes");
+        var routes = routesProp.Value.Cast<StructPropertyData>().ToList();
+        PropertyData Get(StructPropertyData r, string n) => r.Value.First(p => p.Name.ToString() == n);
+        var tpl = routes.First(r => Get(r, "DisplayName") is TextPropertyData t && t.HistoryType == TextHistoryType.Base);
+        PropertyData Deep(PropertyData p)
+        {
+            var c = (PropertyData)p.Clone();
+            if (c is StructPropertyData s2) s2.Value = s2.Value.Select(Deep).ToList();
+            else if (c is ArrayPropertyData a2 && a2.Value != null) a2.Value = a2.Value.Select(Deep).ToArray();
+            return c;
+        }
+
+        var cfg = JObject.Parse(File.ReadAllText(f["routes"]));
+        int bad = 0, added = 0;
+        foreach (var jr in (JArray?)cfg["routes"] ?? new JArray())
+        {
+            string key = (string)jr["key"]!, name = (string?)jr["name"] ?? key;
+            var stops = new List<int>();
+            foreach (var lbl in (JArray)jr["stops"]!)
+            {
+                byLabel.TryGetValue(Norm((string)lbl!), out var hits);
+                // a mod stop may share a vanilla stop's name (Arini's "Hospital"): our clones carry _MOD in the export name
+                if (hits?.Count > 1 && hits.Count(n => asset.Exports[n - 1].ObjectName.ToString().Contains("_MOD")) == 1)
+                    hits = hits.Where(n => asset.Exports[n - 1].ObjectName.ToString().Contains("_MOD")).ToList();
+                if (hits == null || hits.Count != 1)
+                {
+                    Console.Error.WriteLine($"  route {key}: stop '{lbl}' " + (hits == null ? "matches no stop" : $"matches {hits.Count} stops (#{string.Join(", #", hits)})"));
+                    bad++; continue;
+                }
+                stops.Add(hits[0]);
+            }
+            if (stops.Count < 2) { Console.Error.WriteLine($"  route {key}: fewer than 2 stops"); bad++; continue; }
+
+            var row = (StructPropertyData)Deep(tpl);
+            EnsureName(asset, key);
+            ((NamePropertyData)Get(row, "Key")).Value = FName.FromString(asset, key);
+            var dn = (TextPropertyData)Get(row, "DisplayName");
+            dn.Namespace = new FString("BusRoute"); dn.Value = new FString("Mod_" + key); dn.CultureInvariantString = new FString(name);
+            ((FloatPropertyData)Get(row, "PaymentMultiplier")).Value = (float?)jr["payment"] ?? 1f;
+            var arr = (ArrayPropertyData)Get(row, "BusStops");
+            var proto = arr.Value[0];
+            arr.Value = stops.Select(n => { var o = (ObjectPropertyData)proto.Clone(); o.Value = new FPackageIndex(n); return (PropertyData)o; }).ToArray();
+            foreach (var n in stops.Distinct())
+                if (!sys.CreateBeforeSerializationDependencies.Any(d => d.Index == n))
+                    sys.CreateBeforeSerializationDependencies.Add(new FPackageIndex(n));
+
+            int at = routes.FindIndex(r => ((NamePropertyData)Get(r, "Key")).Value.ToString() == key);
+            if (at >= 0) routes[at] = row; else routes.Add(row);
+            Console.WriteLine($"  route {key} '{name}': {stops.Count} stops (#{string.Join(", #", stops)})" + (at >= 0 ? " (replaced)" : ""));
+            added++;
+        }
+        if (bad > 0) { Console.Error.WriteLine($"  add-bus-routes: {bad} problem(s), nothing written"); return 1; }
+        routesProp.Value = routes.ToArray();
+        Console.WriteLine($"  MTBusSystem #{sysNum}: {routes.Count} routes ({added} from {Path.GetFileName(f["routes"])})");
+        asset.Write(f.GetValueOrDefault("output", f["cell"]));
+        return 0;
+    }
+
+    /// <summary>
+    /// add-traffic-groups --cell M --mappings U --json mangalia_lights.json [--output O]
+    /// 0.7.21 traffic lights (23 Dec 2026, Mangalia probe). Per JSON group: clones a vanilla MTTrafficLightGroup
+    /// ("template", by export name) and its Root into the persistent level, then rewrites Approaches (Road = export by
+    /// name, Lane, Approach/StopLine/Exit, bNorthSouth, Signals) and SignalBindings. "lights" are world positions of
+    /// TrafficLightModular_C poles already cloned into the persistent level (clone_bp_actors, bp_registry TrafficLight):
+    /// each is matched to the nearest pole within 3 m and referenced by soft path
+    /// /Game/Maps/Jeju/Jeju_World.Jeju_World:PersistentLevel.<pole>. Runs after road_nav (road exports are final).
+    /// Any unresolved road or pole fails the run with nothing written.
+    /// </summary>
+    private static int AddTrafficGroups(string[] args)
+    {
+        var f = ParseFlags(args);
+        string cellPath = f["cell"];
+        var asset = new UAsset(cellPath, EngineVer, LoadMappings(f["mappings"]));
+        var cfg = JObject.Parse(File.ReadAllText(f["json"]));
+        string Name(int i) => asset.Exports[i - 1].ObjectName.ToString();
+        var byName = new Dictionary<string, int>();
+        for (int i = 0; i < asset.Exports.Count; i++) byName.TryAdd(asset.Exports[i].ObjectName.ToString(), i + 1);
+        int lvl = byName.GetValueOrDefault("PersistentLevel");
+        if (lvl == 0) { Console.Error.WriteLine("  add-traffic-groups: no PersistentLevel"); return 1; }
+        PropertyData? Prop(NormalExport e, string n) => e.Data.FirstOrDefault(p => p.Name.ToString() == n);
+        // persistent-level poles, located by their Root: the BP actor itself reads back raw (its class is not in the
+        // mappings without a preload), its native Root SceneComponent parses
+        var poleActors = new HashSet<int>();
+        for (int i = 0; i < asset.Exports.Count; i++)
+            if (asset.Exports[i].OuterIndex.Index == lvl && asset.Exports[i].GetExportClassType()?.Value?.Value == "TrafficLightModular_C")
+                poleActors.Add(i + 1);
+        var poles = new List<(int idx, FVector loc)>();
+        for (int i = 0; i < asset.Exports.Count; i++)
+            if (poleActors.Contains(asset.Exports[i].OuterIndex.Index) && asset.Exports[i] is NormalExport r0 && r0.ObjectName.ToString() == "Root"
+                && Prop(r0, "RelativeLocation") is StructPropertyData sl && sl.Value.OfType<VectorPropertyData>().FirstOrDefault()?.Value is FVector v)
+                poles.Add((asset.Exports[i].OuterIndex.Index, v));
+        Console.WriteLine($"  {poles.Count} TrafficLightModular_C pole(s) in the persistent level");
+        PropertyData Deep(PropertyData p)
+        {
+            var c = (PropertyData)p.Clone();
+            if (c is StructPropertyData s2) s2.Value = s2.Value.Select(Deep).ToList();
+            else if (c is ArrayPropertyData a2 && a2.Value != null) a2.Value = a2.Value.Select(Deep).ToArray();
+            return c;
+        }
+        FVector Vec(JToken t) => new FVector((double)t[0]!, (double)t[1]!, (double)t[2]!);
+        void SetVec(StructPropertyData s, FVector v) => s.Value.OfType<VectorPropertyData>().First().Value = v;
+        const string Pkg = "/Game/Maps/Jeju/Jeju_World", Asset = "Jeju_World";
+        EnsureName(asset, Pkg); EnsureName(asset, Asset);
+
+        int bad = 0, made = 0;
+        foreach (var jg in (JArray)cfg["groups"]!)
+        {
+            string label = (string)jg["label"]!;
+            if (byName.ContainsKey(label)) { Console.Error.WriteLine($"  group {label}: already in the map"); bad++; continue; }
+            if (!byName.TryGetValue((string)jg["template"]!, out int tplIdx) || asset.Exports[tplIdx - 1] is not NormalExport tpl)
+            { Console.Error.WriteLine($"  group {label}: template {jg["template"]} not found / not typed"); bad++; continue; }
+            int tplRoot = ((ObjectPropertyData)Prop(tpl, "RootComponent")!).Value.Index;
+            // lights -> pole exports
+            var light = new List<int>();
+            foreach (var jl in (JArray)jg["lights"]!)
+            {
+                var w = Vec(jl);
+                var hit = poles.Select(p => (p.idx, d: Math.Sqrt(Math.Pow(p.loc.X - w.X, 2) + Math.Pow(p.loc.Y - w.Y, 2))))
+                               .OrderBy(p => p.d).FirstOrDefault();
+                if (hit.idx == 0 || hit.d > 300) { Console.Error.WriteLine($"  group {label}: no TrafficLightModular_C within 3 m of {w.X:F0},{w.Y:F0} (nearest {hit.d:F0} cm)"); bad++; light.Add(0); continue; }
+                light.Add(hit.idx);
+            }
+            if (light.Contains(0)) continue;
+            PropertyData Soft(PropertyData proto, int pole)
+            {
+                var o = (SoftObjectPropertyData)proto.Clone();
+                o.Value = new FSoftObjectPath(FName.FromString(asset, Pkg), FName.FromString(asset, Asset), new FString("PersistentLevel." + Name(pole)));
+                return o;
+            }
+            var apArr = (ArrayPropertyData)Deep(Prop(tpl, "Approaches")!);
+            var apProto = (StructPropertyData)apArr.Value[0];
+            var softProto = ((ArrayPropertyData)apProto.Value.First(p => p.Name.ToString() == "Signals")).Value[0];
+            var roads = new List<int>();
+            var aps = new List<PropertyData>();
+            foreach (var ja in (JArray)jg["approaches"]!)
+            {
+                if (!byName.TryGetValue((string)ja["road"]!, out int road)) { Console.Error.WriteLine($"  group {label}: road {ja["road"]} not in the map"); bad++; continue; }
+                roads.Add(road);
+                var ap = (StructPropertyData)Deep(apProto);
+                foreach (var p in ap.Value)
+                    switch (p.Name.ToString())
+                    {
+                        case "Road": ((ObjectPropertyData)p).Value = new FPackageIndex(road); break;
+                        case "Lane": ((IntPropertyData)p).Value = (int)ja["lane"]!; break;
+                        case "ApproachLocation": SetVec((StructPropertyData)p, Vec(ja["approach"]!)); break;
+                        case "StopLineLocation": SetVec((StructPropertyData)p, Vec(ja["stop"]!)); break;
+                        case "ExitLocation": SetVec((StructPropertyData)p, Vec(ja["exit"]!)); break;
+                        case "bNorthSouth": ((BoolPropertyData)p).Value = (bool)ja["north_south"]!; break;
+                        case "bProtectedLeftTurn": ((BoolPropertyData)p).Value = false; break;
+                        case "Signals": ((ArrayPropertyData)p).Value = ((JArray)ja["signals"]!).Select(s => Soft(softProto, light[(int)s!])).ToArray(); break;
+                    }
+                aps.Add(ap);
+            }
+            apArr.Value = aps.ToArray();
+            var bArr = (ArrayPropertyData)Deep(Prop(tpl, "SignalBindings")!);
+            var bProto = (StructPropertyData)bArr.Value[0];
+            bArr.Value = ((JArray)jg["bindings"]!).Select(jb =>
+            {
+                var b = (StructPropertyData)Deep(bProto);
+                foreach (var p in b.Value)
+                    switch (p.Name.ToString())
+                    {
+                        case "Signal": ((SoftObjectPropertyData)p).Value = ((SoftObjectPropertyData)Soft(p, light[(int)jb["light"]!])).Value; break;
+                        case "ComponentName": EnsureName(asset, (string)jb["component"]!); ((NamePropertyData)p).Value = FName.FromString(asset, (string)jb["component"]!); break;
+                        case "ApproachIndex": ((IntPropertyData)p).Value = (int)jb["approach"]!; break;
+                        case "LeftTurnApproachIndex": ((IntPropertyData)p).Value = (int?)jb["left"] ?? -1; break;
+                    }
+                return (PropertyData)b;
+            }).ToArray();
+            if (bad > 0) continue;
+
+            // clone actor + Root, both appended
+            var g = (NormalExport)CloneExport(tpl, asset);
+            var r = (NormalExport)CloneExport(asset.Exports[tplRoot - 1], asset);
+            int gi = asset.Exports.Count + 1, ri = gi + 1;
+            EnsureName(asset, label);
+            g.ObjectName = FName.FromString(asset, label);
+            g.Extras = MakeActorExtras(label);
+            g.Data = g.Data.Select(p => p.Name.ToString() switch
+            {
+                "Approaches" => apArr,
+                "SignalBindings" => bArr,
+                _ => p,
+            }).ToList();
+            ((ObjectPropertyData)Prop(g, "RootComponent")!).Value = new FPackageIndex(ri);
+            if (Prop(g, "Tags") is ArrayPropertyData tags && tags.Value.Length > 0)
+            {
+                EnsureName(asset, label + ".Group");
+                ((NamePropertyData)tags.Value[0]).Value = FName.FromString(asset, label + ".Group");
+            }
+            g.CreateBeforeSerializationDependencies = roads.Distinct().Select(n => new FPackageIndex(n)).Append(new FPackageIndex(ri)).ToList();
+            r.OuterIndex = new FPackageIndex(gi);
+            r.CreateBeforeCreateDependencies = new List<FPackageIndex> { new FPackageIndex(gi) };
+            SetVec((StructPropertyData)Prop(r, "RelativeLocation")!, Vec(jg["root"]!));
+            asset.Exports.Add(g); asset.Exports.Add(r);
+            asset.DependsMap?.Add(Array.Empty<int>()); asset.DependsMap?.Add(Array.Empty<int>());
+            if (AppendActorSlotInLevel(asset, cellPath, gi) < 0) { Console.Error.WriteLine($"  group {label}: actor list not patched"); return 1; }
+            var lv = asset.Exports[lvl - 1];
+            if (!lv.CreateBeforeSerializationDependencies.Any(d => d.Index == gi)) lv.CreateBeforeSerializationDependencies.Add(new FPackageIndex(gi));
+            byName[label] = gi;
+            Console.WriteLine($"  group {label} #{gi} (root #{ri}) from {tpl.ObjectName}: {aps.Count} approaches, {bArr.Value.Length} bindings, " +
+                              $"poles #{string.Join(", #", light)}");
+            made++;
+        }
+        if (bad > 0) { Console.Error.WriteLine($"  add-traffic-groups: {bad} problem(s), nothing written"); return 1; }
+        asset.Write(f.GetValueOrDefault("output", cellPath));
+        Console.WriteLine($"  add-traffic-groups: {made} group(s) written");
+        return 0;
+    }
+
+    /// false only when the mappings know the class and it has no such property (unknown class: true, as before)
+    private static bool ClassMayHave(UAsset a, string? cls, string prop)
+    {
+        if (a.Mappings == null || cls == null) return true;
+        try { var all = a.Mappings.GetAllProperties(cls, null, a).ToList(); return all.Count == 0 || all.Any(q => q.Name == prop); }
+        catch { return true; }
+    }
+
+    // SET-SPAWN-SETTING (23 Dec 2026): MinCount/MaxCount of rows of MTAIVehicleSpawnSystem.SpawnSettings, found by
+    // SettingKey (e.g. the tow-job caps, dc_work/metropolis/wrecker/WRECKER_CAP.md). A missing key writes nothing.
+    //     set-spawn-setting --cell M --mappings U --output O --class MTAIVehicleSpawnSystem --row Tow:9:18 [--row ...]
+    private static int SetSpawnSetting(string[] args)
+    {
+        // --row repeats, which ParseFlags would collapse to the last one
+        var rows = new List<(string key, int min, int max)>();
+        var rest = new List<string>();
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--row" && i + 1 < args.Length)
+            {
+                var parts = args[++i].Split(':');
+                if (parts.Length != 3) throw new ArgumentException($"--row {args[i]}: want <SettingKey>:<MinCount>:<MaxCount>");
+                rows.Add((parts[0], int.Parse(parts[1]), int.Parse(parts[2])));
+            }
+            else rest.Add(args[i]);
+        }
+        var f = ParseFlags(rest.ToArray());
+        if (f.Keys.FirstOrDefault(k => k.Contains('=')) is string bad)
+            throw new ArgumentException($"--{bad}: write '--flag value', not '--flag=value'");
+        if (rows.Count == 0) { Console.Error.WriteLine("  need at least one --row <SettingKey>:<Min>:<Max>"); return 1; }
+        var asset = new UAsset(f["cell"], EngineVer, LoadMappings(f["mappings"]));
+        string cls = f.GetValueOrDefault("class", "MTAIVehicleSpawnSystem");
+        var ne = asset.Exports.OfType<NormalExport>().Where(e => e.GetExportClassType()?.Value?.Value == cls).ToList();
+        if (ne.Count != 1) { Console.Error.WriteLine($"  want exactly one NormalExport of class '{cls}', found {ne.Count}"); return 1; }
+        var arr = ne[0].Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "SpawnSettings");
+        if (arr?.Value == null) { Console.Error.WriteLine($"  {ne[0].ObjectName} has no SpawnSettings"); return 1; }
+        var byKey = new Dictionary<string, StructPropertyData>();
+        foreach (var st in arr.Value.OfType<StructPropertyData>())
+            if (st.Value.OfType<NamePropertyData>().FirstOrDefault(p => p.Name.ToString() == "SettingKey") is NamePropertyData k)
+                byKey[k.Value.ToString()] = st;
+        var missing = rows.Where(r => !byKey.ContainsKey(r.key)).Select(r => r.key).ToList();
+        if (missing.Count > 0)
+        {
+            Console.Error.WriteLine($"  SettingKey not found: {string.Join(", ", missing)} (have: {string.Join(", ", byKey.Keys)}); nothing written");
+            return 1;
+        }
+        foreach (var (key, min, max) in rows)
+        {
+            var st = byKey[key];
+            IntPropertyData Get(string n) => st.Value.OfType<IntPropertyData>().FirstOrDefault(p => p.Name.ToString() == n)
+                ?? throw new InvalidOperationException($"{key}: no {n} int (row default not serialized?)");
+            var mn = Get("MinCount"); var mx = Get("MaxCount");
+            Console.WriteLine($"  {key}: Min {mn.Value} -> {min}, Max {mx.Value} -> {max}");
+            mn.Value = min; mx.Value = max;
+        }
+        asset.Write(f.GetValueOrDefault("output", f["cell"]));
         return 0;
     }
 
@@ -1634,8 +2234,19 @@ private static int RemoveScsBySlot(string[] args)
         var dcontrols = dseat.Data.OfType<ArrayPropertyData>().FirstOrDefault(p => p.Name.ToString() == "Controls");
         if (dcontrols?.Value == null) { Console.Error.WriteLine("  donor seat has no Controls"); return 1; }
 
-        string Label(StructPropertyData c) =>
-            c.Value?.OfType<TextPropertyData>().FirstOrDefault(t => t.Name.ToString() == "ControlName")?.CultureInvariantString?.Value ?? "";
+        // 0.7.21 moved most control names into /Game/DataAsset/StringTables/Vehicle: "Crane Turn Left" is now the key
+        // ControlPanelCraneTurnLeft. A pick matches the old English label or the key, spaces and case ignored.
+        string Label(StructPropertyData c)
+        {
+            var t = c.Value?.OfType<TextPropertyData>().FirstOrDefault(t => t.Name.ToString() == "ControlName");
+            return t?.CultureInvariantString?.Value ?? t?.Value?.Value ?? "";
+        }
+        static string Norm(string x) => new string(x.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        bool Matches(StructPropertyData c, string from)
+        {
+            string l = Label(c), n = Norm(l), w = Norm(from);
+            return l == from || n == w || n == "controlpanel" + w;
+        }
         var picked = new List<PropertyData>();
         foreach (var pick in f["pick"].Split(';', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -1648,7 +2259,7 @@ private static int RemoveScsBySlot(string[] args)
             // driving the MTVehicleDoorComponent named in field 2 with DoorControl +1 / -1 -- vanilla Brutus_FireEngine's
             // water-cannon controls (doors driven from a panel), whose labels are string-table texts the picker cannot match
             string door = parts.Length > 4 ? parts[4].Trim() : "";
-            var srcCtl = dcontrols.Value.OfType<StructPropertyData>().FirstOrDefault(c => Label(c) == from);
+            var srcCtl = dcontrols.Value.OfType<StructPropertyData>().FirstOrDefault(c => Matches(c, from));
             if (srcCtl == null)
             {
                 Console.Error.WriteLine($"  donor seat has no control '{from}' (has: "
@@ -1678,7 +2289,17 @@ private static int RemoveScsBySlot(string[] args)
                 }
             }
             if (label.Length > 0)
-                c.Value.OfType<TextPropertyData>().First(t => t.Name.ToString() == "ControlName").CultureInvariantString = new FString(label);
+            {
+                var tx = c.Value.OfType<TextPropertyData>().First(t => t.Name.ToString() == "ControlName");
+                tx.CultureInvariantString = new FString(label);
+                if (tx.HistoryType == TextHistoryType.StringTableEntry)   // 0.7.21 donor: our own label, not the table's
+                {
+                    tx.HistoryType = TextHistoryType.Base;
+                    tx.TableId = null;
+                    tx.Namespace = new FString("");
+                    tx.Value = new FString("MT_" + Norm(label));
+                }
+            }
             if (key.Length > 0)
             {
                 int kv = int.Parse(key);
@@ -1853,7 +2474,11 @@ private static int RemoveScsBySlot(string[] args)
         else
         {
             want = f.TryGetValue("export", out var exn) ? exn : f["component"] + "_GEN_VARIABLE";
-            comp = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == want);
+            // --outer ACTOR: the one named `want` under that export, for levels where every component shares
+            // a name (the 11 LocalFogVolumeComponents of Jeju_World, 20 Dec 2026)
+            string? outer = f.GetValueOrDefault("outer");
+            comp = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == want
+                && (outer == null || (e.OuterIndex.IsExport() && e.OuterIndex.ToExport(asset).ObjectName.ToString() == outer)));
         }
         if (comp == null) { Console.Error.WriteLine($"  no export {want}"); return 1; }
         if (ApplyPathEdits(asset, comp.Data, f) is string err) { Console.Error.WriteLine("  " + err); return 1; }
@@ -2655,6 +3280,39 @@ private static int RemoveScsBySlot(string[] args)
         }
         Console.Error.WriteLine("  row '" + wantRow + "' not in this table");
         return 1;
+    }
+
+    // One FGameplayTagQuery field on a row, cloned from a donor row and re-aimed at one tag (24 Dec 2026).
+    //
+    //     set-row-tag-query --uasset Vehicles_BoaterTown.uasset --mappings M --row C0703_FishingBoat
+    //         --field GarageGameplayTagQuery --donor Vehicles.uasset --donor-row Terra --tag Vehicle.Boat.Small [--expr any]
+    //
+    // Terra's GarageGameplayTagQuery is ANY( Vehicle.MineTruck ): Tow to Garage / summon only take a garage whose
+    // GameplayTags match a non-empty query, so the boats get ANY( Vehicle.Boat.<Size> ).
+    private static int SetRowTagQuery(string[] args)
+    {
+        var f = ParseFlags(args);
+        var asset = new UAsset(f["uasset"], EngineVer, LoadMappings(f["mappings"]));
+        string wantRow = f["row"], field = f["field"], tag = f["tag"];
+        string expr = (f.GetValueOrDefault("expr", "any") ?? "any").ToLowerInvariant();
+        byte code = expr switch { "any" => 1, "all" => 2, "none" => 3, _ => throw new ArgumentException("--expr any|all|none") };
+        var donor = new UAsset(f["donor"], EngineVer, LoadMappings(f["mappings"]));
+        var src = donor.Exports.OfType<UAssetAPI.ExportTypes.DataTableExport>().First().Table.Data
+                       .FirstOrDefault(r => r.Name.ToString() == f["donor-row"])?.Value
+                       .FirstOrDefault(p => p.Name.ToString() == field) as StructPropertyData;
+        if (src == null) { Console.Error.WriteLine("  donor row " + f["donor-row"] + " has no " + field); return 1; }
+        var table = asset.Exports.OfType<UAssetAPI.ExportTypes.DataTableExport>().FirstOrDefault();
+        var row = table?.Table.Data.FirstOrDefault(r => r.Name.ToString() == wantRow);
+        if (row == null) { Console.Error.WriteLine("  row '" + wantRow + "' not in this table"); return 1; }
+        var val = (StructPropertyData)DeepCloneProp(src);
+        RebindNames(val, asset);
+        EnsureName(asset, tag);
+        RewriteTagQuery(asset, val, tag, code, expr.ToUpperInvariant());
+        int at = row.Value.FindIndex(p => p.Name.ToString() == field);
+        if (at >= 0) row.Value[at] = val; else row.Value.Add(val);
+        asset.Write(f.GetValueOrDefault("output", f["uasset"]));
+        Console.WriteLine("  " + wantRow + "." + field + " = " + expr.ToUpperInvariant() + "( " + tag + " )" + (at >= 0 ? "  (replaced)" : ""));
+        return 0;
     }
 
     // Move a property tree cloned out of ANOTHER package into this one. Every
@@ -7122,7 +7780,8 @@ private static int RemoveScsBySlot(string[] args)
             // which adds the string to dst's NameMap and fixes the index.
             FName RebaseName(FName f)
             {
-                if (f == null || f.IsDummy) return f;
+                // a versioned dst writes property names, so a dummy (name parsed unversioned) must be bound too
+                if (f == null || (f.IsDummy && dst.HasUnversionedProperties)) return f;
                 string s;
                 try { s = f.Value?.Value; } catch { return f; }
                 if (string.IsNullOrEmpty(s)) return f;
@@ -7208,6 +7867,15 @@ private static int RemoveScsBySlot(string[] args)
                 d.SerializationBeforeCreateDependencies        = e.SerializationBeforeCreateDependencies.Select(x => new FPackageIndex(RemapIdx(x.Index))).ToList();
                 d.CreateBeforeCreateDependencies               = e.CreateBeforeCreateDependencies.Select(x => new FPackageIndex(RemapIdx(x.Index))).ToList();
                 d.Extras = e.Extras != null ? (byte[])e.Extras.Clone() : null;
+                // a versioned dst keeps a MID's trailing tagged properties with NAME-MAP INDICES (ParentLayerIndexRemap,
+                // ArrayProperty, ...): copied verbatim from another package they name garbage -> "Serial size mismatch" on load
+                if (!srcEqDst && !dst.HasUnversionedProperties && d.Extras != null && d.Extras.Length > 16
+                    && e.GetExportClassType()?.Value?.Value == "MaterialInstanceDynamic")
+                {
+                    var rb = RebaseTaggedStream(d.Extras, 8, src, dst);
+                    if (rb != null) d.Extras = rb;
+                    else Console.WriteLine($"  WARN {objName}: MID extras not a tag stream at 8 -- copied verbatim");
+                }
                 return d;
             }
             void RemapPropRefs(PropertyData p)
@@ -7329,6 +7997,18 @@ private static int RemoveScsBySlot(string[] args)
                 if (dst.Exports[dstIdx] is NormalExport nc)
                     foreach (var p in nc.Data) RemapPropRefs(p);
             }
+            // 9 Dec 2026: a same-package clone passes ChildActor through, so its ChildActorComponent names the SOURCE's
+            // child actor and takes it over at OnRegister (UChildActorComponent re-attaches an existing ChildActor).
+            // fresh_child_actors nulls those refs: UE then spawns a new child from ChildActorClass.
+            if ((bool?)s["fresh_child_actors"] ?? false)
+                for (int k = 0; k < cloneSet.Count; k++)
+                    if (dst.Exports[idxMap[cloneSet[k] + 1] - 1] is NormalExport nc2)
+                        foreach (var p in nc2.Data.OfType<ObjectPropertyData>())
+                            if (p.Name.ToString() == "ChildActor" && p.Value.Index > 0 && p.Value.Index < newActorNum)
+                            {
+                                Console.WriteLine($"  fresh_child_actors: {nc2.ObjectName}.ChildActor #{p.Value.Index} -> null");
+                                p.Value = new FPackageIndex(0);
+                            }
 
             // Normalize component Extras. Source-side Extras for primitive
             // components sometimes embed extra FPackageIndex values pointing
@@ -7429,6 +8109,37 @@ private static int RemoveScsBySlot(string[] args)
                         if (!exp.SerializationBeforeCreateDependencies.Any(d => d.Index == subIdx))
                             exp.SerializationBeforeCreateDependencies.Add(new FPackageIndex(subIdx));
                         Console.WriteLine($"    archetype: {subName} -> Default__{tgtClass}:{subName}");
+                    }
+                }
+                // 24 Dec 2026: same for SCS components, whose archetype is <var>_GEN_VARIABLE under the CLASS. The
+                // cooked loader serializes against TemplateIndex (AsyncLoading.cpp EventDrivenIndexToObject), so a
+                // vanilla template meant the vanilla defaults (the dive shop sold Biker 02's SellItems). Opt-in: only
+                // a class that kept its SCS variable names (rename_class_only) is sure to have the like-named template.
+                else if (arcClsIdx != 0 && ((bool?)s["scs_archetypes"] ?? false) && exp.TemplateIndex.IsImport())
+                {
+                    var timp = dst.Imports[-exp.TemplateIndex.Index - 1];
+                    string subName = timp.ObjectName.ToString();
+                    if (timp.OuterIndex.IsImport() && timp.OuterIndex.Index != arcClsIdx
+                        && subName.EndsWith("_GEN_VARIABLE", StringComparison.Ordinal))
+                    {
+                        int subIdx = 0;
+                        for (int q = 0; q < dst.Imports.Count && subIdx == 0; q++)
+                            if (dst.Imports[q].OuterIndex.Index == arcClsIdx && dst.Imports[q].ObjectName.ToString() == subName)
+                                subIdx = -(q + 1);
+                        if (subIdx == 0)
+                        {
+                            EnsureName(dst, subName);
+                            EnsureName(dst, timp.ClassPackage.ToString());
+                            EnsureName(dst, timp.ClassName.ToString());
+                            dst.Imports.Add(new UAssetAPI.Import(timp.ClassPackage.ToString(), timp.ClassName.ToString(),
+                                new FPackageIndex(arcClsIdx), subName, timp.bImportOptional, dst));
+                            subIdx = -dst.Imports.Count;
+                        }
+                        exp.TemplateIndex = new FPackageIndex(subIdx);
+                        exp.SerializationBeforeCreateDependencies ??= new System.Collections.Generic.List<FPackageIndex>();
+                        if (!exp.SerializationBeforeCreateDependencies.Any(d => d.Index == subIdx))
+                            exp.SerializationBeforeCreateDependencies.Add(new FPackageIndex(subIdx));
+                        Console.WriteLine($"    archetype: {subName} -> {tgtClass}:{subName}");
                     }
                 }
 
@@ -7626,12 +8337,22 @@ private static int RemoveScsBySlot(string[] args)
                     Console.WriteLine($"  component edits {cp.Name}: " + string.Join(", ", ce.Select(kv => kv.Value)));
                 }
             }
-            // Regenerate FGuid in Extras
+            // Regenerate FGuid in Extras. "actor_guid" (32 hex, UE's A B C D as ItemSellers_*.json writes it) fixes it
+            // instead (23 Dec 2026: the dive shops, so the baked seller list can name them across builds).
             if (newActor.Extras != null && newActor.Extras.Length >= 44)
             {
                 int strlen = BitConverter.ToInt32(newActor.Extras, 4);
                 if (strlen > 0 && 8 + strlen + 16 <= newActor.Extras.Length)
-                    Guid.NewGuid().ToByteArray().CopyTo(newActor.Extras, 8 + strlen);
+                {
+                    var ag = (string?)s["actor_guid"];
+                    if (ag != null && ag.Length == 32)
+                        for (int gi = 0; gi < 4; gi++)
+                            BitConverter.GetBytes(Convert.ToUInt32(ag.Substring(gi * 8, 8), 16)).CopyTo(newActor.Extras, 8 + strlen + gi * 4);
+                    else if (ag != null)
+                        throw new InvalidOperationException($"[{idx}] actor_guid must be 32 hex digits: {ag}");
+                    else
+                        Guid.NewGuid().ToByteArray().CopyTo(newActor.Extras, 8 + strlen);
+                }
             }
             // Persistent-level actors carry their identity metadata directly
             // in Extras: count(1) + strlen + actor-label + FGuid(16) + pad(16).
@@ -7994,7 +8715,9 @@ private static int RemoveScsBySlot(string[] args)
                         }
                     }
                 }
-                else if (!isBusStop)
+                // 23 Dec 2026: only on a class that has PointName (the delivery points); a TrafficLightModular_C clone with
+                // an actor_label failed the whole write ("No valid property PointName")
+                else if (!isBusStop && ClassMayHave(dst, newActor.GetExportClassType()?.Value?.Value, "PointName"))
                 {
                     var texts = new ArrayPropertyData(FName.FromString(dst, "Texts"))
                     {
@@ -9366,14 +10089,23 @@ private static int RemoveScsBySlot(string[] args)
             if (probe >= 4 && BitConverter.ToInt32(bodyIn, probe) == expected)
             { countOff = probe; count = expected; }
         }
-        if (countOff < 0)
+        // 23 Dec 2026: once the level is raw (after the first patch of a batch) the scan below can land 8 bytes early
+        // on the level's own property tail (0.7.21 island crash) -- reuse the offset found while it was still typed
+        if (countOff < 0) { int co = CachedCountOff(asset, bodyIn, urlOff); if (co >= 0) { countOff = co; count = BitConverter.ToInt32(bodyIn, co); } }
+        if (countOff < 0 && !asset.HasUnversionedProperties)
+        {
+            countOff = VersionedActorCountOffset(bodyIn, urlOff, asset);
+            if (countOff >= 0) count = BitConverter.ToInt32(bodyIn, countOff);
+        }
+        else if (countOff < 0)
         {
             for (int probe = urlOff - 4; probe >= 4; probe -= 4)
             {
                 int c = BitConverter.ToInt32(bodyIn, probe);
-                if (c > 0 && probe + 4 + c * 4 == urlOff && c > count) { countOff = probe; count = c; }
+                if (c > 0 && probe + 4 + c * 4 == urlOff && c > count && ActorRefsValid(bodyIn, probe + 4, c, asset.Exports.Count)) { countOff = probe; count = c; }
             }
         }
+        RememberCountOff(asset, countOff);
         if (countOff < 0) { Console.Error.WriteLine("  Actors count not located"); return -1; }
 
         // Insert 4 bytes at urlOff for the new slot, bump count by 1.
@@ -9447,14 +10179,23 @@ private static int RemoveScsBySlot(string[] args)
             if (probe >= 4 && BitConverter.ToInt32(bodyIn, probe) == expected)
             { countOff = probe; count = expected; }
         }
-        if (countOff < 0)
+        // 23 Dec 2026: once the level is raw (after the first patch of a batch) the scan below can land 8 bytes early
+        // on the level's own property tail (0.7.21 island crash) -- reuse the offset found while it was still typed
+        if (countOff < 0) { int co = CachedCountOff(asset, bodyIn, urlOff); if (co >= 0) { countOff = co; count = BitConverter.ToInt32(bodyIn, co); } }
+        if (countOff < 0 && !asset.HasUnversionedProperties)
+        {
+            countOff = VersionedActorCountOffset(bodyIn, urlOff, asset);
+            if (countOff >= 0) count = BitConverter.ToInt32(bodyIn, countOff);
+        }
+        else if (countOff < 0)
         {
             for (int probe = urlOff - 4; probe >= 4; probe -= 4)
             {
                 int c = BitConverter.ToInt32(bodyIn, probe);
-                if (c > 0 && probe + 4 + c * 4 == urlOff && c > count) { countOff = probe; count = c; }
+                if (c > 0 && probe + 4 + c * 4 == urlOff && c > count && ActorRefsValid(bodyIn, probe + 4, c, asset.Exports.Count)) { countOff = probe; count = c; }
             }
         }
+        RememberCountOff(asset, countOff);
         if (countOff < 0 || slotIdx >= count)
         {
             Console.Error.WriteLine($"  Slot {slotIdx} out of range (count={count})");
@@ -10290,6 +11031,26 @@ private static int RemoveScsBySlot(string[] args)
         SetIntProp(fismc, "InstanceStartCullDistance", f, prefix + "cull_start");
         SetIntProp(fismc, "InstanceEndCullDistance", f, prefix + "cull_end");
         if (f.TryGetValue(prefix + "materials", out var mats)) SetOverrideMaterials(fismc.Asset, fismc, mats);
+        {   // cast_shadow "0" = no shadow (flat ground); absent = class default, also on an extra IFA cloned from a primary that had it
+            var d = ((NormalExport)fismc).Data;
+            d.RemoveAll(x => x.Name.ToString() == "CastShadow");
+            if (f.TryGetValue(prefix + "cast_shadow", out var cs) && cs == "0")
+            {
+                EnsureName(fismc.Asset, "CastShadow");
+                d.Add(new BoolPropertyData(FName.FromString(fismc.Asset, "CastShadow")) { Value = false });
+            }
+        }
+        {   // water3 (25 Dec 2026): df_shadow "0" = bAffectDistanceFieldLighting false. A mesh culled before the distance-field
+            // shadow range (300 m) kept casting DF shadows from the instances it no longer draws: the DF scene holds every
+            // instance whatever its cull distance (UE 5.5 reads InstanceDrawDistance only in Nanite/GPU-scene culling).
+            var d = ((NormalExport)fismc).Data;
+            d.RemoveAll(x => x.Name.ToString() == "bAffectDistanceFieldLighting");
+            if (f.TryGetValue(prefix + "df_shadow", out var ds) && ds == "0")
+            {
+                EnsureName(fismc.Asset, "bAffectDistanceFieldLighting");
+                d.Add(new BoolPropertyData(FName.FromString(fismc.Asset, "bAffectDistanceFieldLighting")) { Value = false });
+            }
+        }
         // A collision-only copy: blocks, never draws. Its visible twin lives in a
         // longer-range cell with NoCollision, so physics bodies exist only near players.
         if (f.TryGetValue(prefix + "hidden", out var hid) && hid == "1")
@@ -10750,6 +11511,179 @@ private static int RemoveScsBySlot(string[] args)
         return 1;
     }
 
+    // The LocalFogVolume actor + component pairs, shared by inject-static and add-fog-volumes (20 Dec 2026).
+    private static int InjectFogVolumes(UAsset asset, int levelNum, JArray fogArr, List<int> newActorNums)
+    {
+        int nFog = 0;
+        int fogPkg   = FindOrAddImport(asset, "/Script/Engine", 0, "/Script/CoreUObject", "Package");
+        int fogCls   = FindOrAddImport(asset, "LocalFogVolume", fogPkg, "/Script/CoreUObject", "Class");
+        int fogCompC = FindOrAddImport(asset, "LocalFogVolumeComponent", fogPkg, "/Script/CoreUObject", "Class");
+        // ARCHETYPES. Every real actor in Jeju points TemplateIndex at its
+        // CDO and its component at the CDO's subobject -- ExponentialHeightFog_1
+        // is TemplateIndex=-1729 (Default__ExponentialHeightFog) with
+        // HeightFogComponent0 at -1730. The first cut of this left both at 0,
+        // so UE had no archetype to construct from and the actor did nothing.
+        // That, not r.SupportLocalFogVolumes, is why the 12 Aug attempt was
+        // invisible and got deleted.
+        int fogDflt  = FindOrAddImport(asset, "Default__LocalFogVolume", fogPkg, "/Script/Engine", "LocalFogVolume");
+        int fogCompT = FindOrAddImport(asset, "LocalFogVolumeComponent", fogDflt, "/Script/Engine", "LocalFogVolumeComponent");
+        foreach (var tok in fogArr)
+        {
+            if (tok is not JObject e) continue;
+            double x = (double?)e["X"] ?? 0, y = (double?)e["Y"] ?? 0, z = (double?)e["Z"] ?? 0;
+            double pitch = (double?)e["Pitch"] ?? 0, yaw = (double?)e["Yaw"] ?? 0, roll = (double?)e["Roll"] ?? 0;
+            double sx = (double?)e["ScaleX"] ?? 1, sy = (double?)e["ScaleY"] ?? 1, sz = (double?)e["ScaleZ"] ?? 1;
+            string label = (string?)e["name"] ?? $"LocalFogVolume_{nFog}";
+
+            int actorNum = asset.Exports.Count + 1;
+            int compNum  = asset.Exports.Count + 2;
+
+            EnsureName(asset, "LocalFogVolumeVolume");
+            EnsureName(asset, "RootComponent");
+            var actorEx = new NormalExport(asset, Array.Empty<byte>())
+            {
+                ObjectName = FName.FromString(asset, label),
+                OuterIndex = new FPackageIndex(levelNum),
+                ClassIndex = new FPackageIndex(fogCls),
+                TemplateIndex = new FPackageIndex(fogDflt),
+                SuperIndex = new FPackageIndex(0),
+                ObjectFlags = EObjectFlags.RF_Transactional,
+                Data = new List<PropertyData>(),
+                // Every actor export in a cooked level carries trailing
+                // metadata -- count, label, FGuid, padding. A real cooked
+                // LocalFogVolume_0 has 55 bytes of it; ours had none, so the
+                // loader read the following export's bytes as this one's
+                // metadata. MakeActorExtras emits exactly that layout.
+                Extras = MakeActorExtras(label),
+                bNotAlwaysLoadedForEditorGame = true,
+            };
+            actorEx.Data.Add(new ObjectPropertyData(FName.FromString(asset, "LocalFogVolumeVolume"))
+                { Value = new FPackageIndex(compNum) });
+            actorEx.Data.Add(new ObjectPropertyData(FName.FromString(asset, "RootComponent"))
+                { Value = new FPackageIndex(compNum) });
+            actorEx.CreateBeforeSerializationDependencies.Add(new FPackageIndex(compNum));
+            actorEx.CreateBeforeCreateDependencies.Add(new FPackageIndex(levelNum));
+            // Reference actor reports SBCD=3: its class, its CDO, and the
+            // component class it instantiates.
+            actorEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCls));
+            actorEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogDflt));
+            actorEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCompC));
+            asset.Exports.Add(actorEx);
+
+            var compEx = new NormalExport(asset, Array.Empty<byte>())
+            {
+                ObjectName = FName.FromString(asset, "LocalFogVolumeComponent"),
+                OuterIndex = new FPackageIndex(actorNum),
+                ClassIndex = new FPackageIndex(fogCompC),
+                TemplateIndex = new FPackageIndex(fogCompT),
+                SuperIndex = new FPackageIndex(0),
+                ObjectFlags = EObjectFlags.RF_Transactional | EObjectFlags.RF_DefaultSubObject,
+                // The real HeightFogComponent0 reports IsInherited=True: it is
+                // the class's own subobject, not a fresh object of ours.
+                IsInheritedInstance = true,
+                Data = new List<PropertyData>(),
+                // Reference component carries 4 zero bytes here, not zero
+                // bytes. Same reason as the actor's blob.
+                Extras = new byte[4],
+                bNotAlwaysLoadedForEditorGame = true,
+            };
+            void F(string n, double? v, double dflt)
+            {
+                EnsureName(asset, n);
+                compEx.Data.Add(new FloatPropertyData(FName.FromString(asset, n))
+                    { Value = (float)(v ?? dflt) });
+            }
+            F("RadialFogExtinction", (double?)e["RadialFogExtinction"], 1.0);
+            F("HeightFogExtinction", (double?)e["HeightFogExtinction"], 1.0);
+            F("HeightFogFalloff",    (double?)e["HeightFogFalloff"], 1.0);
+            F("HeightFogOffset",     (double?)e["HeightFogOffset"], 0.0);
+            F("FogPhaseG",           (double?)e["FogPhaseG"], 0.0);
+            // Colours. ue.py exports FogAlbedo and FogEmissive as [r,g,b,a]
+            // and the injector used to drop them, so a fog tinted in the
+            // editor arrived white. The reference component writes
+            // FogEmissive as a LinearColor struct, same shape as the Vector
+            // properties above.
+            void C(string n, JToken? tok)
+            {
+                if (tok is not JArray arr || arr.Count < 3) return;
+                EnsureName(asset, n);
+                EnsureName(asset, "LinearColor");
+                compEx.Data.Add(new StructPropertyData(FName.FromString(asset, n),
+                                                       FName.FromString(asset, "LinearColor"))
+                {
+                    Value = new List<PropertyData> {
+                        new LinearColorPropertyData(FName.FromString(asset, n))
+                        {
+                            Value = new FLinearColor(
+                                (float)arr[0], (float)arr[1], (float)arr[2],
+                                arr.Count > 3 ? (float)arr[3] : 1.0f)
+                        } }
+                });
+            }
+            C("FogAlbedo",   e["FogAlbedo"]);
+            C("FogEmissive", e["FogEmissive"]);
+
+            int prio = (int?)e["FogSortPriority"] ?? 0;
+            if (prio != 0)
+            {
+                EnsureName(asset, "FogSortPriority");
+                compEx.Data.Add(new IntPropertyData(FName.FromString(asset, "FogSortPriority")) { Value = prio });
+            }
+            AddTransform(asset, compEx, x, y, z, pitch, yaw, roll, sx, sy, sz);
+            compEx.CreateBeforeCreateDependencies.Add(new FPackageIndex(actorNum));
+            compEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCompC));
+            compEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCompT));
+            asset.Exports.Add(compEx);
+
+            newActorNums.Add(actorNum);
+            nFog++;
+            Console.WriteLine($"  fog '{label}' at ({x:F0},{y:F0},{z:F0}) scale {sx:F1} "
+                              + $"radial={(double?)e["RadialFogExtinction"] ?? 1.0}");
+        }
+        return nFog;
+    }
+
+    // ADD-FOG-VOLUMES (20 Dec 2026): ship a fog change without a full build. Loads a BUILT map, adds the
+    // LocalFogVolumes of --json (comma list, editor coords + --offset x:y:z, as import_meshes does) that it does not
+    // carry yet, sets FogAlbedo on the ones it does, patches the PersistentLevel actor list like inject-static.
+    private static int AddFogVolumes(string[] args)
+    {
+        var f = ParseFlags(args);
+        if (f.Keys.FirstOrDefault(k => k.Contains('=')) is string bad)
+            throw new ArgumentException($"--{bad}: write '--flag value', not '--flag=value'");   // an =-form --offset was silently 0
+        var mainPath = f["cell"];
+        var asset = new UAsset(mainPath, EngineVer, LoadMappings(f["mappings"]));
+        var off = f.GetValueOrDefault("offset", "0:0:0").Split(':').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var want = new JArray();
+        foreach (var path in f["json"].Split(',', StringSplitOptions.RemoveEmptyEntries))
+            foreach (var t in JArray.Parse(File.ReadAllText(path)))
+            {
+                var e = (JObject)t;
+                e["X"] = (double)e["X"]! + off[0]; e["Y"] = (double)e["Y"]! + off[1]; e["Z"] = (double)e["Z"]! + off[2];
+                want.Add(e);
+            }
+        int levelNum = 1 + asset.Exports.FindIndex(x => x is LevelExport || x.ObjectName.ToString() == "PersistentLevel");
+        if (levelNum == 0) throw new InvalidOperationException("No PersistentLevel found");
+        var have = new Dictionary<string, NormalExport>();       // actor name -> its component
+        for (int i = 0; i < asset.Exports.Count; i++)
+            if (asset.Exports[i] is NormalExport c && c.GetExportClassType()?.Value?.Value == "LocalFogVolumeComponent" && c.OuterIndex.IsExport())
+                have[c.OuterIndex.ToExport(asset).ObjectName.ToString()] = c;
+        var add = new JArray(want.Where(e => !have.ContainsKey((string)e["name"]!)));
+        foreach (var e in want)
+            if (have.TryGetValue((string)e["name"]!, out var comp) && e["FogAlbedo"] is JArray col
+                && comp.Data.OfType<StructPropertyData>().FirstOrDefault(d => d.Name.ToString() == "FogAlbedo")?.Value?.FirstOrDefault() is LinearColorPropertyData lc)
+            {
+                lc.Value = new FLinearColor((float)col[0], (float)col[1], (float)col[2], col.Count > 3 ? (float)col[3] : 1f);
+                Console.WriteLine($"  {e["name"]}: FogAlbedo set");
+            }
+        var newActorNums = new List<int>();
+        int n = add.Count > 0 ? InjectFogVolumes(asset, levelNum, add, newActorNums) : 0;
+        PatchLevelExportAsRaw(asset, mainPath, newActorNums);
+        Console.WriteLine($"Added {n} fog volume(s), {have.Count} already present; writing {f["output"]}");
+        asset.Write(f["output"]);
+        return 0;
+    }
+
     private static int InjectStatic(string[] args)
     {
         var f = ParseFlags(args);
@@ -10760,6 +11694,8 @@ private static int RemoveScsBySlot(string[] args)
         // test whether UAssetAPI's read/write of this UE5.5 WP map is itself
         // game-faithful (isolates the write path from the injected actors).
         bool roundtrip = f.ContainsKey("roundtrip");
+        if (f.TryGetValue("stable-guids", out var sg))
+            StableGuidSeed = string.IsNullOrEmpty(sg) || sg == "true" ? Path.GetFileNameWithoutExtension(outPath) : sg;
         var config = roundtrip && !f.ContainsKey("config")
             ? new JObject()
             : JObject.Parse(File.ReadAllText(f["config"]));
@@ -10890,131 +11826,7 @@ private static int RemoveScsBySlot(string[] args)
         int nFog = 0;
         if (fogArr != null && fogArr.Count > 0)
         {
-            int fogPkg   = FindOrAddImport(asset, "/Script/Engine", 0, "/Script/CoreUObject", "Package");
-            int fogCls   = FindOrAddImport(asset, "LocalFogVolume", fogPkg, "/Script/CoreUObject", "Class");
-            int fogCompC = FindOrAddImport(asset, "LocalFogVolumeComponent", fogPkg, "/Script/CoreUObject", "Class");
-            // ARCHETYPES. Every real actor in Jeju points TemplateIndex at its
-            // CDO and its component at the CDO's subobject -- ExponentialHeightFog_1
-            // is TemplateIndex=-1729 (Default__ExponentialHeightFog) with
-            // HeightFogComponent0 at -1730. The first cut of this left both at 0,
-            // so UE had no archetype to construct from and the actor did nothing.
-            // That, not r.SupportLocalFogVolumes, is why the 12 Aug attempt was
-            // invisible and got deleted.
-            int fogDflt  = FindOrAddImport(asset, "Default__LocalFogVolume", fogPkg, "/Script/Engine", "LocalFogVolume");
-            int fogCompT = FindOrAddImport(asset, "LocalFogVolumeComponent", fogDflt, "/Script/Engine", "LocalFogVolumeComponent");
-            foreach (var tok in fogArr)
-            {
-                if (tok is not JObject e) continue;
-                double x = (double?)e["X"] ?? 0, y = (double?)e["Y"] ?? 0, z = (double?)e["Z"] ?? 0;
-                double pitch = (double?)e["Pitch"] ?? 0, yaw = (double?)e["Yaw"] ?? 0, roll = (double?)e["Roll"] ?? 0;
-                double sx = (double?)e["ScaleX"] ?? 1, sy = (double?)e["ScaleY"] ?? 1, sz = (double?)e["ScaleZ"] ?? 1;
-                string label = (string?)e["name"] ?? $"LocalFogVolume_{nFog}";
-
-                int actorNum = asset.Exports.Count + 1;
-                int compNum  = asset.Exports.Count + 2;
-
-                EnsureName(asset, "LocalFogVolumeVolume");
-                EnsureName(asset, "RootComponent");
-                var actorEx = new NormalExport(asset, Array.Empty<byte>())
-                {
-                    ObjectName = FName.FromString(asset, label),
-                    OuterIndex = new FPackageIndex(levelNum),
-                    ClassIndex = new FPackageIndex(fogCls),
-                    TemplateIndex = new FPackageIndex(fogDflt),
-                    SuperIndex = new FPackageIndex(0),
-                    ObjectFlags = EObjectFlags.RF_Transactional,
-                    Data = new List<PropertyData>(),
-                    // Every actor export in a cooked level carries trailing
-                    // metadata -- count, label, FGuid, padding. A real cooked
-                    // LocalFogVolume_0 has 55 bytes of it; ours had none, so the
-                    // loader read the following export's bytes as this one's
-                    // metadata. MakeActorExtras emits exactly that layout.
-                    Extras = MakeActorExtras(label),
-                    bNotAlwaysLoadedForEditorGame = true,
-                };
-                actorEx.Data.Add(new ObjectPropertyData(FName.FromString(asset, "LocalFogVolumeVolume"))
-                    { Value = new FPackageIndex(compNum) });
-                actorEx.Data.Add(new ObjectPropertyData(FName.FromString(asset, "RootComponent"))
-                    { Value = new FPackageIndex(compNum) });
-                actorEx.CreateBeforeSerializationDependencies.Add(new FPackageIndex(compNum));
-                actorEx.CreateBeforeCreateDependencies.Add(new FPackageIndex(levelNum));
-                // Reference actor reports SBCD=3: its class, its CDO, and the
-                // component class it instantiates.
-                actorEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCls));
-                actorEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogDflt));
-                actorEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCompC));
-                asset.Exports.Add(actorEx);
-
-                var compEx = new NormalExport(asset, Array.Empty<byte>())
-                {
-                    ObjectName = FName.FromString(asset, "LocalFogVolumeComponent"),
-                    OuterIndex = new FPackageIndex(actorNum),
-                    ClassIndex = new FPackageIndex(fogCompC),
-                    TemplateIndex = new FPackageIndex(fogCompT),
-                    SuperIndex = new FPackageIndex(0),
-                    ObjectFlags = EObjectFlags.RF_Transactional | EObjectFlags.RF_DefaultSubObject,
-                    // The real HeightFogComponent0 reports IsInherited=True: it is
-                    // the class's own subobject, not a fresh object of ours.
-                    IsInheritedInstance = true,
-                    Data = new List<PropertyData>(),
-                    // Reference component carries 4 zero bytes here, not zero
-                    // bytes. Same reason as the actor's blob.
-                    Extras = new byte[4],
-                    bNotAlwaysLoadedForEditorGame = true,
-                };
-                void F(string n, double? v, double dflt)
-                {
-                    EnsureName(asset, n);
-                    compEx.Data.Add(new FloatPropertyData(FName.FromString(asset, n))
-                        { Value = (float)(v ?? dflt) });
-                }
-                F("RadialFogExtinction", (double?)e["RadialFogExtinction"], 1.0);
-                F("HeightFogExtinction", (double?)e["HeightFogExtinction"], 1.0);
-                F("HeightFogFalloff",    (double?)e["HeightFogFalloff"], 1.0);
-                F("HeightFogOffset",     (double?)e["HeightFogOffset"], 0.0);
-                F("FogPhaseG",           (double?)e["FogPhaseG"], 0.0);
-                // Colours. ue.py exports FogAlbedo and FogEmissive as [r,g,b,a]
-                // and the injector used to drop them, so a fog tinted in the
-                // editor arrived white. The reference component writes
-                // FogEmissive as a LinearColor struct, same shape as the Vector
-                // properties above.
-                void C(string n, JToken? tok)
-                {
-                    if (tok is not JArray arr || arr.Count < 3) return;
-                    EnsureName(asset, n);
-                    EnsureName(asset, "LinearColor");
-                    compEx.Data.Add(new StructPropertyData(FName.FromString(asset, n),
-                                                           FName.FromString(asset, "LinearColor"))
-                    {
-                        Value = new List<PropertyData> {
-                            new LinearColorPropertyData(FName.FromString(asset, n))
-                            {
-                                Value = new FLinearColor(
-                                    (float)arr[0], (float)arr[1], (float)arr[2],
-                                    arr.Count > 3 ? (float)arr[3] : 1.0f)
-                            } }
-                    });
-                }
-                C("FogAlbedo",   e["FogAlbedo"]);
-                C("FogEmissive", e["FogEmissive"]);
-
-                int prio = (int?)e["FogSortPriority"] ?? 0;
-                if (prio != 0)
-                {
-                    EnsureName(asset, "FogSortPriority");
-                    compEx.Data.Add(new IntPropertyData(FName.FromString(asset, "FogSortPriority")) { Value = prio });
-                }
-                AddTransform(asset, compEx, x, y, z, pitch, yaw, roll, sx, sy, sz);
-                compEx.CreateBeforeCreateDependencies.Add(new FPackageIndex(actorNum));
-                compEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCompC));
-                compEx.SerializationBeforeCreateDependencies.Add(new FPackageIndex(fogCompT));
-                asset.Exports.Add(compEx);
-
-                newActorNums.Add(actorNum);
-                nFog++;
-                Console.WriteLine($"  fog '{label}' at ({x:F0},{y:F0},{z:F0}) scale {sx:F1} "
-                                  + $"radial={(double?)e["RadialFogExtinction"] ?? 1.0}");
-            }
+            nFog = InjectFogVolumes(asset, levelNum, fogArr, newActorNums);
             Console.WriteLine($"Injected {nFog} local fog volume(s)");
         }
 
@@ -11104,7 +11916,15 @@ private static int RemoveScsBySlot(string[] args)
                         cbsd: new[] { compNum }, sbcd: new[] { smaClass, defaultSma, smc0Tpl }, cbcd: new[] { levelNum }));
                     // draw_distance (cm, 0 = no limit) per entry; the blob's long-standing 1 km otherwise
                     float drawDist = (float?)entry["draw_distance"] ?? 100000f;
-                    AddRaw(NewRaw(asset, BuildSmcData(meshImp, x, y, z, pitch, yaw, roll, sx, sy, sz, drawDist),
+                    // detail_mode (EDetailMode 0-3, 18 Dec 2026: the far forest): the component renders only when
+                    // r.DetailMode (EffectsQuality: Low 0, Medium/High 1, Epic/Cine 3) is at least this
+                    int detailMode = (int?)entry["detail_mode"] ?? -1;
+                    // ld_draw_distance (cm, 22 Dec 2026, Mangalia): LDMaxDrawDistance. The blob's CachedMaxDrawDistance alone is
+                    // dead in game: UWorld::InitializeActorsForPlay -> UpdateCullDistanceVolumes resets every Static
+                    // component's cached value to its LD value (0 = no limit) or the volume's, so outside Jeju's
+                    // CullDistanceVolume_0 an injected mesh drew at ANY distance. Scaled by r.ViewDistanceScale in game.
+                    float ldDist = (float?)entry["ld_draw_distance"] ?? 0f;
+                    AddRaw(NewRaw(asset, BuildSmcData(meshImp, x, y, z, pitch, yaw, roll, sx, sy, sz, drawDist, detailMode, ldDist),
                         "StaticMeshComponent0", actorNum, smcClass, smc0Tpl,
                         EObjectFlags.RF_Transactional | EObjectFlags.RF_DefaultSubObject, true,
                         cbsd: new[] { meshImp }, sbcd: new[] { smcClass, smc0Tpl }, cbcd: new[] { actorNum }));
@@ -11480,16 +12300,23 @@ private static int RemoveScsBySlot(string[] args)
     }
 
     private static byte[] BuildSmcData(int meshImpRef, double x, double y, double z,
-        double pitch, double yaw, double roll, double sx, double sy, double sz, float drawDist = 100000f)
+        double pitch, double yaw, double roll, double sx, double sy, double sz, float drawDist = 100000f,
+        int detailMode = -1, float ldDist = 0f)
     {
         bool hasScale = !(sx == 1.0 && sy == 1.0 && sz == 1.0);
+        bool hasDetail = detailMode >= 0;
         using var ms = new MemoryStream();
         using var bw = new BinaryWriter(ms);
-        // header fragments: [4,5] [42,43] [49,50] tail num=3 (no scale) / num=4 (scale)
+        // header fragments (skip | last 0x100 | values << 9), slots in StaticMeshComponent's unversioned order (0.7.20
+        // mappings): StaticMesh 4, OverrideMaterials 41, CachedMaxDrawDistance 47, RelativeLocation/Rotation/Scale3D
+        // 158-160, DetailMode 180
         bw.Write((ushort)0x0204);
         bw.Write((ushort)0x0224);
-        bw.Write((ushort)0x0205);
-        bw.Write((ushort)(hasScale ? 0x076E : 0x056E));
+        // slot 47 alone, or LDMaxDrawDistance 46 + CachedMaxDrawDistance 47 (skip 4, two values)
+        bw.Write((ushort)(ldDist > 0 ? 0x0404 : 0x0205));
+        ushort tail = (ushort)(hasScale ? 0x066E : 0x046E);
+        bw.Write((ushort)(hasDetail ? tail : tail | 0x100));
+        if (hasDetail) bw.Write((ushort)((hasScale ? 19 : 20) | 0x0200 | 0x100));
         bw.Write(meshImpRef);          // StaticMesh ref
         bw.Write(2);                   // Mobility = Movable
         // OverrideMaterials, ALWAYS empty. Writing a populated array here --
@@ -11501,10 +12328,12 @@ private static int RemoveScsBySlot(string[] args)
         // a typed NormalExport instead of extending this blob.
         bw.Write(0);                   // OverrideMaterials (empty)
         bw.Write(0);                   // padding
+        if (ldDist > 0) bw.Write(ldDist);   // LDMaxDrawDistance
         bw.Write(drawDist);            // CachedMaxDrawDistance (0 = no limit)
         bw.Write(x); bw.Write(y); bw.Write(z);
         bw.Write(pitch); bw.Write(yaw); bw.Write(roll);
         if (hasScale) { bw.Write(sx); bw.Write(sy); bw.Write(sz); }
+        if (hasDetail) bw.Write((byte)detailMode);   // EDetailMode, an enum over a byte
         bw.Write(new byte[12]);        // tail zeros
         bw.Write(1); bw.Write(0);      // footer
         return ms.ToArray();
@@ -11815,7 +12644,7 @@ private static int RemoveScsBySlot(string[] args)
         Console.WriteLine($"  [dbg] PersistentLevel source={(lvl is RawExport ? "RawExport" : "LevelExport")} pre-patch count={dbgCountPre} bodyLen={bodyIn.Length}");
 
         int expectedCt = (lvl is LevelExport tLvl) ? tLvl.Actors.Count : -1;
-        var patched = PatchActorsInBytes(bodyIn, newActorIndices, expectedCt);
+        var patched = PatchActorsInBytes(bodyIn, newActorIndices, expectedCt, asset.Exports.Count, asset);
         if (patched == null) { Console.Error.WriteLine("  URL marker not found in PersistentLevel body"); return; }
 
         if (lvl is RawExport raw)
@@ -11842,33 +12671,57 @@ private static int RemoveScsBySlot(string[] args)
     // accept a match whose int32 equals that exact value (avoids false
     // positives from both small actor indices AND large int32s that land
     // earlier in the body by coincidence).
-    private static byte[] PatchActorsInBytes(byte[] body, List<int> newActorIndices, int expectedCount = -1)
+    private static byte[] PatchActorsInBytes(byte[] body, List<int> newActorIndices, int expectedCount = -1, int maxExport = int.MaxValue, UAsset? asset = null)
     {
         byte[] marker = new byte[] { 7, 0, 0, 0, (byte)'u', (byte)'n', (byte)'r', (byte)'e', (byte)'a', (byte)'l', 0 };
         int urlOff = IndexOfSeq(body, marker);
         if (urlOff < 0) return null;
         int countOff = -1;
         int oldCount = 0;
+        if (asset != null && !asset.HasUnversionedProperties)
+        {
+            countOff = VersionedActorCountOffset(body, urlOff, asset);
+            if (countOff < 0) { Console.Error.WriteLine("  versioned level: actor count not found by walking its properties"); return null; }
+            oldCount = BitConverter.ToInt32(body, countOff);
+            expectedCount = oldCount;   // skip the scan below
+        }
         if (expectedCount >= 0)
         {
             int probe = urlOff - 4 - expectedCount * 4;
             if (probe >= 4 && BitConverter.ToInt32(body, probe) == expectedCount)
             { countOff = probe; oldCount = expectedCount; }
         }
+        if (countOff < 0 && asset != null) { int co = CachedCountOff(asset, body, urlOff); if (co >= 0) { countOff = co; oldCount = BitConverter.ToInt32(body, co); expectedCount = oldCount; } }
         if (countOff < 0)
         {
             // Fall back to "largest-c" heuristic.
             for (int probe = urlOff - 4; probe >= 4; probe -= 4)
             {
                 int c = BitConverter.ToInt32(body, probe);
-                if (c > 0 && probe + 4 + c * 4 == urlOff && c > oldCount)
+                // a versioned level's tagged-property header can hold an int32 that fits too (server map, 10 Dec 2026:
+                // the count landed on the first property's type FName): every entry must be an actor ref (0 or an export)
+                if (c > 0 && probe + 4 + c * 4 == urlOff && c > oldCount && ActorRefsValid(body, probe + 4, c, maxExport))
                 {
                     countOff = probe;
                     oldCount = c;
                 }
             }
         }
+        if (expectedCount < 0)
+        {
+            // self-check: the unvalidated rule (largest fitting c) must agree on an intact level; it differs only
+            // where a header int32 fits by chance -- which is the corruption ActorRefsValid prevents
+            int naive = -1, naiveC = 0;
+            for (int probe = urlOff - 4; probe >= 4; probe -= 4)
+            {
+                int c = BitConverter.ToInt32(body, probe);
+                if (c > 0 && probe + 4 + c * 4 == urlOff && c > naiveC) { naive = probe; naiveC = c; }
+            }
+            if (naive != countOff)
+                Console.WriteLine($"  WARN actor list: unvalidated rule would pick offset {naive} (count {naiveC}), validated picks {countOff} (count {oldCount})");
+        }
         if (countOff < 0) return null;
+        RememberCountOff(asset, countOff);
         int newCount = oldCount + newActorIndices.Count;
         int insertBytes = newActorIndices.Count * 4;
         byte[] patched = new byte[body.Length + insertBytes];
@@ -11879,6 +12732,60 @@ private static int RemoveScsBySlot(string[] args)
             BitConverter.GetBytes(newActorIndices[i]).CopyTo(patched, urlOff + i * 4);
         Array.Copy(body, urlOff, patched, urlOff + insertBytes, body.Length - urlOff);
         return patched;
+    }
+
+    /// <summary>The actor-count offset of a VERSIONED level body (dedicated-server cook): byte 0, the tagged properties up to
+    /// "None", an int32 (0), then the count. -1 if it does not walk or the count does not reach the URL marker. Every int32 of
+    /// that header fits the "count reaches the URL" test for some list length, so a versioned level must never be scanned
+    /// (10 Dec 2026: the count landed on the first property's type FName, then on "None" -- server load spin / crash).</summary>
+    private static int VersionedActorCountOffset(byte[] b, int urlOff, UAsset asset)
+    {
+        var names = asset.GetNameMapIndexList(); int p = 1;
+        string? Nm() { if (p + 8 > b.Length) return null; int i = BitConverter.ToInt32(b, p); if (i < 0 || i >= names.Count) return null; p += 8; return names[i].Value; }
+        bool Ty(int d) { if (d > 8 || Nm() == null || p + 4 > b.Length) return false; int n = BitConverter.ToInt32(b, p); p += 4; if (n < 0 || n > 8) return false; for (int k = 0; k < n; k++) if (!Ty(d + 1)) return false; return true; }
+        for (int g = 0; g < 256; g++)
+        {
+            string? pn = Nm(); if (pn == null) return -1;
+            if (pn == "None")
+            {
+                int off = p + 4;
+                if (off + 4 > b.Length) return -1;
+                int c = BitConverter.ToInt32(b, off);
+                return c >= 0 && off + 4 + c * 4 == urlOff ? off : -1;
+            }
+            if (!Ty(0) || p + 5 > b.Length) return -1;
+            int size = BitConverter.ToInt32(b, p); p += 4;
+            byte fl = b[p]; p += 1;
+            if ((fl & 0x04) != 0) return -1;
+            if ((fl & 0x01) != 0) p += 4;
+            if ((fl & 0x02) != 0) p += 16;
+            if (size < 0 || p + size > b.Length) return -1;
+            p += size;
+        }
+        return -1;
+    }
+
+    // The actor count's offset inside a PersistentLevel body never moves when actors are added (they go after it), so the
+    // offset found while the level was still a typed LevelExport stays valid for every later patch of the same asset.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<UAsset, System.Runtime.CompilerServices.StrongBox<int>> gCountOff = new();
+    private static void RememberCountOff(UAsset? a, int off) { if (a != null && off >= 0) gCountOff.AddOrUpdate(a, new System.Runtime.CompilerServices.StrongBox<int>(off)); }
+    private static int CachedCountOff(UAsset? a, byte[] b, int urlOff)
+    {
+        if (a == null || !gCountOff.TryGetValue(a, out var box)) return -1;
+        int o = box.Value;
+        if (o < 4 || o + 4 > b.Length) return -1;
+        int c = BitConverter.ToInt32(b, o);
+        return c >= 0 && o + 4 + c * 4 == urlOff ? o : -1;
+    }
+
+    private static bool ActorRefsValid(byte[] body, int start, int count, int maxExport)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            int v = BitConverter.ToInt32(body, start + i * 4);
+            if (v < 0 || v > maxExport) return false;
+        }
+        return true;
     }
 
     private static int IndexOfSeq(byte[] haystack, byte[] needle)
@@ -12564,9 +13471,21 @@ private static int RemoveScsBySlot(string[] args)
         bw.Write((uint)1);                  // count
         bw.Write((uint)withNull.Length);    // strlen
         bw.Write(withNull);                 // label
-        bw.Write(Guid.NewGuid().ToByteArray()); // GUID 16 bytes
+        bw.Write(ActorGuid(label));         // GUID 16 bytes
         bw.Write(new byte[16]);             // padding
         return ms.ToArray();
+    }
+
+    // inject-static --stable-guids [seed]: actor FGuids from SHA1(seed|label), so a rebuilt
+    // cell keeps the same identities (seed defaults to the output file's name, i.e. the cell id).
+    // Off = a fresh random GUID per run, as before. Labels must be unique per seed.
+    internal static string? StableGuidSeed;
+    private static byte[] ActorGuid(string label)
+    {
+        if (StableGuidSeed == null) return Guid.NewGuid().ToByteArray();
+        var h = System.Security.Cryptography.SHA1.HashData(
+            System.Text.Encoding.UTF8.GetBytes("MTLiveMap-ActorGuid|" + StableGuidSeed + "|" + label));
+        return h[..16];
     }
 
     private static byte[] MakeComponentExtras()

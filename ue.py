@@ -98,6 +98,20 @@ def _resolve_output_dir():
 
 
 OUTPUT_DIR = _resolve_output_dir()
+# 16 Dec 2026: MTMI_UE_SHARD=<prefix> exports only the placed static meshes of the loaded level into <prefix>_*.jsonl
+# (from_editor: one Mangalia district level per editor, smmang_<District>); foliage, fog, roads and tiles are left alone
+LEVEL_SHARD = os.environ.get("MTMI_UE_SHARD", "").strip()
+AIRCRAFT_FOLDER = "Mangalia/Airport/AircraftBays"
+
+
+class _NoWriter:
+    count = 0
+
+    def write(self, entry):
+        pass
+
+    def close(self):
+        pass
 
 
 def _mesh_collision(static_mesh, mesh_name):
@@ -200,12 +214,18 @@ def export_static_meshes_to_shards(out_dir):
     # it from the sbsm_*/sbfol_* shards, which stay the source); exporting it too would ship the seabed twice
     # 1 Dec 2026: the whole "Metropolis" folder too -- Mangalia ships from its shards (dc_work/metropolis/city_shard.py),
     # and what was placed there earlier is the superseded Constanta/Agigea preview at older coordinates
-    actors = [a for a in actors if not str(a.get_folder_path()).startswith(("Seabed", "Metropolis"))]   # views / previews
+    # 15 Dec 2026: "Mangalia/View" holds read-only references in the Mangalia_Edit level (street surface tiles, which ship
+    # from mpfol_mangalia_furn) -- dc_work/metropolis/EDITING_MANGALIA.md
+    actors = [a for a in actors if not str(a.get_folder_path()).startswith(("Seabed", "Metropolis", "Mangalia/View"))]
     # Two shard sets so a build can drop foliage: placed StaticMeshActors go
     # to sm_*.jsonl, HISM foliage instances to fol_*.jsonl. import_meshes can
     # skip the fol_* set (MTMI_SKIP_FOLIAGE=1 / --skip-foliage).
-    writer = _ShardWriter(out_dir, prefix="sm")
-    foliage_writer = _ShardWriter(out_dir, prefix="fol")
+    writer = _ShardWriter(out_dir, prefix=LEVEL_SHARD or "sm")
+    foliage_writer = _NoWriter() if LEVEL_SHARD else _ShardWriter(out_dir, prefix="fol")
+    # 26 Dec 2026: the aircraft dealer bays are edited in Mangalia_Airport but belong to the aircraft lab mod. They go to that
+    # mod's own shard, which a build only ships when its script copies it into static_meshes_parts (as before).
+    air_writer = (_ShardWriter(os.path.join(os.path.dirname(out_dir), "dc_work", "aircraft"), prefix="mp_AircraftBays")
+                  if LEVEL_SHARD == "smmang_Airport" else writer)
 
     actor_count = 0
     foliage_count = 0
@@ -244,7 +264,7 @@ def export_static_meshes_to_shards(out_dir):
                 except Exception:
                     label = ""
 
-                writer.write({
+                row = {
                     "asset_path": static_mesh.get_path_name(),
                     "asset_key": static_mesh.get_name(),
                     "actor_label": label,
@@ -257,7 +277,15 @@ def export_static_meshes_to_shards(out_dir):
                     "ScaleX": scale.x,
                     "ScaleY": scale.y,
                     "ScaleZ": scale.z,
-                })
+                }
+                # Actor tag "MarkerOnly": places what its label says (a POI at a door) and ships no mesh (15 Dec 2026)
+                tags = {str(t) for t in actor.tags}
+                if "MarkerOnly" in tags:
+                    row["marker_only"] = True
+                # "BpScale": a BP placeholder whose scale is meant (Mangalia parking stalls); import_meshes drops it otherwise
+                if "BpScale" in tags:
+                    row["bp_scale"] = True
+                (air_writer if str(actor.get_folder_path()).startswith(AIRCRAFT_FOLDER) else writer).write(row)
                 actor_count += 1
 
         # --- Local Fog Volumes ---
@@ -378,25 +406,27 @@ def export_static_meshes_to_shards(out_dir):
                     foliage_count += 1
     finally:
         writer.close()
+        air_writer.close()
         foliage_writer.close()
-        settings_path = os.path.join(out_dir, "foliage_settings.json")
-        try:
-            with open(settings_path, "w", encoding="utf-8") as fh:
-                json.dump(fol_settings, fh, indent=2, sort_keys=True)
-            unreal.log(f"Wrote component settings for {len(fol_settings)} mesh(es) "
-                       f"-> {settings_path}")
-        except Exception as e:
-            unreal.log_warning(f"Could not write {settings_path}: {e}")
-        # Fog volumes are their own sidecar rather than a shard: there are a
-        # handful of them, each with its own settings, and the injector wants
-        # them as one list.
-        fog_path = os.path.join(out_dir, "fog_volumes.json")
-        try:
-            with open(fog_path, "w", encoding="utf-8") as fh:
-                json.dump(fog_volumes, fh, indent=2)
-            unreal.log(f"Wrote {len(fog_volumes)} local fog volume(s) -> {fog_path}")
-        except Exception as e:
-            unreal.log_warning(f"Could not write {fog_path}: {e}")
+        if not LEVEL_SHARD:     # a per-level export must not overwrite the main export's sidecars
+            settings_path = os.path.join(out_dir, "foliage_settings.json")
+            try:
+                with open(settings_path, "w", encoding="utf-8") as fh:
+                    json.dump(fol_settings, fh, indent=2, sort_keys=True)
+                unreal.log(f"Wrote component settings for {len(fol_settings)} mesh(es) "
+                           f"-> {settings_path}")
+            except Exception as e:
+                unreal.log_warning(f"Could not write {settings_path}: {e}")
+            # Fog volumes are their own sidecar rather than a shard: there are a
+            # handful of them, each with its own settings, and the injector wants
+            # them as one list.
+            fog_path = os.path.join(out_dir, "fog_volumes.json")
+            try:
+                with open(fog_path, "w", encoding="utf-8") as fh:
+                    json.dump(fog_volumes, fh, indent=2)
+                unreal.log(f"Wrote {len(fog_volumes)} local fog volume(s) -> {fog_path}")
+            except Exception as e:
+                unreal.log_warning(f"Could not write {fog_path}: {e}")
 
     unreal.log(
         f"Exported {actor_count} static mesh actors (sm_*) + {foliage_count} foliage "
@@ -572,6 +602,7 @@ def export_road_tiles(out_dir):
 
 
 export_static_meshes_to_shards(OUTPUT_DIR)
-export_height_fog(OUTPUT_DIR)
-export_roads(OUTPUT_DIR)
-export_road_tiles(OUTPUT_DIR)
+if not LEVEL_SHARD:
+    export_height_fog(OUTPUT_DIR)
+    export_roads(OUTPUT_DIR)
+    export_road_tiles(OUTPUT_DIR)

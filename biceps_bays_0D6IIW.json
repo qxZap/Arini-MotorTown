@@ -1,0 +1,16 @@
+{
+ "dealerships": {
+  "orecarrier": [
+   {
+    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_OreCarrier1",
+    "vehicle_key": "C0707_OreCarrier",
+    "X": -864265.0,
+    "Y": 1165627.0,
+    "Z": -21147.0,
+    "Pitch": 0.0,
+    "Yaw": 180.0,
+    "Roll": 0.0
+   }
+  ]
+ }
+}

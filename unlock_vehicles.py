@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 from mt_paths import (GAME_PAKDIR, MAPPINGS, MOD_CONTENT_ROOT, MT_AES_KEY, REPAK, REPO_ROOT_P,
-                      WORK_DIR, effective_asset)
+                      WORK_DIR, effective_asset, pak_list)
 
 INJECTOR = REPO_ROOT_P / "MTBPInjector" / "bin" / "Release" / "net8.0" / "MTBPInjector.exe"
 MOD_CONTENT = MOD_CONTENT_ROOT
@@ -72,11 +72,10 @@ def discover_tables() -> list[str]:
     for pak in sorted(GAME_PAKDIR.glob("*.pak"), key=lambda p: p.name.lower()):
         if pak.name.startswith(OURS):
             continue
-        r = subprocess.run([str(REPAK), "--aes-key", MT_AES_KEY, "list", str(pak)],
-                           capture_output=True, text=True)
-        if r.returncode != 0:
+        lines = pak_list(pak)
+        if lines is None:
             continue
-        for line in r.stdout.splitlines():
+        for line in lines:
             e = line.strip().replace("\\", "/")
             if f"/{TABLE_DIR}/" in e and e.endswith(".uasset"):
                 found.add(e.split("MotorTown/Content/", 1)[-1])

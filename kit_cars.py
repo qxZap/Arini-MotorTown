@@ -18,27 +18,32 @@ import os
 import subprocess
 import sys
 
+import race_drive
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRATCH = r"D:\MTLiveMap\dc_work"
 KIT = os.path.join(SCRATCH, "factory", "kit")
 JOB = r"D:\MTLiveMap\dc_work\editor\kitcars_job.json"
 CONFIG = os.path.join(HERE, "vehicles_biceps.json")
 BAYS = os.path.join(HERE, "biceps_bays.json")
+BAYS_MAIN = os.path.join(HERE, "boat_bays_main.json")   # 24 Dec 2026: open-sea boat bays, persistent level (import_meshes)
 CELL = "MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDNPYA7.umap"
 
 # The new cars (Biceps itself keeps its hand-tuned entry). Base "2" = Stinger: every component name
 # the placement uses is Stinger's, proven on Biceps; per-car driving feel is a later pass.
 CARS = {
-    "Exotic": {"new_id": "C0101_Exotic", "display": "Exotic", "cost": 65000, "spot": "between",
+    "Exotic": {"new_id": "C0101_Exotic", "display": "Exotic", "cost": 150000, "spot": "between", "engine_pos": "mid", "paint": [240, 120, 10], "accent": [22, 22, 24],
+               "exhaust_at": [[-252.4, -75.5, 47.2, 180], [-252.4, 75.5, 47.2, 180]], "row": {"FinalDriveRatio": "105"},      # 26 Dec 2026: V10, mid-engined
                "drive": "awd", "ride_adj": [-4, 0], "seat_adj": {"driver": [3, 0, 2], "passenger": [3, 0, 2]},
                "no_paint": ["Dashboard_01"]},     # user 13 Nov: "for this car specifically, it makes no sense to color the dash"      # user 13 Nov: Huracan-like -> AWD; sits 4 cm high at the front
-    "Sedan": {"new_id": "C0102_Sedan", "display": "Sedan", "cost": 26000, "spot": "front1"},
+    "Sedan": {"new_id": "C0102_Sedan", "display": "Marshal", "cost": 38000, "spot": "front1", "paint": [172, 174, 178], "accent": [26, 27, 30],
+              "exhaust_at": [[-279, -53.5, 33.5, 180], [-279, 53.5, 33.5, 180]], "row": {"FinalDriveRatio": "105"}},      # 26 Dec 2026
     # the pack's police preset on vanilla Zydro_Police: same component names as Stinger, plus
     # MTPoliceVehicle, which flashes the EmergencyRed/Blue slots. Zydro paints Body_01, so the kit's
     # Body_0/Body_1 get their own entries cloned from it.
-    "SedanPolice": {"new_id": "C0104_SedanPolice", "display": "Sedan Police", "cost": 30000, "spot": "front2",
+    "SedanPolice": {"new_id": "C0104_SedanPolice", "display": "Marshal Police", "cost": 52000, "spot": "front2",
                     "base": "Zydro_Police", "folder": "Zydro", "slot_from": "Body_01",
-                    "colors": "Body_0=Body=240:240:242;Body_1=Hood=16:16:18",
+                    "paint": [17, 18, 21], "accent": [236, 236, 238], "exhaust_at": [[-279, -53.5, 33.5, 180], [-279, 53.5, 33.5, 180]],
                     # Zydro's Mesh carries 16 OverrideMaterials: by slot index they repainted our body as a
                     # Zydro (user: "just a Zydro body"). Its row's FD_10.65 is electric gearing.
                     "pre_ops": [["set-component-props", "--export", "Mesh", "--drop", "OverrideMaterials"]],
@@ -48,13 +53,13 @@ CARS = {
 # the game's own parts. Root mass = curb - default parts (drivetrain, wheels, tyres, preset-1 kit).
 PHYSICS = {
     "C0100_Biceps":   {"ref": "1968-70 Dodge Charger R/T", "curb": 1700, "front": 0.55, "kit": "Muscle",
-                       "engine": "SmallBlock_320HP", "transmission": "301", "parts_kg": 493 + 105},
-    "C0101_Exotic":   {"ref": "mid-engine V12 supercar (Murcielago class)", "curb": 1650, "front": 0.42, "kit": "Exotic",
-                       "engine": "V12_400HP", "transmission": "6SpeedSportsLP670", "parts_kg": 563 + 111},
-    "C0102_Sedan":    {"ref": "mid-size sedan (Camry/Accord class)", "curb": 1450, "front": 0.60, "kit": "Sedan",
-                       "engine": "SmallBlock_180HP", "transmission": "302", "parts_kg": 433 + 80},
-    "C0104_SedanPolice": {"ref": "police-package mid-size sedan (+120 kg of gear)", "curb": 1570, "front": 0.58,
-                          "kit": "SedanPolice", "engine": "SmallBlock_240HP", "transmission": "302", "parts_kg": 463 + 110},
+                       "engine": "BT_Hemi_425HP", "transmission": "301", "parts_kg": 493 + 105},
+    "C0101_Exotic":   {"ref": "mid-engine Italian V10 supercar, AWD", "curb": 1550, "front": 0.43, "kit": "Exotic",
+                       "engine": "BT_V10_610HP", "transmission": "BT_V10DCT7", "parts_kg": 563 + 111},
+    "C0102_Sedan":    {"ref": "full-size American rear-drive sedan", "curb": 1820, "front": 0.53, "kit": "Sedan",
+                       "engine": "BT_V6_300HP", "transmission": "BT_SedanAuto8", "parts_kg": 433 + 80},
+    "C0104_SedanPolice": {"ref": "police-package full-size sedan (+ gear)", "curb": 2050, "front": 0.53,
+                          "kit": "SedanPolice", "engine": "BT_PursuitV8_370HP", "transmission": "BT_PoliceAuto8", "parts_kg": 463 + 110},
 }
 def _register_singles():
     sys.path.insert(0, HERE)
@@ -70,10 +75,11 @@ def _register_singles():
             spot = next(lpr) if c["source"].startswith(("LP_Veh_", "FX_")) else next(free)
         r = c["ref"]
         # refs "label": the in-game name only; "display" also names the row id, which saves key by
-        CARS[key] = {"new_id": c["vehicle"], "display": r.get("label", r["display"]), "spot": spot, "awd": r["awd"], "offroad": r.get("offroad", False), "engine_pos": r.get("engine_pos"), "popup_lamps": r.get("popup_lamps"), "paint": r.get("paint"), **({"row": r["row"]} if r.get("row") else {}), "lamps": r.get("lamps"), "no_lights": r.get("no_lights", []), "drive": r.get("drive"), "ride_adj": r.get("ride_adj"), "seat_adj": r.get("seat_adj"), "steer_adj": r.get("steer_adj"), "no_paint": r.get("no_paint"), "storage": r.get("storage"), "room_mirror": r.get("room_mirror", True), "interior_light": r.get("interior_light"), "tail_light": r.get("tail_light"), "side_mirrors": r.get("side_mirrors"), "ev": r.get("ev"), "race": r.get("race", False), "optional": r.get("optional"), "winch_socket": r.get("winch_socket"), "cut": bool(r.get("cut")), "ladder_crane": r.get("ladder_crane"), "ladder_ops": r.get("ladder_ops", []), "doors": r.get("doors", []) + (r.get("ladder_doors", []) if r.get("ladder_crane") else []),
+        CARS[key] = {"new_id": c["vehicle"], "display": r.get("label", r["display"]), "spot": spot, "awd": r["awd"], "offroad": r.get("offroad", False), "engine_pos": r.get("engine_pos"), "popup_lamps": r.get("popup_lamps"), "paint": r.get("paint"), "accent": r.get("accent"), "exhaust_at": r.get("exhaust_at"), **({"row": r["row"]} if r.get("row") else {}), "lamps": r.get("lamps"), "no_lights": r.get("no_lights", []), "drive": r.get("drive"), "ride_adj": r.get("ride_adj"), "seat_adj": r.get("seat_adj"), "steer_adj": r.get("steer_adj"), "no_paint": r.get("no_paint"), "pre_ops": r.get("pre_ops", []), "storage": r.get("storage"), "room_mirror": r.get("room_mirror", True), "interior_light": r.get("interior_light"), "tail_light": r.get("tail_light"), "side_mirrors": r.get("side_mirrors"), "ev": r.get("ev"), "race": r.get("race", False), "optional": r.get("optional"), "winch_socket": r.get("winch_socket"), "cut": bool(r.get("cut")), "ladder_crane": r.get("ladder_crane"), "ladder_ops": r.get("ladder_ops", []), "doors": r.get("doors", []) + (r.get("ladder_doors", []) if r.get("ladder_crane") else []),
                      **({"base": r["base"], "base_bp": r.get("base_bp", r["base"]), "folder": r["folder"], "truck": True, "fifth_wheel": r.get("fifth_wheel"),
                          "rig": r.get("rig") or {}, "steer": r.get("steer"), "slot_from": "Body_01"} if r.get("truck") else {}),   # Atlas names its paint slots Body_01/02
-                     "cost": int(round((r["curb"] * 8 + ENGINE_KG[r["engine"]] * 60) / 1000.0)) * 1000}
+                     # refs "cost" (25 Dec 2026, race cars for the new tracks): a hand price over the curb/engine formula
+                     "cost": r.get("cost") or int(round((r["curb"] * 8 + ENGINE_KG[r["engine"]] * 60) / 1000.0)) * 1000}
         if r.get("police"):     # a cop car: the Sedan Police recipe (Zydro_Police base, whose police
             # component flashes the EmergencyRed/Blue slots kit.py gives the pack's light bar)
             CARS[key].update({k: CARS["SedanPolice"][k] for k in ("base", "folder", "slot_from", "pre_ops")},
@@ -85,6 +91,11 @@ def _register_singles():
                                  "parts_kg": ENGINE_KG[r["engine"]] + 100 + 13 + 100}
 
 
+
+
+# 26 Dec 2026: the police base has a second signal pair and a second reverse lamp; its own list, as other police cars copy pre_ops
+CARS["SedanPolice"]["pre_ops"] = CARS["SedanPolice"]["pre_ops"] + [["set-component-props", "--export", e + "_GEN_VARIABLE", "--vec", "RelativeLocation=" + p] for e, p in (
+    ("BlinkerLight_04", "-245:93:96"), ("BlinkerLight_05", "-245:-93:96"), ("ReverseLight_03", "-262:38:112.6"))]
 
 
 # centre-of-mass height above the ground, cm, by kind (real cars: a race car ~35, a saloon ~52, a pickup ~70)
@@ -301,7 +312,8 @@ ENGINE_KG = {"SmallBlock_90HP": 150, "SmallBlock_140HP": 200, "I4_150HP": 180, "
              "I6Sport_200HP": 215, "V6Sport_200HP": 215, "SmallBlock_240HP": 250, "SmallBlock_320HP": 280,
              "V6Sport_400HP": 310, "V12_400HP": 320, "I4_50HP": 110,
              # electric motors: motor + inverter; the battery is the body's weight (vanilla Pulse/EVan, 11 Nov 2026)
-             "Electric_130HP": 90, "Electric_300HP": 120, "Electric_670HP": 160}
+             "Electric_130HP": 90, "Electric_300HP": 120, "Electric_670HP": 160,
+             **{n: e[7] for n, e in race_drive.ENGINES.items()}}
 BAY_Z, BAY_YAW = -21929.7, -65.0
 
 # Stinger values and the Biceps-tuned offsets (Unreal cm)
@@ -353,6 +365,7 @@ def info(car):
             i["lights"] = {**i["lights"], **pl}
         i["popup"] = True
     if CARS.get(car, {}).get("winch_socket"): i["winch_socket"] = CARS[car]["winch_socket"]
+    if CARS.get(car, {}).get("exhaust_at"): i["exhaust_at"] = CARS[car]["exhaust_at"]
     if (CARS.get(car, {}).get("rig") or {}).get("hook"): i["hook"] = CARS[car]["rig"]["hook"]
     if not i.get("seat_driver"):
         sc = i["steering"]["centre"]
@@ -472,6 +485,32 @@ def wheel_ops(i, phys=None, rd=None, inset=None, mesh_r=WHEEL_MESH_R, adj=(0.0, 
         out.append(["vehicle-add-wheel", "--from", "Wheel2" if y > 0 else "Wheel3", "--name", f"Wheel{n}", "--slot", str(n),
                     "--loc", ",".join(f"{c:g}" for c in (x, round((outer_face(i, "wheel_rl", inset) - WHEEL_FACE * d / 100) * (1 if y > 0 else -1), 1),
                                                          round(z - d / 2 + mesh_r * d / 100 + up_r, 2)))])
+    return out
+
+
+def race_springs(car, i):
+    """(axles, body kg, front share) of a race car sprung for its TRUE weight (race_drive.SUSP). The kit cars inherit Stinger's
+    1100 kg body: the 170 kg kart weighed 1.4 t on springs for 170 kg and lay on its bump stops (user: "no suspension")."""
+    s, p = race_drive.SUSP[car], PHYSICS[CARS[car]["new_id"]]
+    hc = json.load(open(os.path.join(KIT, f"{frame_of(car)}_{preset_of(car)}", "hull.json")))["centroid"]
+    fx, rx = i["wheels"]["wheel_fl"][0], i["wheels"]["wheel_rl"][0]
+    share = (hc[0] * 100 + s["com"][0] - rx) / (fx - rx)
+    fitted = ENGINE_KG[p["engine"]] + race_drive.GEARBOXES[p["transmission"]][3] + s["parts"]
+    r = race_drive.susp(car, share, ride(car, i, CARS[car].get("offroad", False))["travel"], fitted)
+    return r["axles"], r["body"], share
+
+
+def race_ops(car, i, inset):
+    """The race car's wheels, springs, anti-roll bars. The body's weight goes in with apply_physics."""
+    axles = race_springs(car, i)[0]
+    rd = ride(car, i, CARS[car].get("offroad", False))
+    # wheel_ops' own mount shift, replaced by ours
+    up = [max(0.0, min(rd["travel"][a] - rd["lift"], rd["gap"][a] + rd["travel"][a] - ARCH_GAP)) if rd["gap"][a] is not None else 0.0 for a in (0, 1)]
+    out = wheel_ops(i, None, rd, inset, adj=tuple(up[a] - axles[a][4] for a in (0, 1)))
+    out += [["set-component-props", "--export", f"Wheel{n}", "--float",
+             "SpringK={},SpringBoundDamping={},SpringReboundDamping={},SpringLength={}".format(*axles[n // 2][:4])] for n in range(4)]
+    out.append(["set-component-props", "--owns", "AntiRollBars", "--float",
+                ",".join(f"AntiRollBars.{a}.SpringK={race_drive.SUSP[car]['arb'][a]}" for a in (0, 1))])
     return out
 
 
@@ -613,13 +652,23 @@ def paint_only_ops(car, c):
     used = (json.load(open(PAINT_USED)) if os.path.exists(PAINT_USED) else {}).get(car)
     if used is None or c.get("colors"): return []
     p = c.get("paint") or (200, 200, 200)
-    want = [("Body_0", "Body", p), ("Body_1", "Accent", p), ("Seat_01", "Front Seats", (45, 45, 48)), ("Seat_02", "Rear Seats", (45, 45, 48)),
+    want = [("Body_0", "Body", p), ("Body_1", "Accent", c.get("accent") or p), ("Seat_01", "Front Seats", (45, 45, 48)), ("Seat_02", "Rear Seats", (45, 45, 48)),
             ("Dashboard_01", "Dashboard", (40, 40, 42)), ("RollCage_01", "Roll Cage", (40, 40, 42))]
     spec = ";".join(f"{k}={lab}={r}:{g}:{b}" for k, lab, (r, g, b) in want if used.get(k, 0) >= 2 and k not in (c.get("no_paint") or []))
     return [["add-color-slot", "--from", c.get("slot_from", "Body_1"), "--add", spec or "-", "--only", "1"]]
 
 
-def bare_ops(c):
+NO_WIPERS = ["set-component-props", "--owns", "WiperDefinition", "--drop", "WiperDefinition"]
+FITTED_WIPERS = ("GravelStorm", "LumenLMP", "Biceps", "BlazeCoupe", "CrimsonBolt", "CrimsonStrike", "DrakeGTS", "ApexGT3", "AzureEdge", "CobaltBlade", "Exotic", "Sedan", "SedanPolice", "HarborBrute", "CrewHauler")        # baked for their own glass by dc_work/cars_1225/wipers/car_wipers.py
+wiper_assets = lambda car: [f"/Game/DC/Vehicles/{car}/Wipers/{k}_Wipers_{car}" for k in ("DA", "Bake")]
+
+
+def wiper_op(car):
+    if car not in FITTED_WIPERS: return list(NO_WIPERS)
+    return ["set-component-props", "--owns", "WiperDefinition", "--object", f"WiperDefinition={wiper_assets(car)[0]}@MotorTown.MTWiperDefinition"]
+
+
+def bare_ops(car, c):
     """What the real car does not have (refs, user 6 Nov night): no interior mirror on an LMP, F1, kart or 1930s
     racer ("room_mirror": false); no lamps on Brooklands 30 / Sprint Kart ("lamps": "none"), only the rear
     rain light on the F1 ("brake": its tail lights stay, the rest go). Hidden, never removed (fit_base drops
@@ -642,6 +691,15 @@ def bare_ops(c):
     for g in c.get("no_lights") or []:
         gone |= set(LIGHT_GROUPS[g])
     out += [["remove-scs-node", "--name", e.replace("_GEN_VARIABLE", "")] for e in sorted(gone)]
+    # a car without turn signals: the base's tail lights are TailLightType Left/RightBlinker, so the brake lights flashed (26 Dec 2026)
+    if "signals" in (c.get("no_lights") or []) or c.get("lamps") == "brake":
+        out += [["set-component-props", "--export", t, "--enum", "TailLightType=None"]
+                for t in ("TaliLight_01_GEN_VARIABLE", "TaliLight_02_GEN_VARIABLE") if t not in gone]
+    # 0.7.21's Stinger brings windshield wipers (WiperDefinition on its defaults) and every kit car on it inherits them: a race car
+    # has none, and the blades are baked for the Stinger's own glass (20-80 cm off the LMP's and the Biceps'). The definition also
+    # turns body slot 10 to rain glass, which on our bodies is Seat_01 (user, 26 Dec 2026). FITTED_WIPERS carry their own.
+    if c.get("base", "2") == "2" or car in FITTED_WIPERS:
+        out.append(wiper_op(car))
     return out
 
 
@@ -768,6 +826,26 @@ def apply_sockets(car, i):
         if i.get("pov"): i["pov"] = add(i["pov"], adj["driver"])
     if adj.get("passenger") and i.get("seat_passenger"): i["seat_passenger"] = add(i["seat_passenger"], adj["passenger"])
     if adj.get("rear"): i["seat_rear"] = {n: add(p, adj["rear"]) for n, p in (i.get("seat_rear") or {}).items()}
+    return workbench_seats(car, i)
+
+
+def workbench_seats(car, i):
+    """Car mode of the Vehicle Workbench (25 Dec 2026): a SAVED workbench/vehicles/<car>.json wins for the seats and the
+    driver's eye -- what the user placed there, absolute (after sockets and refs seat_adj). Unsaved cars build as before."""
+    p = os.path.join(HERE, "workbench", "vehicles", f"{car}.json")
+    try: doc = json.load(open(p, encoding="utf-8"))
+    except (OSError, ValueError): return i
+    if doc.get("kind") == "boat": return i
+    for s in doc.get("seats") or []:
+        n, bum = s.get("name", ""), s.get("bum")
+        if not bum: continue
+        if n == "driver":
+            i["seat_driver"] = list(bum)
+            if s.get("pov"): i["pov"] = list(s["pov"])
+        elif n == "passenger_1": i["seat_passenger"] = list(bum)
+        elif n.startswith("passenger_") and n[len("passenger_"):].isdigit():
+            i.setdefault("seat_rear", {})[int(n[len("passenger_"):])] = list(bum)
+    i["workbench"] = os.path.basename(p)
     return i
 
 
@@ -782,7 +860,12 @@ _KEPT_MAP = {"DC_Driver_POV": "CockpitCamera", "DC_HeadLight_Tail_1": "HeadLight
 
 def patch_kept(entry):
     """A kept entry (Biceps' hand-tuned numbers) follows its DC_ sockets once they exist."""
+    chain = next((m["ops"] for m in entry["modifications"] if m["type"] == "injector_ops"), None)
     car = KEPT_SOCKETS.get(entry["new_id"])
+    if entry["base"] == "2" and chain is not None:                                          # as bare_ops
+        chain[:] = [o for o in chain if o[1:3] != ["--owns", "WiperDefinition"]] + [wiper_op(car)]
+        ship = next(m for m in entry["modifications"] if m["type"] == "ship_assets")["assets"]
+        if car in FITTED_WIPERS: ship += [a for a in wiper_assets(car) if a not in ship]
     try: socks = json.load(open(CAR_SOCKETS)).get(car, {}) if car else {}
     except (OSError, ValueError): socks = {}
     if not socks: return entry
@@ -824,6 +907,12 @@ def patch_kept(entry):
         if fin.get("mirror_kit"):     # side mirrors on the car's own glass, as mirror_ops does for kit cars (review, 14 Nov)
             ki = json.load(open(os.path.join(KIT, fin["mirror_kit"], "info.json")))
             adds += [o for o in mirror_ops({k: ki[k] for k in ("mirror_glass_l", "mirror_glass_r") if k in ki}) if "RoomMirror" not in o[2]]
+            if ki.get("pipe_soot"):   # 26 Dec 2026: dark cups inside its two pipes, an own mesh (this body is never re-imported)
+                adds += [["vehicle-mesh-component", "--name", "PipeSoot", "--mesh", ki["pipe_soot"], "--parent", "Mesh", "--loc", "0,0,0", "--rot", "0,0,0",
+                          "--sample", "UnHookLever_GEN_VARIABLE", "--sample-from", "{vanilla}/Cars/Models/Golima/Golima_Semi.uasset"],
+                         ["set-collision", "--export", "PipeSoot_GEN_VARIABLE", "--enabled", "NoCollision", "--profile", "NoCollision"]]
+                ship = next(m for m in entry["modifications"] if m["type"] == "ship_assets")["assets"]
+                ship += [p for p in (ki["pipe_soot"], "/Game/DC/Materials/M_DC_DashSoot") if p not in ship]
         last = chains[-1]
         last["ops"] = [o for o in last["ops"] if o not in adds and not (o[0] == "remove-scs-node" and o[2] in fin.get("remove", []))] + adds
         entry["_kept_final"] = copy.deepcopy(adds)
@@ -887,6 +976,7 @@ def sockets(i):
     half_w = (bmax[1] - bmin[1]) / 2
     out["Exhaust_Left"] = ([bmin[0] + 4, -round(half_w * 0.45, 1), bmin[2] + 14], [0, 180, 0])
     out["Exhaust_Right"] = ([bmin[0] + 4, round(half_w * 0.45, 1), bmin[2] + 14], [0, 180, 0])
+    for side, e in zip(("Left", "Right"), i.get("exhaust_at") or []): out["Exhaust_" + side] = (e[:3], [0, e[3], 0])     # refs: the car's real pipe mouths, UE cm + yaw
     return out
 
 
@@ -971,6 +1061,7 @@ def apply_car_dash(cfg):
         key = key_of.get(e["new_id"]); s = spec.get(key)
         if not s: continue
         mesh = f"/Game/DC/Vehicles/{key}/SM_{key}_Dash"
+        themed = sorted({f"/Game/DC/Materials/M_DC_{n}" for n in [*(s.get("mats") or {}).values(), *(q["slot"] for q in s.get("solids", []))]} - set(DASH_MATS))     # 26 Dec 2026
         # every gauge from one known donor, so the dial style and ValueScale never depend on the base:
         # Stinger (tach x1000) for cars, Atlas (x100, prints 0-35) for trucks, Kuda's tach-with-digital-speed for screens
         want = sorted(s["gauges"]); kept = ",".join(want)
@@ -1007,7 +1098,7 @@ def apply_car_dash(cfg):
                         and "--object" in o and o[o.index("--object") + 1].startswith("DashboardMesh=")))] + (ops if m is home else [])
         for m in e["modifications"]:
             if m["type"] == "ship_assets":
-                m["assets"] = [a for a in m["assets"] if a != mesh and a not in DASH_MATS] + [mesh] + DASH_MATS
+                m["assets"] = [a for a in m["assets"] if a != mesh and a not in DASH_MATS + themed] + [mesh] + DASH_MATS + themed
         e["_dash"] = s.get("ref", key)
 
 
@@ -1045,6 +1136,10 @@ def apply_physics(cfg):
         # level); it had crept back and the user saw it again on the Speedster and Zenki (8 Nov). The four hand-built
         # cars keep theirs (Biceps is the reference and sits right).
         if e["new_id"] not in {"C0100_Biceps", "C0101_Exotic", "C0102_Sedan", "C0104_SedanPolice"}: op = None
+        car = PHYSICS[e["new_id"]]["kit"]
+        if car in race_drive.SUSP:      # its true weight, with springs made for it (26 Dec 2026)
+            com = race_drive.SUSP[car]["com"]
+            op = ["set-body-mass", "--export", "Mesh", "--mass", str(race_springs(car, info(car))[1]), "--com", v(com[0], 0, com[1])]
         for m in e["modifications"]:
             if m["type"] == "injector_ops":
                 m["ops"] = [o for o in m["ops"] if o[0] != "set-body-mass"] + ([op] if op else [])
@@ -1056,6 +1151,10 @@ def apply_physics(cfg):
 # livery cars (factory import_livery.py): their own texture + MI on the Trim slot, shipped with the car
 _LJ = os.path.join(os.path.dirname(KIT), "livery_job.json")
 LIVERY = {c["car"] for c in json.load(open(_LJ))} if os.path.exists(_LJ) else set()
+# the Paddock Hauler's new doors (26 Dec 2026) are configured only once its new meshes are in the editor project (import_livery.py
+# makes the MI first): a boats build before that keeps the old door's angle, which would swing the old mesh into the trailer
+if not os.path.exists(os.path.expanduser("~/Documents/Unreal Projects/MTMapAddon/Content/DC/Vehicles/PaddockHauler/MI_PaddockHauler_Livery.uasset")):
+    LIVERY.discard("PaddockHauler")
 
 
 _BASE_EXPORTS = {}
@@ -1174,7 +1273,7 @@ def truck_ops(car, i, c):
         k = op.index("--vec") + 1
         return op[:k] + [",".join(f"RelativeLocation={':'.join(str(round(a, 1)) for a in p)}" if kv.startswith("RelativeLocation=")
                                   else kv for kv in op[k].split(","))] + op[k + 1:]
-    us = i.get("utility_socks") or {}
+    us = {} if rig.get("no_utility") else i.get("utility_socks") or {}     # refs rig "no_utility": no cabinets (26 Dec 2026, user: they come as attachments now); the mesh may still carry DC_Utility sockets
     def follow_util(op):
         if op[0] != "vehicle-utility-slot" or not us: return op
         k = op.index("--add") + 1
@@ -1220,7 +1319,7 @@ def vehicles():
         lpr = biceps_parts.lpr_info(car)
         ops = (c.get("pre_ops", [])
                + [["set-component-props", "--export", "Mesh", "--object", f"StaticMesh=/Game/DC/Vehicles/{car}/SM_{car}_Body"]]
-               + (truck_ops(car, i, c) if c.get("truck") else
+               + (truck_ops(car, i, c) if c.get("truck") else race_ops(car, i, arch_inset(car, c)) if car in race_drive.SUSP else
                   wheel_ops(i, PHYSICS.get(c["new_id"]), ride(car, i, c.get("offroad", False)) if car in biceps_parts.SINGLES else None, arch_inset(car, c),
                             adj=tuple(c.get("ride_adj") or (0.0, 0.0)), stiff=STIFF.get(arch_kind(car, c), 1.0)))
                # a truck base's tail lamps carry no TailLightType to edit: that step failed the cabover's whole chain
@@ -1228,7 +1327,7 @@ def vehicles():
                + (engine_ops(i, c.get("engine_pos")) if c.get("base", "2") == "2" else [])
                + [["set-component-props", "--export", e, "--bool", "bHiddenInGame=1,bVisible=0"]
                   for e in ("LeftDoor_GEN_VARIABLE", "RightDoor_GEN_VARIABLE") if c.get("base", "2") == "2"]   # Zydro has no doors: the op failed and the police car shipped as a vanilla Zydro
-               + mirror_ops(i) + cabin_ops(car, c) + bare_ops(c)
+               + mirror_ops(i) + cabin_ops(car, c) + bare_ops(car, c)
                + cockpit_ops(i)
                + seat_fix_ops(car)
                + ([["copy-cdo-prop", "--donor", "{vanilla}/Cars/Models/Pulse/Pulse.uasset", "--prop", "FuelTankCapacityInLiter"],
@@ -1243,7 +1342,7 @@ def vehicles():
                + ([["add-color-slot", "--from", c["slot_from"], "--add", c["colors"]]] if c.get("colors") else [])
                # the real car's factory colour on both channels: Stinger's own two defaults read as a
                # random two-tone on every kit car (user, 6 Nov 2026)
-               + ([["add-color-slot", "--from", c.get("slot_from", "Body_1"), "--add", "Body_0=Body={0}:{1}:{2};Body_1=Accent={0}:{1}:{2}".format(*c["paint"])]]
+               + ([["add-color-slot", "--from", c.get("slot_from", "Body_1"), "--add", "Body_0=Body={0}:{1}:{2};Body_1=Accent={3}:{4}:{5}".format(*c["paint"], *(c.get("accent") or c["paint"]))]]
                   if c.get("paint") and not c.get("colors") else [])
                + [["add-color-slot", "--from", c.get("slot_from", "Body_1"), "--add",
                    "Seat_01=Front Seats=45:45:48;Seat_02=Rear Seats=45:45:48;Dashboard_01=Dashboard=40:40:42;"
@@ -1269,7 +1368,8 @@ def vehicles():
                     + (popup_assets(car) if i.get("popup") else [])
                     + ([f"/Game/DC/Vehicles/{car}/SM_{car}_Tailgate"] if i.get("tailgate") else [])
                     + ([f"/Game/DC/Vehicles/{car}/SM_{car}_SteeringWheel"] if i.get("steering_wheel_mesh") else [])
-                    + [f"/Game/DC/Vehicles/{car}/SM_{car}_{n}" for n in i.get("doors", {})]},
+                    + [f"/Game/DC/Vehicles/{car}/SM_{car}_{n}" for n in i.get("doors", {})]
+                    + (wiper_assets(car) if car in FITTED_WIPERS else [])},
                 {"type": "injector_ops", "ops": ops},
                 # all-wheel drive AFTER the ops (a 6x6's middle axle must exist first): front and rear differentials
                 # on the gearbox, an added axle its own, the way vanilla AWD cars are built (one spool for every wheel
@@ -1343,7 +1443,7 @@ def street_at(t):
 # from Biceps' own copy of vanilla cell D0R9WELTOASY4I7AD3AJ8H2IA (MainGrid L7, covers Daza, shipped by no other pak).
 # "at" = world X, Y, Z, yaw: Z puts the waterline on the measured surface (-22374): tug waterline at its origin, ship +121.
 # A display only simulates once a player is near, and the plugin floats it then, so no height margin.
-BOAT_CELL = "MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_/CQEVWFV7PXDQKV0TEMMD7GXNJ.umap"  # MainGrid L3: D0R9WE (L7) never spawned the bays (11 Nov)
+BOAT_CELL = "MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_/CQEVWFV7PXDQKV0TEMMD7GXNJ.umap"  # MainGrid L3 on 0.7.20: D0R9WE (L7) never spawned the bays (11 Nov). Since 0.7.21 only a marker: _bay_cells resolves the real cell per bay
 HAND_BAYS = {"Tugboat": {"new_id": "C0700_Tugboat", "class": "Tugboat_DC_Kuda1", "folder": "Kuda", "cell": BOAT_CELL, "pak": "BoaterTown_P",
                          "at": (-829807.0, 1145943.0, -22453.0, 180.0)},
              "ContainerShip": {"new_id": "C0701_ContainerShip", "class": "Ship_Container01", "folder": "Kuda", "cell": BOAT_CELL, "pak": "BoaterTown_P",
@@ -1369,9 +1469,16 @@ HAND_BAYS = {"Tugboat": {"new_id": "C0700_Tugboat", "class": "Tugboat_DC_Kuda1",
              # the user: the third one south, between the two -> those two in a 2nd row 60 m south (+Y), 120 m apart from it
              "OilTanker": {"new_id": "C0705_OilTanker", "class": "Ship_OilTanker01", "folder": "Kuda", "cell": BOAT_CELL, "pak": "BoaterTown_P",
                    "at": (-840265.0, 1165627.0, -21141.0, 180.0)},
-             # GrainCarrier bay dropped 16 Nov (user: one Dump Carrier carries ores AND grain -- vanilla Dump spaces take SunflowerSeed); row kept so owned ones still load
+             # GrainCarrier bay dropped 16 Nov (user: one Dump Carrier carries ores AND grain); back 24 Dec 2026 (user: a grain carrier near the
+             # island bridge, BoatBay_C0706_GrainCarrier in the editor): the "at" is that arrow's spot
+             "GrainCarrier": {"new_id": "C0706_GrainCarrier", "class": "Ship_GrainBulk01", "folder": "Kuda", "cell": BOAT_CELL, "pak": "BoaterTown_P",
+                   "at": (-681267.0, -675379.3, -21077.0, -0.4)},
              "OreCarrier": {"new_id": "C0707_OreCarrier", "class": "Ship_OreCarrier1", "folder": "Kuda", "cell": BOAT_CELL, "pak": "BoaterTown_P",
                    "at": (-864265.0, 1165627.0, -21147.0, 180.0)},
+             # 20 Dec 2026: the fishing trawler (factory/trawler), 30 m on the tug's RIGHT (bow west -> starboard = -Y), same row:
+             # same X and yaw, Z = sea (-22374) - its waterline 0 (boat-spawn-waterline rule)
+             "Trawler": {"new_id": "C0712_Trawler", "class": "Boat_Trawler_Kd1", "folder": "Kuda", "cell": BOAT_CELL, "pak": "BoaterTown_P",
+                         "at": (-829807.0, 1142943.0, -22374.0, 180.0)},
              # 15 Nov 2026 (user: a helicopter beside the boats): first on the quay at spot7, but the POIs there are solid and it
              # never spawned; now on the Harbor Depot pontoon (boat_dps.py: deck top SEA+100 = -22274), 2 m off its centreline
              # away from the +Y mooring edge, nose along the deck, 20 cm over it. Origin = the gear's bottom.
@@ -1451,6 +1558,37 @@ def editor_bays():
     return out
 
 
+def _bay_cells(hand, eb, place, pak):
+    """22 Dec 2026 (0.7.21): vanilla cell NAMES are reshuffled by every game update, so a bay whose cell is BOAT_CELL
+    gets the vanilla cell that holds it NOW: the lowest MainGrid level 1-3 cell containing it (0.7.20's CQEVWF was
+    L3; an L7 cell never spawned the bays, 11 Nov), else the lowest level up to 5. One find-cells-batch on the vanilla
+    map. -> {car: cell path}"""
+    import tempfile, mt_paths
+    cars = [c for c, h in hand.items() if h.get("cell") == BOAT_CELL and h.get("pak", "Biceps_P") == pak and not h.get("shelved")]
+    if not cars: return {}
+    pts = []
+    for c in cars:
+        h = hand[c]
+        x, y = (eb.get(h["new_id"]) or (moor(h) if h.get("quay") else (h.get("at") or place[c])))[:2]
+        pts.append({"x": x, "y": y})
+    with tempfile.TemporaryDirectory() as td:
+        spec, out = os.path.join(td, "p.json"), os.path.join(td, "h.json")
+        json.dump(pts, open(spec, "w"))
+        subprocess.run([os.path.join(HERE, "MTBPInjector", "bin", "Release", "net8.0", "MTBPInjector.exe"), "find-cells-batch",
+                        "--main", os.path.join(HERE, "vanilla_extract", "MotorTown/Content/Maps/Jeju/Jeju_World.umap"),
+                        "--mappings", str(mt_paths.MAPPINGS), "--spec", spec, "--output", out], check=True, capture_output=True)
+        hits = json.load(open(out))
+    res = {}
+    for c, h in zip(cars, hits):
+        mg = sorted((int(x["level"]), x["owner"]) for x in h["containing"] if x["grid"] == "MainGrid" and 1 <= int(x["level"]) <= 5)
+        pick = next((o for l, o in mg if l <= 3), mg[0][1] if mg else None)
+        if not pick:      # 24 Dec 2026: open-sea ship bays (no level 1-5 cell) go to the island's persistent level instead
+            print(f"  bay {c}: no MainGrid level 1-5 cell holds it -> persistent level ({os.path.basename(BAYS_MAIN)})"); continue
+        res[c] = f"MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_/{pick}.umap"
+    print("  bay cells:", {c: os.path.basename(v)[:6] for c, v in res.items()})
+    return res
+
+
 def bays():
     bays_cfg = {"dealerships": {
         "biceps": [{"vehicle_path": "/Game/Cars/Models/Muscle_01/V519CD4", "vehicle_key": "C0100_Biceps",
@@ -1476,13 +1614,23 @@ def bays():
                                                   "vehicle_key": c["new_id"], "X": x, "Y": y, "Z": z,
                                                   "Pitch": 0.0, "Yaw": yaw, "Roll": 0.0}]
     by_cell = {}        # other cells (the boats' Daza cell): their own bay config, injected into Biceps' copy of that cell
+    # 25 Dec 2026: Boater Town's bays ALL go to the persistent level (a rented boat vanished ~300 m out when its bay's streamed
+    # cell unloaded): no cell lookup for them. Biceps keeps its cells.
+    _pak = os.environ.get("MTMI_MOD_NAME", "Biceps_P")
+    auto = {} if _pak != "Biceps_P" else _bay_cells(HAND_BAYS, editor_bays(), place, _pak)
+    DRY = os.environ.get("KIT_BAYS_DRY") == "1"      # print what would be written/removed, touch nothing
     # MTMI_MOD_NAME picks the pak: a HAND_BAYS entry with "pak" ships only there (the boats: Boater Town, 13 Nov 2026)
     PAK = os.environ.get("MTMI_MOD_NAME", "Biceps_P")
     eb = editor_bays()
+    main = []           # Boater Town: every bay (25 Dec 2026) -> MTDealerVehicleSpawnPoints in Jeju_World's persistent level (import_meshes reads BAYS_MAIN)
     for car, h in HAND_BAYS.items():
         if h.get("pak", "Biceps_P") != PAK or h.get("shelved"): continue
         x, y, z, yaw = eb.get(h["new_id"]) or (moor(h) if h.get("quay") else (h.get("at") or place[car]))
-        cfg = by_cell.setdefault(h["cell"], {"dealerships": {}})["dealerships"] if h.get("cell", CELL) != CELL else bays_cfg["dealerships"]
+        if h.get("cell") == BOAT_CELL and car not in auto and PAK != "Biceps_P":
+            main.append({"vehicle_path": f"/Game/Cars/Models/{h['folder']}/{h['class']}", "vehicle_key": h["new_id"], "world_coords": True,
+                         "X": x, "Y": y, "Z": z, "Pitch": 0.0, "Yaw": yaw, "Roll": 0.0}); continue
+        cell = auto.get(car, h.get("cell", CELL))
+        cfg = by_cell.setdefault(cell, {"dealerships": {}})["dealerships"] if cell != CELL else bays_cfg["dealerships"]
         cfg[car.lower()] = [{"vehicle_path": f"/Game/Cars/Models/{h['folder']}/{h['class']}", "vehicle_key": h["new_id"],
                              "X": x, "Y": y, "Z": z, "Pitch": 0.0, "Yaw": yaw, "Roll": 0.0}]
     import mt_paths
@@ -1492,6 +1640,20 @@ def bays():
                         "--main", os.path.join(HERE, "vanilla_extract", CELL), "--output", os.path.join(HERE, "Biceps_P", CELL),
                         "--config", BAYS, "--mappings", str(mt_paths.MAPPINGS)], capture_output=True, text=True)
       print("  bays:", [l for l in r.stdout.splitlines() if "Injected" in l or "Done" in l], r.stderr[-300:])
+    if PAK != "Biceps_P":
+        for e in main: print("  bay", e["vehicle_key"], e["X"], e["Y"], e["Z"], e["Yaw"])
+        if not DRY: json.dump({"dealerships": {"boater_town_open_sea": main}}, open(BAYS_MAIN, "w"), indent=1)
+        print(f"  bays: {len(main)} in the persistent level -> {BAYS_MAIN}{' (DRY: not written)' if DRY else ''} (shipped by the island build)")
+        import harbour_level
+        if not harbour_level.editor_owns():
+            print("  bays: WARNING the depot pontoon shards rode in the bay cells; with no bay cells they no longer ship")
+        # cells written by an earlier run whose bays moved away would still ship the OLD bays: keep only this run's cells
+        gen = os.path.join(HERE, PAK, "MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_")
+        keep = {os.path.basename(c).split(".")[0] for c in by_cell}
+        for f in (os.listdir(gen) if os.path.isdir(gen) else []):
+            if f.split(".")[0] not in keep:
+                if not DRY: os.remove(os.path.join(gen, f))
+                print("  bays:", "would remove" if DRY else "removed", "stale cell", f)
     for cell, cfg in by_cell.items():
         # static meshes for this cell (Boater Town's pontoon, boat_dps.py): dc_work/<pak>_cell_meshes/<cell6>/*.jsonl
         shards = os.path.join(HERE, "dc_work", PAK.lower() + "_cell_meshes", os.path.basename(cell).split(".")[0][:6])
@@ -1537,6 +1699,8 @@ def demo():
 
 
 _register_singles()
+if "PaddockHauler" in CARS and "PaddockHauler" not in LIVERY:   # see LIVERY: the old door mesh keeps its old angle
+    _rig = CARS["PaddockHauler"]["rig"]; _rig["ops"] = [o for o in _rig["ops"] if o[2] != "Sidegate_R_GEN_VARIABLE"]
 
 if __name__ == "__main__":
     {"ue-job": ue_job, "popup-job": popup_job, "vehicles": vehicles, "bays": bays, "demo": demo}[sys.argv[1]]()

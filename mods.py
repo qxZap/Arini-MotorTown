@@ -60,6 +60,22 @@ def exclusions(layer_key: str, mods, layers) -> list[str]:
     out: list[str] = []
     for k in keys:
         out += (mods.get(k) or {}).get("match") or []
+    # 15 Dec 2026: the base pak ships under MTMI_RELEASE_NAME (qxZap_BoaterTown_P) -- our output too
+    # 24 Dec 2026: a pak switched off in the game's mod list (CustomPak.ini UserEnabled=False) is not loaded, so it is
+    # never a source either -- the 02:44 build took ReservedVehicleFramework's GameResource from a pak that was off
+    import os, re
+    ini = os.path.join(os.environ.get("LOCALAPPDATA", ""), r"MotorTown\Saved\Config\Windows\CustomPak.ini")
+    try:
+        t = open(ini, encoding="utf-8", errors="ignore").read()
+        keys_ = dict(re.findall(r"^(Pak\d+)\.StableKey=.*/([^/\r\n]+?)\.pak\s*$", t, re.M))
+        for pk, name in keys_.items():
+            if re.search(rf"^{pk}\.UserEnabled=False\s*$", t, re.M):
+                out.append(name)
+    except OSError:
+        pass
+    from mt_paths import RELEASE_NAME
+    if RELEASE_NAME:
+        out.append(f"{(layers.get('vanilla') or {}).get('pak_prefix', '')}{RELEASE_NAME}_P")
     return out
 
 

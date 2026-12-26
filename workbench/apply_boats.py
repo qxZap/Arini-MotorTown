@@ -106,6 +106,9 @@ def plan(doc, e):
     # a lamp's fixture mesh stands where its light is: the move writes BOTH, so the barrel and the beam cannot drift apart
     lamp_mesh = {x.get("component"): x.get("mesh_component") for x in (seed.get("spotlights") or []) if x.get("mesh_component")}
     lamp_stand_in = {x.get("component"): bool(x.get("stand_in")) for x in (seed.get("spotlights") or [])}
+    # a lamp FOLDER (17 Dec): every fixture mesh of the lamp; a doc saved with `members` writes each member's own override
+    lamp_members = {x.get("component"): [m["component"] for m in x.get("members") or []] for x in (seed.get("spotlights") or [])}
+    aware = serve.folder_lamps(doc)
     stand_of = lambda c: stands.get(c)
     out, warn = [], []
     used = set(comps)
@@ -118,14 +121,16 @@ def plan(doc, e):
     if ov is None:                   # saved by a server from before the override layer: its edits = what differs from now
         ov = serve.boat_overrides(serve.legacy_fix(doc, seed), seed); warn.append(f"file has no 'overrides' (old server): using what differs from the pipeline now: {sorted(ov)}")
     reroled = {x.get("was") for x in doc.get("spotlights") or [] if x.get("was")}     # a re-roled lamp keeps its fixture
-    ov, _ = serve.lamp_overrides(ov, seed)      # an old file's move of a lamp's fixture moves the lamp (barrel + beam)
+    ov, _ = serve.lamp_overrides(ov, seed, aware)      # an old file's move of a lamp's fixture moves the lamp (barrel + beam)
     out += dash_ops(doc, seed, ov.pop("Dashboard", None), ov.pop("DashboardContent", None), warn)
     for c, v in ov.items():
         if c != "CockpitCamera" and c not in comps:
             warn.append(f"{c}: no longer in the entry, skipped"); continue
         if v.get("removed"):
             out.append((c, ["remove-scs-node", "--name", c.removesuffix("_GEN_VARIABLE")]))
-            if lamp_mesh.get(c) and c not in reroled: out.append((c, ["remove-scs-node", "--name", lamp_mesh[c].removesuffix("_GEN_VARIABLE")]))   # one lamp: its fixture goes too
+            if c not in reroled:       # one lamp: its fixtures go too
+                for m in dict.fromkeys(([lamp_mesh[c]] if lamp_mesh.get(c) else []) + lamp_members.get(c, [])):
+                    if m.endswith("_GEN_VARIABLE"): out.append((c, ["remove-scs-node", "--name", m.removesuffix("_GEN_VARIABLE")]))
             continue
         if "size_m" in v:            # cargo box
             op = ["set-component-props", "--export", c, "--vec", f"RelativeLocation={v3c(v['loc'])},RelativeScale3D={v3c(v['size_m'])}"]
@@ -158,9 +163,14 @@ def plan(doc, e):
                 out.append((c, ["set-component-props", "--export", bn + "_GEN_VARIABLE", "--bool",
                                 "bVisible=0,bHiddenInGame=1" if v.get("enabled") is False else "bVisible=1,bHiddenInGame=0,CastShadow=0",
                                 "--fname", "BodyInstance.CollisionProfileName=NoCollision"]))
-            if mc:                             # the fixture mesh: the same place, the same turn
+            if c in aware:                     # a lamp folder: each member writes its own override; off = all hidden
+                if v.get("enabled") is False:
+                    for m in lamp_members.get(c, []): out.append((m, ["set-component-props", "--export", m, "--bool", "bVisible=0,bHiddenInGame=1"]))
+            elif mc:                           # an older file: the fixture mesh at the same place, the same turn
+                # the light's turn: an unchanged rot is not in the override, so fall back to the pipeline's (17 Dec: a
+                # 0,0,0 here turned the yacht's YachtProjector4 away from its beam QX_DeckLight12)
                 mop = ["set-component-props", "--export", mc, "--vec", f"RelativeLocation={v3c(v['loc'])}",
-                       "--rotator", f"RelativeRotation={v3c(v.get('rot') or [0, 0, 0])}"]
+                       "--rotator", f"RelativeRotation={v3c(v.get('rot') or base.get(c, {}).get('rot') or [0, 0, 0])}"]
                 if v.get("enabled") is False: mop += ["--bool", "bVisible=0,bHiddenInGame=1"]
                 out.append((mc, mop))     # anchored on the MESH: a generator may create it after the light (the yacht's barrels)
             if v.get("high_beam"):          # "Use for high beam as well": a separate lamp at this headlight, shown on High only
@@ -219,7 +229,8 @@ def plan(doc, e):
                                "--loc", v3k(x["loc"]), "--rot", v3k(x.get("rot") or [0, 0, 0])]))
             out.append((None, ["set-component-props", "--export", mn + "_GEN_VARIABLE", "--bool",
                                "bVisible=0,bHiddenInGame=1" if x.get("enabled") is False else "bVisible=1,bHiddenInGame=0,CastShadow=0",
-                               "--fname", "BodyInstance.CollisionProfileName=NoCollision"]))
+                               "--fname", "BodyInstance.CollisionProfileName=NoCollision",
+                               "--names", "ComponentTags=LightMaterial"]))   # 17 Dec: a HeadLight lens slot glows with the headlights
         op = ["set-component-props", "--export", n + "_GEN_VARIABLE", "--vec", f"RelativeLocation={v3c(x['loc'])}", "--rotator", f"RelativeRotation={v3c(x.get('rot') or [0, 0, 0])}"]
         fl = settings(x, role)
         if fl: op += ["--float", fl]

@@ -43,7 +43,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mt_paths import GAME_CONTENT, GAME_PAKDIR, MAPPINGS, REPAK, _cfg, effective_asset
+from mt_paths import GAME_CONTENT, GAME_PAKDIR, MAPPINGS, REPAK, _cfg, effective_asset, pak_list
 
 REL = "DataAsset/VehicleParts/VehicleParts.uasset"
 SUBDIR = "DataAsset/VehicleParts"
@@ -83,11 +83,10 @@ def shipped_tables() -> set[str]:
             continue
         if any(x in low for x in own):
             continue
-        r = subprocess.run([str(REPAK), "list", str(pak)],
-                           capture_output=True, text=True)
-        if r.returncode != 0:
+        lines = pak_list(pak)
+        if lines is None:
             continue
-        for line in r.stdout.splitlines():
+        for line in lines:
             e = line.strip().replace("\\", "/")
             if e.startswith(f"MotorTown/Content/{SUBDIR}/") and e.endswith(".uasset"):
                 found.add(Path(e).stem)
