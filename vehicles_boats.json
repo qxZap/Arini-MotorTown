@@ -18642,100 +18642,108 @@
     "_drag": "15 Nov (user: barely accelerates): DragForward 0.225 -> 0.32 with top_kmh kept, so Thrust 0.223 -> 0.32: same 35 km/h, 44% more push",
     "dry": [
      [
-      -418,
-      297,
-      -73,
-      74,
+      -407,
+      263,
+      -69,
+      70,
       -30,
-      -9
+      -11
      ],
      [
       264,
-      372,
-      -48,
-      48,
+      351,
+      -43,
+      44,
       -30,
-      -9
+      -11
      ],
      [
       14,
-      229,
-      -89,
-      88,
+      195,
+      -85,
+      -70,
       -30,
-      -9
+      -11
      ],
      [
-      -93,
-      225,
-      -89,
-      90,
+      25,
+      190,
+      71,
+      86,
       -30,
-      -9
+      -11
      ],
      [
       352,
-      419,
-      -27,
-      27,
+      403,
+      -22,
+      23,
       -30,
-      -9
+      -11
      ],
      [
-      -417,
-      246,
-      -136,
-      137,
+      -407,
+      216,
+      -132,
+      133,
       -10,
       9
      ],
      [
       217,
-      374,
-      -74,
-      74,
+      356,
+      -69,
+      70,
       -10,
       9
      ],
      [
-      -415,
-      183,
-      -146,
+      -407,
+      148,
+      -142,
       -132,
       -10,
       9
      ],
      [
-      -415,
-      176,
+      -407,
+      143,
       133,
-      147,
+      143,
       -10,
       9
      ],
      [
       357,
-      438,
-      -43,
-      43,
+      424,
+      -38,
+      39,
       -10,
       9
      ],
      [
-      49,
-      156,
-      -109,
-      -102,
-      -30,
-      -9
+      -324,
+      320,
+      -121,
+      122,
+      8,
+      95
      ],
      [
-      49,
-      152,
-      103,
-      110,
-      -30,
-      -9
+      321,
+      429,
+      -59,
+      60,
+      8,
+      95
+     ],
+     [
+      -365,
+      185,
+      -137,
+      -122,
+      8,
+      95
      ]
     ]
    },
@@ -18786,7 +18794,7 @@
        90
       ]
      ],
-     "_": "27 Dec (user): the Roll Net instead of the cage, on the raised stern block, fairlead aft; the plugin makes it x0.45 (fishing.hpp kFisherRoll); written by boat_rows.py"
+     "_": "27 Dec (user): the Roll Net instead of the cage, on the raised stern block, fairlead aft; the plugin puts this boat's own drum meshes on it (fishing.hpp dressRoll); written by boat_rows.py"
     }
    ],
    "_dry_grow_21dec": "21 Dec 2026 (user: the speedboat floor 'collides' with the water at the edges -- the dry boxes stopped short of the room): dc_work/boats_r13/dry_grow.py grew every box's sides out to the hull skin + 3 cm, made stacked layers overlap 1 cm, and added filler boxes over room space at the sea band (waterline -10..+60) still missed",
@@ -18794,6 +18802,7 @@
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
    "_small_27": "26 Dec 2026 small-boat sweep: detail mesh SM_BTF_FishingBoat, navigation lights, moving wipers",
    "_radar_solid_27dec": "user: the fishing boat's spinning radar is solid (as the submarine's); the big ships' stay NoCollision (boats_with_mounts.py)",
+   "_dry_27dec": "user: water and wake foam inside the hull -- the boxes stopped at z 9, under the 17 cm deck; dry_boxes_bvh.py WALLED band 8..95 covers the deck well and cabin",
    "_workbench": {
     "file": "workbench/vehicles/FishingBoat.json",
     "saved_at": "2026-11-24 12:44:59",

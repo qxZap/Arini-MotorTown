@@ -6171,3 +6171,25 @@ Check: `scene_check.py`.
 - **Snow:** instanced snowy rocks need an ISM-ready material, the snow edges need vanilla Mat_Road_Snow: two materials now (materials.json `Arini_SnowRock`, `Arini_SnowWild`). The editor shows both grey: its Mat_Road_Snow is not the game's.
 - **A console-set `r.ViewDistanceScale` locks the View Distance menu** for the session; the Performance plugin's governor no longer touches it.
 - **Bus stop rules (0.7.21 exe):** a bus has arrived when it stands (< 1 m/s) with its bounds overlapping the stop's `BusStopInteractionMesh` box; boarding has no distance check on the client; passengers spawn at a random point of `PassengerSpawnBoxComponent`; AI buses drive to the interaction box's CENTRE, so never move a vanilla one, only scale / turn it. Clones: `clone_bp_actors.TERMINAL_STOP_EDITS`; vanilla JejuAirport1F: build.bat step 5. bus_routes.json `"#<ExportName>"` names a stop by actor when two share a label. Check: `dc_work/metropolis/airport/terminal_stop_check.py`.
+
+### Props vanishing up close: the 1 km short cells sat half a square off (27 Dec 2026, map4, not built)
+- 0.7.21's MainGrid levels above 0 are non-aligned: L3 squares are centred on multiples of 1024 m. `fols4` cells were still grouped on 0.7.20's lattice, so each was keyed to a square
+  holding a quarter of its content: 46 % of Mangalia's props were unloaded while you stood at them, yet drew from inside the keyed square. `short_square()` groups on the real lattice;
+  `register_cells_batch` fails the build if short content reaches far outside its square. Content bounds do not load a cell, its grid square does.
+- `sm_tree` culls at 3 km x r.ViewDistanceScale (`MTMI_FOLIAGE_CULL_OVERRIDES`); boater_town.cpp `treeEnd` must carry the same number, or the far forest starts in the wrong place.
+
+### How the game picks what you interact with, cargo included (27 Dec 2026, read from 0.7.21 exe+0x5a871c5)
+- First a BOX on channel Interaction, half extents 50 x 50 x 100 cm, centred 50 cm ahead of the character: everything in it counts, with NO wall check. So
+  picking something up through a wall from within ~1 m is vanilla, on any vehicle.
+- Then a camera ray (500-600 cm and more, LineTraceMulti, Interaction, simple collision) that stops at the first blocking hit. Our Walk meshes block it, but
+  complex-as-simple trimeshes are ONE-SIDED to rays: from the back of a face it went through (fishing boat 19.5 % of wall rays, others 0-3 %). All ten
+  `SM_*_Walk` now have double-sided collision geometry (`dc_work/boats_r13/w_walk_sided.py`; do it again after a re-import; check: `walk_sided_check.py`).
+
+### One bus stop per airport, and air cargo (27 Dec 2026, untested in game)
+- **A stop's box can be scaled and turned freely, but its centre must stay on a bus bay** (AI buses drive to the centre). So one big stop = a symmetric box round the
+  landside bay. "Mangalia Airport" (`AIRPORT_STOP_EDITS`, 490 x 164 m) covers the road, 4 gates and 4 pads; "Jeju Airport" is vanilla `JejuAirport1F` (build.bat strip
+  268 x 40 m to our pad). The other shelters are scenery (`MangaliaAirport_GateShelter_N`, `*_HeliShelter`): a `BusStop_` label makes a stop again.
+- `bus_routes.json` `stop_names` renames a VANILLA stop (BusStopName -> ModLabels entry, table imported by the injector); inline text would show as a missing entry.
+- A `span` may name its own point: `margin` = half length, `width`, `yaw` (world), `offset_m` (world). `Mangalia_Airport_Cargo` / `Jeju_Airport_Cargo` use it.
+- Air freight loop: each side makes three goods the other takes and hands on 1:1 to trucks. Goods over 1.1 m tall do not fit the airliner's belly.
+- Check + plot: `dc_work/metropolis/airport/terminal_stop_check.py <png>`. Build: `dc_work/round_map5.sh`.

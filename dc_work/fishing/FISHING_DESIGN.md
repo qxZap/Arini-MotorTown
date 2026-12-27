@@ -624,3 +624,19 @@ From the user's report on their own trawler and the dealer one (log 2026-12-25_1
 - `Boat_Fisher_Kd01_C` is factory-fitted with `Attachment_BT_RollNet` at (-310, 0, 97.7), yaw 90, always x0.45 (`kFisherRoll`); one warp
   runs between the outboards to a bridle. Row in vehicles_boats_0721.json; `FactoryFit` takes an optional yaw.
 - Anchors' "Black" slot is `M_BT_AnchorIron` (`dc_work/anchor/w_anchor_iron.py`); the panel shows the SET chain length, not the running one.
+
+## 31. fish10: the roll net brings its catch in over the deck (27 Dec 2026; plugin mt_loader/out_fish10, untested in game)
+
+- **The wild swing** was a pendulum 1 cm long: a roll net has no hook block, so `shackleOf` is 0 and the bag spun on it (`retract_sim.cpp`: 160 deg
+  off plumb, 6,000 deg/s). A roll net uses no pendulum now (`roll_home.hpp`): winch line aft of the outboards, over roller and drum, down on the
+  deck; closed net to deck in 7.1 s, on a clock. Its state also said "retracting" for ever (armK is always 1): it is STOWED / HOLDING at home.
+- **The scale fight** was the game's Customize menu writing the attachment's transform every frame. Sizes (CraneScale too) sit on the "Base" component now.
+- The fishing boat's drum is its own mesh (`_export_roll_s.py`, `w_roll_s.py`: 1.9 x 1.1 x 1.2 m on a 40 cm foot), put on BP_BT_RollNet by `dressRoll`.
+- `w_import_fish.py` ends in `w_crane_mats.py`, which rebuilds the old textured materials: always run `w_matte_mats.py` after it.
+
+## 32. No speed rule, any catch, paid by weight (27 Dec 2026, untested in game)
+
+- Fill rate = FillSeconds rate x speed / 9 km/h, at most x2 (18 km/h). No speed text anywhere; SpeedMin / SpeedMax / MinDropFill are no longer read.
+- A full net holds 600 kg x clamp(size^2 / 4, 0.5, 6): roll net ~340 kg, x2 net 600 kg, the trawler's x4 net 2,400 kg. It is released as ceil(kg / 600) equal sacks.
+- `payByWeight`: a sack's Net_Payment and Net_SingleCargoPayment x kg / 600, once, base + shadow kept constant.
+- The dock's recipe still counts SACKS, so a tiny sack makes as many live fish there as a full one.

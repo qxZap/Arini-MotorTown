@@ -195,3 +195,19 @@ Install: `bash dc_work/install_air14.sh`, or `... jeju` (same pak plus the freig
 - F at a ramp's foot: loads what lies there, else unloads one piece per 0.7 s (host / single player only). `tailStand` holds a tail-heavy plane at 1.5 deg on the ground.
 - Balance: aft hold 2 t alone leaves 3 % on the nose, 8 t at the back third of the freighter is behind the main wheels. Load front first.
 - Bays: `bays_air14_proposal.json` (not applied). One spawn point sells one class.
+
+## air15 (27 Dec 2026, untested in game; `mt_loader/build_air15.bat` -> `out_air15`, `dc_work/install_air15.sh`)
+
+- **Doors, ramps, loading = the game's own interaction** (its prompt, its key, at once). Loading has a lever: a small `MTVehicleDoorComponent`
+  (`CargoSwitch`, `BellySwitchF/A`) whose toggle the plugin watches (`switchTick`); its prompt is renamed through `MTInteractionParams.CustomName`.
+  A ramp section can be pressed itself: the whole ramp folds and the door shuts; from inside, the door opens first. `\` stays the pilot's key. No tips but HOLD FULL.
+- **Walk-in:** `air27/walkcheck.py` leads the player's capsule up the ramps and through the holds. The freighter's ramp head stood 25 cm over the floor under a
+  1.71 m door: now flush (its hinge under the floor, door sill lowered). The Starliner's belly holds are 1.1 m high: loaded from the ramp, not walked in.
+- **Cabin:** `Aisle=` in the ini; leaving a seat puts the player on the cabin floor beside it (`heli_cabin.hpp`), standing on the aircraft as movement base.
+  In the air without a pilot: the helicopter hovers, a plane holds its wings level (`h.left`).
+- **Engines:** `engines.py` -> 6 rows in `VehicleParts_Biceps` + data assets. Plugin: thrust x (fitted hp / `FactoryHp`), rotor lift x that^(2/3), 0..3.
+  `LegacyEngine` = the truck engine every aircraft bought before carries: counts as the factory engine.
+- **Water:** the game's `NS_WaterSpray_Point` round the rotor, behind low propellers and at the hull; wakes and foam rings only when the Boater Town DLL exports
+  `BT_SeaWakeTrail` / `BT_SeaRing`.
+- **Sound:** no thumps for the rotor, smooth harmonics for the piston engine (samples: `heli_selftest.exe <csv> <folder>`).
+- **Rescue cage:** `build_lab.py cage_box()` overrides Boater Town's blueprint with a cargo space over the whole deck.

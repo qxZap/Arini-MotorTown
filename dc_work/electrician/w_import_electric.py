@@ -6,7 +6,7 @@ unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Imp
 SRC, D = r"D:/MTLiveMap/dc_work/electrician/fbx", "/Game/DC/Electrician"
 
 
-def mat(name, glow=None):
+def mat(name, glow=None, rough=0.8):
     p = f"{D}/{name}"
     if lib.does_asset_exist(p): return unreal.load_asset(p)
     m = at.create_asset(name, D, unreal.Material, unreal.MaterialFactoryNew()); MP = unreal.MaterialProperty
@@ -15,13 +15,13 @@ def mat(name, glow=None):
         assert mel.connect_material_property(c, "", MP.MP_EMISSIVE_COLOR); m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     else:
         c = mel.create_material_expression(m, unreal.MaterialExpressionVertexColor, -300, 0); assert mel.connect_material_property(c, "", MP.MP_BASE_COLOR)
-        r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 200); r.set_editor_property("r", 0.8); assert mel.connect_material_property(r, "", MP.MP_ROUGHNESS)
+        r = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -300, 200); r.set_editor_property("r", rough); assert mel.connect_material_property(r, "", MP.MP_ROUGHNESS)
     mel.recompile_material(m); lib.save_loaded_asset(m); return m
 
 
-body, red, green, warm = mat("M_EL_Vertex"), mat("M_EL_LampRed", (14, 0.5, 0.25)), mat("M_EL_LampGreen", (0.3, 7, 1.2)), mat("M_EL_LampWarm", (9, 6, 3.2))
+body, red, green, warm = mat("M_EL_Vertex"), mat("M_EL_LampRed", (14, 0.5, 0.25)), mat("M_EL_LampGreen", (0.3, 7, 1.2)), mat("M_EL_LampWarm", (9, 6, 3.2)); water = mat("M_EL_Water", rough=0.1)
 LAMP = {"Cabinet": green, "Sewer": warm}
-for name in ("Cabinet", "CabinetDoor", "Manhole", "StairTower", "Sewer", "Stand", "Fuse", "Relay", "Transistor"):
+for name in ("Cabinet", "CabinetDoor", "Manhole", "StairTower", "Sewer", "SewerWater", "Stand", "Fuse", "Relay", "Transistor"):
     spare = name in ("Fuse", "Relay", "Transistor")
     t = unreal.AssetImportTask(); t.filename = f"{SRC}/SM_EL_{name}.fbx"; t.destination_path = D; t.destination_name = f"SM_EL_{name}"; t.automated = True; t.replace_existing = True; t.save = False
     ui = unreal.FbxImportUI(); ui.import_mesh = True; ui.import_as_skeletal = False; ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH; ui.import_materials = False; ui.import_textures = False
@@ -30,9 +30,9 @@ for name in ("Cabinet", "CabinetDoor", "Manhole", "StairTower", "Sewer", "Stand"
     at.import_asset_tasks([t]); m = unreal.load_asset(f"{D}/SM_EL_{name}"); assert m, name
     ns = m.get_editor_property("nanite_settings"); ns.enabled = False; m.set_editor_property("nanite_settings", ns)
     slots = [str(s.material_slot_name) for s in m.get_editor_property("static_materials")]
-    for i, s in enumerate(slots): m.set_material(i, LAMP.get(name, green) if "Lamp" in s else body)
+    for i, s in enumerate(slots): m.set_material(i, LAMP.get(name, green) if "Lamp" in s else water if name == "SewerWater" else body)
     assert name != "Cabinet" or (len(slots) == 2 and "Lamp" in slots[1]), slots
-    bs = m.get_editor_property("body_setup"); bs.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_DEFAULT if spare else unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); m.set_editor_property("body_setup", bs)
+    bs = m.get_editor_property("body_setup"); bs.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_DEFAULT if spare or name == "SewerWater" else unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE); m.set_editor_property("body_setup", bs)
     if spare: g = bs.get_editor_property("agg_geom"); assert len(g.get_editor_property("convex_elems")) + len(g.get_editor_property("box_elems")) >= 1, (name, "no hull")
     b = m.get_bounding_box(); lib.save_loaded_asset(m)
     print("ELECTRIC", name, slots, "bounds", [round(v, 1) for v in (b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z)])

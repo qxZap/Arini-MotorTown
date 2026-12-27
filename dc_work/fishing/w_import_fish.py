@@ -11,7 +11,7 @@ mel = unreal.MaterialEditingLibrary
 H, D = "D:/MTLiveMap/dc_work/fishing/fbx_game", "/Game/DC/BoaterTown/Fishing"
 STATICS = ["SM_BT_NetCraneBase", "SM_BT_NetCraneSlew", "SM_BT_NetCraneS1", "SM_BT_NetCraneS2", "SM_BT_NetCraneS3",
            "SM_BT_NetBagStowed", "SM_BT_NetHook", "SM_BT_HoistWire", "SM_BT_NetFloat", "SM_BT_WireRope", "SM_BT_TrawlNet",
-           "SM_BT_FishSack_Coastal", "SM_BT_FishSack_Reef", "SM_BT_FishSack_Deep", "SM_BT_GaugeNeedle", "SM_BT_RollNetDrum", "SM_BT_RollNetWrap",
+           "SM_BT_FishSack_Coastal", "SM_BT_FishSack_Reef", "SM_BT_FishSack_Deep", "SM_BT_GaugeNeedle", "SM_BT_RollNetDrum", "SM_BT_RollNetWrap", "SM_BT_RollNetDrumS", "SM_BT_RollNetWrapS",
            # 23 Dec c: the big crane's own arm (crane_big.py), no longer recoloured copies of the small one
            "SM_BT_NetCraneBaseBig", "SM_BT_NetCraneSlewBig", "SM_BT_NetCraneS1Big", "SM_BT_NetCraneS2Big", "SM_BT_NetCraneS3Big"]
 BIGS = [n for n in STATICS if n.endswith("Big")]
@@ -110,7 +110,7 @@ for name in [n for n in STATICS if not ONLY or n in ONLY]:
     sm = list(m.get_editor_property("static_materials"))
     for s in sm: s.material_interface = pick(s.material_slot_name)
     m.set_editor_property("static_materials", sm)
-    if name in SACKS or name in ("SM_BT_NetCraneBase", "SM_BT_NetCraneSlew", "SM_BT_NetCraneS1", "SM_BT_NetCraneS2", "SM_BT_NetCraneS3", "SM_BT_RollNetDrum") or name in BIGS:
+    if name in SACKS or name in ("SM_BT_NetCraneBase", "SM_BT_NetCraneSlew", "SM_BT_NetCraneS1", "SM_BT_NetCraneS2", "SM_BT_NetCraneS3", "SM_BT_RollNetDrum", "SM_BT_RollNetDrumS") or name in BIGS:
         # the sacks simulate; the base and (AH) the whole arm are what the interaction trace hits
         sub.remove_collisions(m)
         sub.add_simple_collisions(m, unreal.ScriptCollisionShapeType.BOX)

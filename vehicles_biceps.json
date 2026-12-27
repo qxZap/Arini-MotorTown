@@ -18705,14 +18705,14 @@
               "--export",
               "Wheel0",
               "--float",
-              "DefaultRideHeightAdjust=-9,SpringStroke=5.9"
+              "DefaultRideHeightAdjust=-7,SpringStroke=3.9"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel1",
               "--float",
-              "DefaultRideHeightAdjust=-9,SpringStroke=5.9"
+              "DefaultRideHeightAdjust=-7,SpringStroke=3.9"
             ],
             [
               "set-component-props",
@@ -56077,28 +56077,28 @@
               "--export",
               "Wheel0",
               "--float",
-              "SpringK=18805,SpringBoundDamping=453,SpringReboundDamping=1179,SpringLength=11.1"
+              "SpringK=12474,SpringBoundDamping=337,SpringReboundDamping=939,SpringLength=11.1"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel1",
               "--float",
-              "SpringK=18805,SpringBoundDamping=453,SpringReboundDamping=1179,SpringLength=11.1"
+              "SpringK=12474,SpringBoundDamping=337,SpringReboundDamping=939,SpringLength=11.1"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel2",
               "--float",
-              "SpringK=24617,SpringBoundDamping=594,SpringReboundDamping=1543,SpringLength=11.1"
+              "SpringK=16330,SpringBoundDamping=441,SpringReboundDamping=1229,SpringLength=11.1"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel3",
               "--float",
-              "SpringK=24617,SpringBoundDamping=594,SpringReboundDamping=1543,SpringLength=11.1"
+              "SpringK=16330,SpringBoundDamping=441,SpringReboundDamping=1229,SpringLength=11.1"
             ],
             [
               "set-component-props",
@@ -56458,6 +56458,20 @@
               "set-component-props",
               "--owns",
               "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-120,AeroLiftCoeff_Rear=0"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:0"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
               "--bool",
               "bEngineFrontDamage=0"
             ],
@@ -56502,6 +56516,34 @@
               "Differential_GEN_VARIABLE",
               "--float",
               "Inertia=10"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--enum",
+              "DefaultDrivingMode=EMTDriveMode::Drift"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AntiRollBars.0.SpringD=20,AntiRollBars.1.SpringD=20"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "KingpinOffset=10,KingpinAngle=8,CasterDegree=5"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "KingpinOffset=10,KingpinAngle=8,CasterDegree=5"
             ]
           ]
         },
@@ -56509,6 +56551,7 @@
           "type": "row_parts",
           "_r3": 1,
           "parts": {
+            "LSD0": "LSD_Locked",
             "BrakePower": "BrakePower_130"
           }
         }

@@ -9,7 +9,8 @@
   "terminals: world [X, Y, Z, Yaw] cm/deg of a cloned BusTerminal_01 actor. Its bay (where a bus loads) is a",
   "50 x 2 m box at (-408, -300) cm in the actor's frame, its passenger box at (-116, 657). Every vanilla route",
   "starts at a terminal.",
-  "Air_* routes (26 Dec 2026) are flown: their stops' boxes lie on a landing pad (clone_bp_actors HELI_STOPS)."
+  "Air_* routes (26 Dec 2026) are flown: their stops' boxes lie on a landing pad (clone_bp_actors HELI_STOPS).",
+  "stop_names: {vanilla stop actor: shown name}; the routes below still find it as \"#<actor>\"."
  ],
  "terminals": [
   {
@@ -43,6 +44,9 @@
    "_where": "Road_Auto_125, bay 45 m along the road from the Cheese Factory stop, on the stop's side (straight for 90 m)"
   }
  ],
+ "stop_names": {
+  "JejuAirport1F": "Jeju Airport"
+ },
  "routes": [
   {
    "key": "Mangalia_Agigea",
@@ -202,7 +206,7 @@
    "name": "Air: Jeju Airport - North Oil Rig",
    "payment": 2.0,
    "stops": [
-    "Jeju Airport Helipad",
+    "#JejuAirport1F",
     "North Oil Rig Helideck"
    ]
   },
@@ -211,7 +215,7 @@
    "name": "Air: Mangalia Airport - North Oil Rig",
    "payment": 2.0,
    "stops": [
-    "Mangalia Airport Helipad",
+    "Mangalia Airport",
     "North Oil Rig Helideck"
    ]
   },
@@ -220,19 +224,19 @@
    "name": "Air: Jeju Airport - Mangalia Airport",
    "payment": 2.0,
    "stops": [
-    "Jeju Airport Helipad",
-    "Mangalia Airport Helipad"
+    "#JejuAirport1F",
+    "Mangalia Airport"
    ]
   },
   {
    "key": "Air_Jeju_Mangalia_Terminal",
-   "name": "Air: Jeju Airport Terminal - Mangalia Airport Terminal",
+   "name": "Air: Mangalia Airport - Jeju Airport",
    "payment": 2.0,
    "stops": [
-    "#JejuAirport1F",
-    "Mangalia Airport Terminal"
+    "Mangalia Airport",
+    "#JejuAirport1F"
    ],
-   "_doc": "27 Dec 2026: vanilla stop JejuAirport1F (enlarged in build.bat; '#' = by actor name, its label is shared with 1F2) and the one stop covering the Mangalia terminal and gates"
+   "_doc": "27 Dec 2026: one stop per airport now (Jeju: vanilla JejuAirport1F, enlarged in build.bat). The same pair as Air_Jeju_Mangalia, kept because keys never change: this one starts at Mangalia"
   }
  ]
 }

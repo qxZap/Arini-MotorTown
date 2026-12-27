@@ -5,6 +5,7 @@ Springs: the body rides SPRING - load/K cm over the modelled mount, so the mount
     python dc_work/aircraft/balance.py                  -> table + asserts, writes air11_ini.json
     python dc_work/aircraft/balance.py --apply <ini>    -> sets those keys in an aircraft.ini, every other line kept"""
 import json, math, os, sys
+import engines
 HERE = os.path.dirname(os.path.abspath(__file__))
 KUDA_WHEELS, KUDA_HUB, HUB_X, HUB_Z, SPRING, G, PERSON = 1150.0, 385.0, -7.0, 80.0, 12.0, 9.81, 75.0
 # com = the whole aircraft's centre wanted over the wheelbase; com_z = the body's own; share = allowed nose load; rot = the pitch it rotates to on take-off
@@ -85,10 +86,12 @@ def main():
         # SetCenterOfMass REPLACES the blueprint's nudge: it must stay off
         sets.setdefault(p["sec"], {}).update({"Lights": lights(r["nav"]), "CenterOfMassX": "1e+09"})
         m = json.load(open(os.path.join(HERE, "fbx26", p["meta"] + "_meta.json")))
-        kv = sets[p["sec"]]; NAME = {"F": ("BellyDoorF", "BellyRampF"), "A": ("BellyDoorA", "BellyRampA"), "R": ("CargoDoor", "LoaderRamp"), "Ramp": ("Ramp", "")}
+        kv = sets[p["sec"]]; NAME = {"F": ("BellyDoorF", "BellyRampF"), "A": ("BellyDoorA", "BellyRampA"), "R": ("CargoDoor", "LoaderRamp"), "Ramp": ("Ramp", "")}; LEVER = {"CargoSwitchF": "BellySwitchF", "CargoSwitchA": "BellySwitchA", "CargoSwitch": "CargoSwitch"}
         for h in m.get("holds", []):       # hold keys MainDoor / LoaderDoor / LoaderFoot, then the same + 2, 3 (one section serves both Starliners: a hold whose door the aircraft lacks is skipped)
             k = sum(q.startswith("MainDoor") for q in kv) + 1; k = "" if k == 1 else str(k); d, l = NAME[h["door"].split("_")[-1]]
-            kv.update({"MainDoor" + k: d, "LoaderDoor" + k: l, "LoaderFoot" + k: ",".join(f"{v:.0f}" for v in h["foot"])})
+            kv.update({"MainDoor" + k: d, "LoaderDoor" + k: l, "LoaderFoot" + k: ",".join(f"{v:.0f}" for v in h["foot"]), "LoaderSwitch" + k: LEVER[h["switch"].split("_")[-1]]})
+        kv.update({"FactoryHp": engines.FACTORY[p["sec"]], "LegacyEngine": engines.BASE})
+        if m.get("aisle"): kv["Aisle"] = ",".join(f"{v:.0f}" for v in m["aisle"])      # both Starliners share the section: the same walkway
         if c == "heli_medium":
             assert r["lift"] + HELI_LIFT >= HELI_BELLY; sets[p["sec"]]["GearLift"] = HELI_LIFT
     json.dump(sets, open(os.path.join(HERE, "air11_ini.json"), "w"), indent=1); print(json.dumps(sets, indent=1))

@@ -22,7 +22,7 @@ NEED = ["DC/BoaterTown/Fishing/" + n for n in (
     "SK_BT_TrawlNet_Skeleton", "SM_BT_NetCraneBase", "SM_BT_NetCraneSlew", "SM_BT_NetCraneS1", "SM_BT_NetCraneS2",
     "SM_BT_NetCraneS3", "SM_BT_NetHook", "SM_BT_NetHookRing", "SM_BT_HoistWire", "SM_BT_NetBagStowed", "SM_BT_NetFloat", "SM_BT_WireRope", "SM_BT_TrawlNet",
     "SM_BT_FishSack_Coastal", "SM_BT_FishSack_Reef", "SM_BT_FishSack_Deep", "BP_BT_GiantShark", "SM_BT_GiantShark", "M_BT_VC", "M_BT_AnchorIron", "M_BT_Net", "T_BT_NetMask",
-    "SM_BT_GaugeNeedle", "T_BT_NetCraneIcon", "SM_BT_RollNetDrum", "SM_BT_RollNetWrap", "M_BT_Glow", "BP_BT_NetCraneBig", "BP_BT_RollNet", "T_BT_NetCraneBigIcon", "T_BT_RollNetIcon", "M_BT_PaintedSteel", "M_BT_Galvanised", "M_BT_Rope", "T_BT_SteelD", "T_BT_SteelN", "T_BT_RustD", "T_BT_AluD", "M_BT_GaugeFace", "M_BT_PaintedSteelBig",
+    "SM_BT_GaugeNeedle", "T_BT_NetCraneIcon", "SM_BT_RollNetDrum", "SM_BT_RollNetWrap", "SM_BT_RollNetDrumS", "SM_BT_RollNetWrapS", "M_BT_Glow", "BP_BT_NetCraneBig", "BP_BT_RollNet", "T_BT_NetCraneBigIcon", "T_BT_RollNetIcon", "M_BT_PaintedSteel", "M_BT_Galvanised", "M_BT_Rope", "T_BT_SteelD", "T_BT_SteelN", "T_BT_RustD", "T_BT_AluD", "M_BT_GaugeFace", "M_BT_PaintedSteelBig",
     "SM_BT_NetCraneBaseBig", "SM_BT_NetCraneSlewBig", "SM_BT_NetCraneS1Big", "SM_BT_NetCraneS2Big", "SM_BT_NetCraneS3Big")] + \
     ["DC/BoaterTown/DeckGear/" + n for n in (   # 23 Dec c: anchors, dive compressor, deck control unit (dc_work/anchor)
     "BP_BT_AnchorS", "BP_BT_AnchorM", "BP_BT_AnchorL", "BP_BT_DiveCompressor", "BP_BT_DeckControl",

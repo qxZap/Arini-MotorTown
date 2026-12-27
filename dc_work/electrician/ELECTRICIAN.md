@@ -1,4 +1,5 @@
-# Electrician job (Mangalia) -- round 2, 27 Dec 2026: built, NOT tested in game (round 1 was: a full repair, paid)
+# Electrician job (Mangalia) -- 27 Dec 2026. Round 2 played (sewer and roof jobs done). Round 3 built, not played: sewer lamps, water you wade
+through (SM_EL_SewerWater, no collision), uprights on the stair rails, the tunnel loaded before you reach the manhole
 
 Its own mod: `ElectricianLab_P.pak` + `mt_plugin_Electrician.dll` + `plugins\electrician\` + `plugins\electrician.ini`. The island needs nothing
 from it, and it stays quiet without Mangalia.
@@ -58,6 +59,7 @@ from it, and it stays quiet without Mangalia.
   Mangalia/View/Electrician, which is never exported (else it would ship twice). Apply: `set LEVEL_MERGE_JSON=dc_work\metropolis\level_merge\level_merge_electric27.json`, then level_merge_apply.py.
 
 ## Install (game closed)
+Round 3: `python dc_work\install_27c_electrician.py on` (`off` puts the last version back). By hand:
 1. `lab\ElectricianLab_P.pak` -> `Content\Paks\`; CustomPak.ini: LastSeenFingerprint = file size (build_pak.sh prints it).
 2. `mt_loader\out_electrician\mt_plugin_Electrician.dll` -> `Binaries\Win64\plugins\`; everything in `lab\plugin_files\electrician\` -> `plugins\electrician\` (all pictures are new).
 3. The DataTable Framework must list `/Game/DataAsset/Items/Items_Electrician` (unchanged since round 1).

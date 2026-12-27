@@ -9274,7 +9274,7 @@
     "template": "warehouse",
     "z_offset": 20,
     "_z_offset": "24 Dec 2026: the marker stands on the airport platform's top (Mangalia's paving points needed 25 from 5 cm under)",
-    "_doc": "24 Dec 2026 (dc_work/metropolis/airport): the airport's cargo shed. Takes airline meals (vanilla Gu-Jwa Food Factory makes them; until now only stores took them), jet fuel and pallets for air freight; sends small parcels out (flown in).",
+    "_doc": "27 Dec 2026: air freight with Jeju_Airport_Cargo. Flies out SmallBox / SnackBox / BoxPallete_03 (Jeju Airport Cargo takes all three), lands OrangeBox / PumpkinBox / BottlePallete and hands them on 1:1 to the trucks for Mangalia's supermarkets. Everything is under 1.1 m tall (the DC-60's holds: freighter 1.75 m, airliner belly 1.1 m). Still takes airline meals, jet fuel and pallets.",
     "recipes": [
       {
         "inputs": {},
@@ -9310,6 +9310,152 @@
         },
         "speed": 2.0,
         "time_seconds": 45.0
+      },
+      {
+        "inputs": {},
+        "outputs": {
+          "SnackBox": 4
+        },
+        "speed": 1.0,
+        "time_seconds": 120.0,
+        "_econ": "from nothing (MTMI_ECON_FROM_NOTHING=0 drops it)"
+      },
+      {
+        "inputs": {},
+        "outputs": {
+          "BoxPallete_03": 2
+        },
+        "speed": 1.0,
+        "time_seconds": 150.0,
+        "_econ": "from nothing (MTMI_ECON_FROM_NOTHING=0 drops it)"
+      },
+      {
+        "inputs": {
+          "OrangeBox": 1
+        },
+        "outputs": {
+          "OrangeBox": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 5.0
+      },
+      {
+        "inputs": {
+          "PumpkinBox": 1
+        },
+        "outputs": {
+          "PumpkinBox": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 5.0
+      },
+      {
+        "inputs": {
+          "BottlePallete": 1
+        },
+        "outputs": {
+          "BottlePallete": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 5.0
+      }
+    ],
+    "span": {
+      "to": "Mangalia_Airport_Cargo",
+      "margin": 57.5,
+      "width": 68.0,
+      "yaw": -45.0,
+      "offset_m": [
+        -6.0,
+        14.5
+      ]
+    },
+    "_span": "27 Dec 2026: 115 x 68 m, airport frame u 3700-3815, v 560-628: gate stand 1 (a parked cargo plane) and the landside road beside the terminal (trucks). The marker stands airside at u 3772, v 588"
+  },
+  "Jeju_Airport_Cargo": {
+    "label": "Jeju Airport Cargo",
+    "template": "warehouse",
+    "z_offset": 20,
+    "_doc": "27 Dec 2026: Mangalia_Airport_Cargo's counterpart. Flies out OrangeBox / PumpkinBox / BottlePallete, lands SmallBox / SnackBox / BoxPallete_03 and hands them on 1:1 to the trucks; takes airline meals and jet fuel.",
+    "span": {
+      "to": "Jeju_Airport_Cargo",
+      "margin": 35.0,
+      "width": 65.0
+    },
+    "_span": "70 x 65 m, world x -963..-893, y -1405..-1340 m: the free apron north-west of the terminal, outside the runway lights, and the truck yard 4 m above it behind the airport warehouse",
+    "recipes": [
+      {
+        "inputs": {},
+        "outputs": {
+          "OrangeBox": 4
+        },
+        "speed": 1.0,
+        "time_seconds": 120.0,
+        "_econ": "from nothing (MTMI_ECON_FROM_NOTHING=0 drops it)"
+      },
+      {
+        "inputs": {},
+        "outputs": {
+          "PumpkinBox": 4
+        },
+        "speed": 1.0,
+        "time_seconds": 120.0,
+        "_econ": "from nothing (MTMI_ECON_FROM_NOTHING=0 drops it)"
+      },
+      {
+        "inputs": {},
+        "outputs": {
+          "BottlePallete": 2
+        },
+        "speed": 1.0,
+        "time_seconds": 150.0,
+        "_econ": "from nothing (MTMI_ECON_FROM_NOTHING=0 drops it)"
+      },
+      {
+        "inputs": {
+          "SmallBox": 1
+        },
+        "outputs": {
+          "SmallBox": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 5.0
+      },
+      {
+        "inputs": {
+          "SnackBox": 1
+        },
+        "outputs": {
+          "SnackBox": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 5.0
+      },
+      {
+        "inputs": {
+          "BoxPallete_03": 1
+        },
+        "outputs": {
+          "BoxPallete_03": 1
+        },
+        "speed": 1.0,
+        "time_seconds": 5.0
+      },
+      {
+        "inputs": {
+          "AirlineMealPallet": 2
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 60.0
+      },
+      {
+        "inputs": {
+          "Fuel": 1
+        },
+        "outputs": {},
+        "speed": 1.0,
+        "time_seconds": 60.0
       }
     ]
   },

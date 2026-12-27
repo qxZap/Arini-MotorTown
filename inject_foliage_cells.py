@@ -150,6 +150,14 @@ if SEABED_TILES not in SEABED_LEVELS:
 SHORT_MESHES = tuple(x.strip().lower() for x in os.environ.get("MTMI_FOLIAGE_SHORT_MESHES", "").split(",") if x.strip())
 
 
+def short_square(tile):
+    """The MainGrid level square a tile's short cell belongs to. 27 Dec 2026 (user: "things on buildings disappear when I get
+    close"): 0.7.21 cooks levels above 0 half a square off the world origin (non-aligned), so the old tile // side squares
+    straddled four real ones and were keyed to one: content lay up to 512 m outside the square that loads it, and 45% of
+    the ground had its props unloaded while you stood on it. Side 1 cannot line up (128 m off, inside the 256 m range)."""
+    return tuple((t + SEABED_TILES // 2) // SEABED_TILES for t in tile[:2])
+
+
 def is_seabed_prop(mesh):
     """True for everything that goes into the short-range cells (seabed props, and the MTMI_FOLIAGE_SHORT_MESHES)."""
     if not SEABED_SHORT or is_floor_tile(mesh):
@@ -971,7 +979,7 @@ def main() -> int:
 
     def add_sea_cell(sname, anchor, sea, side):
         level = SEABED_LEVELS[side]
-        cx, cy = ((anchor[0] // side) * side + side / 2) * GRID, ((anchor[1] // side) * side + side / 2) * GRID
+        cx, cy = [(t + 0.5) * GRID for t in anchor[:2]] if side == 1 else [q * side * GRID for q in short_square(anchor)]
         sspec = cell_spec(sname, cx, cy, gen_dir, hier_level=level - 1, grid_levels_index=level)
         sspec["template-cell"] = FOLIAGE_TEMPLATE
         sx = [r[0] for _, inst in sea for r in inst]
@@ -1009,7 +1017,7 @@ def main() -> int:
             if SEABED_TILES == 1:
                 add_sea_cell(make_cell_name(f"fols|{tile}"), tile, sea, 1)
             else:
-                square = (tile[0] // SEABED_TILES, tile[1] // SEABED_TILES)       # no Z: one cell per grid square
+                square = short_square(tile)       # no Z: one cell per grid square
                 group = sea_merged.setdefault(square, {"anchor": tile, "by_mesh": collections.defaultdict(list)})
                 for m, inst in sea:
                     group["by_mesh"][m].extend(inst)

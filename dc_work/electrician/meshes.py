@@ -126,6 +126,10 @@ def tower():
         for y in (66, 298):
             s.append(box(x - 5, y - 4, FIRST, x + 5, y + 4, TOP + 108 if y > 100 or x < 100 else TOP - 14, STEEL))
     rail = lambda *a: s.append(box(*a, YELLOW))
+    # an upright through both rails of a railing whose corner is (x, y) and whose rails are 4 cm thick, its foot 6 cm down in the steel
+    up = lambda x, y, z, w=2.4, m=0.8, h=100: s.append(box(x - w / 2, y + m, z - 6, x + w / 2, y + 4 - m, z + h, YELLOW))
+    side = lambda x, y, z, h=100: s.append(box(x + 0.8, y - 1.2, z - 6, x + 3.2, y + 1.2, z + h, YELLOW))      # the same for a rail along y
+    along = lambda a, b: np.linspace(a, b, max(2, round((b - a) / 27)) + 1)[1:-1]
     for k in range(FLIGHTS):
         z0, (y0, y1), d = FIRST + k * RISERS * RISE, lane(k), 1 if k % 2 == 0 else -1
         x0 = -d * (280 - LAND)
@@ -140,6 +144,9 @@ def tower():
             s.append(slope(A, Bx, yo, yo + 4, za + h, zb + h, 5, YELLOW))
             yi = y0 if k % 2 == 0 else y1 - 4
             s.append(slope(A, Bx, yi, yi + 4, za + h, zb + h, 5, YELLOW))
+        for i in range(RISERS - 1):                                     # one upright a step, from the stringer to the hand rail; a stout one at both ends and in the middle
+            x = A + (i + 0.5) * TREAD; z = za + (zb - za) * (i + 0.5) / (RISERS - 1)
+            for y in (y0, y1 - 4): up(x, y, z, *((5.0, 0.6) if i in (0, 5, 10) else ()))
         # the landing at the flight's end
         lx0, lx1 = (280 - LAND, 280) if d > 0 else (-280, -280 + LAND)
         s.append(box(lx0, 64, zt - 9, lx1, 300, zt, STEEL)); top = k == FLIGHTS - 1
@@ -149,6 +156,9 @@ def tower():
             rail(lx0, 296, zt + h, lx1, 300, zt + h + 5)                 # outside
             if not top: rail(lx0, 64, zt + h, lx1, 68, zt + h + 5)       # wall side
             else: rail(lx0, 182 - 118, zt + h, lx0 + 4, 180, zt + h + 5)  # the last landing: closed where a flight would go on up
+        for y in along(70, 294): side(276 if d > 0 else -280, y, zt)
+        for x in along(lx0, lx1): up(x, 296, zt); top or up(x, 64, zt)
+        if top: [side(lx0, y, zt) for y in (*along(70, 178), 178)]
     # over the parapet and down to the roof
     X0, X1 = 280 - LAND, 280
     s.append(box(X0, IN_Y, TOP - 8, X1, 64, TOP, STEEL))
@@ -158,6 +168,7 @@ def tower():
         s.append(box(X0 + 4, IN_Y - (i + 1) * 26, ROOF_Z + 1, X1 - 4, IN_Y - i * 26, z, CONC if i % 2 else CONC2))
     for x in (X0, X1 - 4):
         for h in (50, 98): rail(x, IN_Y, TOP + h, x + 4, 62, TOP + h + 5)
+        for y in along(IN_Y + 5, 40): side(x, y, TOP)
         for y in (IN_Y, 40): s.append(box(x - 0.5, y, TOP, x + 4.5, y + 5, TOP + 104, STEEL))
     return s
 
@@ -167,7 +178,9 @@ def tower():
 SW_H, SW_W, CHAN = 330.0, 250.0, 75.0               # tunnel height, half width, half width of the channel
 SEWER_START, SEWER_EXIT = (0.0, 0.0, 95.0), (-150.0, 0.0)
 SEWER_PANEL = (2050.0, 1950.0, 0.0, -90.0)          # x y z yaw: end chamber's far wall, front toward the tunnel (-y)
-SEWER_LIGHTS = [(-40, 0, 300, 900), (1150, 120, 300, 420), (2050, 1700, 420, 900)]     # x y z candela
+SEWER_LIGHTS = [(40, 0, 275, 70), (620, 120, 245, 45), (1200, 120, 245, 45), (1860, 60, 245, 60), (1900, 560, 245, 45), (1900, 1120, 245, 45), (2050, 1560, 290, 80), (2050, 1862, 250, 40)]   # x y z candela:
+# each hangs just under its own lamp; the last is the arm over the panel
+BED, WATER, STEP = -78.0, -42.0, -36.0              # the channel's bed, the water on it, and the step between bed and walkway
 SEWER_WALK = [(0, 0), (260, 0), (300, 165), (900, 165), (1160, 165), (1330, 165), (1900, 165), (1900, 700), (1900, 1300), (2050, 1500), (2050, 1840)]
 
 
@@ -181,12 +194,13 @@ def sewer():
     # tunnel 1: x 300..2150 along y -250..250; the channel runs in the middle, walkways both sides
     X1, X2 = 340, 1650
     s += [box(X1, -W, -T - 60, X2, -C, 0, CONC2), box(X1, C, -T - 60, 1150, W, 0, CONC2), box(1310, C, -T - 60, X2, W, 0, CONC2),   # a 1.6 m break in the right walkway
-          box(X1 - 40, -W, -T - 60, X1, W, 0, CONC2), box(X1, -C, -T - 60, X2, C, -38, WET), box(1150, C, -T - 60, 1310, W, -38, WET),
-          box(1150, C, -38, 1182, W, -20, CONC2), box(1278, C, -38, 1310, W, -20, CONC2)]                                             # one step down and up again
+          box(X1 - 40, -W, -T - 60, X1, W, 0, CONC2), box(X1, -C, -T - 80, X2, C, BED, CONC), box(1150, C, -T - 80, 1310, W, BED, CONC),
+          box(1150, C, BED - 4, 1182, W, STEP, CONC2), box(1278, C, BED - 4, 1310, W, STEP, CONC2),                                   # one step down and up again
+          box(X1, -C, BED - 4, X1 + 36, C, STEP, CONC2), box(X2 - 36, -C, BED - 4, X2, C, STEP, CONC2)]                                 # and out of the channel at its ends
     s += [box(X1, -W - T, -T - 60, 2150 + T, -W, H, CONC), box(X1, W, -T - 60, X2, W + T, H, CONC), box(X1, -W - T, H, 2150 + T, W + T, H + T, CONC2)]
     # the bend and tunnel 2: x 1650..2150, y -250..1300
     s += [box(X2, -W, -T - 60, 2150, W, 0, CONC2), box(2150, -W - T, -T - 60, 2150 + T, 1300, H, CONC), box(X2 - T, W + T, -T - 60, X2, 1300, H, CONC),
-          box(X2, W, -T - 60, 1825 - 0, 1300, 0, CONC2), box(1975, W, -T - 60, 2150, 1300, 0, CONC2), box(1825, W, -T - 60, 1975, 1300, -3, WET), box(X2 - T, W + T, H, 2150 + T, 1300 + T, H + T, CONC2)]
+          box(X2, W, -T - 60, 1825 - 0, 1300, 0, CONC2), box(1975, W, -T - 60, 2150, 1300, 0, CONC2), box(1825, W, -T - 60, 1975, 1300, -34, CONC), box(X2 - T, W + T, H, 2150 + T, 1300 + T, H + T, CONC2)]
     # end chamber: x 1550..2550, y 1300..2000, 4.6 m high
     s += [box(1550, 1300, -T, 2550, 2000, 0, CONC2), box(1550 - T, 1300, -T, 1550, 2000 + T, 460, CONC), box(2550, 1300, -T, 2550 + T, 2000 + T, 460, CONC), box(1550, 2000, -T, 2550, 2000 + T, 460, CONC),
           box(1550 - T, 1300 - T, 460, 2550 + T, 2000 + T, 500, CONC2), box(1550 - T, 1300 - T, -T, X2 - T, 1300, 460, CONC), box(2150 + T, 1300 - T, -T, 2550 + T, 1300, 460, CONC), box(X2 - T, 1300 - T, H + T, 2150 + T, 1300, 460, CONC)]
@@ -199,8 +213,17 @@ def sewer():
     for i, (x, y, r) in enumerate(((760, -140, 30), (820, -170, 22), (1420, -150, 34), (1760, -190, 38), (2090, 900, 30), (2470, 1390, 46), (2420, 1470, 28))):
         s.append(hexa([(x - r, y - r * .8, -4), (x + r * .9, y - r, -4), (x + r, y + r * .7, -4), (x - r * .8, y + r, -4), (x - r * .5, y - r * .5, r * .9), (x + r * .4, y - r * .6, r * .7), (x + r * .6, y + r * .3, r), (x - r * .4, y + r * .5, r * .6)], CONC if i % 2 else CONC2))
     for x, y in ((1620, 1900), (1700, 1930), (2480, 1920)): s += [cyl((x, y, 0), (x, y, 88), 28, BLUE if x < 1700 else RUST, 14), cyl((x, y, 88), (x, y, 91), 26, DARK, 14)]
-    for x, y, z, _ in SEWER_LIGHTS: s.append(box(x - 20, y - 7, z + 12, x + 20, y + 7, z + 20, WHITE, lamp=1))
+    for i, (x, y, z, _) in enumerate(SEWER_LIGHTS):
+        s += [cyl((x, y, z + 8), (x, y, z + 17), 7, WHITE, 12, lamp=1), cyl((x, y, z + 15), (x, y, z + 27), 19, DARK, 14, 6)]      # bulb, shade
+        roof = 420 if x < 300 else 460 if y > 1300 else H
+        s.append(cyl((x, y, z + 26), (x, y, roof + 5), 1.6, BLACK, 8) if i < len(SEWER_LIGHTS) - 1 else box(x - 2.5, y - 2, z + 22, x + 2.5, 2005, z + 30, BLACK))
     return s
+
+
+def sewer_water():
+    """its own mesh without collision: he wades on the bed under it"""
+    C, W = CHAN + 3, SW_W + 3
+    return [box(337, -C, WATER - 6, 1653, C, WATER, WET), box(1147, C, WATER - 6, 1313, W, WATER, WET), box(1822, SW_W - 3, -14, 1978, 1303, -8, WET)]
 
 
 # ---------------------------------------------------------------- the shop: a stand on the paving; front +x, the electrician in front
@@ -237,7 +260,7 @@ def transistor():
     return [box(-2.5, -8, 6, 0, 8, 16, STEEL), box(-2.5, -8, -6, 3.5, 8, 6, BLACK), box(3.5, -5, -2, 3.8, 5, 3, WHITE)] + [box(-0.6, y - 0.8, -18, 0.6, y + 0.8, -6, COPPER) for y in (-5, 0, 5)]
 
 
-MESHES = dict(Cabinet=cabinet, CabinetDoor=door, Manhole=manhole, StairTower=tower, Sewer=sewer, Stand=stand, Fuse=fuse, Relay=relay, Transistor=transistor)
+MESHES = dict(Cabinet=cabinet, CabinetDoor=door, Manhole=manhole, StairTower=tower, Sewer=sewer, SewerWater=sewer_water, Stand=stand, Fuse=fuse, Relay=relay, Transistor=transistor)
 
 
 def check():
@@ -262,10 +285,18 @@ def check():
     boxes = [(np.min(q["v"], 0), np.max(q["v"], 0)) for q in S]; last = 0.0
     for x, y in P:
         fl = max(h[2] for l, h in boxes if l[0] <= x <= h[0] and l[1] <= y <= h[1] and h[2] <= last + 45)
-        assert fl > -60 and abs(fl - last) <= 45, (x, y, fl, last)
+        assert fl >= BED and abs(fl - last) <= 45, (x, y, fl, last)
         last = fl
         for l, h in boxes:
             if l[0] < x + R - 8 and h[0] > x - R + 8 and l[1] < y + R - 8 and h[1] > y - R + 8 and h[2] > fl + 45 and l[2] < fl + 205: raise AssertionError(("blocked", x, y, l, h))
+    for x, y, z, _ in SEWER_LIGHTS:                                                            # no light inside anything
+        for l, h in boxes: assert not all(l[i] - 4 < v < h[i] + 4 for i, v in enumerate((x, y, z))), ("light in a solid", x, y, z)
+    far = 0
+    for x, y in P + [(SEWER_PANEL[0], SEWER_PANEL[1] - 26)]:                                   # every spot of the walk, and the panel's front, sees a lamp close by
+        see = [math.dist((x, y, 100), q[:3]) for q in SEWER_LIGHTS if not any(all(l[i] < 0.02 * k * q[i] + (1 - 0.02 * k) * (x, y, 100)[i] < h[i] for i in range(3)) for l, h in boxes for k in range(1, 50))]
+        assert see and min(see) < 420, ("dark", x, y, see); far = max(far, min(see))
+    assert BED < WATER - 25 and all(h[2] <= WATER - 25 for l, h in boxes if l[0] < 1000 < h[0] and l[1] < 0 < h[1] and h[2] < 0), "something solid at the water's surface"
+    print(f"lamps ok: never more than {far / 100:.1f} m from the one that lights him")
     print(f"meshes ok: {FLIGHTS * RISERS} steps of {RISE:.1f} cm to {TOP / 100:.2f} m, sewer walk {sum(math.dist(a, b) for a, b in zip(SEWER_WALK, SEWER_WALK[1:])) / 100:.0f} m")
 
 

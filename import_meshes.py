@@ -869,11 +869,11 @@ def _iter_source_entries(parts_dir, single_file, skip_foliage=False):
                 yield from items
 
 
-def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0, offset_m=None):
+def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0, offset_m=None, yaw_deg=0.0):
     """InteractionCube transform, relative to the actor root at `near`, covering `near` and `far` (dicts with X/Y/Z/Yaw):
     a box along the near->far line, `margin_m` past both ends, `width_m` across, from `below_m` under the lower marker to
     `above_m` over the higher one. The cube mesh is a 1 m cube centred on its origin (/Game/Objects/InteractionCube),
-    so scale = size in metres."""
+    so scale = size in metres. near == far (a span to its own marker): 2 x margin_m along world yaw `yaw_deg` (27 Dec 2026)."""
     import math
     dx, dy = far["X"] - near["X"], far["Y"] - near["Y"]
     yaw = math.radians(near.get("Yaw", 0.0))
@@ -882,7 +882,7 @@ def span_box(near, far, width_m=30.0, margin_m=15.0, below_m=4.0, above_m=12.0, 
     if offset_m:   # 20 Dec 2026: [east, south] world metres added to the box centre (grow one side, e.g. Hallim east+south)
         cx, cy = cx + offset_m[0] * 100, cy + offset_m[1] * 100
     loc = [round(cx * math.cos(yaw) + cy * math.sin(yaw), 1), round(-cx * math.sin(yaw) + cy * math.cos(yaw), 1), round(cz, 1)]
-    rel_yaw = round(math.degrees(math.atan2(dy, dx)) - near.get("Yaw", 0.0), 2)
+    rel_yaw = round((math.degrees(math.atan2(dy, dx)) if dx or dy else yaw_deg) - near.get("Yaw", 0.0), 2)
     return {"loc": loc, "rot": [0.0, rel_yaw, 0.0],
             "scale": [round(math.hypot(dx, dy) / 100 + 2 * margin_m, 2), float(width_m), round((hi - lo) / 100, 2)]}
 
@@ -1595,7 +1595,7 @@ def main():
         if far is None:
             print(f"  delivery: '{d['delivery_key']}' spans to '{sp['to']}', which has no marker -- default area", file=sys.stderr)
             continue
-        d["interaction_box"] = span_box(d, far, sp.get("width", 30.0), sp.get("margin", 15.0), offset_m=sp.get("offset_m"))
+        d["interaction_box"] = span_box(d, far, sp.get("width", 30.0), sp.get("margin", 15.0), offset_m=sp.get("offset_m"), yaw_deg=sp.get("yaw", 0.0))
         b = d["interaction_box"]
         print(f"  delivery: '{d['delivery_key']}' area {b['scale'][0]:.0f} x {b['scale'][1]:.0f} x {b['scale'][2]:.0f} m "
               f"to '{sp['to']}'")

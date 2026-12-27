@@ -23,7 +23,7 @@ ENGINES = {
     "BT_LMPV8_600HP": ("Prototype V8 600HP", "C0402_LumenLMP", "SmallBlock_320HP", 320, 6500, 600, 8750, 150, 2200),
     "BT_FormulaV10_850HP": ("Formula V10 900HP", "C0403_VortexFormula", "V12_400HP", 400, 6300, 900, 12500, 110, 900),
     "BT_StockV8_670HP": ("Stock Car V8 670HP", "C0404_OvalKing", "SmallBlock_320HP", 320, 6500, 670, 9000, 260, 3500),
-    "BT_Kart_30HP": ("125cc Kart 30HP", "C0405_SprintKart", "KartEngine_20HP", 20, 9000, 30, 11500, 12, 160),
+    "BT_Kart_30HP": ("125cc Kart 30HP", "C0405_SprintKart", "KartEngine_20HP", 20, 9000, 30, 11500, 12, 80),
     "BT_Straight8_300HP": ("Supercharged Straight-8 300HP", "C0406_Brooklands30", "SmallBlock_140HP", 140, None, 300, 6000, 240, 5000),
 }
 # What each engine sounds and pulls like (26 Dec 2026, user: "match the real car in behaviour and sound"). sound = a vanilla
@@ -52,7 +52,7 @@ GEARBOXES = {
     "BT_LMP6": ("Prototype 6-Speed Sequential", "C0402_LumenLMP", "Bike_6SpeedSport", 50, 20000, (2.9, 2.15, 1.75, 1.5, 1.3, 1.16), 5500),
     "BT_Formula7": ("Formula 7-Speed Sequential", "C0403_VortexFormula", "Bike_6SpeedSport", 40, 25000, (3.9, 2.9, 2.25, 1.82, 1.52, 1.3, 1.14), 7500),
     "BT_Stock5": ("Stock Car 5-Speed Sequential", "C0404_OvalKing", "Bike_6SpeedSport", 60, 15000, (2.6, 1.9, 1.5, 1.25, 1.06), 5500),
-    "BT_Kart2": ("Kart 2-Speed", "C0405_SprintKart", "Kart2Speed", 5, 1500, (1.9, 1.285), None),
+    "BT_Kart2": ("Kart 4-Speed", "C0405_SprintKart", "Kart2Speed", 5, 1500, (3.0, 2.2, 1.65, 1.285), 9000),
     "BT_Vintage4": ("Brooklands 4-Speed", "C0406_Brooklands30", "Bike_6SpeedSport", 70, 4000, (2.8, 1.8, 1.3, 1.0), 3500),
 }
 # car: total kg with driver-less running weight, load share on the front axle, spring rate as the body's bounce frequency
@@ -65,7 +65,7 @@ SUSP = {
     "LumenLMP":      {"mass": 950, "hz": (2.7, 2.8), "zeta": (0.65, 0.22), "arb": (9000, 6000), "lift": (2.8, 5.2), "parts": 199, "com": (0, -34)},
     "VortexFormula": {"mass": 640, "hz": (3.55, 3.55), "zeta": (0.70, 0.25), "arb": (12000, 8000), "lift": (6.4, 12.0), "parts": 214, "com": (5, -30)},
     "OvalKing":      {"mass": 1550, "hz": (2.1, 2.0), "zeta": (0.60, 0.20), "arb": (9000, 3000), "lift": (2.8, 1.5), "parts": 133, "com": (40, -28)},
-    "SprintKart":    {"mass": 202, "hz": (3.3, 3.3), "zeta": (0.65, 0.25), "arb": (2000, 2000), "lift": (6.0, 6.5), "parts": 145, "com": (-8, -3)},
+    "SprintKart":    {"mass": 134, "hz": (3.3, 3.3), "zeta": (0.78, 0.28), "arb": (2000, 2000), "lift": (6.0, 6.5), "parts": 77, "com": (-8, -3)},
     "Brooklands30":  {"mass": 900, "hz": (1.8, 1.8), "zeta": (0.45, 0.15), "arb": (2000, 500), "lift": (7.7, 3.5), "parts": 168, "com": (35, -6)},
 }
 FINAL_DRIVE = {"GravelStorm": ("110", 5.86), "LumenLMP": ("105", 4.0), "VortexFormula": ("110", 5.86), "OvalKing": ("105", 4.0),
@@ -186,6 +186,8 @@ def write_assets(dest):
         fr = f(p, "FrictionViscosityCoeff"); fr["Value"] = float(round(fr["Value"] * k * f(p, "MaxRPM")["Value"] / rpm))
         f(p, "MaxRPM")["Value"], f(p, "Inertia")["Value"] = float(rpm), float(inertia)
         fc = f(p, "FuelConsumption"); fc["Value"] = float(round(fc["Value"] * hp / hp0))
+        if n == "BT_Kart_30HP":       # vanilla's small engines drag 1.6x their own torque at the red line: anything short of full throttle is no power. A car engine's share
+            T = f(p, "MaxTorque")["Value"]; f(p, "FrictionCoulombCoeff")["Value"], fr["Value"], f(p, "IdleThrottle")["Value"] = float(round(T * .1)), float(round(T * .15 / (rpm * math.pi / 30), 1)), .002
         save(d, n)
     for n, (_, _, base, _, _, ratios, auto) in GEARBOXES.items():
         d = load("Transmission", base); _rename(d, f"/Game/Cars/Parts/Transmission/{base}", f"{PKG}/{n}")
@@ -201,7 +203,11 @@ def write_assets(dest):
         f(rev["Value"], "GearRatio")["Value"] = -ratios[0]
         if base.startswith("Bike"):
             for x in gears: f(x["Value"], "Inertia")["Value"] = 60.0
-        if auto: f(p, "AutoShiftComportRPM_Gasoline")["Value"] = float(auto)
+        if auto:
+            if not any(q["Name"] == "AutoShiftComportRPM_Gasoline" for q in p):       # Kart2Speed leaves it at the default
+                i = next(i for i, q in enumerate(p) if q["Name"] == "AutoShiftComportRPM_Diesel"); p.insert(i, dict(p[i], Name="AutoShiftComportRPM_Gasoline"))
+                if "AutoShiftComportRPM_Gasoline" not in d["NameMap"]: d["NameMap"].append("AutoShiftComportRPM_Gasoline")
+            f(p, "AutoShiftComportRPM_Gasoline")["Value"] = float(auto)
         save(d, n)
     return sorted(os.listdir(out))
 

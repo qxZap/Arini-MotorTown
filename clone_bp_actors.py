@@ -42,6 +42,7 @@ MOD_STRINGTABLE   = "ModCargo"
 # the same problem, and one table is easier to reason about than one per
 # actor type. Inline culture-invariant FText does not render in this build.
 MOD_LABEL_STRINGTABLE = "ModLabels"
+BUS_ROUTES_JSON = Path(__file__).with_name("bus_routes.json")
 
 # Actor types whose label must go through the table. Delivery points are
 # deliberately absent: PointName is MoreTuning's inline trick and it works.
@@ -50,18 +51,18 @@ LABEL_TABLE_KEYS = ("BusStop", "BusTerminal", "AreaVolume")
 
 # 26 Dec 2026: stops a helicopter serves (label -> cm from the shelter to the pad's centre, along its open side): the stopping box moves onto
 # the pad and grows from 5 x 2 m to 16 x 16 m.
-HELI_STOPS = {"North Oil Rig Helideck": 940, "Jeju Airport Helipad": 1700, "Mangalia Airport Helipad": 1700}
+HELI_STOPS = {"North Oil Rig Helideck": 940}
 
 
-# 27 Dec 2026 (user: one massive stop, people wait inside, a plane at any gate picks them up): the Mangalia terminal's one stop.
-# The actor is the old gate 3 shelter (airport frame u 3767.6, v 696; its +X = +v, -Y = the stands). Passengers spawn anywhere in
-# the terminal's hall + lounge (v 598.1-747.5, inside the walls; the operations room excluded), a vehicle counts as arrived
-# anywhere on the four stands (v 597-762, u 3768.6-3830). Box extents: PassengerSpawnBox 5 x 0.5 m, stop mesh a 1 m cube.
-# Checked by dc_work/metropolis/airport/terminal_stop_check.py.
-TERMINAL_STOP = "Mangalia Airport Terminal"
-TERMINAL_STOP_EDITS = {
-    "PassengerSpawnBoxComponent": {"vec": "RelativeLocation=-2320:1560:4,RelativeScale3D=14.94:25.6:1"},
-    "BusStopInteractionMesh": {"vec": "RelativeLocation=-1650:-3170:150,RelativeScale3D=165:61.4:4"}}
+# 27 Dec 2026 (user: one massive stop per airport): "Mangalia Airport", the landside shelter (airport frame u 3735.1, v 671.5; its
+# +X = -v, +Y = +u), is the airport's only stop. The box stays centred on its own bus bay (AI buses drive to that centre) and
+# reaches u 3648-3812, v 426-917: the landside road, all four gate stands and all four helipads; it ends short of the taxi lane.
+# Passengers spawn anywhere in the terminal's hall + lounge. Extents: PassengerSpawnBox 5 x 0.5 m, stop mesh a 1 m cube.
+# Checked by dc_work/metropolis/airport/terminal_stop_check.py. (Jeju's is vanilla JejuAirport1F: build.bat + bus_routes.json.)
+AIRPORT_STOP = "Mangalia Airport"
+AIRPORT_STOP_EDITS = {
+    "PassengerSpawnBoxComponent": {"vec": "RelativeLocation=-130:1690:4,RelativeScale3D=14.94:25.6:1"},
+    "BusStopInteractionMesh": {"vec": "RelativeLocation=0:-520:150,RelativeScale3D=490:164:4"}}
 
 
 def _label_key(label: str) -> str:
@@ -86,6 +87,9 @@ def build_label_stringtable(entries) -> str | None:
     for e in entries:
         lbl = e.get("actor_label")
         if lbl and e.get("asset_key") in LABEL_TABLE_KEYS:
+            labels[_label_key(lbl)] = lbl
+    if BUS_ROUTES_JSON.is_file():       # vanilla stops renamed by add-bus-routes ("stop_names") read this table too
+        for lbl in json.loads(BUS_ROUTES_JSON.read_text(encoding="utf-8")).get("stop_names", {}).values():
             labels[_label_key(lbl)] = lbl
     st_dir = MOD_CONTENT_ROOT / "DataAsset" / "StringTables"
     # Table was called ModBusStop before it covered zones too.
@@ -681,6 +685,15 @@ def register_cells_batch(main_in: str, main_out: str, specs: list[dict], jobs: i
         return False
     for line in r.stdout.splitlines():
         if line.strip(): print(f"    {line}")
+    # The 1 km short cells load only within 256 m of their grid square: content far outside it vanishes next to the player.
+    off = [m for m in re.finditer(r"Position=\((\S+?),(\S+?),0\) Extent=51200\s+New cell ContentBounds="
+                                  r"\((\S+?)\.\.(\S+?), (\S+?)\.\.(\S+?)\)", r.stdout)
+           for px, py, x0, x1, y0, y1 in [map(float, m.groups())]
+           if max(px - x0, x1 - px, py - y0, y1 - py) > 51200 + 25600 + 12800]
+    if off:
+        print(f"  {len(off)} short cell(s) reach far outside their grid square, e.g. {off[0].group(0)!r}: "
+              "the level's lattice moved (inject_foliage_cells.short_square)", file=sys.stderr)
+        return False
     return True
 
 
@@ -1189,8 +1202,8 @@ def main():
                 spec["actor_edits"] = _ae
             if e.get("component_edits") or tpl.get("component_edits"):   # 22 Dec 2026: a template may carry them (DiveShop)
                 spec["component_edits"] = e.get("component_edits") or tpl["component_edits"]
-            elif e.get("asset_key") == "BusStop" and e.get("actor_label") == TERMINAL_STOP:
-                spec["component_edits"] = TERMINAL_STOP_EDITS
+            elif e.get("asset_key") == "BusStop" and e.get("actor_label") == AIRPORT_STOP:
+                spec["component_edits"] = AIRPORT_STOP_EDITS
             elif e.get("asset_key") == "BusStop" and e.get("actor_label") in HELI_STOPS:
                 spec["component_edits"] = {"BusStopInteractionMesh": {"vec": f"RelativeLocation=0:-{HELI_STOPS[e['actor_label']]}:150,RelativeScale3D=16:16:4"}}
             elif (e.get("asset_key") == "BusStop" and MANGALIA_BOX[0] < e["X"] < MANGALIA_BOX[1]

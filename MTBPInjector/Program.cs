@@ -1549,6 +1549,22 @@ internal static class Program
             Console.WriteLine($"  route {key} '{name}': {stops.Count} stops (#{string.Join(", #", stops)})" + (at >= 0 ? " (replaced)" : ""));
             added++;
         }
+        // 27 Dec 2026: "stop_names" {vanilla stop actor: shown name}. Inline text shows as a missing entry on a stop, so the name
+        // is a StringTable reference into ModLabels (clone_bp_actors adds the entry), imported or the table is never loaded.
+        foreach (var kv in (JObject?)cfg["stop_names"] ?? new JObject())
+        {
+            const string Pkg = "/Game/DataAsset/StringTables/ModLabels";
+            var stop = asset.Exports.OfType<NormalExport>().FirstOrDefault(e => e.ObjectName.ToString() == kv.Key);
+            var texts = (stop?.Data.FirstOrDefault(p => p.Name.ToString() == "BusStopName") as StructPropertyData)?.Value.OfType<ArrayPropertyData>().FirstOrDefault();
+            if (texts == null || texts.Value.Length == 0 || texts.Value[0] is not TextPropertyData txt || txt.HistoryType != TextHistoryType.StringTableEntry)
+            { Console.Error.WriteLine($"  stop_names: {kv.Key} has no StringTable BusStopName"); bad++; continue; }
+            FindOrAddImport(asset, "ModLabels", FindOrAddImport(asset, Pkg, 0, "/Script/CoreUObject", "Package"), "/Script/Engine", "StringTable");
+            EnsureName(asset, Pkg + ".ModLabels");
+            txt.TableId = FName.FromString(asset, Pkg + ".ModLabels");
+            txt.Value = new FString(string.Concat(((string)kv.Value!).Select(c => char.IsLetterOrDigit(c) ? c : '_')));   // = clone_bp_actors._label_key
+            texts.Value = new PropertyData[] { txt };
+            Console.WriteLine($"  stop {kv.Key} shown as '{(string)kv.Value!}'");
+        }
         if (bad > 0) { Console.Error.WriteLine($"  add-bus-routes: {bad} problem(s), nothing written"); return 1; }
         routesProp.Value = routes.ToArray();
         Console.WriteLine($"  MTBusSystem #{sysNum}: {routes.Count} routes ({added} from {Path.GetFileName(f["routes"])})");

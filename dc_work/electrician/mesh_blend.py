@@ -5,7 +5,8 @@ that sheet() of mesh_sheet.py joins into Downloads/BT_electric26_cabinet.png.
 import bpy, bmesh, math, os, sys
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import meshes as M
+import importlib.util, importlib.machinery                              # EL_MESHES=<file>: an older meshes.py, for a before picture
+_l = importlib.machinery.SourceFileLoader("meshes", os.environ.get("EL_MESHES") or os.path.join(HERE, "meshes.py")); M = importlib.util.module_from_spec(importlib.util.spec_from_loader("meshes", _l)); _l.exec_module(M)
 FBX, SHOT = os.path.join(HERE, "fbx"), os.path.join(HERE, "shots"); os.makedirs(FBX, exist_ok=True); os.makedirs(SHOT, exist_ok=True)
 SPARE = ("Fuse", "Relay", "Transistor")
 
@@ -61,6 +62,18 @@ def camera(pos, look, ortho=None, lens=35, size=(900, 900), sky=0.8, sun=3.0, cl
 
 def shoot(path): bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)
 
+
+if "stills" in sys.argv:                                                # stills <tag> : the tunnel and the stairs as in game (lamps without shadows), nothing exported
+    tag, K = sys.argv[sys.argv.index("stills") + 1], 0.01
+    def look(p, q, **k): camera(p, q, size=(900, 600), lens=22, **k)
+    for n, p, q in (("ladder", (-1.6, 0.6, 1.7), (8, 0.3, 1.2)), ("crossing", (8.6, 1.65, 1.75), (13, 0.6, 0)), ("bend", (17.6, -1.2, 1.75), (19, 9, 1.2)), ("panel", (18.6, 14.0, 1.75), (20.5, 19.5, 1.2))):
+        fresh(); build("sewer", M.sewer(), (1, 0.7, 0.35), K)
+        if hasattr(M, "sewer_water"): build("water", M.sewer_water(), scale=K).data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.1
+        px, py, pz, yaw = M.SEWER_PANEL; build("cab", M.cabinet(), xf=Matrix.Scale(K, 4) @ Matrix.Translation((px, py, pz)) @ Matrix.Rotation(math.radians(yaw), 4, "Z"))
+        for x, y, z, cd in M.SEWER_LIGHTS:
+            l = bpy.data.objects.new("l", bpy.data.lights.new("l", "POINT")); l.data.energy = cd / (1 if hasattr(M, "sewer_water") else 8) * 2.5; l.data.use_shadow = False; l.data.color = (1, 0.72, 0.42); l.location = (x * K, y * K, z * K); bpy.context.scene.collection.objects.link(l)
+        look(p, q, sky=0.03, sun=0); shoot(os.path.join(SHOT, f"r3_{tag}_{n}.png"))
+    fresh(); build("tower", M.tower(), scale=K); look((5.2, 7.2, 5.6), (0, 1.6, 4.6)); shoot(os.path.join(SHOT, f"r3_{tag}_stairs.png")); sys.exit()
 
 for name, fn in M.MESHES.items():
     fresh(); s = fn(); objs = [build("SM_EL_" + name, s)]
