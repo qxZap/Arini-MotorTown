@@ -1,0 +1,74 @@
+# the new thunderstorm: one storm pinned at sea, looked at from everywhere. The body stays on land.
+ini Storms Chance 0
+ini FogBanks Chance 0
+ini General Diag 1
+WEATHER 0
+HOUR 14
+CAM sea -1950000 500000 14 8 -60
+wait 8
+FOG
+shot sea_clear
+ini Test Force 1
+wait 14
+FOG
+shot in_1
+wait 1
+shot in_2
+EXEC stat gpu
+wait 3
+shot in_gpu
+CAM air -1950000 500000 700 -8 -60
+wait 4
+shot in_air
+# 3.2 km out: the shelf
+CAM edge -2200000 700000 12 10 -38.7
+wait 7
+shot edge
+# 7 km out
+CAM far -2450000 1000000 12 7 -45
+wait 7
+FOG
+shot far
+wait 0.6
+shot far2
+wait 0.6
+shot far3
+EXEC stat gpu
+CAM plane -2400000 950000 1500 0 -45
+wait 5
+shot plane
+HOUR 19
+CAM far -2450000 1000000 12 7 -45
+wait 7
+shot evening
+HOUR 23.5
+wait 6
+shot night1
+wait 0.5
+shot night2
+wait 0.5
+shot night3
+wait 0.5
+shot night4
+wait 0.5
+shot night5
+CAM sea -1950000 500000 14 8 -60
+wait 8
+shot night_in
+HOUR 14
+wait 3
+ini Test Force 0
+wait 12
+FOG
+shot after
+# a storm where the body stands: the instruments, the way in and out
+PLAYER
+wait 9
+WALK
+ini Test Force 1
+wait 25
+shot home
+ini General Disabled 1
+wait 8
+FOG
+shot off

@@ -1,21 +1,45 @@
 """One test session of the Storm Weather plugin: installed game + the probe DLL, the throwaway character, screenshots.
     python run_weather.py <label> <script>
 script lines: wait <s> | shot <tag> | ini <Section> <Key> <Value> | anything else = a probe command (storm_probe.inc)
-GAME_WANTED -> GAME_LOCK (exclusive) -> build -> game -> script -> WM_CLOSE -> our files out again -> both files deleted."""
-import os, re, shutil, subprocess, sys, time
-W = r"D:\MTLiveMap\dc_work"; sys.path[:0] = [W + r"\update_1222\scaffold", W + r"\perf"]
+GAME_WANTED -> GAME_LOCK (exclusive) -> build -> our DLL, ini and StormWeather_P.pak in -> game -> script -> WM_CLOSE -> ours out, whatever was
+installed before back (hash-checked).  python run_weather.py restore = only that last step, after a session that was cut off."""
+import hashlib, os, re, shutil, subprocess, sys, time
+W = r"D:\MTLiveMap\dc_work"; sys.path[:0] = [W, W + r"\update_1222\scaffold", W + r"\perf"]
 argv, sys.argv = sys.argv, sys.argv[:1]
-import night as N, who
+import night as N, who, install_1226m as I
 sys.argv = argv
 import ctypes
-LABEL, SCRIPT = argv[1], [l.strip() for l in open(argv[2]) if l.strip() and l[0] != "#"]
+LABEL, SCRIPT = argv[1], [l.strip() for l in open(argv[2]) if l.strip() and l[0] != "#"] if argv[1] != "restore" else []
 LOCK, WANT, STOP = W + r"\GAME_LOCK", W + r"\GAME_WANTED", W + r"\STOP_PERF"
 DLL, INI, CMD = (os.path.join(N.PLUG, x) for x in ("mt_plugin_StormWeather.dll", "storm_weather.ini", "storm_probe.cmd"))
 SAVED = os.path.join(os.environ["LOCALAPPDATA"], r"MotorTown\Saved\SaveGames"); W0 = os.path.join(SAVED, r"Worlds\0\Island.world")
 MAXMIN = 11.5
+OUT, PAK, ASIDE = r"D:\MTLiveMap\mt_loader\out_weather2", os.path.join(I.PK, "StormWeather_P.pak"), os.path.join(W, "weather", "aside")
+OURS = {DLL: OUT + r"\probe\mt_plugin_StormWeather.dll", INI: OUT + r"\storm_weather.ini", PAK: OUT + r"\StormWeather_P.pak"}
+sha = lambda p: hashlib.sha1(open(p, "rb").read()).hexdigest()
+def put():
+    """what is installed goes aside first; the folder's 'complete' file says the copies are good, 'was' lists what existed"""
+    os.makedirs(ASIDE); was = [t for t in OURS if os.path.exists(t)]
+    for t in was: c = os.path.join(ASIDE, os.path.basename(t)); shutil.copy2(t, c); assert sha(c) == sha(t)
+    shutil.copy2(N.INI, os.path.join(ASIDE, "CustomPak.ini")); open(os.path.join(ASIDE, "complete"), "w").write("\n".join(was))
+    for t, s in OURS.items(): shutil.copy2(s, t)
+    I.write(N.INI, I.set_ini(open(N.INI, "rb").read(), [PAK]))
+def back():
+    if not os.path.isdir(ASIDE): return
+    f = os.path.join(ASIDE, "complete")
+    if os.path.exists(f):
+        was = open(f).read().split("\n")
+        for t in OURS:
+            N.remove_retry(t); c = os.path.join(ASIDE, os.path.basename(t))
+            if t in was: shutil.copy2(c, t); assert sha(c) == sha(t), t
+        if PAK in was: I.write(N.INI, I.set_ini(open(N.INI, "rb").read(), [PAK]))   # without it our entry stays in CustomPak.ini: harmless, and the pak is on when it gets installed
+    shutil.rmtree(ASIDE); print("the user's StormWeather files are back", flush=True)
+if LABEL == "restore":
+    if N.running() or os.path.exists(LOCK): sys.exit("close the game first / GAME_LOCK is held")
+    back(); sys.exit()
+if os.path.exists(ASIDE): sys.exit("a session was cut off: run  python run_weather.py restore  first")
 c2 = os.path.join(SAVED, r"Characters\2.sav")
 if not (os.path.exists(c2) and os.path.getsize(c2) < 200000): sys.exit("no loadtest character")
-if os.path.exists(DLL) or os.path.exists(INI): sys.exit("StormWeather is already installed: not mine to overwrite")
 read = lambda p: open(p, errors="ignore").read()
 def take():
     t = time.time()
@@ -41,10 +65,10 @@ def cmd(l):
     N.wait(lambda: not os.path.exists(CMD), 20)
 mine = take(); T0 = time.time(); stuck = False; w0 = os.stat(W0).st_mtime_ns; shots = []
 try:
-    src = [os.path.join(r"D:\MTLiveMap", x) for x in (r"mt_loader\plugins\storm_weather.cpp", r"mt_loader\plugins\storm_model.hpp", r"mt_loader\plugins\storm_probe.inc", r"dc_work\weather\storm_selftest.cpp")]
+    src = [os.path.join(r"D:\MTLiveMap", x) for x in (r"mt_loader\plugins\storm_weather.cpp", r"mt_loader\plugins\storm_model.hpp", r"mt_loader\plugins\storm_sky.hpp", r"mt_loader\plugins\storm_probe.inc", r"dc_work\weather\storm_selftest.cpp")]
     while True:   # compiling is only allowed while the lock is ours, so a build error is repaired in place, up to 4 min
         stamp = [os.stat(x).st_mtime_ns for x in src]
-        b = subprocess.run(["cmd", "/c", r"D:\MTLiveMap\mt_loader\build_weather.bat"], capture_output=True, text=True, errors="ignore")
+        b = subprocess.run(["cmd", "/c", r"D:\MTLiveMap\mt_loader\build_weather2.bat"], capture_output=True, text=True, errors="ignore")
         print(b.stdout[-3000:], flush=True)
         if not b.returncode: break
         print("BUILD FAILED: waiting for a fix", flush=True)
@@ -55,8 +79,7 @@ try:
     T0 = time.time()
     ini0 = N.text(N.INI)
     if re.search(r"^\[CustomPakBootSentinel\]\s*\r?\nCount=[1-9]", ini0, re.M) or "IncompleteBootDisabled=True" in ini0: raise RuntimeError("CustomPak.ini: a boot is marked incomplete")
-    shutil.copy2(r"D:\MTLiveMap\mt_loader\out_weather\probe\mt_plugin_StormWeather.dll", DLL)
-    shutil.copy2(r"D:\MTLiveMap\mt_loader\out_weather\storm_weather.ini", INI) if os.path.exists(r"D:\MTLiveMap\mt_loader\out_weather\storm_weather.ini") else None
+    put()
     N.cleanup(); time.sleep(30)
     os.startfile("steam://rungameid/1369670")
     if not N.wait(N.running, 180): raise RuntimeError("no start")
@@ -94,7 +117,7 @@ finally:
     print("user world untouched:", os.stat(W0).st_mtime_ns == w0)
     if stuck: print("THE GAME DID NOT CLOSE: lock kept, needs a human")
     else:
-        for p in (DLL, INI, CMD): N.remove_retry(p)
+        N.remove_retry(CMD); back()
         if os.path.exists(LOCK) and read(LOCK) == mine: os.remove(LOCK)
     if os.path.exists(WANT) and "weather" in read(WANT): os.remove(WANT)
     print(f"{(time.time() - T0) / 60:.1f} min, {len(shots)} shots", flush=True)

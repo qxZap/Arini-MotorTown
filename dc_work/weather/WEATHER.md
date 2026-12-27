@@ -2,7 +2,7 @@
 
 Own DLL `mt_plugin_StormWeather.dll` + `plugins\storm_weather.ini` (re-read one second after saving). Source: `mt_loader/plugins/storm_weather.cpp`,
 `storm_model.hpp` (the weather as pure functions, self-tested), `storm_fog_data.inc` (snow zone grid + cloud cap, from `make_fog_data.py`),
-`include/bt_weather.h` (how other plugins ask for it). Build: `mt_loader/build_weather.bat` -> `out_weather/`.
+`include/bt_weather.h` (how other plugins ask for it). Build: `mt_loader/build_weather2.bat` -> `out_weather2/`.
 
 ## Fog: what was chosen and why
 - **Inside: the second layer of the level's ExponentialHeightFog**, driven by where the camera is. The game (UMTEnv) rewrites the FIRST layer's
@@ -19,8 +19,19 @@ Own DLL `mt_plugin_StormWeather.dll` + `plugins\storm_weather.ini` (re-read one 
 - Read by (each only when this DLL is present, no dependency): `heli.hpp` (wind force, wind mark on both panels, compass error),
   `sub_dash.hpp` (radar clutter), `boats.cpp` sail() (leeway 2 % of the wind).
 - Storm: the game's own Rain (weather index 2) through ClientSetWeatherIndex on this machine only; server calls that arrive meanwhile are kept and
-  applied on leaving. No thunder asset exists in the game: FireworkBurst_01 at pitch 0.42.
+  applied on leaving. What a storm looks and sounds like: next section.
 - Instruments: the MinimapWidget / WorldMapWidget instances are pushed off the screen by their render translation, then put back where
+
+## The thunderstorm (27 Dec 2026, `storm_sky.hpp` + `StormWeather_P.pak`; seen only in off-screen renders so far)
+- Cloud, shelf, rain curtain, inner glow and bolt: ONE ray march in a box, `ue/storm_cloud.hlsl` in M_StormCloud (translucent, unlit, back faces only,
+  so it works from inside). Shape = a rough distance field + the engine's VT_PerlinWorley_Balanced (vanilla pak). `Quality` = steps, fewer per pixel above 1440p.
+- The air in front of it is thinned (height fog x 0.7, aerial light x 0.35): at full strength a base 8 km off is as pale as the horizon.
+- Rain near you: `ue/storm_rain.hlsl`, streaks along wind + own speed, splashes; off under a roof (a trace 4 times a second).
+- Dark: MTSunSky's own intensity fields scaled, the sky factor raised in step, an own post process volume. All put back when the shade is gone.
+  In the game's rain the sun is 100 lux, so the *_Rain values follow the dry ones; rain fog 0.2 (50 m) -> RainFog.
+- Lightning: 2-5 strokes in one channel, written every drawn frame; 55 % reach the sea; a point light there; thunder after distance / 343 m/s.
+- GPU at 1440p on the RTX 4080 SUPER, ProfileGPU: 0.9 ms far, 0.9 at the edge, 0.6 inside with rain.
+- Chain: `ue/run_ue.sh py ue/build_assets.py` (SkyLab scratch project) -> `run_ue.sh shoot` (renders, `job_storm.json`) -> `ue/pack.sh`.
 
 ## Testing
 `run_weather.py <label> <script>`: takes GAME_LOCK, the throwaway "loadtest" character, camera spots, screenshots to `shots/<label>/`.
@@ -35,5 +46,6 @@ The player's body stays where it spawned, on land, with movement off while the c
 - The game's map widgets paint roads in native code: RenderOpacity does nothing to them; hidden (Visibility) they stop hearing the key that closes
   the map. SetRenderTranslation off the screen works for both and the M key still closes the map.
 - Weather index 2 (rain) brings its own fog 0.2 (40-50 m of sight), so our storm density is small.
-- The gloom and the flashes use PlayerCameraManager.SetManualCameraFade: it covers the scene, not the HUD.
-- Cost: tick 40 us at 20 Hz + dial 43 us per frame = about 0.055 ms per frame at 70 fps, no difference in the fps counter.
+- Cost of round one: tick 40 us at 20 Hz. HUD drawing only while the instruments fail (the wind dial was removed on 27 Dec).
+
+`python run_weather.py s7 s7.txt` = the storm session (~6 min in game). It puts the installed StormWeather files aside and back; `run_weather.py restore` after a cut-off one.
