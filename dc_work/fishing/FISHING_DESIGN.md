@@ -615,3 +615,12 @@ From the user's report on their own trawler and the dealer one (log 2026-12-25_1
 - **Chain** (`fish_config.py`): Gapa_East_Pier_Dock 1 -> 200 LiveFish_01 + 20 `SharkMeat`; vanilla Factory_Meat_C keeps Container -> 20
   MeatBox and gains SharkMeat -> 5 MeatBox. `keep_storage` on a `_vanilla_points` entry keeps the class's by-type caps.
 - **Checks:** `shark_test.cpp`, `fish_config.py check`; previews `render_shark26.py`. Needs a full island build (rows + points).
+
+## 30. fish9: shallow water, roll net on the fishing boat, silent refusals (27 Dec 2026; plugin mt_loader/out_fish9, untested in game)
+
+- **"Release catch did nothing" = a refusal only the log saw** (2 % full, needs 25 %): messages went to the player at the helm only. They
+  now also reach whoever stands within 15 m, and the panel shows a red banner and locks the button with the reason.
+- Minimum water: cage 6 m, roll net 2.5 m (`MinDepthRoll`; the net is squashed to stay 0.5 m off the floor). A refused deploy resets its levers.
+- `Boat_Fisher_Kd01_C` is factory-fitted with `Attachment_BT_RollNet` at (-310, 0, 97.7), yaw 90, always x0.45 (`kFisherRoll`); one warp
+  runs between the outboards to a bridle. Row in vehicles_boats_0721.json; `FactoryFit` takes an optional yaw.
+- Anchors' "Black" slot is `M_BT_AnchorIron` (`dc_work/anchor/w_anchor_iron.py`); the panel shows the SET chain length, not the running one.

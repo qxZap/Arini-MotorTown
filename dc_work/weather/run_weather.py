@@ -14,7 +14,7 @@ LOCK, WANT, STOP = W + r"\GAME_LOCK", W + r"\GAME_WANTED", W + r"\STOP_PERF"
 DLL, INI, CMD = (os.path.join(N.PLUG, x) for x in ("mt_plugin_StormWeather.dll", "storm_weather.ini", "storm_probe.cmd"))
 SAVED = os.path.join(os.environ["LOCALAPPDATA"], r"MotorTown\Saved\SaveGames"); W0 = os.path.join(SAVED, r"Worlds\0\Island.world")
 MAXMIN = 11.5
-OUT, PAK, ASIDE = r"D:\MTLiveMap\mt_loader\out_weather2", os.path.join(I.PK, "StormWeather_P.pak"), os.path.join(W, "weather", "aside")
+OUT, PAK, ASIDE = r"D:\MTLiveMap\mt_loader\out_weather3", os.path.join(I.PK, "StormWeather_P.pak"), os.path.join(W, "weather", "aside")
 OURS = {DLL: OUT + r"\probe\mt_plugin_StormWeather.dll", INI: OUT + r"\storm_weather.ini", PAK: OUT + r"\StormWeather_P.pak"}
 sha = lambda p: hashlib.sha1(open(p, "rb").read()).hexdigest()
 def put():

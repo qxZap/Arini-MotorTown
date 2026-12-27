@@ -53,6 +53,17 @@ LABEL_TABLE_KEYS = ("BusStop", "BusTerminal", "AreaVolume")
 HELI_STOPS = {"North Oil Rig Helideck": 940, "Jeju Airport Helipad": 1700, "Mangalia Airport Helipad": 1700}
 
 
+# 27 Dec 2026 (user: one massive stop, people wait inside, a plane at any gate picks them up): the Mangalia terminal's one stop.
+# The actor is the old gate 3 shelter (airport frame u 3767.6, v 696; its +X = +v, -Y = the stands). Passengers spawn anywhere in
+# the terminal's hall + lounge (v 598.1-747.5, inside the walls; the operations room excluded), a vehicle counts as arrived
+# anywhere on the four stands (v 597-762, u 3768.6-3830). Box extents: PassengerSpawnBox 5 x 0.5 m, stop mesh a 1 m cube.
+# Checked by dc_work/metropolis/airport/terminal_stop_check.py.
+TERMINAL_STOP = "Mangalia Airport Terminal"
+TERMINAL_STOP_EDITS = {
+    "PassengerSpawnBoxComponent": {"vec": "RelativeLocation=-2320:1560:4,RelativeScale3D=14.94:25.6:1"},
+    "BusStopInteractionMesh": {"vec": "RelativeLocation=-1650:-3170:150,RelativeScale3D=165:61.4:4"}}
+
+
 def _label_key(label: str) -> str:
     """StringTable key for a stop label. Keys are identifiers, not prose."""
     return "".join(c if c.isalnum() else "_" for c in label).strip("_") or "BusStop"
@@ -1178,6 +1189,8 @@ def main():
                 spec["actor_edits"] = _ae
             if e.get("component_edits") or tpl.get("component_edits"):   # 22 Dec 2026: a template may carry them (DiveShop)
                 spec["component_edits"] = e.get("component_edits") or tpl["component_edits"]
+            elif e.get("asset_key") == "BusStop" and e.get("actor_label") == TERMINAL_STOP:
+                spec["component_edits"] = TERMINAL_STOP_EDITS
             elif e.get("asset_key") == "BusStop" and e.get("actor_label") in HELI_STOPS:
                 spec["component_edits"] = {"BusStopInteractionMesh": {"vec": f"RelativeLocation=0:-{HELI_STOPS[e['actor_label']]}:150,RelativeScale3D=16:16:4"}}
             elif (e.get("asset_key") == "BusStop" and MANGALIA_BOX[0] < e["X"] < MANGALIA_BOX[1]

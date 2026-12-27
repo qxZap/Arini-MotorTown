@@ -71,9 +71,39 @@
       },
       "material": {
         "existing": "DC/Materials/Mat_Snow",
-        "_parent_note": "25 Dec 2026: NOT reparented to PolygonTown Mat_Road_Snow -- that vanilla Material lacks bUsedWithInstancedStaticMeshes, and Mat_Snow is on the snowy SM_RockBig* rocks, which MTMI_ROCKS_IN_CELLS draws as instances: 4,116 rocks rendered with no material. It keeps the editor's MI_curbWhite -> M_BaseColor parent (ISM-ready)."
+        "parent": "/Game/PolygonTown/Materials/Misc/Mat_Road_Snow",
+        "parent_class": "Material",
+        "_parent_note": "Vanilla snow look, on every snow edge/slope/mound (all StaticMeshActors). 25-27 Dec 2026 it kept the editor parent MI_curbWhite (kerb stone) for the instanced rocks and all the snow edges turned grey: the rocks have their own material now, Arini_SnowRock."
       },
       "_": "Untouched wilderness snow: 10% deeper than the agreed (12.5,50). 23 landscape/path meshes. Speed and resistance stay as tuned -- only DEPTH is scaled, since depth is what reads as sinking."
+    },
+    {
+      "key": "Arini_SnowRock",
+      "physmat": {
+        "from": "Physics/PM_SnowRoad",
+        "to": "DC/Physics/PM_Arini_SnowRock",
+        "set": {
+          "bAllowDigging": true,
+          "DiggingDepth": "(13.75;55)",
+          "DiggingSpeed": 3,
+          "DiggingResistForceMultiplier": 2,
+          "bIsOffroad": true
+        }
+      },
+      "material": {
+        "template": "AssetsvilleTown2/Materials/MI_curbWhite",
+        "to": "DC/Materials/MI_Arini_SnowRock",
+        "parent": "/Game/AssetsvilleTown2/Materials/MasterMaterials/M_BaseColor",
+        "parent_class": "Material",
+        "keep_params": true
+      },
+      "remap": {
+        "from": "/Game/DC/Materials/Mat_Snow",
+        "folders": [
+          "DC/Meshes/Landscape/Rocks/Snowy"
+        ]
+      },
+      "_": "27 Dec 2026: the snowy SM_RockBigA-E are drawn as instances (MTMI_ROCKS_IN_CELLS), and Mat_Road_Snow lacks bUsedWithInstancedStaticMeshes, so on Mat_Snow they had no material. Same look as the 25 Dec build (MI_curbWhite on M_BaseColor, instance-ready), same physics as Arini_SnowWild."
     },
     {
       "key": "Arini_DirtRoad",

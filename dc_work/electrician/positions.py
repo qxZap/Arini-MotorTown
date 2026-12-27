@@ -21,7 +21,7 @@ sys.path[:0] = [str(MET / "pedestrians_lights"), str(MET), str(REPO)]
 import walk_graph as W, design as D, poi_check, meshes as M        # noqa: E402
 SEA, CZ = -22374.0, 5.0
 PAVE_Z = SEA + (CZ + 0.15) * 100
-N_STREET, BACK, SPACING = 34, 5.0, 330.0
+N_STREET, N_SEWER, N_ROOF, BACK, SPACING = 34, 3, 3, 5.0, 330.0
 CAB = (0.62, 0.30)              # half width, half depth of the cabinet's plinth, m
 rng = np.random.default_rng(1226)
 
@@ -97,10 +97,11 @@ def main():
     # the sewer's manhole: Tomis, any corner still free
     for i in rng.permutation(len(cand)):
         u, v, nb = cand[i]
-        if district(u, v) not in ("Tomis", "Palazu") or any(math.hypot(u - p["u"], v - p["v"]) < 150 for p in pick): continue
+        if (not any(p["type"] == 1 for p in pick) and district(u, v) not in ("Tomis", "Palazu")) or any(math.hypot(u - p["u"], v - p["v"]) < (1200 if p["type"] == 1 else 150) for p in pick): continue
         yaw = free(u, v, 0.8, 0.8, 1.2)
         if yaw is not None:
-            pick.append(dict(type=1, u=u, v=v, yaw=yaw, district=district(u, v))); break
+            pick.append(dict(type=1, u=u, v=v, yaw=yaw, district=district(u, v)))
+            if sum(p["type"] == 1 for p in pick) == N_SEWER: break
 
     # the rooftop: the stair tower's rectangle beside a blank wall (-x, +x or -y of OfficeOld_Large_02), clear of everything
     deco = []
@@ -140,8 +141,9 @@ def main():
             if rd < 45: good.append((rd, name, r, loc(px, py), (q.x, q.y), rot))
     print("rooftop fits", len(good), "of", len(roofs), "buildings")
     good.sort(key=lambda g: (district(*g[4]) != "Tomis", g[0]))
-    if good:
-        rd, name, r, pan, q, rot = good[0]
+    for rd, name, r, pan, q, rot in good:
+        if sum(p["type"] == 2 for p in pick) == N_ROOF: break
+        if any(p["type"] == 2 and math.hypot(pan[0] - p["u"], pan[1] - p["v"]) < 900 for p in pick): continue
         pick.append(dict(type=2, u=pan[0], v=pan[1], yaw=0.0, district=district(*q), roof=dict(label=r["actor_label"], side=name,
                     b=[r["X"] + ox, r["Y"] + oy, r["Z"] + oz, r["Yaw"]], foot=list(q))))
     # ---- names, sizes, world coordinates
@@ -173,17 +175,15 @@ def main():
             p["ax"], p["ay"], p["az"], p["ayaw"] = b[0] + math.cos(a) * cx - math.sin(a) * cy, b[1] + math.sin(a) * cx + math.cos(a) * cy, b[2], (b[3] + rot + 180) % 360 - 180
         else:
             p["ax"], p["ay"], p["az"], p["ayaw"] = p["x"], p["y"], p["z"], p["wyaw"]
-    # ---- the shop: beside a street in Market, where the bus depot / repair halls are
-    dep = next(c for c in L["civic"] if c["role"] == "busdepot")
-    shop = None
-    for i in sorted(range(len(cand)), key=lambda i: math.hypot(cand[i][0] - dep["u"], cand[i][1] - dep["v"])):
-        u, v, _ = cand[i]
-        if any(math.hypot(u - p["u"], v - p["v"]) < 25 for p in pick): continue
-        yaw = free(u, v, 1.9, 0.75, 1.6)
-        if yaw is not None: shop = dict(u=u, v=v, yaw=yaw); break
-    assert shop
-    x, y = W.world_cm(shop["u"], shop["v"]); shop.update(x=float(x), y=float(y), z=PAVE_Z, wyaw=(math.degrees(shop["yaw"]) + D.YAW + 180) % 360 - 180,
-                                                         depot_m=math.hypot(shop["u"] - dep["u"], shop["v"] - dep["v"]))
+    # ---- the shop (27 Dec 2026): the workshop of shop_electric.py on the left of the Agigea dock's entrance road, front to the road, across from
+    # the dive / fishing / Explorer row. END = the road's dock end, world cm; a along the road into town, b to its right (metres).
+    END, d, r = (-2339688.0, -1486862.0), (0.70711, 0.70711), (-0.70711, 0.70711)
+    at = lambda a, b: (END[0] + (a * d[0] + b * r[0]) * 100, END[1] + (a * d[1] + b * r[1]) * 100)
+    x, y = at(28.0, -19.0); u, v = W.to_local(x / 100, y / 100)
+    shop = dict(u=float(u), v=float(v), x=x, y=y, z=SEA + 517.0, wyaw=135.0, depot_m=0.0)
+    P = lambda bx, by: W.to_local(*(q / 100 for q in at(28.0 - by, -19.0 + bx)))      # shop frame (UE axes, m) -> local
+    foot = Polygon([P(-.35, -9.35), P(14.4, -9.35), P(14.4, 14.35), P(-.35, 14.35)])
+    assert not hits(foot, 0.3) and not st.intersects(foot) and OT.query((foot.centroid.x, foot.centroid.y))[0] > 14, ("the shop's place is taken", [keys[i] for i in hits(foot, 0.3)])
     # ---- asserts: independent of the search above
     for p in pick:
         if p["type"] == 2: continue
@@ -194,7 +194,7 @@ def main():
         assert bus.query((p["u"], p["v"]))[0] > 15
     assert len([p for p in pick if p["type"] == 0]) >= 25 and any(p["type"] == 1 for p in pick) and any(p["type"] == 2 for p in pick)
     d = [min(math.hypot(a["u"] - b["u"], a["v"] - b["v"]) for b in pick if b is not a) for a in pick if a["type"] == 0]
-    print(f"nearest neighbours {min(d):.0f}..{max(d):.0f} m; shop {shop['depot_m']:.0f} m from the Market bus depot")
+    print(f"nearest neighbours {min(d):.0f}..{max(d):.0f} m")
     for p in pick: p["km"] = math.hypot(p["u"] - shop["u"], p["v"] - shop["v"]) / 1000
     json.dump(dict(sites=pick, shop=shop), open(HERE / "sites.json", "w"), indent=1)
     write_inc(pick, shop)
@@ -235,7 +235,7 @@ def plot(L, st, pick, shop):
         ax.text(q[0], q[1], k.upper(), fontsize=15, color="#33475b", alpha=0.55, ha="center", weight="bold", zorder=4)
     ax.set_aspect("equal"); ax.invert_yaxis(); ax.legend(loc="lower right", fontsize=11); ax.set_xticks([]); ax.set_yticks([])
     ax.set_title("Mangalia: electrician panels, the streets each one feeds (circle) and the shop", fontsize=15, loc="left")
-    fig.tight_layout(); fig.savefig(r"C:\Users\Milea\Downloads\BT_electric26_map.png")
+    fig.tight_layout(); fig.savefig(r"C:\Users\Milea\Downloads\BT_electric27_map.png")
 
 
 if __name__ == "__main__":

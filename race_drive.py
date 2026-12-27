@@ -21,7 +21,7 @@ ENGINES = {
     "BT_Hemi_425HP": ("Street Hemi V8 425HP", "C0100_Biceps", "SmallBlock_320HP", 320, 6500, 425, 6000, 300, 5500),
     "BT_RallyTurbo_380HP": ("Rally 1.6 Turbo 380HP", "C0401_GravelStorm", "I4_150HP", 150, 6700, 380, 7500, 150, 1800),
     "BT_LMPV8_600HP": ("Prototype V8 600HP", "C0402_LumenLMP", "SmallBlock_320HP", 320, 6500, 600, 8750, 150, 2200),
-    "BT_FormulaV10_850HP": ("Formula V10 850HP", "C0403_VortexFormula", "V12_400HP", 400, 6300, 850, 12000, 120, 1200),
+    "BT_FormulaV10_850HP": ("Formula V10 900HP", "C0403_VortexFormula", "V12_400HP", 400, 6300, 900, 12500, 110, 900),
     "BT_StockV8_670HP": ("Stock Car V8 670HP", "C0404_OvalKing", "SmallBlock_320HP", 320, 6500, 670, 9000, 260, 3500),
     "BT_Kart_30HP": ("125cc Kart 30HP", "C0405_SprintKart", "KartEngine_20HP", 20, 9000, 30, 11500, 12, 160),
     "BT_Straight8_300HP": ("Supercharged Straight-8 300HP", "C0406_Brooklands30", "SmallBlock_140HP", 140, None, 300, 6000, 240, 5000),
@@ -50,7 +50,7 @@ CURVE_END = {"SmallBlock": 0.7, "SOHC": 0.7, "V12": 0.7, "Bike_i4": 0.823}     #
 GEARBOXES = {
     "BT_Rally5": ("Rally 5-Speed Sequential", "C0401_GravelStorm", "Bike_6SpeedSport", 60, 12000, (2.9, 2.05, 1.55, 1.2, 0.93), 4500),
     "BT_LMP6": ("Prototype 6-Speed Sequential", "C0402_LumenLMP", "Bike_6SpeedSport", 50, 20000, (2.9, 2.15, 1.75, 1.5, 1.3, 1.16), 5500),
-    "BT_Formula7": ("Formula 7-Speed Sequential", "C0403_VortexFormula", "Bike_6SpeedSport", 40, 25000, (2.7, 2.1, 1.75, 1.5, 1.32, 1.2, 1.1), 7500),
+    "BT_Formula7": ("Formula 7-Speed Sequential", "C0403_VortexFormula", "Bike_6SpeedSport", 40, 25000, (3.9, 2.9, 2.25, 1.82, 1.52, 1.3, 1.14), 7500),
     "BT_Stock5": ("Stock Car 5-Speed Sequential", "C0404_OvalKing", "Bike_6SpeedSport", 60, 15000, (2.6, 1.9, 1.5, 1.25, 1.06), 5500),
     "BT_Kart2": ("Kart 2-Speed", "C0405_SprintKart", "Kart2Speed", 5, 1500, (1.9, 1.285), None),
     "BT_Vintage4": ("Brooklands 4-Speed", "C0406_Brooklands30", "Bike_6SpeedSport", 70, 4000, (2.8, 1.8, 1.3, 1.0), 3500),
@@ -63,7 +63,7 @@ GEARBOXES = {
 SUSP = {
     "GravelStorm":   {"mass": 1260, "hz": (1.8, 1.9), "zeta": (0.60, 0.20), "arb": (6000, 3000), "lift": (10.7, 11.2), "parts": 264, "com": (45, -34)},
     "LumenLMP":      {"mass": 950, "hz": (2.7, 2.8), "zeta": (0.65, 0.22), "arb": (9000, 6000), "lift": (2.8, 5.2), "parts": 199, "com": (0, -34)},
-    "VortexFormula": {"mass": 800, "hz": (2.9, 2.8), "zeta": (0.70, 0.22), "arb": (9000, 5000), "lift": (6.4, 12.0), "parts": 214, "com": (5, -30)},
+    "VortexFormula": {"mass": 640, "hz": (3.55, 3.55), "zeta": (0.70, 0.25), "arb": (12000, 8000), "lift": (6.4, 12.0), "parts": 214, "com": (5, -30)},
     "OvalKing":      {"mass": 1550, "hz": (2.1, 2.0), "zeta": (0.60, 0.20), "arb": (9000, 3000), "lift": (2.8, 1.5), "parts": 133, "com": (40, -28)},
     "SprintKart":    {"mass": 202, "hz": (3.3, 3.3), "zeta": (0.65, 0.25), "arb": (2000, 2000), "lift": (6.0, 6.5), "parts": 145, "com": (-8, -3)},
     "Brooklands30":  {"mass": 900, "hz": (1.8, 1.8), "zeta": (0.45, 0.15), "arb": (2000, 500), "lift": (7.7, 3.5), "parts": 168, "com": (35, -6)},
@@ -317,7 +317,7 @@ _C = {
     "BT_V6_300HP": ("3.6 V6 300HP", "C0102_Sedan", 300, 6700, 170, 3600, "V6Sport_400HP", "Bike_i4", None, 1.0, .1, None),
     "BT_PursuitV8_370HP": ("5.7 Pursuit V8 370HP", "C0104_SedanPolice", 370, 6000, 250, 4600, "FordSmalBlock302_V8_5L_320HP", "Bike_i4", "392/SC_V8Engine", 1.0, .2, None),
     "BT_WideV8_717HP": ("6.2 Supercharged V8 717HP", "C0312_HarborBrute", 717, 6400, 290, 5000, "FordSmalBlock302_V8_5L_320HP", "Bike_i4", "707/SC_V8Engine", 1.0, .8, None),
-    "BT_TurboDiesel_250HP": ("7.3 Turbo Diesel V8 250HP", "C0125_CrewHauler", 250, 3600, 420, 9000, "MediumDuty_330HP", "SmallBlock", "73powerstroke/SC_LightDiesel", 1.2, 0, "Diesel"),
+    "BT_TurboDiesel_250HP": ("7.3 Turbo Diesel V8 250HP", "C0125_CrewHauler", 250, 3600, 420, 9000, "MediumDuty_330HP", "SmallBlock", None, 1.2, 0, "Diesel"),
 }
 _C_CURVE = {"SmallBlock": ((0, .6), (.1, .8), (.4, 1), (1, .7)), "Bike_i4": ((0, .6), (.297, .82), (.668, 1), (.964, .83), (1, .826))}
 assert not set(_C) & set(ENGINES)      # group A has a 717 hp V8 of its own

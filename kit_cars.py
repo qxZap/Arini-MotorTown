@@ -34,7 +34,7 @@ CELL = "MotorTown/Content/Maps/Jeju/Jeju_World/_Generated_/2FDNMCAFPUS3ZKEERFVDN
 CARS = {
     "Exotic": {"new_id": "C0101_Exotic", "display": "Exotic", "cost": 150000, "spot": "between", "engine_pos": "mid", "paint": [240, 120, 10], "accent": [22, 22, 24],
                "exhaust_at": [[-251.13, -68.92, 46.92, 180], [-251.13, 68.92, 46.92, -180], [-248.86, -82.16, 47.02, 180], [-248.86, 82.16, 47.02, -180]], "row": {"FinalDriveRatio": "105"},      # 26 Dec 2026: V10, mid-engined
-               "drive": "awd", "ride_adj": [-4, 0], "seat_adj": {"driver": [3, 0, 2], "passenger": [3, 0, 2]},
+               "drive": "rwd", "ride_adj": [-4, 0], "seat_adj": {"driver": [3, 0, 2], "passenger": [3, 0, 2]},
                "no_paint": ["Dashboard_01"]},     # user 13 Nov: "for this car specifically, it makes no sense to color the dash"      # user 13 Nov: Huracan-like -> AWD; sits 4 cm high at the front
     "Sedan": {"new_id": "C0102_Sedan", "display": "Marshal", "cost": 38000, "spot": "front1", "paint": [172, 174, 178], "accent": [26, 27, 30],
               "exhaust_at": [[-276.5, -53.5, 33.5, 180], [-276.5, 53.5, 33.5, -180]], "row": {"FinalDriveRatio": "105"}},      # 26 Dec 2026
@@ -939,7 +939,7 @@ KEPT_FINAL = {"Biceps": {
 
 # cm the wheel comes out along its column, toward the driver: these two turned through the display / the column shifter
 # (dc_work/steer_1226/clear.py measures every car, 26 Dec 2026)
-WHEEL_BACK = {"VortexFormula": 3, "CrewHauler": 5.5, "CrimsonBolt": 3.5, "BlazeCoupe": 4, "DrakeGTS": 2, "CrimsonStrike": 2}
+WHEEL_BACK = {"VortexFormula": 3, "CrewHauler": 5.5, "CrimsonBolt": 3.5, "BlazeCoupe": 4, "DrakeGTS": 2, "CrimsonStrike": 2, "AzureEdge": 3, "CobaltBlade": 4}
 # front signals with a dark lens until they blink (vanilla M_TurnSignalLight is orange plastic by day); import_kitcars.py assigns it
 DARK_TURN = ("DrakeGTS", "CrimsonStrike", "CrimsonBolt", "HarborBrute")
 
@@ -1126,7 +1126,7 @@ def apply_car_dash(cfg):
 # reverse camera (13 Nov 2026, user via moretuning-d8): both components from a donor blueprint built by
 # dc_work/editor/import_rearcam.py (cooked to dc_work/cook_rearcam). d8's plugin turns QX_RearCam's capture on and shows
 # QX_RearCamScreen (over the tablet's map glass) in reverse gear. Re-applied every run.
-REAR_CAM = {"SteelWedge", "StaticBolt"}
+REAR_CAM = {"SteelWedge", "StaticBolt", "CrimsonStrike"}
 REAR_CAM_DONOR = os.path.join(SCRATCH, "cook_rearcam", "MTMapAddon", "Content", "DC", "RearCam", "BP_DC_RearCamDonor_{}.uasset")
 REAR_CAM_ASSETS = ["/Game/DC/RearCam/M_DC_RearCam", "/Game/DC/RearCam/SM_DC_RearCamScreen"]
 
@@ -1322,7 +1322,8 @@ def utility(car, c):
 
 def vehicles():
     import biceps_parts
-    cfg = json.load(open(CONFIG, encoding="utf-8"))
+    import car_fixes
+    cfg = json.load(open(CONFIG, encoding="utf-8")); car_fixes.strip(cfg)
     old = {e["new_id"]: e for e in cfg["vehicles"]}
     keep = [patch_kept(e) for e in cfg["vehicles"] if e["new_id"] not in {c["new_id"] for c in CARS.values()} | biceps_parts.DROPPED]
     table = keep[0]["table"]
@@ -1423,18 +1424,14 @@ def vehicles():
                 # refs rig "row_fields": the camper's VehicleType=Motorhome (map icon, teleport); rig "post_ops" after the chain
                 *[{"type": "row_field", "field": f, "value": v_} for f, v_ in (c.get("rig") or {}).get("row_fields", {}).items()],
                 *([{"type": "injector_ops", "ops": c["rig"]["post_ops"]}] if (c.get("rig") or {}).get("post_ops") else []),
-                # a kit or bumper that is a real share of the car (its whole front end) can be swapped, never removed
-                *([{"type": "part_slots", "add": must}] if (must := sorted({t.rsplit("_", 1)[0] for t, a in lpr["areas"].items()
-                    if t.endswith("_P1") and a > 0.05 and not t.startswith(("Bonnet", "RearWing"))})) else []),
-                # refs "optional": part types the game offers Uninstall for on this car (Trail Wagon: bumpers, rack, spare)
-                *([{"type": "part_slots", "field": "OptionalPartTypes", "add": [f"EMTVehiclePartType::{t}" for t in c["optional"]]}]
-                  if c.get("optional") else []),
+                # which fitted parts can come off: all that Vehicle Labs allows, car_fixes.py
             ]})
     keep = [e for e in keep if e["new_id"] not in {m[1] for m in MOTOS.values()} | set(PROBE_IDS) | MOTO_DROPPED | CARS_DROPPED] + moto_entries()
     cfg["vehicles"] = keep
     apply_physics(cfg)
     apply_car_dash(cfg)
     apply_rear_cam(cfg)
+    car_fixes.apply(cfg)          # last: measured lamp spots, ride heights, seats, dials (user's test drive, 27 Dec 2026)
     json.dump(cfg, open(CONFIG, "w", encoding="utf-8"), indent=2)
     print("  vehicles:", [e["new_id"] for e in keep])
 

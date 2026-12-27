@@ -12,7 +12,7 @@ D = "/Game/DC/Vehicles/Aircraft"
 import balance   # air11: wheel mounts and the centre of mass
 BAL = {c: balance.solve(c) for c in balance.CRAFT}
 parts = json.load(open(os.path.join(HERE, "fbx26", "parts.json")))
-META = {c: json.load(open(os.path.join(HERE, "fbx26", f"{g}_meta.json"))) for c, g in (("cessna", "skylark"), ("airliner", "starliner"), ("heli_medium", "heron"))}
+META = {c: json.load(open(os.path.join(HERE, "fbx26", f"{g}_meta.json"))) for c, g in (("cessna", "skylark"), ("airliner", "starliner"), ("airfreight", "starcargo"), ("heli_medium", "heron"))}
 def seats_of(c): return dict(zip(("DriverSeat", "PassengerSeat1", "PassengerSeat2"), (tuple(q[:3]) for q in META[c]["seats"])))
 def extra_of(c): return [tuple(q[:3]) for q in META[c]["seats"][3:]]
 heli = next(e for e in json.load(open(os.path.join(REPO, "vehicles_boats.json")))["vehicles"] if e["new_id"] == "C0710_Helicopter")
@@ -34,14 +34,20 @@ PLANES = {
         # one press opens the airstair: door with the upper flight, lower flight folded on it, four hand rails, all in 4 s (stair_check: clear
         # of hull, floor, ground and each other at every step of the common motion). The cargo door is its own.
         doors={"SM_Airliner_Stair_Upper": "AirStair", "SM_Airliner_Stair_Lower": "AirStairLower", "SM_Airliner_Rail_UpperL": "StairRailUL", "SM_Airliner_Rail_UpperR": "StairRailUR",
-               "SM_Airliner_Rail_LowerL": "StairRailLL", "SM_Airliner_Rail_LowerR": "StairRailLR", "SM_Airliner_CargoDoor_R": "CargoDoor"},
-        sync=[["AirStair", "AirStairLower", "StairRailUL", "StairRailUR", "StairRailLL", "StairRailLR"]], door_secs={"CargoDoor": 3.0},
+               "SM_Airliner_Rail_LowerL": "StairRailLL", "SM_Airliner_Rail_LowerR": "StairRailLR", **{f"SM_Airliner_CargoDoor_{h}": f"BellyDoor{h}" for h in "FA"}, **{f"SM_Airliner_Loader{h}_{k}": f"BellyRamp{h}{k}" for h in "FA" for k in range(1, 5)}},
+        sync=[["AirStair", "AirStairLower", "StairRailUL", "StairRailUR", "StairRailLL", "StairRailLR"]], door_secs={"BellyDoorF": 3.0, "BellyDoorA": 3.0, **{f"BellyRamp{h}{k}": 7.0 for h in "FA" for k in range(1, 5)}},     # the ramps: folded behind the hold doors, the plugin unfolds it once the door is up (heli_cargo.hpp)
         spheres={"DriverSeatInteractionSphere": (900, -320, 200), "PassengerSeatInteractionSphere": (-420, -480, 120)}, sphere_r=300,
-        cockpit=META["airliner"]["eye"], arm=(4200, 600), cargo=((-600, 0, 360), (1.5, 1.5, 0.8)), tag="Airliner",
+        cockpit=META["airliner"]["eye"], arm=(4200, 600), tag="Airliner",
         paint=[("Body_0", "Fuselage", (0.78, 0.8, 0.82)), ("Body_1", "Top", (0.93, 0.93, 0.9)), ("Body_2", "Cheatline", (0.1, 0.22, 0.5)),
                ("Body_3", "Belly", (0.62, 0.64, 0.66)), ("Interior_0", "Cabin Walls", (0.86, 0.83, 0.74)), ("Interior_1", "Seats", (0.6, 0.14, 0.16)),
                ("Interior_2", "Seat Backs", (0.48, 0.1, 0.12))]),
 }
+# air14: the freighter is the airliner with an empty cabin (starcargo.py); same body, gear and flight numbers ("plane_airline" also matches aircraft.ini's [Airliner])
+A_ = PLANES["C0731_Airliner"]; fr = lambda n: n.replace("SM_Airliner_", "SM_Freighter_")
+PLANES["C0733_StarlinerCargo"] = dict(A_, cls="Plane_AirlineCgo", name="Starliner DC-60 Cargo", cost=6500000, craft="airfreight", tag="Freighter",
+    seats=seats_of("airfreight"), extra_seats=extra_of("airfreight"), mount=META["airfreight"]["dash"], cockpit=META["airfreight"]["eye"],
+    doors={**{fr(k): v for k, v in A_["doors"].items() if "Belly" not in v}, "SM_Freighter_CargoDoor_R": "CargoDoor", **{f"SM_Freighter_Loader_{k}": f"LoaderRamp{k}" for k in range(1, 7)}},
+    door_secs={"CargoDoor": 3.0, **{f"LoaderRamp{k}": 7.0 for k in range(1, 7)}})
 
 
 def panel_ops(mount):
@@ -105,12 +111,15 @@ def door_ops(comp, mesh, d, door_id, secs, sync, parent=None, parent_pivot=None)
               "--rotator", "RelativeRotation=0:0:0", "--float", f"SlidingMaxDistance={abs(sx)},SlidingSpeed={abs(sx) / secs:.0f},SlidingMaxDistance2={abs(sy)}", "--int", f"DoorId={door_id},DoorFlags=0"]]
     if sync: o.append(["set-component-props", "--export", q, "--names", "SyncedDoorNames=" + ":".join(sync)])
     o.append(walk_collision(q))
+    if comp.startswith(("LoaderRamp", "BellyRamp")): o[-1][-1] = o[-1][-1].replace("Interaction=Block", "Interaction=Ignore")   # its F is the plugin's: load, or fold and shut
     if parent:
         px, py, pz = parent_pivot
         o.append(["move-scs-node", "--name", comp, "--parent-node", parent, "--loc", f"{x - px:g},{y - py:g},{z - pz:g}", "--rot", "0,0,0"])
     return o
 
 
+LMP = json.load(open(os.path.join(HERE, "lamps.json")))      # air13: narrow, modest cones; air27/lampcheck.py proves no ray of them meets the aircraft itself
+def spot(k): q = LMP[k]; return f"AttenuationRadius={q['range']},OuterConeAngle={q['outer']},InnerConeAngle={q['inner']},Intensity={q['intensity']},VolumetricScatteringIntensity=0.1"
 def ops_for(p, skip=(), drop_remove=()):
     body = f"SM_{p['tag']}_Body"; bal, meta = BAL[p["craft"]], META[p["craft"]]; assert bal["mass"] == p["mass"]
     slots = {s for e in parts.values() if e["craft"] == p["craft"] for s in e["slots"] if s.startswith(("Body_", "Interior_"))}
@@ -151,11 +160,14 @@ def ops_for(p, skip=(), drop_remove=()):
               people_collision(f"{comp}_GEN_VARIABLE") if e["ucx"] and not comp.startswith(("Prop", "MainRotor", "TailRotor")) else
               ["set-collision", "--export", f"{comp}_GEN_VARIABLE", "--enabled", "NoCollision", "--profile", "NoCollision"]]   # written out: the profile's name alone does nothing in the cooked game
         if par != "Mesh": o.append(["move-scs-node", "--name", comp, "--parent-node", par, "--loc", "0,0,0", "--rot", "0,0,0"])   # a real child: --parent alone only names native components
-    (cl, cs) = p["cargo"]
+    (cl, cs), *more = [h["box"] for h in meta["holds"]] if "holds" in meta else [p["cargo"]]
     o += [["set-component-props", "--export", "CargoSpace_GEN_VARIABLE", "--bool", "bVisible=0,bHiddenInGame=1", "--fname", "BodyInstance.CollisionProfileName=NoCollision"],
           ["set-component-props", "--export", "CargoSpace_GEN_VARIABLE", "--float", "BodyInstance.MassInKgOverride=1"],
-          ["set-component-props", "--export", "MTVehicleCargoSpace_GEN_VARIABLE", "--vec", f"RelativeLocation={cl[0]}:{cl[1]}:{cl[2]},RelativeScale3D={cs[0]}:{cs[1]}:{cs[2]}"],
+          ["set-component-props", "--export", "MTVehicleCargoSpace_GEN_VARIABLE", "--vec", f"RelativeLocation={cl[0]}:{cl[1]}:{cl[2]},RelativeScale3D={cs[0]}:{cs[1]}:{cs[2]}", "--bool", "bUnlimitedHeight=0"],      # BoxExtent is 50: scale = metres; the roof is the limit
           ["set-component-props", "--export", "SteeringWheel", "--bool", "bVisible=0,bHiddenInGame=1"]]
+    for i, (l2, s2) in enumerate(more):      # a second hold = a second cargo space of the game's own class
+        o += [["vehicle-clone-component", "--from", "MTVehicleCargoSpace_GEN_VARIABLE", "--name", f"CargoHold{i + 2}", "--loc", ",".join(map(str, l2))],
+              ["set-component-props", "--export", f"CargoHold{i + 2}_GEN_VARIABLE", "--vec", "RelativeScale3D=" + ":".join(map(str, s2))]]
     for s, (x, y, z) in p["seats"].items():
         o.append(["set-component-props", "--export", f"{s}_GEN_VARIABLE", "--vec", f"RelativeLocation={x}:{y}:{z}"])
     for s, (x, y, z) in p["spheres"].items():
@@ -168,8 +180,8 @@ def ops_for(p, skip=(), drop_remove=()):
     for side, (x, y, z) in zip(("Left", "Right"), meta["lamps"]):
         hl, lb = f"HeadLight_{side}_GEN_VARIABLE", f"LandingLight_{side}"
         o += [["vehicle-clone-component", "--from", hl, "--name", lb, "--loc", f"{x},{y},{z}"],
-              ["set-component-props", "--export", hl, "--vec", f"RelativeLocation={x}:{y}:{z}", "--rotator", "RelativeRotation=-8:0:0", "--float", "AttenuationRadius=5000,OuterConeAngle=30,InnerConeAngle=12"],
-              ["set-component-props", "--export", f"{lb}_GEN_VARIABLE", "--rotator", "RelativeRotation=-4:0:0", "--bool", "bHighBeamOnly=1,CastShadows=0", "--float", "AttenuationRadius=15000,OuterConeAngle=16,InnerConeAngle=6"]]
+              ["set-component-props", "--export", hl, "--vec", f"RelativeLocation={x}:{y}:{z}", "--rotator", f"RelativeRotation={LMP['taxi']['pitch']}:0:0", "--float", spot("taxi")],
+              ["set-component-props", "--export", f"{lb}_GEN_VARIABLE", "--rotator", f"RelativeRotation={LMP['landing']['pitch']}:0:0", "--bool", "bHighBeamOnly=1,CastShadows=0", "--float", spot("landing")]]
     for i, (x, y, z) in enumerate(meta["cabin"]):   # the trawler's dim cabin spot, straight down, no shadows
         o += [["vehicle-donor-component", "--donor", "D:/MTLiveMap/dc_work/cook_shiplights/MTMapAddon/Content/DC/BoaterTown/BP_DC_ShipLightsDonor.uasset", "--donor-component", "QX_DeckLight1", "--name", f"QX_CabinLight{i + 1}"],
               ["set-component-props", "--export", f"QX_CabinLight{i + 1}_GEN_VARIABLE", "--vec", f"RelativeLocation={x}:{y}:{z}", "--rotator", "RelativeRotation=-90:0:0",
@@ -213,7 +225,6 @@ HELI = dict(cls="Helicopter_Mi8Kd", name="Heron HM-12 Transport Helicopter", cos
     sync=[["Ramp", "Clam_L", "Clam_R"]], door_secs={"SideDoor": 2.0},      # one press: the clamshells swing out while the ramp drops
     spheres={"DriverSeatInteractionSphere": (345, -210, 200), "PassengerSeatInteractionSphere": (140, 200, 200)}, sphere_r=230,
     cockpit=META["heli_medium"]["eye"], arm=(2200, 300),
-    cargo=((-50, 0, 240), (5.0, 1.6, 1.8)),                                     # the cabin floor between the seat rows, loaded over the ramp
     paint=[("Body_0", "Paint", (0.95, 0.42, 0.06)), ("Body_1", "Belly", (0.93, 0.93, 0.9)), ("Body_2", "Stripe", (0.13, 0.15, 0.19)), ("Interior_0", "Cabin Trim", (0.66, 0.67, 0.66)),
            ("Interior_1", "Seats", (0.2, 0.32, 0.5)), ("Interior_2", "Seat Backs", (0.16, 0.24, 0.38))])
 V = r"D:\MTLiveMap\vanilla_extract\MotorTown\Content"

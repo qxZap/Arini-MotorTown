@@ -638,9 +638,7 @@
    "FinalDriveRatio": "105"
   },
   "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)",
-  "no_lights": [
-   "front_signals"
-  ]
+  "no_lights": []
  },
  "LP_Veh_Muscle_02": {
   "ref": "1975 Chevrolet Camaro Z28",
@@ -726,7 +724,7 @@
    70,
    110
   ],
-  "label": "Charger",
+  "label": "Brute Widebody",
   "accent": [
    22,
    22,
@@ -5002,6 +5000,10 @@
    "lift": 22,
    "cargo_type": "CarCarrier",
    "_cargo_1225": "25 Dec: measured interior floor 0.575 m (side tracks) to ceiling 3.51 m, x -14.8..-3.2 m, width 3.0 m (2.47 at the wheel wells): two race cars",
+   "w45_sign": [
+    1,
+    -1
+   ],
    "_1226_cars27": "26 Dec (user): the LoboVan base steers its front bogie axle from the fifth wheel -> off; hook on the modelled kingpin (x 0, was 60 cm behind it) at 120 cm over the ground like every vanilla semi trailer; trailer level (lift 35 -> 22); no Utility cabinets",
    "no_utility": true,
    "_1226_lamps": "26 Dec: the rear lamp components sat at the LoboVan's own tail (x -920, inside our trailer); now 3 cm behind our three round lamps each side (signal on top, tail in the middle, reverse below)"

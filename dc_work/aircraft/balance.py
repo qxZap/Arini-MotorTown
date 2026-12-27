@@ -10,6 +10,7 @@ KUDA_WHEELS, KUDA_HUB, HUB_X, HUB_Z, SPRING, G, PERSON = 1150.0, 385.0, -7.0, 80
 # com = the whole aircraft's centre wanted over the wheelbase; com_z = the body's own; share = allowed nose load; rot = the pitch it rotates to on take-off
 CRAFT = {"cessna": dict(meta="skylark", sec="Cessna", mass=1200, k=250000, com=59, com_z=130, share=(.08, .15), rot=11, nose_y=13),
          "airliner": dict(meta="starliner", sec="Airliner", mass=14000, k=1500000, com=95, com_z=230, share=(.08, .15), rot=6.5, nose_y=16.5),
+         "airfreight": dict(meta="starcargo", sec="Airliner", mass=14000, k=1500000, com=95, com_z=230, share=(.08, .15), rot=6.5, nose_y=16.5),
          "heli_medium": dict(meta="heron", sec="Helicopter", mass=5600, k=900000, com=45, com_z=160, share=(.10, .30), rot=0, nose_y=13)}
 HELI_LIFT, HELI_BELLY = 100, 94      # the hidden nose wheel's lift with the gear up / the belly over it (cm)
 
@@ -36,6 +37,13 @@ def solve(c):
         out[n] = (share(x), math.degrees(math.atan((x - xm) / z)), pitch(x, M2))
         assert out[n][0] > .04 and out[n][1] > max(8, p["rot"] + 2), ("tips on its tail", c, n, out[n])
         assert abs(out[n][2]) < .7, ("not level", c, n, out[n])
+    for i, h in enumerate(m.get("holds", [])):     # cargo, printed for the report. Spread over a hold it must stand and lift; all of it at the back may sit down (heli.hpp tailStand holds the tail)
+        (cx, _, _), (lx, _, _) = h["box"]; kg = {"airliner": 2000, "airfreight": 8000, "heli_medium": 2000}[c]
+        for n, x0 in (("spread", cx), ("front third", cx + lx * 100 / 3), ("back third", cx - lx * 100 / 3)):
+            M2 = M + PERSON + kg; x = (M * p["com"] + PERSON * seats[0] + kg * x0) / M2; t = (share(x), math.degrees(math.atan((x - xm) / z)), pitch(x, M2)); out[f"hold {i + 1} {kg / 1000:g} t {n}"] = t
+            if n == "spread" and len(m["holds"]) == 1: assert t[0] > .03 and t[1] > p["rot"], ("a full hold tips it", c, t)
+    if len(m.get("holds", [])) > 1:
+        M2 = M + PERSON * len(seats) + 4000; x = (M * p["com"] + PERSON * sum(seats) + sum(2000 * h["box"][0][0] for h in m["holds"])) / M2; t = out["full + 2 t each hold"] = (share(x), math.degrees(math.atan((x - xm) / z)), pitch(x, M2)); assert t[0] > .03 and t[1] > p["rot"], (c, t)
     assert p["share"][0] <= s <= p["share"][1], (c, s)
     assert abs(out["empty"][2]) < .05, (c, out["empty"])
     a = m["hull_com"]
@@ -75,7 +83,12 @@ def main():
         r = solve(c); print(c, "nudge", r["nudge"], "centre", p["com"], f"{r['z']:.0f}", "mounts", r["wheels"]["Wheel0"], r["wheels"]["Wheel2"])
         for n, (s, t, a) in r["loads"].items(): print(f"   {n:15} nose {s:5.1%}  tail margin {t:4.1f} deg  attitude {a:+.2f} deg")
         # SetCenterOfMass REPLACES the blueprint's nudge: it must stay off
-        sets[p["sec"]] = {"Lights": lights(r["nav"]), "CenterOfMassX": "1e+09"}
+        sets.setdefault(p["sec"], {}).update({"Lights": lights(r["nav"]), "CenterOfMassX": "1e+09"})
+        m = json.load(open(os.path.join(HERE, "fbx26", p["meta"] + "_meta.json")))
+        kv = sets[p["sec"]]; NAME = {"F": ("BellyDoorF", "BellyRampF"), "A": ("BellyDoorA", "BellyRampA"), "R": ("CargoDoor", "LoaderRamp"), "Ramp": ("Ramp", "")}
+        for h in m.get("holds", []):       # hold keys MainDoor / LoaderDoor / LoaderFoot, then the same + 2, 3 (one section serves both Starliners: a hold whose door the aircraft lacks is skipped)
+            k = sum(q.startswith("MainDoor") for q in kv) + 1; k = "" if k == 1 else str(k); d, l = NAME[h["door"].split("_")[-1]]
+            kv.update({"MainDoor" + k: d, "LoaderDoor" + k: l, "LoaderFoot" + k: ",".join(f"{v:.0f}" for v in h["foot"])})
         if c == "heli_medium":
             assert r["lift"] + HELI_LIFT >= HELI_BELLY; sets[p["sec"]]["GearLift"] = HELI_LIFT
     json.dump(sets, open(os.path.join(HERE, "air11_ini.json"), "w"), indent=1); print(json.dumps(sets, indent=1))

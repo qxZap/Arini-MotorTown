@@ -18912,15 +18912,6 @@
               "NoCollision",
               "--profile",
               "NoCollision"
-            ],
-            [
-              "set-collision",
-              "--export",
-              "QX_Radar_GEN_VARIABLE",
-              "--enabled",
-              "NoCollision",
-              "--profile",
-              "NoCollision"
             ]
           ]
         },
@@ -19148,27 +19139,28 @@
             8
           ],
           "strings": [
-            "Attachment_BT_NetCrane"
+            "Attachment_BT_RollNet"
           ],
           "vectors": [
             [
-              -305,
-              -50,
-              98.2
+              -310,
+              0,
+              97.7
             ],
             [
               0,
               0,
-              0
+              90
             ]
           ],
-          "_": "21 Dec (fishing agent): on the centreline near the centre of mass; written by boat_rows.py"
+          "_": "27 Dec (user): the Roll Net instead of the cage, on the raised stern block, fairlead aft; the plugin makes it x0.45 (fishing.hpp kFisherRoll); written by boat_rows.py"
         }
       ],
       "_dry_grow_21dec": "21 Dec 2026 (user: the speedboat floor 'collides' with the water at the edges -- the dry boxes stopped short of the room): dc_work/boats_r13/dry_grow.py grew every box's sides out to the hull skin + 3 cm, made stacked layers overlap 1 cm, and added filler boxes over room space at the sea band (waterline -10..+60) still missed",
       "_hull_inner_21dec": "21 Dec 2026 (user: no seeing out through the hull when the camera clips into it): HullInner = the hull's LOD0 again facing inward (dc_work/factory/hull_inner/inner_shell.py, editor/import_hull_inner.py, /Game/DC/BoaterTown/HullInner), glass and lamps left out; no collision (set-collision NoCollision), no shadow, no distance field, drawn within LDMaxDrawDistance",
       "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
       "_small_27": "26 Dec 2026 small-boat sweep: detail mesh SM_BTF_FishingBoat, navigation lights, moving wipers",
+      "_radar_solid_27dec": "user: the fishing boat's spinning radar is solid (as the submarine's); the big ships' stay NoCollision (boats_with_mounts.py)",
       "_workbench": {
         "file": "workbench/vehicles/FishingBoat.json",
         "saved_at": "2026-11-24 12:44:59",
@@ -55356,7 +55348,7 @@
     {
       "base": "2",
       "new_id": "C0100_Biceps",
-      "display_name": "Biceps",
+      "display_name": "Cheverell Biceps",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "modifications": [
         {
@@ -55798,6 +55790,135 @@
             "Engine": "BT_Hemi_425HP",
             "Transmission": "301"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-298.9:-63.7:85.1",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-298.9:63.7:85.1",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=310.9:69.9:46.6",
+              "--rotator",
+              "RelativeRotation=0:0.5729:0",
+              "--float",
+              "OuterConeAngle=58,InnerConeAngle=29"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=310.9:-69.9:46.6",
+              "--rotator",
+              "RelativeRotation=0:-0.5729:0",
+              "--float",
+              "OuterConeAngle=58,InnerConeAngle=29"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=320.3:-70.2:73.1",
+              "--rotator",
+              "RelativeRotation=-14:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=320.3:68.8:72.9",
+              "--rotator",
+              "RelativeRotation=-8:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-4.1:-61.7:3.6",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-4.1:61.7:3.6",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_150"
+          }
         }
       ],
       "_physics": "1968-70 Dodge Charger R/T",
@@ -55966,7 +56087,7 @@
     {
       "base": "2",
       "new_id": "C0402_LumenLMP",
-      "display_name": "Lumen LMP",
+      "display_name": "Aurelio Lumen LMP",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car LumenLMP (kit_cars.py): PR_Prototype, placement from the kit",
       "modifications": [
@@ -56481,6 +56602,175 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-302:-94.3:51.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-302:94.2:51.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=319.7:-91.7:64.8",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=315.7:91.9:64.8",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "ReverseLight_01"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "ReverseLight_02"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=41:-26.8:37.8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=31:-26.8:113"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-5000,AeroLiftCoeff_Rear=-7000"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:2359"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--bool",
+              "bEngineFrontDamage=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=20:0:0,TargetOffset=0:0:100"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "Le Mans prototype (LMP2 class)",
@@ -56489,7 +56779,7 @@
     {
       "base": "2",
       "new_id": "C0403_VortexFormula",
-      "display_name": "Vortex Formula",
+      "display_name": "Ferrano Vortex Formula",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car VortexFormula (kit_cars.py): PR_OpenWheeler, placement from the kit",
       "modifications": [
@@ -56600,35 +56890,35 @@
               "--export",
               "Wheel0",
               "--float",
-              "SpringK=65946,SpringBoundDamping=1592,SpringReboundDamping=5067,SpringLength=14.4"
+              "SpringK=79057,SpringBoundDamping=1772,SpringReboundDamping=4962,SpringLength=13.4"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel1",
               "--float",
-              "SpringK=65946,SpringBoundDamping=1592,SpringReboundDamping=5067,SpringLength=14.4"
+              "SpringK=79057,SpringBoundDamping=1772,SpringReboundDamping=4962,SpringLength=13.4"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel2",
               "--float",
-              "SpringK=62328,SpringBoundDamping=1559,SpringReboundDamping=4960,SpringLength=15.2"
+              "SpringK=80151,SpringBoundDamping=1797,SpringReboundDamping=5031,SpringLength=14.0"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel3",
               "--float",
-              "SpringK=62328,SpringBoundDamping=1559,SpringReboundDamping=4960,SpringLength=15.2"
+              "SpringK=80151,SpringBoundDamping=1797,SpringReboundDamping=5031,SpringLength=14.0"
             ],
             [
               "set-component-props",
               "--owns",
               "AntiRollBars",
               "--float",
-              "AntiRollBars.0.SpringK=9000,AntiRollBars.1.SpringK=5000"
+              "AntiRollBars.0.SpringK=12000,AntiRollBars.1.SpringK=8000"
             ],
             [
               "set-component-props",
@@ -56896,7 +57186,7 @@
               "--export",
               "Mesh",
               "--mass",
-              "426",
+              "276",
               "--com",
               "5:0:-30"
             ],
@@ -57014,6 +57304,166 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-372:-0.5:42",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=4.6"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=4.6"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=4.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=4.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=22:0.8:39.8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=12:0.8:115"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-9000,AeroLiftCoeff_Rear=-12000"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=-380:2359"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--bool",
+              "bEngineFrontDamage=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-2.1:0:0,TargetOffset=0:0:100"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "Inertia=8000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "Inertia=8000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "Inertia=10000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "Inertia=10000"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "open-wheel formula car (single seater)",
@@ -57022,7 +57472,7 @@
     {
       "base": "2",
       "new_id": "C0404_OvalKing",
-      "display_name": "Oval King",
+      "display_name": "Cheverell Oval King",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car OvalKing (kit_cars.py): PR_Stock_Car, placement from the kit",
       "modifications": [
@@ -57525,6 +57975,171 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-262.7:-58.2:87.2",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-263.4:58.2:87.2",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=245.4:95.3:66",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=245.4:-94.2:66",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=254.6:-77.5:64.7",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=254.6:78.7:64.7",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=5,SpringStroke=2.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=5,SpringStroke=2.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=6,SpringStroke=2.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=6,SpringStroke=2.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=6.1:0:17.1",
+              "--rotator",
+              "DashboardMeshRotation=-6:0:0"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-1500,AeroLiftCoeff_Rear=-2500"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:2359"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=2.9:0:0,TargetOffset=0:0:100"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "NASCAR Cup stock car",
@@ -57533,7 +58148,7 @@
     {
       "base": "2",
       "new_id": "C0401_GravelStorm",
-      "display_name": "Gravel Storm",
+      "display_name": "Kitsune Gravel Storm",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car GravelStorm (kit_cars.py): PR_Rally, placement from the kit",
       "modifications": [
@@ -58047,6 +58662,158 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-240.6:-75.1:112.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-240.6:75.1:112.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=225.8:96:81.1",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=225.8:-96:81.1",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=252.8:-66:74.8",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=252.8:66.1:74.8",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "ReverseLight_01"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "ReverseLight_02"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=12.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=12.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=12.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-10,SpringStroke=12.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=-1:0:3",
+              "--rotator",
+              "DashboardMeshRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=7.5:0:0,TargetOffset=0:0:100"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "BrakePower": "BrakePower_150"
+          }
         }
       ],
       "_physics": "WRC rally hatchback (Rally1 class)",
@@ -58055,7 +58822,7 @@
     {
       "base": "2",
       "new_id": "C0406_Brooklands30",
-      "display_name": "Brooklands 30",
+      "display_name": "Bentham Brooklands 30",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car Brooklands30 (kit_cars.py): PR_Vintage, placement from the kit",
       "modifications": [
@@ -58512,6 +59279,64 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1.5:0:15.4"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-11.5:0:90.5"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=16.2:0:0,TargetOffset=0:0:82"
+            ]
+          ]
         }
       ],
       "_physics": "1930s vintage racer",
@@ -58520,7 +59345,7 @@
     {
       "base": "2",
       "new_id": "C0405_SprintKart",
-      "display_name": "Sprint Kart",
+      "display_name": "Tonero Sprint Kart",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car SprintKart (kit_cars.py): PR_Kart, placement from the kit",
       "modifications": [
@@ -58977,6 +59802,99 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--bool",
+              "bEngineFrontDamage=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=16.1:0:0,TargetOffset=0:0:69"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "Inertia=2500"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "Inertia=2500"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "Inertia=3500"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "Inertia=3500"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Differential_GEN_VARIABLE",
+              "--float",
+              "Inertia=10"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "BrakePower": "BrakePower_130"
+          }
         }
       ],
       "_physics": "125cc racing kart with driver",
@@ -58985,7 +59903,7 @@
     {
       "base": "Trailer_LoboVan",
       "new_id": "C0408_PaddockHauler",
-      "display_name": "Paddock Hauler",
+      "display_name": "Trailmark Paddock Hauler",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car PaddockHauler (kit_cars.py): PR_Trailer, placement from the kit",
       "modifications": [
@@ -59093,14 +60011,14 @@
               "--export",
               "Wheel4_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-967.7:-148.8:27.36,RelativeScale3D=0.986:0.986:0.986"
+              "RelativeLocation=-967.7:148.8:27.36,RelativeScale3D=0.986:0.986:0.986"
             ],
             [
               "set-component-props",
               "--export",
               "Wheel5_GEN_VARIABLE",
               "--vec",
-              "RelativeLocation=-967.7:148.8:27.36,RelativeScale3D=0.986:0.986:0.986"
+              "RelativeLocation=-967.7:-148.8:27.36,RelativeScale3D=0.986:0.986:0.986"
             ],
             [
               "set-component-props",
@@ -59280,13 +60198,157 @@
         {
           "type": "row_parts",
           "parts": {}
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1511.2:-124.3:95.9",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1511.2:123.8:95.9",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=0.1:0:26.8",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=0.1:0:26.8",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=0:0:-26.2",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=0:0:-26.2",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "LandingGear_GEN_VARIABLE",
+              "--enum",
+              "DoorMoveType=EMTDoorMoveType::Slide",
+              "--vec",
+              "SlidingVector=0:0:1",
+              "--float",
+              "SlidingMaxDistance=35,SlidingSpeed=10,DoorMaxAngleDegree=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "SpringK=200000,SpringLength=5.4,SpringBoundDamping=2000,SpringReboundDamping=13000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "SpringK=200000,SpringLength=5.4,SpringBoundDamping=2000,SpringReboundDamping=13000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "SpringK=400000,SpringLength=5.4,SpringBoundDamping=4000,SpringReboundDamping=26000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "SpringK=400000,SpringLength=5.4,SpringBoundDamping=4000,SpringReboundDamping=26000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel4_GEN_VARIABLE",
+              "--float",
+              "SpringK=200000,SpringLength=5.4,SpringBoundDamping=2000,SpringReboundDamping=13000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel5_GEN_VARIABLE",
+              "--float",
+              "SpringK=200000,SpringLength=5.4,SpringBoundDamping=2000,SpringReboundDamping=13000"
+            ]
+          ]
         }
       ]
     },
     {
       "base": "2",
       "new_id": "C0306_BlazeCoupe",
-      "display_name": "Blaze Coupe",
+      "display_name": "Cheverell Blaze Coupe",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car BlazeCoupe (kit_cars.py): LP_Veh_Muscle, placement from the kit",
       "modifications": [
@@ -59575,16 +60637,6 @@
               "RelativeRotation=-86.7:0:0"
             ],
             [
-              "remove-scs-node",
-              "--name",
-              "BlinkerLight_01"
-            ],
-            [
-              "remove-scs-node",
-              "--name",
-              "BlinkerLight_02"
-            ],
-            [
               "set-component-props",
               "--owns",
               "WiperDefinition",
@@ -59745,8 +60797,160 @@
           "field": "OptionalPartTypes",
           "add": [
             "EMTVehiclePartType::FrontBumper",
-            "EMTVehiclePartType::RearWing"
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-236.4:-62.6:66.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-236.4:62.6:66.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=217.4:67.3:60",
+              "--rotator",
+              "RelativeRotation=0:1.146:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=217.4:-67.3:60",
+              "--rotator",
+              "RelativeRotation=0:-1.146:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=217.4:-67.2:60",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=217.4:67.3:60",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-3:-20.3:0",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-3:20.3:0",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-4,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-4,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-4,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-4,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-5.2:0:0,TargetOffset=0:0:97"
+            ]
           ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_150"
+          }
         }
       ],
       "_physics": "1967 Chevrolet Camaro SS 350",
@@ -59755,7 +60959,7 @@
     {
       "base": "2",
       "new_id": "C0322_CrimsonBolt",
-      "display_name": "Crimson Bolt",
+      "display_name": "Dodson Crimson Bolt",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car CrimsonBolt (kit_cars.py): LP_Veh_Muscle, placement from the kit",
       "modifications": [
@@ -60219,17 +61423,198 @@
         },
         {
           "type": "part_slots",
-          "add": [
-            "SideSkirt"
-          ]
-        },
-        {
-          "type": "part_slots",
           "field": "OptionalPartTypes",
           "add": [
             "EMTVehiclePartType::FrontBumper",
-            "EMTVehiclePartType::RearWing"
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-253.3:-48:89.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-253.3:48:89.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=230.4:74.3:72.1",
+              "--rotator",
+              "RelativeRotation=0:3.434:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=230.4:-74.3:72",
+              "--rotator",
+              "RelativeRotation=0:-3.434:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=231.4:-67.5:72",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=229.4:67.7:72.1",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1.6:-1.4:0.1",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1.6:1.4:0.1",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-9.1:-42.6:42.5"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-19.1:-42.6:117.7"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-9.1:42.6:42.5"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-300,AeroLiftCoeff_Rear=-300"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:10000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-6.7:0:0,TargetOffset=0:0:100"
+            ]
           ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "2018 Dodge Challenger SRT Hellcat Widebody",
@@ -60238,7 +61623,7 @@
     {
       "base": "2",
       "new_id": "C0357_CrimsonStrike",
-      "display_name": "Crimson Strike",
+      "display_name": "Cheverell Crimson Strike",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car CrimsonStrike (kit_cars.py): LP_Veh_Sports, placement from the kit",
       "modifications": [
@@ -60270,7 +61655,11 @@
             "/Game/DC/Materials/M_DC_DashChrome",
             "/Game/DC/Materials/M_DC_DashGlass",
             "/Game/DC/Materials/M_DC_DashAlu",
-            "/Game/DC/Materials/M_DC_DashCarbon"
+            "/Game/DC/Materials/M_DC_DashCarbon",
+            "/Game/DC/RearCam/RT_DC_RearCam_CrimsonStrike",
+            "/Game/DC/RearCam/MI_DC_RearCam_CrimsonStrike",
+            "/Game/DC/RearCam/M_DC_RearCam",
+            "/Game/DC/RearCam/SM_DC_RearCamScreen"
           ]
         },
         {
@@ -60683,6 +62072,24 @@
               "UpperMFDWidgetClass=/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C@UMG.WidgetBlueprintGeneratedClass",
               "--vec2",
               "UpperMFDSize=1024:640"
+            ],
+            [
+              "vehicle-donor-component",
+              "--donor",
+              "D:\\MTLiveMap\\dc_work\\cook_rearcam\\MTMapAddon\\Content\\DC\\RearCam\\BP_DC_RearCamDonor_CrimsonStrike.uasset",
+              "--donor-component",
+              "QX_RearCam",
+              "--name",
+              "QX_RearCam"
+            ],
+            [
+              "vehicle-donor-component",
+              "--donor",
+              "D:\\MTLiveMap\\dc_work\\cook_rearcam\\MTMapAddon\\Content\\DC\\RearCam\\BP_DC_RearCamDonor_CrimsonStrike.uasset",
+              "--donor-component",
+              "QX_RearCamScreen",
+              "--name",
+              "QX_RearCamScreen"
             ]
           ]
         },
@@ -60704,8 +62111,195 @@
           "field": "OptionalPartTypes",
           "add": [
             "EMTVehiclePartType::FrontBumper",
-            "EMTVehiclePartType::RearWing"
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-221.2:-52.5:84",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-221.2:52.5:84",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=208.5:69.9:63.6",
+              "--rotator",
+              "RelativeRotation=0:1.548:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=208.5:-69.9:63.6",
+              "--rotator",
+              "RelativeRotation=0:-1.548:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=201.4:-68.3:64.7",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=201.4:68.4:64.7",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=3.3:-10.5:-25.5",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=3.3:10.5:-25.5",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-6,SpringStroke=7.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-6,SpringStroke=7.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-6,SpringStroke=7.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-6,SpringStroke=7.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-44.1:-42.2:23.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-54.1:-42.2:99"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-44.1:43.2:23.9"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-300,AeroLiftCoeff_Rear=-300"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:10000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=1.7:0:0,TargetOffset=0:0:89"
+            ]
           ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "Chevrolet Corvette C7 Stingray",
@@ -60714,7 +62308,7 @@
     {
       "base": "2",
       "new_id": "C0325_DrakeGTS",
-      "display_name": "Drake GTS",
+      "display_name": "Dodson Drake GTS",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car DrakeGTS (kit_cars.py): LP_Veh_Muscle, placement from the kit",
       "modifications": [
@@ -60730,6 +62324,7 @@
             "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_Bonnet_P2",
             "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_FrontBumper_P1",
             "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_FrontBumper_P2",
+            "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_RearBumper_P1",
             "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_RearWing_P1",
             "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_RearWing_P2",
             "/Game/DC/Vehicles/DrakeGTS/Parts/SM_DrakeGTS_SideSkirt_P2",
@@ -61143,6 +62738,7 @@
           "type": "row_parts",
           "parts": {
             "FrontBumper": "DrakeGTS_FrontBumper_P1",
+            "RearBumper": "DrakeGTS_RearBumper_P1",
             "RearWing": "DrakeGTS_RearWing_P1",
             "Wheel0": "ZapLowPoly_031",
             "Wheel1": "ZapLowPoly_031",
@@ -61155,16 +62751,198 @@
         },
         {
           "type": "part_slots",
+          "field": "OptionalPartTypes",
           "add": [
-            "FrontBumper"
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-217:-60.9:74.3",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-217:60.9:74.3",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=193.5:72.1:57.8",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=193.5:-72.1:57.8",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=195.4:-69.9:57.6",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=195.4:70:57.6",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=5.2:-30.9:-39.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=5.2:30.9:-39.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=5.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=5.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-69.2:-39.4:20.2"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-79.2:-39.4:95.3"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-69.2:39.4:20.2"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-300,AeroLiftCoeff_Rear=-300"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:10000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-2.5:0:0,TargetOffset=0:0:96"
+            ]
           ]
         },
         {
-          "type": "part_slots",
-          "field": "OptionalPartTypes",
-          "add": [
-            "EMTVehiclePartType::RearWing"
-          ]
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "2016 Dodge Viper ACR",
@@ -61173,7 +62951,7 @@
     {
       "base": "2",
       "new_id": "C0400_ApexGT3",
-      "display_name": "Apex GT3",
+      "display_name": "Bavaro Apex GT3",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car ApexGT3 (kit_cars.py): PR_Touring, placement from the kit",
       "modifications": [
@@ -61703,6 +63481,218 @@
             "EMTVehiclePartType::CargoBedAttachment",
             "EMTVehiclePartType::Bullbar"
           ]
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-279.7:-52:83.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-279.7:52:83.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=249.4:72.1:64.7",
+              "--rotator",
+              "RelativeRotation=0:37.57:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=249.4:-72.1:64.7",
+              "--rotator",
+              "RelativeRotation=0:-37.57:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=234.1:-84.7:72.2",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=234.1:84.8:72.2",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_03",
+              "--loc",
+              "-271.1,101.5,83.4"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_03_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:135.8:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_04",
+              "--loc",
+              "-271.1,-101.5,83.4"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_04_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:-135.8:0"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "ReverseLight_01"
+            ],
+            [
+              "remove-scs-node",
+              "--name",
+              "ReverseLight_02"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-5,SpringStroke=4.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-5,SpringStroke=4.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-7,SpringStroke=6.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-7,SpringStroke=6.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-16.1:-44.6:31.1"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-26.1:-44.6:106.2"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-2500,AeroLiftCoeff_Rear=-4000"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:2359"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-10:0:0,TargetOffset=0:0:100"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "GT3 touring racer (M4 GT3 class)",
@@ -61711,7 +63701,7 @@
     {
       "base": "2",
       "new_id": "C0366_AzureEdge",
-      "display_name": "Azure Edge",
+      "display_name": "Fordane Azure Edge",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car AzureEdge (kit_cars.py): LP_Veh_Sports, placement from the kit",
       "modifications": [
@@ -62033,6 +64023,13 @@
               "DashboardMeshLocation=4:0:8"
             ],
             [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-3:0:0"
+            ],
+            [
               "remove-scs-node",
               "--name",
               "PassengerSeat2"
@@ -62159,6 +64156,215 @@
             "Engine": "BT_EcoV6_647HP",
             "Transmission": "BT_DCT7"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-225.8:-74:66.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-225.8:74:66.4",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=230.3:59.7:59.4",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=230.3:-59.7:59.4",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=222.1:-70.3:59.1",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=220.1:70.7:59.1",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=8.8:-53.5:-25.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=8.8:53.5:-25.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-4,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-4,SpringStroke=5.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-5,SpringStroke=6.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-5,SpringStroke=6.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=1.3:-32:9.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-8.7:-32:85"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=1.3:32:9.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=3:0:5.5"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-300,AeroLiftCoeff_Rear=-300"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:10000"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--bool",
+              "bEngineFrontDamage=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=5.5:0:0,TargetOffset=0:0:73"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "Ford GT (2017)",
@@ -62167,7 +64373,7 @@
     {
       "base": "2",
       "new_id": "C0365_CobaltBlade",
-      "display_name": "Cobalt Blade",
+      "display_name": "Fordane Cobalt Blade",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car CobaltBlade (kit_cars.py): LP_Veh_Sports, placement from the kit",
       "modifications": [
@@ -62183,6 +64389,7 @@
             "/Game/DC/Vehicles/CobaltBlade/MI_CobaltBlade_Livery",
             "/Game/DC/Vehicles/CobaltBlade/T_CobaltBlade_Livery",
             "/Game/DC/Vehicles/CobaltBlade/Parts/SM_CobaltBlade_FrontBumper_P2",
+            "/Game/DC/Vehicles/CobaltBlade/Parts/SM_CobaltBlade_RearBumper_P1",
             "/Game/DC/Vehicles/CobaltBlade/Parts/SM_CobaltBlade_RearWing_P1",
             "/Game/DC/Vehicles/CobaltBlade/Parts/SM_CobaltBlade_RearWing_P2",
             "/Game/DC/Vehicles/CobaltBlade/Parts/SM_CobaltBlade_SideSkirt_P1",
@@ -62520,6 +64727,13 @@
               "DashboardMeshLocation=4:0:8"
             ],
             [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=-4:0:0"
+            ],
+            [
               "remove-scs-node",
               "--name",
               "PassengerSeat2"
@@ -62619,6 +64833,248 @@
             "Engine": "BT_BlownV8_550HP",
             "Transmission": "BT_Blade6"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-216.7:-60.6:63.6",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-216.7:60.6:63.6",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=205.9:84:50.4",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=205.9:-84:50.4",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=226.2:-59:32.6",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=226.2:59.1:32.6",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-3.9:-0.1:0.1",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-3.9:0.1:0.1",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_03",
+              "--loc",
+              "-195,87.2,54"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_03_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:135:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_04",
+              "--loc",
+              "-195,-87.2,54"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_04_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:-135:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-6,SpringStroke=6.5"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-6,SpringStroke=6.5"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-7,SpringStroke=8.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-7,SpringStroke=8.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=7.4:-43.8:14.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-2.6:-43.8:90"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=7.4:43.8:14.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=1:0:11"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-300,AeroLiftCoeff_Rear=-300"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:10000"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--bool",
+              "bEngineFrontDamage=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=12.3:0:0,TargetOffset=0:0:76"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200",
+            "RearBumper": "CobaltBlade_RearBumper_P1"
+          }
         }
       ],
       "_physics": "Ford GT (2005)",
@@ -62627,7 +65083,7 @@
     {
       "base": "2",
       "new_id": "C0101_Exotic",
-      "display_name": "Exotic",
+      "display_name": "Lamborani Exotic",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car Exotic (kit_cars.py): SK_Veh_Preset_Exotic, placement from the kit",
       "modifications": [
@@ -63124,10 +65580,6 @@
           ]
         },
         {
-          "type": "all_wheel_drive",
-          "each_set_awd": true
-        },
-        {
           "type": "row_parts",
           "parts": {
             "FrontBumper": "Exotic_FrontBumper_P1",
@@ -63142,6 +65594,240 @@
             "Engine": "BT_V10_610HP",
             "Transmission": "BT_V10DCT7"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-261.4:-49.8:100.1",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-261.4:49.8:100.1",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=255.9:74.1:61.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=255.9:-74.1:61.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=244.4:-82.9:72.2",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=240.4:83:72.2",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=0:-26.1:-6.2",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=0:26.1:-6.2",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_03",
+              "--loc",
+              "-258.2,79.2,95.7"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_03_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:157.1:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_04",
+              "--loc",
+              "-258.2,-79.2,95.7"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_04_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:-157.1:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=8.4"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=8.4"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1.7:-46.3:38.7"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-11.7:-46.3:113.8"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-1.7:46.3:38.7"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-500,AeroLiftCoeff_Rear=-600"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:5000"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--bool",
+              "bEngineFrontDamage=0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=0.3:0:0,TargetOffset=0:0:100"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "mid-engine Italian V10 supercar, AWD",
@@ -63150,7 +65836,7 @@
     {
       "base": "2",
       "new_id": "C0102_Sedan",
-      "display_name": "Marshal",
+      "display_name": "Dodson Marshal",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car Sedan (kit_cars.py): SK_Veh_Preset_Sedan, placement from the kit",
       "modifications": [
@@ -63670,6 +66356,182 @@
             "Engine": "BT_V6_300HP",
             "Transmission": "BT_SedanAuto8"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-268:-75.7:98.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-270:75.7:98.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=248.3:99.1:76.9",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=248.3:-99.1:76.9",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=263.1:-76.8:75.9",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=263.1:76.9:75.9",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-4.9:-28.7:13.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-6.9:28.7:13.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_03",
+              "--loc",
+              "-253.9,95.3,96.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_03_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:135:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--name",
+              "BlinkerLight_04",
+              "--loc",
+              "-253.9,-95.3,96.9"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_04_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=0:-135:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-0.1:0:0,TargetOffset=0:0:100"
+            ]
+          ]
         }
       ],
       "_physics": "full-size American rear-drive sedan",
@@ -63678,7 +66540,7 @@
     {
       "base": "Zydro_Police",
       "new_id": "C0104_SedanPolice",
-      "display_name": "Marshal Police",
+      "display_name": "Dodson Marshal Police",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car SedanPolice (kit_cars.py): SK_Veh_Preset_Sedan, placement from the kit",
       "modifications": [
@@ -64130,6 +66992,289 @@
             "Engine": "BT_PursuitV8_370HP",
             "Transmission": "BT_PoliceAuto8"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-284:-75.7:98.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-284:75.7:98.7",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=242.6:93.4:76.9",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=242.6:-93.4:76.9",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_04_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-34.4:-16.6:-3.1",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_05_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-34.4:16.6:-3.1",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=267.7:-72.8:74.8",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=267.7:72.9:74.8",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-8.9:-28.7:13.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_03_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-8.9:28.7:13.9",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "vehicle-donor-component",
+              "--donor",
+              "{vanilla}/Cars/Models/Nuke/NukePolice.uasset",
+              "--donor-component",
+              "MTVehicleEmergencyLight1",
+              "--name",
+              "SirenRed"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SirenRed_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-4:-69:171",
+              "--rotator",
+              "RelativeRotation=20:-90:0"
+            ],
+            [
+              "vehicle-donor-component",
+              "--donor",
+              "{vanilla}/Cars/Models/Nuke/NukePolice.uasset",
+              "--donor-component",
+              "MTVehicleEmergencyLight",
+              "--name",
+              "SirenBlue"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SirenBlue_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-4:69:171",
+              "--rotator",
+              "RelativeRotation=20:90:0"
+            ],
+            [
+              "vehicle-donor-component",
+              "--donor",
+              "{vanilla}/Cars/Models/Nuke/NukePolice.uasset",
+              "--donor-component",
+              "MTVehicleEmergencyLight1",
+              "--name",
+              "SirenRedFront"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SirenRedFront_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=12:-39:171",
+              "--rotator",
+              "RelativeRotation=5:-20:0"
+            ],
+            [
+              "vehicle-donor-component",
+              "--donor",
+              "{vanilla}/Cars/Models/Nuke/NukePolice.uasset",
+              "--donor-component",
+              "MTVehicleEmergencyLight",
+              "--name",
+              "SirenBlueFront"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SirenBlueFront_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=12:39:171",
+              "--rotator",
+              "RelativeRotation=5:20:0"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--name",
+              "SearchLight_Left",
+              "--loc",
+              "89,-95,135",
+              "--bool",
+              "bHighBeamOnly=1"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SearchLight_Left_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=-4:-40:0",
+              "--float",
+              "OuterConeAngle=22,InnerConeAngle=10"
+            ],
+            [
+              "vehicle-clone-component",
+              "--from",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--name",
+              "SearchLight_Right",
+              "--loc",
+              "89,95,135",
+              "--bool",
+              "bHighBeamOnly=1"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SearchLight_Right_GEN_VARIABLE",
+              "--rotator",
+              "RelativeRotation=-4:40:0",
+              "--float",
+              "OuterConeAngle=22,InnerConeAngle=10"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_150"
+          }
         }
       ],
       "_physics": "police-package full-size sedan (+ gear)",
@@ -64138,7 +67283,7 @@
     {
       "base": "2",
       "new_id": "C0312_HarborBrute",
-      "display_name": "Charger",
+      "display_name": "Dodson Brute Widebody",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car HarborBrute (kit_cars.py): LP_Veh_Muscle, placement from the kit",
       "modifications": [
@@ -64593,6 +67738,201 @@
             "Engine": "BT_WideV8_717HP",
             "Transmission": "BT_HDAuto8"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-255.7:-46.8:93",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-255.7:46.8:93",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=237.6:72.3:74.5",
+              "--rotator",
+              "RelativeRotation=0:18.07:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=237.6:-72.3:74.5",
+              "--rotator",
+              "RelativeRotation=0:-18.07:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=237.9:-70.5:74.8",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=231.9:70.6:74.8",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-6:17.5:-4",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-6:-17.5:-4",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel0",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel1",
+              "--float",
+              "DefaultRideHeightAdjust=-9,SpringStroke=10.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel2",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Wheel3",
+              "--float",
+              "DefaultRideHeightAdjust=-8,SpringStroke=9.0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "DriverSeat_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=3.1:-42.7:45.2"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CockpitCamera",
+              "--vec",
+              "RelativeLocation=-6.9:-42.7:120.4"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "PassengerSeat1_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=3.1:44.7:45.2"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--float",
+              "AeroLiftCoeff_Front=-300,AeroLiftCoeff_Rear=-300"
+            ],
+            [
+              "set-component-props",
+              "--owns",
+              "AeroLiftCoeff",
+              "--vec2",
+              "AeroLiftCoeff=0:10000"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-9.3:0:0,TargetOffset=0:0:100"
+            ]
+          ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
+            "BrakePad0": "BrakePad_Small_02",
+            "BrakePad1": "BrakePad_Small_02",
+            "BrakePad2": "BrakePad_Small_02",
+            "BrakePad3": "BrakePad_Small_02",
+            "CoolantRadiator": "SmallRadiator_110",
+            "BrakePower": "BrakePower_200"
+          }
         }
       ],
       "_physics": "2020 Dodge Charger SRT Hellcat Widebody",
@@ -64601,7 +67941,7 @@
     {
       "base": "2",
       "new_id": "C0125_CrewHauler",
-      "display_name": "Crew Hauler",
+      "display_name": "Fordane Crew Hauler",
       "table": "/Game/DataAsset/Vehicles/Vehicles_BoaterTown",
       "_": "kit car CrewHauler (kit_cars.py): SK_Offroad, placement from the kit",
       "modifications": [
@@ -65148,6 +68488,122 @@
             "Engine": "BT_TurboDiesel_250HP",
             "Transmission": "BT_TruckAuto5"
           }
+        },
+        {
+          "type": "part_slots",
+          "field": "OptionalPartTypes",
+          "add": [
+            "EMTVehiclePartType::FrontBumper",
+            "EMTVehiclePartType::RearBumper",
+            "EMTVehiclePartType::Bonnet",
+            "EMTVehiclePartType::SideSkirt",
+            "EMTVehiclePartType::Fender",
+            "EMTVehiclePartType::Headlight",
+            "EMTVehiclePartType::Roof",
+            "EMTVehiclePartType::Trunk",
+            "EMTVehiclePartType::FrontSpoiler",
+            "EMTVehiclePartType::RearSpoiler",
+            "EMTVehiclePartType::RearWing",
+            "EMTVehiclePartType::TrailerHitch",
+            "EMTVehiclePartType::CargoBedAttachment",
+            "EMTVehiclePartType::RoofRack",
+            "EMTVehiclePartType::FrontWindowSticker",
+            "EMTVehiclePartType::FrontWindowSunVisor",
+            "EMTVehiclePartType::RearWindowLouvers",
+            "EMTVehiclePartType::WheelSpacer",
+            "EMTVehiclePartType::AngleKit",
+            "EMTVehiclePartType::Winch",
+            "EMTVehiclePartType::Utility",
+            "EMTVehiclePartType::Bullbar",
+            "EMTVehiclePartType::Horn",
+            "EMTVehiclePartType::BackupBeeper"
+          ],
+          "_r3": 1
+        },
+        {
+          "type": "injector_ops",
+          "_r3": 1,
+          "ops": [
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-344:-98.7:117.1",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "TaliLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-344:98.7:117.1",
+              "--rotator",
+              "RelativeRotation=0:-180:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=306.8:105.5:122.3",
+              "--rotator",
+              "RelativeRotation=0:45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "BlinkerLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=306.8:-105.5:122.3",
+              "--rotator",
+              "RelativeRotation=0:-45:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Left_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=331.2:-83:122.3",
+              "--rotator",
+              "RelativeRotation=-22.58:0.0008707:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "HeadLight_Right_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=331.2:83.6:122.3",
+              "--rotator",
+              "RelativeRotation=-18.43:1.026:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_01_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=9.7:-33.9:-42.4",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "ReverseLight_02_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=9.7:33.9:-42.4",
+              "--rotator",
+              "RelativeRotation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "CameraSpringArm",
+              "--vec",
+              "RelativeLocation=-12.2:0:0,TargetOffset=0:0:100"
+            ]
+          ]
         }
       ],
       "_physics": "1990s heavy-duty crew-cab pickup with bull bar, Ford F-250 class",

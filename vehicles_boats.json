@@ -18772,27 +18772,28 @@
       8
      ],
      "strings": [
-      "Attachment_BT_NetCrane"
+      "Attachment_BT_RollNet"
      ],
      "vectors": [
       [
-       -305,
-       -50,
-       98.2
+       -310,
+       0,
+       97.7
       ],
       [
        0,
        0,
-       0
+       90
       ]
      ],
-     "_": "21 Dec (fishing agent): on the centreline near the centre of mass; written by boat_rows.py"
+     "_": "27 Dec (user): the Roll Net instead of the cage, on the raised stern block, fairlead aft; the plugin makes it x0.45 (fishing.hpp kFisherRoll); written by boat_rows.py"
     }
    ],
    "_dry_grow_21dec": "21 Dec 2026 (user: the speedboat floor 'collides' with the water at the edges -- the dry boxes stopped short of the room): dc_work/boats_r13/dry_grow.py grew every box's sides out to the hull skin + 3 cm, made stacked layers overlap 1 cm, and added filler boxes over room space at the sea band (waterline -10..+60) still missed",
    "_hull_inner_21dec": "21 Dec 2026 (user: no seeing out through the hull when the camera clips into it): HullInner = the hull's LOD0 again facing inward (dc_work/factory/hull_inner/inner_shell.py, editor/import_hull_inner.py, /Game/DC/BoaterTown/HullInner), glass and lamps left out; no collision (set-collision NoCollision), no shadow, no distance field, drawn within LDMaxDrawDistance",
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
    "_small_27": "26 Dec 2026 small-boat sweep: detail mesh SM_BTF_FishingBoat, navigation lights, moving wipers",
+   "_radar_solid_27dec": "user: the fishing boat's spinning radar is solid (as the submarine's); the big ships' stay NoCollision (boats_with_mounts.py)",
    "_workbench": {
     "file": "workbench/vehicles/FishingBoat.json",
     "saved_at": "2026-11-24 12:44:59",

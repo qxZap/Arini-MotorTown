@@ -1,4 +1,4 @@
-Install (game closed), from D:\MTLiveMap\mt_loader\out_weather2 into D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\ :
+Install (game closed), from D:\MTLiveMap\mt_loader\out_weather3 into D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\ :
   mt_plugin_StormWeather.dll and storm_weather.ini  ->  Binaries\Win64\plugins\
   StormWeather_P.pak                                ->  Content\Paks\      (new pak: switch it on once in the game's Mods list and restart)
 The ini replaces the old one: old values of your own have to be copied over by hand.

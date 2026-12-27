@@ -75,7 +75,7 @@ sv = node(m, "ScreenPosition")
 c = custom(m, "float2 SvPos = Parameters.SvPosition.xy;\n" + open(D + "storm_cloud.hlsl", encoding="utf-8").read(), {
     "Cam": (sub, ""), "Dir": (d, ""), "Depth": (depth, ""), "Vol": (tex, ""), "T": (node(m, "Time"), ""),
     "Storm": vec(m, "Storm", (1, 0, 1900, 1)), "Rain": vec(m, "Rain", (1, 0.9, 0, 0)), "Strike": vec(m, "Strike", (0, 0, 1, 0)),
-    "Gain": vec(m, "Gain", (1, 1, 1, 1)), "Fog": vec(m, "Fog", (0.02, 0.2, 0, 1)), "Bolt": scl(m, "Bolt", 1), "Steps": scl(m, "Steps", 40),
+    "Gain": vec(m, "Gain", (1, 1, 1, 1)), "Fog": vec(m, "Fog", (0.02, 0.2, 0, 1)), "Far": vec(m, "Far", (1, 0, 0.03, 0)), "Bolt": scl(m, "Bolt", 1), "Steps": scl(m, "Steps", 40),
     "SunDir": (node(m, "SkyAtmosphereLightDirection", light_index=0), ""), "SunCol": (node(m, "SkyAtmosphereLightIlluminanceOnGround", light_index=0), ""),
     "MoonDir": (node(m, "SkyAtmosphereLightDirection", light_index=1), ""), "MoonCol": (node(m, "SkyAtmosphereLightIlluminanceOnGround", light_index=1), ""),
     "SkyCol": (node(m, "SkyAtmosphereDistantLightScatteredLuminance"), "")}, [("MeanD", F1)])

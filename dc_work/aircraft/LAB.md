@@ -174,3 +174,24 @@ Known and left: the Starliner's folded main wheels reach into the wing (hidden b
   BoaterTown DLL; without it the flat sea (-22374) is used.
 - **Lights.** `Glow_*` parts are switched by the plugin (`Lights=` kinds 0 red, 1 green, 2 white, 3 beacon, 4 strobe).
 - **Starliner** is sold only at Mangalia (the Jeju airport cell is gone from the lab pak).
+
+## air13 (27 Dec 2026): airliner freight, lamps, flap steps, self-levelling switch; staged in `dc_work/stage_air13`, install with `bash dc_work/install_air13.sh`, untested in game
+- **Freight** (`heli_cargo.hpp`, all from aircraft.ini, no class names of ours in the code): `MainDoor`, `LoaderDoor` (component name prefixes), `LoaderFoot` (vehicle
+  frame, cm), `LoaderRange`. Door up, then the 4-section ramp unfolds; closing runs backwards. F at the ramp loads loose pieces lying round its foot one by one
+  (the game's own ServerLoadCargo + ServerStrapCargo); `\` = the same doors from the pilot's seat. The hold is AHEAD of the wing: aft, 2.2 t tip the plane on its tail.
+- The hold's box (`BOX` in starliner.py / heron.py) goes through `<craft>_meta.json` into make_config; the ramp's `Interaction` response is Ignore so only the plugin takes its F.
+- **Flaps** `;` down a step, `'` up a step; **self-levelling** N; keys `,` `.` are the game's look left / right.
+- **Lamps:** `geo.on_skin` puts every lens on the measured skin; cones in `lamps.json`; `air27/lampcheck.py` (Blender) shoots 1,500 rays per spot at our own mesh.
+- `air27/cover.py` = drawn surface with no collision hull near it, `air27/panelcheck.py` = pilot's rays past the panel, `air27/holes.py` = open mesh.
+
+## air14 (27 Dec 2026): belly holds, the freighter, open helicopter floor, unloading; staged in `dc_work/stage_air14`, untested in game
+Install: `bash dc_work/install_air14.sh`, or `... jeju` (same pak plus the freighter for sale at Jeju airport's old Starliner spot, -105235 -137791). Undo files: `bak_2026-12-27_air13`.
+- air13's hold in the Starliner's cabin is gone: 29 seats again. Luggage goes under the floor (`starliner.py` BELLY): front 4.41 x 1.52 x 1.10 m, aft 3.11 x 1.52 x 1.10 m,
+  doors 1.5 x 1.1 m on the right. Measured floor underside to belly skin 1.46 m, no fairing. Two cargo spaces: `MTVehicleCargoSpace` + `CargoHold2` (vehicle-clone-component).
+- Freighter = `air26/starcargo.py` (starliner.py with CARGO), row `C0733_StarlinerCargo`, class `Plane_AirlineCgo`; [Airliner] of aircraft.ini serves both (Match=plane_airline).
+  Hold 14.75 x 2.10 x 1.75 m, door 2.76 x 2.0 m, 6-section ramp at 20.5 deg, 3 seats.
+- Heron: 12 seats along the walls, open floor 6.15 x 1.48 x 1.80 m in the middle, by the tail ramp or the side door.
+- aircraft.ini holds: `MainDoor/LoaderDoor/LoaderFoot`, then the same with 2, 3; a hold whose door the aircraft lacks is skipped. balance.py --apply writes them from the meta.
+- F at a ramp's foot: loads what lies there, else unloads one piece per 0.7 s (host / single player only). `tailStand` holds a tail-heavy plane at 1.5 deg on the ground.
+- Balance: aft hold 2 t alone leaves 3 % on the nose, 8 t at the back third of the freighter is behind the main wheels. Load front first.
+- Bays: `bays_air14_proposal.json` (not applied). One spawn point sells one class.

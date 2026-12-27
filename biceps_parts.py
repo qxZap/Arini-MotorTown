@@ -88,8 +88,8 @@ LABEL = {"FrontBumper": "Front Bumper", "RearBumper": "Rear Bumper", "SideSkirt"
          "RearWing": "Rear Wing", "Bonnet": "Bonnet", "Fender": "Fenders", "Roof": "Roof",
          "Louvers": "Rear Window Louvers", "Bullbar": "Nudge Bar", "RollCage": "Roll Cage", "SpareWheel": "Spare Wheel"}
 # shop names that differ from the key (26 Dec 2026)
-SHOP = {"Sedan": "Marshal", "SedanPolice": "Marshal Police", "HarborBrute": "Charger", "CrewHauler": "Crew Hauler"}
-SHOP_PART = {"HarborBrute_FrontBumper_P2": "Charger Front Splitter", "HarborBrute_SideSkirt_P2": "Charger Side Skirts", "HarborBrute_RearWing_P2": "Charger Ducktail Spoiler", "HarborBrute_RearWing_P3": "Charger GT Wing", "HarborBrute_Bonnet_P2": "Charger Hood Scoop", "HarborBrute_Louvers_P2": "Charger Rear Window Louvers", "CrewHauler_Roof_P2": "Crew Hauler Roof Rack With Light Bar", "CrewHauler_Bullbar_P2": "Crew Hauler Brush Guard", "CrewHauler_SideSkirt_P2": "Crew Hauler Side Steps", "CrewHauler_RollCage_P2": "Crew Hauler Sport Bar", "CrewHauler_Bonnet_P2": "Crew Hauler Hood Scoop", "SedanPolice_Bullbar_P5": "Marshal Police Push Bar", "SedanPolice_Roof_P5": "Marshal Police Light Bar"}
+SHOP = {"Sedan": "Marshal", "SedanPolice": "Marshal Police", "HarborBrute": "Brute", "CrewHauler": "Crew Hauler"}
+SHOP_PART = {"DrakeGTS_FrontBumper_P1": "Drake GTS Extreme Front Aero", "CobaltBlade_RearBumper_P1": "Cobalt Blade Rear Diffuser", "DrakeGTS_RearBumper_P1": "Drake GTS Extreme Rear Diffuser", "HarborBrute_FrontBumper_P2": "Brute Front Splitter", "HarborBrute_SideSkirt_P2": "Brute Side Skirts", "HarborBrute_RearWing_P2": "Brute Ducktail Spoiler", "HarborBrute_RearWing_P3": "Brute GT Wing", "HarborBrute_Bonnet_P2": "Brute Hood Scoop", "HarborBrute_Louvers_P2": "Brute Rear Window Louvers", "CrewHauler_Roof_P2": "Crew Hauler Roof Rack With Light Bar", "CrewHauler_Bullbar_P2": "Crew Hauler Brush Guard", "CrewHauler_SideSkirt_P2": "Crew Hauler Side Steps", "CrewHauler_RollCage_P2": "Crew Hauler Sport Bar", "CrewHauler_Bonnet_P2": "Crew Hauler Hood Scoop", "SedanPolice_Bullbar_P5": "Marshal Police Push Bar", "SedanPolice_Roof_P5": "Marshal Police Light Bar"}
 # Part-level paint channels every car gets for a slot (a roll cage is always its own colour).
 SLOT_COLORS = {"RollCage": [("RollCage_01", "Roll Cage", (30, 30, 32))]}
 # The factory build: preset 1 is the car as sold (its stripped body carries none of these).
@@ -207,8 +207,8 @@ def main():
             r = copy.deepcopy(by_name[TEMPLATE[slot]])
             r["Name"] = row_name(slot, preset, car)
             label = c.get("names", {}).get(f"{slot}_{preset}", f"{SHOP.get(car, car)} {LABEL[slot]} {_nth[(slot, preset)]}")
-            label = SHOP_PART.get(f"{car}_{slot}_{preset}", label)
             if f"{slot}_{preset}" in lpr: label = f"{c['ref']['display']} {lpr[f'{slot}_{preset}']}"
+            label = SHOP_PART.get(f"{car}_{slot}_{preset}", label)
             r["Value"] = [text(label) if p["Name"] == "Name" else p for p in r["Value"]]
             if car == "SprintKart": prop(r, "MassKg")["Value"] = 3.0      # Vista's 30 kg bumpers made four plastic pods weigh 71 kg on a 200 kg kart
             if slot in PART_TYPE: prop(r, "PartType")["Value"] = PART_TYPE[slot]

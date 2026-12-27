@@ -223,6 +223,16 @@
     "Jeju Airport Helipad",
     "Mangalia Airport Helipad"
    ]
+  },
+  {
+   "key": "Air_Jeju_Mangalia_Terminal",
+   "name": "Air: Jeju Airport Terminal - Mangalia Airport Terminal",
+   "payment": 2.0,
+   "stops": [
+    "#JejuAirport1F",
+    "Mangalia Airport Terminal"
+   ],
+   "_doc": "27 Dec 2026: vanilla stop JejuAirport1F (enlarged in build.bat; '#' = by actor name, its label is shared with 1F2) and the one stop covering the Mangalia terminal and gates"
   }
  ]
 }

@@ -2,7 +2,7 @@
 
 Own DLL `mt_plugin_StormWeather.dll` + `plugins\storm_weather.ini` (re-read one second after saving). Source: `mt_loader/plugins/storm_weather.cpp`,
 `storm_model.hpp` (the weather as pure functions, self-tested), `storm_fog_data.inc` (snow zone grid + cloud cap, from `make_fog_data.py`),
-`include/bt_weather.h` (how other plugins ask for it). Build: `mt_loader/build_weather2.bat` -> `out_weather2/`.
+`include/bt_weather.h` (how other plugins ask for it). Build: `mt_loader/build_weather3.bat` -> `out_weather3/`.
 
 ## Fog: what was chosen and why
 - **Inside: the second layer of the level's ExponentialHeightFog**, driven by where the camera is. The game (UMTEnv) rewrites the FIRST layer's
@@ -32,6 +32,16 @@ Own DLL `mt_plugin_StormWeather.dll` + `plugins\storm_weather.ini` (re-read one 
 - Lightning: 2-5 strokes in one channel, written every drawn frame; 55 % reach the sea; a point light there; thunder after distance / 343 m/s.
 - GPU at 1440p on the RTX 4080 SUPER, ProfileGPU: 0.9 ms far, 0.9 at the edge, 0.6 inside with rain.
 - Chain: `ue/run_ue.sh py ue/build_assets.py` (SkyLab scratch project) -> `run_ue.sh shoot` (renders, `job_storm.json`) -> `ue/pack.sh`.
+
+## Round three (27 Dec, after the user flew it; nothing of it seen in the game yet)
+- **Maps:** the game makes a new WorldMapWidget each time a map opens; ours was found by a scan up to 3 s later, so the real map showed, and the way in flickered on purpose.
+  Now one switch with hysteresis (jam 0.3 on, 0.15 off), the class defaults and menu templates are pushed off screen too (new maps are born there; `mapsBack()` must always
+  put them back, they outlive a world), and `MotorTownInGameHUD.WorldMapWidget` is read every drawn frame. NO SIGNAL is painted over the whole screen only while that widget IsVisible.
+- **Fully dark:** two causes. Inside the cloud nothing was lit (the user was at 998 m), and the storm's dimming stacked on the night. Now a floor (`DarkFloor`) and `dayNow()`.
+- **Storms:** 45 min slots, 45 % have 1-3; none anywhere 68 % of the time (self-test, a week).
+- **Seen from afar:** material parameter Far (seen 0..1, fog per m round the camera, floor). Folds fade from 0.8 to 3.3 km.
+- **Air:** BtWeather.upset (deg/s) and real up/down currents in wind[2]; BtWeather grew, the export accepts the old size.
+- **Sea:** BT_Storms export -> boats.cpp stormSea() moves the water material's free wave zones under the storms ([WaveZones] StormWaves=4 m). No water cook.
 
 ## Testing
 `run_weather.py <label> <script>`: takes GAME_LOCK, the throwaway "loadtest" character, camera spots, screenshots to `shots/<label>/`.

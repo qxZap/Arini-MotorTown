@@ -31,8 +31,10 @@ AIRPORT = [("C0730_Cessna", "/Game/Cars/Models/Kuda/Plane_Cessna_Kd1", -66900, -
            ("C0732_HeliLab", CLS, -39500, -57330, -15485, 180.0)]
 # 27 Dec 2026 (the user): the Starliner is no longer sold at Jeju's R2 (it stood at -105235 -137791 -21885 yaw -30.2); Mangalia airport sells it.
 AIRLINER = "Plane_Airline_Kd"
+# air14: AIR_JEJU_CARGO=1 builds a test pak that sells the freighter at that old spot, until an island build gives it a bay at Mangalia
+if os.environ.get("AIR_JEJU_CARGO"): AIRPORT.append(("C0733_StarlinerCargo", "/Game/Cars/Models/Kuda/Plane_AirlineCgo", -105235, -137791, -21885, -30.2))
 # who may be towed where: heli_garage.hpp's two garages carry these tags, a car garage carries neither
-GARAGE_TAGS = {"C0730_Cessna": "Vehicle.Aircraft.Plane", "C0731_Airliner": "Vehicle.Aircraft.Plane", "C0732_HeliLab": "Vehicle.Aircraft.Heli"}
+GARAGE_TAGS = {"C0730_Cessna": "Vehicle.Aircraft.Plane", "C0731_Airliner": "Vehicle.Aircraft.Plane", "C0733_StarlinerCargo": "Vehicle.Aircraft.Plane", "C0732_HeliLab": "Vehicle.Aircraft.Heli"}
 
 
 def bays_in(cell):

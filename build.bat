@@ -621,6 +621,11 @@ if "%STEP_CONVERT%"=="1" (
         if errorlevel 1 exit /b 1
         set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_tow.umap"
     )
+    rem 27 Dec 2026: vanilla stop JejuAirport1F also takes aircraft on our pad behind the terminal: its stopping box becomes a
+    rem 268 x 40 m strip, still centred on its own bay (AI buses drive to that centre), turned to reach the pad 114 m away.
+    "%INJECTOR%" set-component-props --uasset "!INJECT_SRC!" --mappings "%MTMI_MAPPINGS%" --outer JejuAirport1F --export BusStopInteractionMesh --vec RelativeScale3D=268:40:4 --rotator RelativeRotation=0:43.5:0 --output "%MTMI_WORK_DIR%\Jeju_World_air1f.umap"
+    if errorlevel 1 exit /b 1
+    set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_air1f.umap"
     rem 9 Dec 2026: bus routes players drive as bus jobs (bus_routes.json). After the clone stage, so the stops and
     rem terminals exist; before inject-static, on the small map. A stop name that matches nothing fails the build.
     if exist "%~dp0bus_routes.json" if not "%MTMI_SKIP_BUS_ROUTES%"=="1" (

@@ -6158,3 +6158,16 @@ Check: `scene_check.py`.
   of 30 at 300 % resolution), nothing on a CPU-bound PC.
 - In a plugin, never call a function that scans all objects inside a loop over all objects (it froze the game for minutes), and a
   `continue` in an iterator loop needs its `++it`.
+- **Storms, 27 Dec round (built, not seen in game):** `StormWeather_P.pak` (M_StormCloud = a ray-marched thunderhead in a box, M_StormRain = streaks round the camera, 3 thunder sounds) +
+  `storm_sky.hpp`; the storm lowers MTSunSky's own intensity fields and puts them back. The wind dial is gone (user). Chain: `dc_work/weather/ue/build_assets.py` -> `pack.sh`.
+- **A material cooked in a scratch project needs `bShareMaterialShaderCode=False`** (`-ini:Game:` override, as cook_waveslab.sh): otherwise the shaders go to a ShaderArchive beside the
+  pak's files and the game draws the default material. A 10 KB .uexp for a big material is the sign.
+- **Storm Weather round three (27 Dec, not seen in game):** the game makes a NEW WorldMapWidget per map opened, so anything done to map widgets must also be done to their class defaults
+  and templates (and always undone: they outlive a world). `BT_Storms` + boats.cpp `stormSea()` put storms into the water material's free wave zones: rougher sea without a water cook, drawn = ridden.
+  `ZoneWave.p` (phase) keeps a moving zone's waves in place. Helper scripts go in an own subfolder: Temp and the scratchpad are shared by all agents.
+
+## Map round 3 (27 Dec 2026, staged, untested in game)
+- **UE's FBX import stores V as 1 - V.** M_MP_Surface's street UV flags (V < -5) never matched, so gratings, pavers and kerb joints fell through (white drain patches). Fixed in the HLSL; drains are now real meshes (`dc_work/metropolis/drains.py`).
+- **Snow:** instanced snowy rocks need an ISM-ready material, the snow edges need vanilla Mat_Road_Snow: two materials now (materials.json `Arini_SnowRock`, `Arini_SnowWild`). The editor shows both grey: its Mat_Road_Snow is not the game's.
+- **A console-set `r.ViewDistanceScale` locks the View Distance menu** for the session; the Performance plugin's governor no longer touches it.
+- **Bus stop rules (0.7.21 exe):** a bus has arrived when it stands (< 1 m/s) with its bounds overlapping the stop's `BusStopInteractionMesh` box; boarding has no distance check on the client; passengers spawn at a random point of `PassengerSpawnBoxComponent`; AI buses drive to the interaction box's CENTRE, so never move a vanilla one, only scale / turn it. Clones: `clone_bp_actors.TERMINAL_STOP_EDITS`; vanilla JejuAirport1F: build.bat step 5. bus_routes.json `"#<ExportName>"` names a stop by actor when two share a label. Check: `dc_work/metropolis/airport/terminal_stop_check.py`.

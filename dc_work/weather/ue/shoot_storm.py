@@ -3,7 +3,7 @@ job_storm.json: {"res", "warmup", "shots": [{"name", "cam": [x, y, z m from the 
 "inside": 0..1, "strike": [x, y, seed, power], "bolt", "wind": [x, y], "fov", "rain", "hide", "seconds"}]}. Out: Saved/storm/<name>.png"""
 import glob, json, math, os, shutil, time, unreal
 ROOT = "D:/MTLiveMap/crisp_sky/SkyLab"; OUT = ROOT + "/Saved/storm"
-job = json.load(open("D:/MTLiveMap/dc_work/weather/ue/" + os.environ.get("STORM_JOB", "job_storm.json")))
+job = json.load(open("D:/MTLiveMap/dc_work/weather/ue/" + os.environ.get("STORM_JOB", "job_storm3.json")))
 base = json.load(open(ROOT + "/job_final5_surf3.json"))["base"]
 GS, V = unreal.GameplayStatics, unreal.Vector
 S = {}
@@ -38,7 +38,7 @@ def apply(s):
     c, h = s["cam"], s.get("heading", 0) * math.pi / 180
     box = tag("StormBox"); box.set_actor_scale3d(V(9400, 9400, 8000)); box.set_actor_location(V(0, 0, z0), False, False); box.set_actor_hidden_in_game(bool(s.get("hide")))
     b = S["mid"]["StormBox"]; w = s.get("wind", [0.75, 0.0]); st = s.get("strike", [0, 0, 1, 0])
-    for n, v in dict(Storm=(math.cos(h), math.sin(h), 1900, s.get("life", 1)), Rain=(s.get("rainfall", 1), w[0], w[1], 0), Strike=st, Gain=(s.get("sungain", 1) / k, s.get("skygain", 1), 1 - ins, s.get("haze", 0.35)), Fog=(0.02, 0.2, -S['z'] / 100, 1)).items():
+    for n, v in dict(Storm=(math.cos(h), math.sin(h), 1900, s.get("life", 1)), Rain=(s.get("rainfall", 1), w[0], w[1], 0), Strike=st, Gain=(s.get("sungain", 1) * s.get("night", 1) / k, s.get("skygain", 1) * s.get("night", 1), 1 - ins, s.get("haze", 0.35)), Fog=(0.02, 0.2, -S['z'] / 100, 1), Far=s.get("far", [1, 0, 0.03, 0])).items():
         b.set_vector_parameter_value(n, unreal.LinearColor(*v))
     b.set_scalar_parameter_value("Bolt", s.get("bolt", 1)); b.set_scalar_parameter_value("Steps", s.get("steps", 40))
     r = S["mid"]["RainBox"]; rb = tag("RainBox"); rb.set_actor_hidden_in_game(s.get("rain", ins) <= 0)

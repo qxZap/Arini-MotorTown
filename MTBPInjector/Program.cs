@@ -1516,6 +1516,9 @@ internal static class Program
             foreach (var lbl in (JArray)jr["stops"]!)
             {
                 byLabel.TryGetValue(Norm((string)lbl!), out var hits);
+                // "#JejuAirport1F" = the stop actor itself, by export name: vanilla stops often share one label in pairs
+                if (((string)lbl!).StartsWith('#'))
+                    hits = byLabel.Values.SelectMany(l => l).Distinct().Where(n => asset.Exports[n - 1].ObjectName.ToString() == ((string)lbl!)[1..]).ToList();
                 // a mod stop may share a vanilla stop's name (Arini's "Hospital"): our clones carry _MOD in the export name
                 if (hits?.Count > 1 && hits.Count(n => asset.Exports[n - 1].ObjectName.ToString().Contains("_MOD")) == 1)
                     hits = hits.Where(n => asset.Exports[n - 1].ObjectName.ToString().Contains("_MOD")).ToList();
