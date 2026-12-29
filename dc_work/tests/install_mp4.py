@@ -7,7 +7,7 @@ from merge import hashes
 md = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
 BK = os.path.join(I.DIS, "replaced_2026-12-29"); MAIN = "qxZap_BoaterTown_P.pak"; R6 = W + r"\explore\lab\round6"
 LOOSE = ["WeatherRadar_2_P.pak", "TrawlerArcs_3_P.pak", "StormSounds_2_P.pak", "ExploreEstate_2_P.pak", "ExploreSites_2_P.pak", "ExploreWreck_2_P.pak"]
-DLL = {"BoaterTown": ("out_shop36x_bt", "28ff8ea7"), "StormWeather": ("out_jam35", "b1444780"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_shop36x", "ef87caa9"), "Electrician": ("out_shop36x_el", "75a14a2d")}
+DLL = {"BoaterTown": ("out_rope", "d71b043e"), "StormWeather": ("out_jam35", "b1444780"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_shop36x", "ef87caa9"), "Electrician": ("out_shop36x_el", "75a14a2d"), "RealRope": ("out_rope", "8247eacf")}
 MAPS = N.PLUG + r"\explore\maps"
 assert not N.running() and not os.path.exists(W + r"\BUILD_LOCK"), "game or build running"
 def ini(paks): I.write(N.INI, I.set_ini(open(N.INI, "rb").read(), paks)); t = N.text(N.INI); assert "IncompleteBootDisabled=True" not in t; print("CustomPak.ini", t.count("UserEnabled=True"), "enabled")
@@ -15,6 +15,7 @@ if "undo" in sys.argv:
     os.remove(os.path.join(I.PK, MAIN)); back = [n for n in [MAIN] + LOOSE if os.path.exists(os.path.join(BK, n))]
     for n in back: os.rename(os.path.join(BK, n), os.path.join(I.PK, n))
     for f in glob.glob(BK + r"\plugins\*.*"): shutil.copy2(f, N.PLUG)
+    if os.path.exists(N.PLUG + r"\mt_plugin_RealRope.dll"): os.remove(N.PLUG + r"\mt_plugin_RealRope.dll")     # new on 29 Dec: not part of the old set
     shutil.rmtree(MAPS); shutil.copytree(BK + r"\maps", MAPS); ini([os.path.join(I.PK, n) for n in back]); os.rename(BK, BK + "_undone"); print("old set is back"); sys.exit()
 new = W + r"\mp_pack" + "\\" + MAIN; h = {k.lower() for k in hashes(new)}
 for k in ("dc/boatertown/mapscreen/bp_bt_mapscreen.uasset", "dc/wildlife/sk_wl_horse_pinto.uasset", "stormsounds/sw_wx_far1.uasset", "maps/jeju/jeju_world.umap", "dc/vehicles/rescuecage/sm_rescuecage.uasset"): assert "motortown/content/" + k in h, k
