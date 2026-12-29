@@ -25,3 +25,10 @@ SHOPS
 - boat shop and dive shop: lamps at the top make no light at all, and a missing material. "Fix it up."
 WHEELS (11:20): "can u bake rubber physics into the wheels we add in just like proxy did for proxy wheels?" + default tyre type of our vehicles to match.
 FLASHLIGHT: "does not do anything in caves" -> explore_torch.hpp 900 / 2500 cd underground. SUBMARINE: crash on tp -> null entry in kKit (explore_wrecks2_wip.hpp).
+
+## Build order (29 Dec, noon)
+1. Cars helper done -> commit its files.
+2. boats build, then `round_1229_island.sh` (full, clone + world map), game closed.
+3. `build_lab.py` (aircraft, no Dasa helicopter bay any more).
+4. `map_screen/build_pak.sh items` + `weather_radar/build_pak.sh items` again: both carry the item table, which got the police light rows after their picture refresh.
+5. merge2.py, install with shop DLLs, publish.
