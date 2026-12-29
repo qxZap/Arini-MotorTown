@@ -53,3 +53,9 @@ Setting a client-cooked mesh crashed the server on 16 Nov, so it is off. If this
 - No creature swallows anybody by itself on a dedicated server (only the test keys): the fish shoals it comes from do not exist there.
 - No engine or horn sound data on the server; players hear them as always.
 - Net / hook / creature meshes are not set on the server; what they do is worked out without them.
+
+## Results, 29 Dec 13:05-14:25 (dedicated test server, two players)
+Passed: helicopter flies and hovers without a pilot; mine generator, door and lamps for both and for a late joiner; net crane whole cycle with a party member at the levers, 3 sacks on deck on server and both PCs with destination and pay; a stranger is refused at the levers; rope holds at 27 km/h.
+Fixed, built and installed, NOT yet re-tested: hook on a ship's walkable deck did not tow (RealRope out_rope2); panel said "refused" after a good release (BoaterTown out_ded3_bt); mine lost its power when everyone left, rejoining inside a mine put you below it, map paper opened at the generator (Explore out_ded2_ex).
+Open: a player standing on a boat that is taken away lands at the map centre (-1060,250,-3916).
+Not run: 8, 9, 10, 13, 14, 15, 17-24, and the last ServerFloors=1 run.
