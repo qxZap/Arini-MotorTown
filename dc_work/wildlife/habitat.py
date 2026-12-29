@@ -39,6 +39,7 @@ def build():
     rt = json.load(open(os.path.join(ROOT, "dc_work/racetrack/foliage_exclusion.json")))
     gx, gy = np.meshgrid(np.arange(nx), np.arange(ny))
     for ch in rt["chains"]:
+        if ch["name"].startswith("Entrance"): continue      # single plants at the mine doors, no bare ground
         for px, py, pr in ch["pts"]:
             cx, cy, rr = (px + OFF[0] - x0) / step - 0.5, (py + OFF[1] - y0) / step - 0.5, (pr + 2000) / step
             i0, i1, j0, j1 = int(max(0, cx - rr)), int(min(nx, cx + rr + 2)), int(max(0, cy - rr)), int(min(ny, cy + rr + 2))
