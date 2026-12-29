@@ -7,7 +7,7 @@ D = r"D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\Content\_disabled_pa
 NEXT = P[:-4] + rf"_next_pak\{MAIN}.pak"
 SRC = [NEXT if os.path.exists(NEXT) else rf"{P}\{MAIN}.pak", D + r"\ElectricianLab_P.pak", D + r"\Restaurants_P.pak", *sorted(glob.glob(R6 + r"\*.pak"), key=lambda p: "House" in p), W + r"\wildlife\lab\WildlifeLab_P.pak", D + r"\StormWeather_P.pak", r"D:\MTLiveMap\mt_loader\out_storm3\StormSounds_2_P.pak", W + r"\aircraft\AircraftLab_1_P.pak"]
 COOK = r"C:\Users\Milea\Documents\Unreal Projects\MTMapAddon\Saved\Cooked\Windows\MTMapAddon\Content"   # cooked tonight, newer than the lab paks
-EXTRA = ["DC/Explore/M_EX_VertexColor", "DC/Vehicles/Aircraft/M_Air_LitNav", "DC/Vehicles/Aircraft/M_Air_HaloNav", "DC/RearCam/M_DC_RearCam", "DC/RearCam/RT_DC_RearCam_SteelWedge", "DC/RearCam/RT_DC_RearCam_StaticBolt", "DC/RearCam/RT_DC_RearCam_CrimsonStrike", "DC/Vehicles/ShaleCoupe/SM_ShaleCoupe_Dash"]
+EXTRA = ["DC/Explore/M_EX_VertexColor", "DC/Vehicles/Aircraft/M_Air_LitNav", "DC/Vehicles/Aircraft/M_Air_HaloNav", "DC/RearCam/M_DC_RearCam", "DC/RearCam/RT_DC_RearCam_SteelWedge", "DC/RearCam/RT_DC_RearCam_StaticBolt", "DC/RearCam/RT_DC_RearCam_CrimsonStrike", "DC/Vehicles/ShaleCoupe/SM_ShaleCoupe_Dash", "DC/BoaterTown/Shops/SM_BT_FishingShop"] + ["DC/BoaterTown/Shops/Materials/MI_BTS_" + n for n in ("LampPanel", "LampWarm")] + ["DC/Electrician/Shop/Materials/MI_ELS_" + n for n in ("LampWarm", "SignGlow", "LampRed", "LampGreen")] + ["DC/Explore/Shop/Materials/MI_EXS_LampWarm"]
 OVER = {("StormSounds_2_P", "StormWeather_P"), ("ExploreHouse_P", "ExploreSites_P")}   # the house of round 6 is newer than the copy in Sites
 ST = os.path.join(H, MAIN)
 if __name__ == "__main__":
@@ -22,6 +22,8 @@ if __name__ == "__main__":
         if n != MAIN:
             bad = {seen[k] for k in hs[s] if k in seen and (n, seen[k]) not in OVER}; assert not bad, (n, bad); seen.update({k: n for k in hs[s]})
         print(n, len(hs[s]), "files, over the island:", sum(k in hs[SRC[0]] for k in hs[s]) if n != MAIN else "-"); want.update(hs[s])
+    # 29 Dec 2026 (user): no helicopter for sale off Dasa; an aircraft pak from before that, or an old merged pak as the island, still holds its cell
+    assert not any("0MGM0DINCJYF2FKKJUMZ3IMAZ" in k.upper() for k in want), "the Dasa helicopter bay is back: rerun dc_work/aircraft/build_lab.py (and merge from a fresh _next_pak)"
     if "--check" in sys.argv: sys.exit()
     for s in SRC: sp.run([RP, "unpack", "-q", "-f", "-o", ST, s], check=True)
     old = {}; low = {k.lower(): k for k in want}
