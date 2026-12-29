@@ -7,7 +7,7 @@ from merge import hashes
 md = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
 BK = os.path.join(I.DIS, "replaced_2026-12-29"); MAIN = "qxZap_BoaterTown_P.pak"; R6 = W + r"\explore\lab\round6"
 LOOSE = ["WeatherRadar_2_P.pak", "TrawlerArcs_3_P.pak", "StormSounds_2_P.pak", "ExploreEstate_2_P.pak", "ExploreSites_2_P.pak", "ExploreWreck_2_P.pak"]
-DLL = {"BoaterTown": ("out_rope", "d71b043e"), "StormWeather": ("out_jam35", "b1444780"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_shop36x", "ef87caa9"), "Electrician": ("out_shop36x_el", "75a14a2d"), "RealRope": ("out_rope", "8247eacf")}
+DLL = {"BoaterTown": ("out_ded_bt", "51e93d88"), "StormWeather": ("out_ded_sw", "ba31b204"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_ded_ex", "6f0d053a"), "Electrician": ("out_shop36x_el", "75a14a2d"), "RealRope": ("out_rope", "8247eacf")}
 MAPS = N.PLUG + r"\explore\maps"
 assert not N.running() and not os.path.exists(W + r"\BUILD_LOCK"), "game or build running"
 def ini(paks): I.write(N.INI, I.set_ini(open(N.INI, "rb").read(), paks)); t = N.text(N.INI); assert "IncompleteBootDisabled=True" not in t; print("CustomPak.ini", t.count("UserEnabled=True"), "enabled")
