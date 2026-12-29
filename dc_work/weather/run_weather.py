@@ -14,7 +14,7 @@ LOCK, WANT, STOP = W + r"\GAME_LOCK", W + r"\GAME_WANTED", W + r"\STOP_PERF"
 DLL, INI, CMD = (os.path.join(N.PLUG, x) for x in ("mt_plugin_StormWeather.dll", "storm_weather.ini", "storm_probe.cmd"))
 SAVED = os.path.join(os.environ["LOCALAPPDATA"], r"MotorTown\Saved\SaveGames"); W0 = os.path.join(SAVED, r"Worlds\0\Island.world")
 MAXMIN = 11.5
-OUT, PAK, ASIDE = r"D:\MTLiveMap\mt_loader\out_weather3", os.path.join(I.PK, "StormWeather_P.pak"), os.path.join(W, "weather", "aside")
+OUT, PAK, ASIDE = r"D:\MTLiveMap\mt_loader\out_glow", os.path.join(I.PK, "StormWeather_P.pak"), os.path.join(W, "weather", "aside")
 OURS = {DLL: OUT + r"\probe\mt_plugin_StormWeather.dll", INI: OUT + r"\storm_weather.ini", PAK: OUT + r"\StormWeather_P.pak"}
 sha = lambda p: hashlib.sha1(open(p, "rb").read()).hexdigest()
 def put():
@@ -41,11 +41,15 @@ if os.path.exists(ASIDE): sys.exit("a session was cut off: run  python run_weath
 c2 = os.path.join(SAVED, r"Characters\2.sav")
 if not (os.path.exists(c2) and os.path.getsize(c2) < 200000): sys.exit("no loadtest character")
 read = lambda p: open(p, errors="ignore").read()
+def building():   # cars_* are source imports: they touch neither the game nor its paks
+    try: return not open(W + r"\BUILD_LOCK", errors="ignore").read().startswith("cars_")
+    except FileNotFoundError: return False
+
 def take():
     t = time.time()
     while time.time() - t < float(os.environ.get("LOCK_WAIT_MIN", 200)) * 60:
         if not os.path.exists(WANT): open(WANT, "w").write(f"weather agent | {time.strftime('%H:%M:%S')} | {LABEL}, ~11 min\n")
-        if os.path.exists(LOCK) or os.path.exists(STOP) or os.path.exists(W + r"\BUILD_LOCK") or N.running(): time.sleep(1); continue
+        if os.path.exists(LOCK) or os.path.exists(STOP) or building() or N.running(): time.sleep(1); continue
         mine = f"weather | {time.strftime('%H:%M:%S')} | {LABEL}\n"
         try: fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, mine.encode()); os.close(fd)
         except FileExistsError: continue
@@ -68,7 +72,7 @@ try:
     src = [os.path.join(r"D:\MTLiveMap", x) for x in (r"mt_loader\plugins\storm_weather.cpp", r"mt_loader\plugins\storm_model.hpp", r"mt_loader\plugins\storm_sky.hpp", r"mt_loader\plugins\storm_probe.inc", r"dc_work\weather\storm_selftest.cpp")]
     while True:   # compiling is only allowed while the lock is ours, so a build error is repaired in place, up to 4 min
         stamp = [os.stat(x).st_mtime_ns for x in src]
-        b = subprocess.run(["cmd", "/c", r"D:\MTLiveMap\mt_loader\build_weather2.bat"], capture_output=True, text=True, errors="ignore")
+        b = subprocess.run(["cmd", "/c", r"D:\MTLiveMap\mt_loader\build_glow.bat"], capture_output=True, text=True, errors="ignore")
         print(b.stdout[-3000:], flush=True)
         if not b.returncode: break
         print("BUILD FAILED: waiting for a fix", flush=True)

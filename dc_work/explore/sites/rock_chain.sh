@@ -1,0 +1,5 @@
+# after a change in rock.py: pieces, the plugin's tables, fewer triangles, 27,000 drawn mines, then rock_check of the ones given
+set -e; cd /d/MTLiveMap/dc_work/explore/sites; python rock.py | tail -1; python rock_pack.py
+powershell -c "\$p=Start-Process -FilePath (Get-ChildItem 'C:\Program Files\Blender Foundation\*\blender.exe' | Select -Last 1).FullName -ArgumentList '-b','-t','3','-P','rock_low.py' -PassThru -WindowStyle Hidden -RedirectStandardOutput work\rock\low.log; \$p.PriorityClass='BelowNormal'; \$p.WaitForExit()"; grep "LOW total" work/rock/low.log
+cp ../../../mt_loader/plugins/explore_rock.{hpp,inc} ../../../mt_loader/out_s2/; cmd //c "D:\\MTLiveMap\\mt_loader\\out_s2\\t.bat explore_rock_test" > /dev/null; ../../../mt_loader/out_s2/explore_rock_test.exe | tee work/rock/draw.log | tail -1 | cut -c1-120; grep -c "1500 codes sound, 1500 different" work/rock/draw.log
+[ -n "$1" ] && nice -n 15 python -u rock_check.py "$@" > work/rock/check.log 2>&1; echo CHAINEND >> work/rock/check.log

@@ -1,0 +1,198 @@
+# Steps for two PCs: python rig.py step N A|B HH:MM:SS. First the host is A, then again with the guest as A (number 100 + N).
+# <who> <second> <action>: not before that second after the start, and never before the action above it is finished. " ## " starts a comment.
+# "say" = the agent does this part by hand (rig.py do ...) and looks at a picture. Clicks are for a 1936 x 1048 window.
+# BESIDE counts metres from the middle of the vehicle: fore, right, up, then the look relative to its bow.
+# Tested alone on 28 Dec: rent, teleport of the boat, panel clicks, F, X. Everything seen by a second PC is new.
+
+[1] Connection | both stand by the boats at Hallim; F4 is SyncTest's own test
+A 0 do JUMPTO -337190,-8690,-22200,0
+B 0 do JUMPTO -337190,-8890,-22200,0
+A 12 key F4
+B 32 key F4
+AB 50 pic
+
+[2] Trawler out to sea | A rents the trawler and takes it to open water, B comes aboard. Needed before 3 to 7
+A 0 do JUMPTO -327638,-19533,-22050,-88;SLEEP 6;TGT Boat_Trawler|500;MARK;PC ServerEnterVehicleBySeatName|Vehicle:o=mark,SeatName:s=DriverSeat;SLEEP 2;PC ServerRent|Vehicle:o=mark;SLEEP 3;WHERE
+A 20 click 967 744
+A 22 do PC ServerTeleportVehicle|Vehicle:o=mark,AbsoluteLocation:v=-520300 34000 -22300;SLEEP 8;TOMARK;WHERE tgt
+B 0 do JUMPTO -520300,31000,-22300,90
+A 40 do LEAVE;SLEEP 2;TOMARK;BESIDE -12.9,2.4,3.3,0
+B 48 do TGT Boat_Trawler|2000;BESIDE -9,2.4,4.5,180
+AB 60 pic
+AB 62 shot deck
+
+[3] Net out and in, boat at rest | A works the panel at the Deck Control Unit, B watches from the deck
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+B 0 do TGT Boat_Trawler|500;BESIDE -9,2.4,4.5,180
+A 6 key F
+A 9 shot panel
+A 10 click 1186 265 ## Full deploy
+AB 35 pic
+A 37 click 1254 798 ## depth + 2 m
+A 40 click 1254 798
+AB 48 pic
+A 50 click 1317 265 ## Full retract
+AB 75 pic
+A 77 key ESC
+
+[4] Fishing and the catch | the driver needs about 2 min at ~9 km/h; A works the panel, B drives
+B 0 do LEAVE;TGT Boat_Trawler|500;PC ServerEnterVehicleBySeatName|Vehicle:o=tgt,SeatName:s=DriverSeat;SLEEP 3;WHERE
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+B 6 say engine off? hold E 3 seconds: rig.py do "key E 3"
+A 8 key F
+A 10 click 1186 265
+B 35 key W 110
+A 100 shot fill
+A 150 click 1317 265
+A 185 click 1480 695 ## Release catch
+AB 200 pic
+AB 202 do TGT FreshFish|60;TGT Cargo|40
+A 206 key ESC
+
+[5] Anchor | needs an anchor on the boat: bought at the boat shop and fitted, or [Anchor] AnyBoatTest=1 in boats.ini on BOTH PCs before the start
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+B 0 do TGT Boat_Trawler|500;BESIDE -9,2.4,4.5,180
+A 6 key F
+A 9 shot panel
+A 10 say open the anchor's page and press Drop anchor; look at the picture for the button
+AB 40 pic
+AB 60 do TGT Boat_Trawler|500;TRACK 20,5
+A 82 say Raise anchor
+AB 110 pic
+
+[6] The guest joins while the net is out | HOST is A: does this, then the guest starts his game and joins; B's lines begin when he stands in the world
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+A 5 key F
+A 8 click 1186 265
+A 35 key ESC
+A 36 pic
+A 37 say now tell the guest: join
+B 0 do JUMPTO -520300,33500,-22200,90;SLEEP 10;TGT Boat_Trawler|2000;BESIDE -12.9,2.4,3.3,0
+B 20 pic
+B 21 key F
+B 24 shot panel_after_join
+B 25 click 1317 265
+B 50 pic
+
+[7] Owner only | A must OWN the boat (a rented one may refuse). B tries the crane and must be told no; then A opens it to everybody and B tries again
+A 0 do TGT Boat_Trawler|500;PC ServerSetOwnerVehicleSetting|Vehicle:o=tgt,Setting:i=512 ## bLocked 0, DriveAllowedPlayers 2 = owner only
+B 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+B 6 key F
+B 9 click 1188 376 ## Extend arm
+B 11 shot refused
+AB 14 pic
+A 20 do TGT Boat_Trawler|500;PC ServerSetOwnerVehicleSetting|Vehicle:o=tgt,Setting:i=0
+B 26 click 1188 376
+AB 34 pic
+
+[8] Swallowed, the other one watches | Ctrl+Shift+L = the big one, K = the shark. TestKeys=1 in the host's boats.ini
+A 0 do JUMPTO -1800000,-1100000,-22300,0
+B 0 do JUMPTO -1800000,-1098500,-22300,-90
+A 15 combo CTRL+SHIFT+L
+B 20 shot coming1
+B 30 shot coming2
+AB 35 pic
+B 45 shot coming3
+A 60 shot inside
+A 62 combo CTRL+SPACE 6 ## the way out
+AB 75 pic
+A 80 do WHERE
+B 80 do PEOPLE 300
+
+[9] Swallowed together in one submarine | A drives, B rides along
+A 0 do JUMPTO -44586,167595,-22300,0;SLEEP 6;TGT Sub_Explorer|500;MARK;PC ServerEnterVehicleBySeatName|Vehicle:o=mark,SeatName:s=DriverSeat;SLEEP 2;PC ServerRent|Vehicle:o=mark;SLEEP 3
+A 20 click 967 744
+A 22 do PC ServerTeleportVehicle|Vehicle:o=mark,AbsoluteLocation:v=-1800000 -1100000 -22500;SLEEP 6;WHERE
+B 0 do JUMPTO -1800000,-1098500,-22300,-90
+B 34 do TGT Sub_Explorer|2000;PC ServerEnterVehicle|Vehicle:o=tgt,SeatType:b=2,bSteal:b=0;SLEEP 3;WHERE
+B 42 shot seated
+A 45 combo CTRL+SHIFT+L
+AB 60 pic
+AB 75 shot inside
+A 78 combo CTRL+SPACE 6
+AB 95 pic
+AB 96 do WHERE
+
+[10] Submarine's glass from outside | A sits in it, B swims beside it, above and under water
+A 0 do JUMPTO -44586,167595,-22300,0;SLEEP 6;TGT Sub_Explorer|500;PC ServerEnterVehicleBySeatName|Vehicle:o=tgt,SeatName:s=DriverSeat;SLEEP 3;WHERE
+B 0 do JUMPTO -44586,167795,-22300,0;SLEEP 6;TGT Sub_Explorer|500;BESIDE 9,0,2,180
+B 18 shot front
+AB 19 pic
+B 20 do TGT Sub_Explorer|500;BESIDE 2,6,1,-90
+B 25 shot side
+B 26 say dive 3 m (hold CTRL) and take one more picture
+
+[11] Ramp and side stairs of a big ship | the container ship at its dealer place; nobody has to rent it
+A 0 do JUMPTO -1687582,-304228,-21850,0;SLEEP 10;TGT Ship_Container|1000;WHERE tgt
+B 0 do JUMPTO -1687582,-304428,-21850,0;SLEEP 10;TGT Ship_Container|1000;WHERE tgt
+A 20 shot stairs
+A 21 say stand at the stairs' control, press X; then the ramp's control in the same way
+AB 45 pic
+AB 60 pic
+B 61 say walk up the stairs and over the ramp: does he stand on it, not in it?
+
+[12] Explorer: shared doors and racks | both use the same expedition code; the house stands after ~20 s
+AB 0 chat #exp 9VKCTKUY
+A 4 do JUMPTO -1253603,415248,-5460,0
+B 4 do JUMPTO -1253403,415248,-5430,0
+AB 35 shot gate
+A 36 say in, down the stairs, right, left: the rack. A presses F there. B must see it slide and walk through without touching it
+AB 90 pic
+A 91 say then the wheel: A only
+AB 150 pic
+
+[13] Explorer: the late one | B leaves the game before A opens anything, A opens rack and wheel (step 12), then B joins again
+A 0 pic
+B 0 chat #exp 9VKCTKUY
+B 4 do JUMPTO -1253403,415248,-5430,0
+B 35 say go to the rack and the wheel: open already?
+AB 90 pic
+
+[14] Hooks and rope | both wear the Explorer Suit (shop -2337130 -1482480 -21750). Q left hook, E right hook, wheel up = up
+A 0 do JUMPTO -2337130,-1482480,-21750,0
+B 0 do JUMPTO -2337130,-1482980,-21750,90
+A 5 say face a wall or container within 4 m
+A 25 key Q
+A 27 key WHEELUP
+A 28 key WHEELUP
+A 29 key WHEELUP
+B 32 shot rope
+AB 33 pic
+A 45 key Q
+AB 50 pic
+
+[15] Parachute | A has the parachute in his bag; B looks up
+B 0 do JUMPTO -2337130,-1482480,-21750,0;LOOK 45,0
+A 0 do JUMPTO -2337130,-1481480,-1000,0
+A 2 key SPACE ## opens it: 10 m or more under the feet, parachute anywhere in the bag
+B 12 shot chute1
+AB 13 pic
+B 20 shot chute2
+AB 40 pic
+
+[16] Plane: out of the seat, and the guest at the lever | Starliner Cargo at Mangalia airport; the renter is A
+A 0 do JUMPTO -1860000,-1586000,-21600,0;SLEEP 8;TGT AirlineCgo|600;MARK;PC ServerEnterVehicleBySeatName|Vehicle:o=mark,SeatName:s=DriverSeat;SLEEP 2;PC ServerRent|Vehicle:o=mark;SLEEP 3;WHERE
+B 0 do JUMPTO -1860000,-1586200,-21600,0
+A 22 click 967 744
+A 24 do LEAVE;SLEEP 4;WHERE
+AB 32 pic
+A 34 do TOMARK;PC ServerEnterVehicleBySeatName|Vehicle:o=mark,SeatName:s=DriverSeat
+B 40 say go into the hold to the lever beside the big side door, press X: the ramp opens; X again: it shuts
+AB 90 pic
+AB 120 pic
+
+[17] Noodle shop | both behind the counter of the Golden Wok; F = Work here
+A 0 do JUMPTO -2114365,-1273241,-21757,136
+B 0 do JUMPTO -2114565,-1273241,-21757,136
+AB 14 key F
+AB 17 shot counter
+A 18 say Counter: Take order. Orders: Take this one. B: Orders: Cook. Then hand over; both read their money before and after
+AB 60 pic
+AB 120 pic
+AB 180 shot money
+
+[18] Party and storage | hand work: party menu, then a vehicle with a cargo space
+A 0 say invite B to the party (player list), B accepts
+AB 30 pic
+A 31 say put 2 boxes into a vehicle A owns; B takes one out and puts it into another slot
+AB 120 pic

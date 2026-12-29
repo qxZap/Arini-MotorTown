@@ -165,8 +165,8 @@ Known and left: the Starliner's folded main wheels reach into the wing (hidden b
 
 ## air12 (27 Dec 2026): free flight, water, lights, aircraft garages; staged in `dc_work/stage_air12`, install with `bash dc_work/install_air12.sh`, untested in game
 - **Garages.** `heli_garage.hpp` spawns two tagged garages (aircraft.ini `[PlaneGarage]`, `[HeliGarage]`: X, Y, Z, Yaw, ExtX/Y/Z half sizes, cm). Rows carry
-  GarageGameplayTagQuery `Vehicle.Aircraft.Plane` / `.Heli`; a car has no query (= any garage), so Tow to Garage's own test is patched (`hookTow`,
-  exe+0x60a363f). If the patch does not fit, no aircraft garage is placed. `[General] Garages=0` = off.
+  GarageGameplayTagQuery `Vehicle.Aircraft.Plane` / `.Heli`; who may use which garage is the shared `garage_rule.hpp` (28 Dec; one rule for tow and driving in, the first DLL in the process
+  runs it). If its patch does not fit, no aircraft garage is placed. `[General] Garages=0` = off.
 - **Hangar.** `metropolis/airport/hangar.py` (geometry, checks, fit) -> `hangar_blender.py` -> `w_import_airport.py` -> cook. Level edit: `plan_hangar.py`.
   The arrows PlaneGarage_ / HeliGarage_Mangalia in the level only show the places: move one and copy the numbers to aircraft.ini.
 - **Flight.** Planes have no attitude limits (PitchMax / BankMax are not read for them any more). DefaultsVersion 10 renews the rates once.
@@ -177,9 +177,9 @@ Known and left: the Starliner's folded main wheels reach into the wing (hidden b
 
 ## air13 (27 Dec 2026): airliner freight, lamps, flap steps, self-levelling switch; staged in `dc_work/stage_air13`, install with `bash dc_work/install_air13.sh`, untested in game
 - **Freight** (`heli_cargo.hpp`, all from aircraft.ini, no class names of ours in the code): `MainDoor`, `LoaderDoor` (component name prefixes), `LoaderFoot` (vehicle
-  frame, cm), `LoaderRange`. Door up, then the 4-section ramp unfolds; closing runs backwards. F at the ramp loads loose pieces lying round its foot one by one
+  frame, cm), `LoaderRange`. Door up, then the 4-section ramp unfolds; closing runs backwards. The lever at the ramp (the game's own prompt, X) loads loose pieces lying round its foot one by one
   (the game's own ServerLoadCargo + ServerStrapCargo); `\` = the same doors from the pilot's seat. The hold is AHEAD of the wing: aft, 2.2 t tip the plane on its tail.
-- The hold's box (`BOX` in starliner.py / heron.py) goes through `<craft>_meta.json` into make_config; the ramp's `Interaction` response is Ignore so only the plugin takes its F.
+- The hold's box (`BOX` in starliner.py / heron.py) goes through `<craft>_meta.json` into make_config; the ramp's `Interaction` response is Ignore so nobody presses the ramp itself.
 - **Flaps** `;` down a step, `'` up a step; **self-levelling** N; keys `,` `.` are the game's look left / right.
 - **Lamps:** `geo.on_skin` puts every lens on the measured skin; cones in `lamps.json`; `air27/lampcheck.py` (Blender) shoots 1,500 rays per spot at our own mesh.
 - `air27/cover.py` = drawn surface with no collision hull near it, `air27/panelcheck.py` = pilot's rays past the panel, `air27/holes.py` = open mesh.
@@ -190,9 +190,9 @@ Install: `bash dc_work/install_air14.sh`, or `... jeju` (same pak plus the freig
   doors 1.5 x 1.1 m on the right. Measured floor underside to belly skin 1.46 m, no fairing. Two cargo spaces: `MTVehicleCargoSpace` + `CargoHold2` (vehicle-clone-component).
 - Freighter = `air26/starcargo.py` (starliner.py with CARGO), row `C0733_StarlinerCargo`, class `Plane_AirlineCgo`; [Airliner] of aircraft.ini serves both (Match=plane_airline).
   Hold 14.75 x 2.10 x 1.75 m, door 2.76 x 2.0 m, 6-section ramp at 20.5 deg, 3 seats.
-- Heron: 12 seats along the walls, open floor 6.15 x 1.48 x 1.80 m in the middle, by the tail ramp or the side door.
+- Heron: 11 seats (air17) along the walls, open floor 6.15 x 1.48 x 1.80 m in the middle, by the tail ramp or the side door.
 - aircraft.ini holds: `MainDoor/LoaderDoor/LoaderFoot`, then the same with 2, 3; a hold whose door the aircraft lacks is skipped. balance.py --apply writes them from the meta.
-- F at a ramp's foot: loads what lies there, else unloads one piece per 0.7 s (host / single player only). `tailStand` holds a tail-heavy plane at 1.5 deg on the ground.
+- The hold's lever (X, the game's own prompt): loads what lies there, else unloads one piece per 0.7 s (host / single player only). `tailStand` holds a tail-heavy plane at 1.5 deg on the ground.
 - Balance: aft hold 2 t alone leaves 3 % on the nose, 8 t at the back third of the freighter is behind the main wheels. Load front first.
 - Bays: `bays_air14_proposal.json` (not applied). One spawn point sells one class.
 
@@ -210,4 +210,94 @@ Install: `bash dc_work/install_air14.sh`, or `... jeju` (same pak plus the freig
 - **Water:** the game's `NS_WaterSpray_Point` round the rotor, behind low propellers and at the hull; wakes and foam rings only when the Boater Town DLL exports
   `BT_SeaWakeTrail` / `BT_SeaRing`.
 - **Sound:** no thumps for the rotor, smooth harmonics for the piston engine (samples: `heli_selftest.exe <csv> <folder>`).
-- **Rescue cage:** `build_lab.py cage_box()` overrides Boater Town's blueprint with a cargo space over the whole deck.
+- **Rescue cage:** Boater Town's own blueprint (whole-deck cargo space, no engine). This pak must not carry a copy: ours won and brought the engine back.
+
+## air16 (27 Dec 2026, built and staged, not run in game): what the other players see
+- Gear and flaps: `shareLevers` writes them into `NetLC_ColdState.SirenIndex` (7700 + gear up 1 + flap step x 2) and sends the struct with the game's own `ServerSyncColdState`, exactly the
+  call the driver's game makes for headlights (0.7.21 exe+0x61c4b30). Replicated and saved by the game; every use of the index is range-checked and an aircraft has no siren sounds. No plugin
+  on the server needed, only on the machines that draw. `bt_net.hpp` was not needed.
+- `drivenHere`: a pilot on another machine is seen by `Pawn.PlayerState` (his controller never replicates), so rotors and propellers follow his engine there.
+- The unload lever's calls go through the controller of the player nearest to it (`presser`), so it works on a dedicated server with the DLL. Still per machine: ailerons, elevator, rudder.
+- Lights: `air27/lampcheck.py` leaves rotors and propellers out; four aircraft, gear down and up: 0 of 1,500 rays per beam on the aircraft's own mesh. Nothing changed.
+
+## Flight framework (27 Dec 2026, built, not run in game)
+- One source, two DLLs: `build_air17.bat` (the lab plugin, `plugins\aircraft.ini`) and `build_flight.bat` with `/DFLIGHT_FRAMEWORK` (`mt_plugin_FlightFramework.dll`: aircraft come from
+  `plugins\flight\*.ini`, player settings from `plugins\flight.ini`). Keys: `mt_loader/plugins/FLIGHT_FRAMEWORK.md`. `out_flight\probe\` is the same with the harness's command file.
+- Our aircraft on it: `dc_work/stage_flight/plugins/` (DLL, flight.ini, flight\AircraftLab.ini); take `mt_plugin_AircraftLab.dll` out, only one engine runs.
+- Jeju Air Logistics on it: `dc_work/friend_jal/` (data file, `run_jal.py go` = one test session, `pack/` = the zip).
+- air16b (`install_air16b.sh`, instead of air16): air16 + `heliAir`: with the pilot's seat empty the helicopter stops over the ground, not in the moving air.
+
+## air17 (27 Dec 2026, staged in `dc_work/stage_air17`, install with `bash dc_work/install_air17.sh`, untested in game; holds air16 + air16b)
+- 28 Dec review: Skylark pilots, eye and yokes 10 cm further back (rear seats 5 cm), two wipers (the game's own wiper data, `air27/wipers.py`; `install` after every cook, chain.sh does it).
+  White tail light and wing-tip strobes gone on all planes (the strobes flashed 17-30 cm behind the steady red/green lamps, the likely reason they looked pulsing). All lamps clearly weaker.
+- Controls: `bash air27/leversweep.sh "skylark starliner starcargo heron"` moves every yoke, stick, lever and pedal over its travel on the real meshes: 0 cuts into dash, panel, seats, pilots.
+  They are fixed parts of the Interior mesh: nothing moves them in game. Pictures: `air27/leverpics.sh`. The panel (SM_Air_Dash2) is one mesh for all aircraft, so shafts pass between its dials.
+- Keys rest while the player types in chat (`include/typing.hpp`).
+- **No utility slots:** Kuda has two and the installed vehicle mounts mod adds six more to the copy we start from. `make_config.py UTIL` drops all eight, `readback.py` asserts none is left (it fails when the mounts mod adds more).
+- **Rear winch:** Falcon1's `Prop_01` socket is itself tilted (pitch 3.14, roll -8.81). `turn_back` turns the holder back by that; the other two holders' sockets are straight.
+- **Left door:** `SM_HeliM_Door_L` / `SideDoorL`, 88 cm wide, x 1.22-2.10 m, slides aft 94 cm. 11 cabin seats (6 left 77.5 cm apart, 5 right 80 cm; 13 people with the pilots), SeatPositionType Chair (the car pose reaches 1.1 m ahead and put the legs in the next seat); check: `air27/seatcheck.py` (the game body in every seat). Same pose and 37 cm seats in the Starliner (27), the freighter (loadmaster) and the Skylark (rear two); pilots keep the car pose. Whole chain: `air27/chain.sh`. All HeliM parts share one paint sheet: re-import all of them.
+- **Cargo lever:** its prompt says what the press does (`leverWord`: Open ramp / Load cargo / Unload cargo / Close ramp / Stop / Hold full), and pieces slide along the ramp (`Slide`) with the game's metal and strap
+  sounds. On a guest's machine loading still goes straight in, without the slide.
+- Later round: a guest's loading should show the slide too (the host has to move the pieces: `presser` on the host, as unloading does).
+
+## air18 (28 Dec 2026, plugin built, models exported, NOT imported or cooked, untested in game)
+- **Stopped in mid-air:** every vehicle, character and loose cargo asks exe+0x5c0da00 (0.7.21) each tick whether the map round it is loaded; "no" makes the vehicle kinematic and its speed is gone. `flight_hold.hpp`
+  answers "loaded" within 80 m of an aircraft that flies on this machine; standing or taxiing keeps the game's hold. Fallback: held in flight all the same, it gets its velocity back.
+- **Lights:** the cabin spots had no switch at all (only boats.cpp switches such lamps, for boats). They follow `ToggleFunctions[3]`, which the game's interior-light key writes; the lit glass is its own part
+  (`Glow_Cabin`). Head lamps count in lux and a car has 10: taxi 450 -> 12, landing 900 -> 25 and on high beam only. One pulsing beacon on top, no belly beacon, no strobes.
+- **Controls:** `SM_*_Ctl*` parts, moved in `animate()` inside the travels `air27/leversweep.py` checks. No flap or gear lever is modelled. On other players' machines sticks and pedals rest (levers follow).
+- **Handling:** `stick()` = `ControlLag` then `Inertia` (longer with a load); aircraft.ini DefaultsVersion 11 renews the rates.
+- **Load:** `loadFeel` measures what loose cargo does to the airframe (the sling's observer) and the trim carries it; `EmptyKg` replaces "the lightest it was seen".
+- **Ditching:** `FloatSeconds` (Skylark 20, Starliner 30, Heron 12; half after a hit over 15 m/s), then about 4 m/s down. FloatVolume counts only when it is 0.
+- The log has the fuel ratio once a minute in flight. Import, cook, pak: `air27/chain18.sh`; install: `dc_work/install_air18.sh` (`dll` = plugin only, works on the air17 pak). Pictures: `air27/ctlpics.py`.
+- **Gear legs are solid (28 Dec, untested in game):** `LegGuardNose/L/R` = hidden PhysicsOnly boxes round each leg, 30 cm over the ground up into the belly (`make_config.py leg_boxes`).
+  Before, only the hull was solid: whatever passes under the belly went through the wheels. The plugin (`R_GUARD`) switches them off with the gear up.
+- **Tyres in the asphalt (28 Dec, untested in game):** every aircraft stood with its origin 1.5 cm under the airport top (logged -21871 on -21869.5; a freighter 3.5 cm), plus the nose going down under power and braking:
+  the drawn legs were fixed to the body. Mounts are `SINK` 1.5 cm lower (balance.py) and `legsOnGround` slides each drawn leg until its tyre stands on what is under it (12 cm up, hangs 4 cm in the air). Log line: `wheels <class>: ...`.
+- Game test on the installed files: `run_air18.py check | go [wheels lights freight belly stop]` (loadtest character, no save touched).
+
+## air19 (28 Dec 2026, plugin only, `mt_loader/build_air19.bat` -> `out_air19`, md5 e90179ef, played by the harness 28 Dec)
+- **Cabin light:** the game's L never writes `ToggleFunctions[3]` for a vehicle without `MTVehicleInteriorLight` actors, and no aircraft of ours has one. The plugin takes L itself; the switch rides in the `SirenIndex` code
+  with gear and flaps (codes 7700-7711). All players need air19: an older plugin ignores codes over 7705, gear and flaps included.
+- **Take-off:** `wingLoad` = load^0.35 for lift and thrust only (controls keep the true weight). `takeoff_sim.py`: freighter with 8 t 585 m, with 16 t 746 m, of 1,100 m; empty unchanged.
+- **Fuel:** `thirst` multiplies `FuelConsumption` of `AC_Turboprops*` by 6.5 in memory: ~1,200 l of the 8,000 l tank from Mangalia to Jeju (was ~190).
+- `fCompLoc` was never looked up: broke the drawn-tyre log and sent the cargo slide to the middle of the map.
+- Harness: `TAKEOFF`, `FLY x y alt kmh`, `LAND x y yaw`, `FLAPS`, `STOCK <word> n kg` (heli_probe.hpp). Session: `run_air19.py check | go [lights takeoff freight belly]`.
+- **Loading never worked before air19:** `gsCDO` (GameplayStatics' default object) was never looked up, so `actorsOf` found nothing. And a piece sliding up the ramp shoved the parked freighter ~7 m each time: `solid()` takes its collision off on the way.
+- **In game (28 Dec, single player):** 16 x 500 kg in, plane moved 0 cm, 16 aboard in flight; freighter 23.6 t off after 610 m at 185 km/h (take-off flaps; simulation 489 m, so add 25 %), empty 420 m; small plane's cabin light follows L.
+  Fuel: 245 l a minute at full power, ~95-100 at 300 km/h. Not seen: a landing, belly landing, the other three cabin lights, a guest's machine.
+- Fallback without loading: `build_air19n.bat` (`NO_CARGO_LOADING`). The test pilot circles a waypoint 2 km to its side for ever at 300 km/h (turn radius 1.5 km): put waypoints 4 km apart (run_air19.py `circuit`).
+
+## air20 (28 Dec 2026): after the first two-player test; plugin only (`mt_loader/out_air20`), untested in game
+- A listen host holds every player's controller. `localPC` was the first one found, i.e. the guest's: the host was never stood in the cabin, and his levers looked at the guest.
+  Now `pickPlayers` takes the one with IsLocalController; the host's machine stands every player in the aisle, a guest's machine its own.
+- Loaded and unloaded pieces lie on the ramp (`lieOn`, `wayUp`, `wayDown` in heli_cargo.hpp): tilted with it, over its head, round its side. The ramp is read from the door component's hinge + LoaderFoot.
+  shortcut: a guest's press still puts the pieces straight in; a piece longer than the hold is deep sticks through its wall for a moment.
+
+## air21 (28 Dec 2026): unloading, cabin light, the host loads for a guest (`mt_loader/out_air21`), untested in game
+- **A piece leaves a hold only through the game's own take-out** (`takeOut`: exe+0x6100f50, what ServerPickupCargo calls). ServerRemoveDroppedCargo only edits Net_DroppedCargos.
+  `solid()` is now the game's physics / collision switch (exe+0x5acfe90): no fall speed is gathered on the ramp.
+- The host's machine loads for whoever presses; a guest's machine waits 2.5 s and loads itself only if nothing moved (host without the plugin).
+- A kind of cargo an EMPTY hold refuses (trash bags: the game's text about "manually loaded cargo" is its text for every refusal) is no longer offered.
+- Cabin light: `cabinFill`, one 20 cd point light under each QX_CabinLight, reach 2.45 m; `[General] CabinLight=` in aircraft.ini changes the 20.
+- air22 (`out_air22`): the take-out's pattern starts 14 bytes in, because winhttp.dll (the loader) has a jump on the function's first bytes; air21 never found it. Patterns for find_sig: check the running game, not only the exe.
+- air23 (`out_air23`): a refused piece goes back and the other kinds still load; that kind is offered again once fewer pieces are in the hold (never, if an empty hold refused it). "Hold full" is gone: the lever then says Unload cargo.
+- air24 (`out_air24`): cargo refusals are log lines only, nothing on screen.
+
+## air25 (29 Dec 2026): interior light on the game's switch, no outside light inside (`mt_loader/out_air25`, plugin only, untested in game)
+- **Interior light:** air19's finding was wrong. The game's key (`Driving_InteriorLight`; on this PC bound to **Insert**, not L) does flip `ToggleFunctions[3]` on any vehicle (exe+0x61c0048, no lamp actor asked for) and sends it to all.
+  The plugin only read L. Now lamps, glow and light follow `ToggleFunctions[3]`; L is gone. Codes 7706-7711 are still read. Test scripts must press the bound key.
+- The helicopter's cabin lamps sit in its Interior mesh on `M_Air_Lens`, which always glows: `lampGlass` swaps that slot to `M_Air_VC` while the light is off. Planes have `Glow_Cabin`.
+- Brightness: `CabinLight` (20 cd) + sun lux / 20, so it shows by day (sun 20-55 klux: about 1,000-2,700 cd).
+- **Light through the hull:** the game adds a helper spot (`MTVehicleHeadLight.FogLight`: 65 deg half cone, 20 m, 5 lux, no shadows) to every low-beam lamp of the vehicle you drive (exe+0x6216840). The airliner's lamps are in the wings
+  behind the nose, so it lit cockpit and cabin from behind. `narrowHelper` gives it the lamp's own cone. High beam = cone x 1.2, reach x 2.5. Nav lights: reach cut to 50 cm (sides) and 60 cm (roof).
+- Check: `air27/insidelight.py` (every outside light against every inside face; must say bad 0). Picture: `air27/insidepic.py` -> `air27/out/inside_sheet.png`.
+
+## air26 (29 Dec 2026): the ramps hold cargo (`mt_loader/out_air26`, plugin only, holds air25, untested in game)
+- **Cause:** every ramp section, door and the Interior are `QueryOnly` (make_config `walk_collision`): feet, wheels and prompts see them, the physics does not, so EVERY loose piece fell through, vanilla or ours.
+  All 133 cargo classes are the same to the physics (object type Cargo, simple bodies); the lever only worked because the plugin carries the piece. The hold's floor was fine (a hull 6 cm under the drawn floor).
+- `padTick` (heli_cargo.hpp): one hidden box per hold, PhysicsOnly, 1 kg, object type Vehicle, blocks only Cargo / PhysicsBody / Destructible. Open: along the drawn ramp's top, measured by `rampTop` (LoaderFoot is up to 1.1 m
+  past the ramp's end). Folded: upright in the doorway. It never moves while solid. Off while the ramp moves with nothing on it; with cargo on it the ramp stays out / comes back (`keepOut`, log line only).
+- What stands where the ramp comes down is put on it first. Loading also takes what lies anywhere on the ramp (it was 6 m round the foot, up to 3 m high).
+- shortcut: another vehicle's chassis still passes the ramp (its wheels do not); the side door of the folded hold itself is not solid, the pad behind it is.
+- Check: `air27/rampbox.py` (must say bad 0) -> `air27/out/ramp_table.csv`.

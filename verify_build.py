@@ -43,6 +43,8 @@ _PAK_PREFIX = os.environ.get('MTMI_PAK_PREFIX', '' if os.environ.get('MTMI_PAK_P
 DEPLOYED_PAK = GAME_PAKDIR / f"{_PAK_PREFIX}{MODNAME}.pak"
 if RELEASE_NAME and DEPLOY_PAK_NAME.endswith(f"{RELEASE_NAME}_P.pak"):   # 15 Dec 2026: the one merged mod (mt_paths)
     DEPLOYED_PAK = GAME_PAKDIR / DEPLOY_PAK_NAME
+if os.environ.get("MTMI_VERIFY_PAK"):   # a staged pak; mt_paths ignores MTMI_GAME_PAKDIR
+    DEPLOYED_PAK = Path(os.environ["MTMI_VERIFY_PAK"])
 INJECTOR = REPO_ROOT / "MTBPInjector" / "bin" / "Release" / "net8.0" / "MTBPInjector.exe"
 DP_JSON = REPO_ROOT / "delivery_points.json"
 

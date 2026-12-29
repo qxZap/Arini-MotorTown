@@ -47,7 +47,7 @@ def const(m, v, x, y): return E(m, unreal.MaterialExpressionConstant, x, y, r=v)
 
 def op(m, cls, a, b, x, y, ia="A", ib="B"):
     e = E(m, cls, x, y)
-    mel.connect_material_expressions(a[0], a[1], e, ia); mel.connect_material_expressions(b[0], b[1], e, ib)
+    assert mel.connect_material_expressions(a[0], a[1], e, ia) and mel.connect_material_expressions(b[0], b[1], e, ib), (m.get_name(), a[1], b[1])
     return e
 
 
@@ -75,7 +75,7 @@ def painted(t, name="M_BT_PaintedSteel", colour=None):
     # paint: the vertex colour, a little grimed by the rust map's darker patches
     grime = op(m, unreal.MaterialExpressionMultiply, (rust, "R"), (const(m, 0.25, -850, 150), ""), -700, 100)
     gfac = op(m, unreal.MaterialExpressionAdd, (grime, ""), (const(m, 0.78, -700, 250), ""), -550, 100)
-    paint = op(m, unreal.MaterialExpressionMultiply, (vc, "RGB" if colour is None else ""), (gfac, ""), -400, -200)
+    paint = op(m, unreal.MaterialExpressionMultiply, (vc, ""), (gfac, ""), -400, -200)
     base = E(m, unreal.MaterialExpressionLinearInterpolate, -200, -100)
     mel.connect_material_expressions(paint, "", base, "A"); mel.connect_material_expressions(steel, "RGB", base, "B")
     mel.connect_material_expressions(wear, "", base, "Alpha")
@@ -184,3 +184,5 @@ for name in ["SM_BT_NetCraneBase", "SM_BT_NetCraneSlew", "SM_BT_NetCraneS1", "SM
     lib.save_loaded_asset(sm, False)
     unreal.log_warning(f"CRANEMAT {name}Big: " + ", ".join(f"{s_.material_slot_name}={s_.material_interface.get_name()}" for s_ in mats))
 for a in [PAINT, GALV, ROPE, GLOW, FACE, PAINT_BIG] + list(t.values()): lib.save_loaded_asset(a, False)
+# the approved look is flat matte charcoal (25 Dec): the textured paint above never stays
+exec(open(r"D:/MTLiveMap/dc_work/fishing/w_matte_mats.py", encoding="utf-8").read())

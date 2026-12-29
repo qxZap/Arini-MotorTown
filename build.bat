@@ -626,6 +626,9 @@ if "%STEP_CONVERT%"=="1" (
     "%INJECTOR%" set-component-props --uasset "!INJECT_SRC!" --mappings "%MTMI_MAPPINGS%" --outer JejuAirport1F --export BusStopInteractionMesh --vec RelativeScale3D=268:40:4 --rotator RelativeRotation=0:43.5:0 --output "%MTMI_WORK_DIR%\Jeju_World_air1f.umap"
     if errorlevel 1 exit /b 1
     set "INJECT_SRC=%MTMI_WORK_DIR%\Jeju_World_air1f.umap"
+    rem 28 Dec 2026 (user): the propeller plane that takes off at Jeju airport (vanilla Plane_01_0) is gone; the other airstrips keep theirs.
+    "%INJECTOR%" clear-cell-actor --cells "%MTMI_GAME_CONTENT%\Maps\Jeju\Jeju_World\_Generated_" --class Plane_01_C --actor Plane_01_0 --out-dir "%GENDIR%" --mappings "%MTMI_MAPPINGS%"
+    if errorlevel 1 exit /b 1
     rem 9 Dec 2026: bus routes players drive as bus jobs (bus_routes.json). After the clone stage, so the stops and
     rem terminals exist; before inject-static, on the small map. A stop name that matches nothing fails the build.
     if exist "%~dp0bus_routes.json" if not "%MTMI_SKIP_BUS_ROUTES%"=="1" (

@@ -90,17 +90,6 @@
     "Roll": 0.0
    },
    {
-    "vehicle_path": "/Game/Cars/Models/Kuda/Ship_OreCarrier1",
-    "vehicle_key": "C0707_OreCarrier",
-    "world_coords": true,
-    "X": -864265.0,
-    "Y": 1165627.0,
-    "Z": -21147.0,
-    "Pitch": 0.0,
-    "Yaw": 180.0,
-    "Roll": 0.0
-   },
-   {
     "vehicle_path": "/Game/Cars/Models/Kuda/Boat_Trawler_Kd1",
     "vehicle_key": "C0712_Trawler",
     "world_coords": true,
@@ -128,7 +117,7 @@
     "world_coords": true,
     "X": -810439.0,
     "Y": 1193909.4,
-    "Z": -22437.0,
+    "Z": -22374.0,
     "Pitch": 0.0,
     "Yaw": -62.0,
     "Roll": 0.0

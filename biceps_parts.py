@@ -15,6 +15,7 @@ import copy
 import glob
 import json
 import os
+import shutil
 import sys
 
 sys.path.insert(0, r"D:\MT\MoreTuning\Rebase")
@@ -27,7 +28,7 @@ DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "BoaterTown_P" i
 PACKAGE = "/Game/DataAsset/VehicleParts/VehicleParts_" + ("BoaterTown" if BOATS else "Biceps")
 # 25 Dec 2026 (user: the race cars ship inside Boater Town): with BOATS=1 these kit cars' tuning parts join the boat parts.
 # BT_CARS env (comma list) overrides; "-" = none. dc_work/cars_1225/bt_cars.py moves the same cars into vehicles_boats_0721.json.
-BT_CARS_DEFAULT = ["Biceps", "LumenLMP", "VortexFormula", "OvalKing", "GravelStorm", "Brooklands30", "SprintKart", "PaddockHauler", "BlazeCoupe", "CrimsonBolt", "CrimsonStrike", "DrakeGTS", "ApexGT3", "AzureEdge", "CobaltBlade", "Exotic", "Sedan", "SedanPolice", "HarborBrute", "CrewHauler"]
+BT_CARS_DEFAULT = ["Biceps", "LumenLMP", "VortexFormula", "OvalKing", "GravelStorm", "Brooklands30", "SprintKart", "PaddockHauler", "BlazeCoupe", "CrimsonBolt", "CrimsonStrike", "DrakeGTS", "ApexGT3", "AzureEdge", "CobaltBlade", "Exotic", "Sedan", "SedanPolice", "HarborBrute", "CrewHauler", "SableGTX", "Bastion", "SherpaSix", "ShaleCoupe", "OnyxRacer", "SteelWedge", "StaticBolt", "ZenkiTourer", "SunRoadster", "EmeraldRush", "FrostCoupe", "HarborSport"]
 _btc = os.environ.get("BT_CARS")
 BT_CARS = [] if _btc == "-" else (_btc.split(",") if _btc else BT_CARS_DEFAULT)
 # Every kit car of the mod: its kit frame, the vehicle row its parts lock to, where its meshes live.
@@ -38,7 +39,7 @@ CARS = {
                          "RollCage_P2": "Biceps Roll Cage"},
                "colors": {"Roof_P1": [("SoftTop", "Soft Top", (24, 24, 26))]}},
     "Exotic": {"frame": "SK_Veh_Preset_Exotic", "vehicle": "C0101_Exotic", "presets": ["01", "02", "03", "04"]},
-    "Sedan": {"frame": "SK_Veh_Preset_Sedan", "vehicle": "C0102_Sedan", "presets": ["01", "02", "03", "04"]},
+    "Sedan": {"frame": "SK_Veh_Preset_Sedan", "vehicle": "C0102_Sedan", "presets": ["01", "02", "03", "04"], "also": ["C0104_SedanPolice"]},
     "SedanPolice": {"frame": "SK_Veh_Preset_Sedan", "vehicle": "C0104_SedanPolice", "presets": ["05"]},
 }
 # Single cars (one preset each), registered from kit_cars_refs.json: real-world reference per model.
@@ -89,12 +90,9 @@ LABEL = {"FrontBumper": "Front Bumper", "RearBumper": "Rear Bumper", "SideSkirt"
          "Louvers": "Rear Window Louvers", "Bullbar": "Nudge Bar", "RollCage": "Roll Cage", "SpareWheel": "Spare Wheel"}
 # shop names that differ from the key (26 Dec 2026)
 SHOP = {"Sedan": "Marshal", "SedanPolice": "Marshal Police", "HarborBrute": "Brute", "CrewHauler": "Crew Hauler"}
-SHOP_PART = {"DrakeGTS_FrontBumper_P1": "Drake GTS Extreme Front Aero", "CobaltBlade_RearBumper_P1": "Cobalt Blade Rear Diffuser", "DrakeGTS_RearBumper_P1": "Drake GTS Extreme Rear Diffuser", "HarborBrute_FrontBumper_P2": "Brute Front Splitter", "HarborBrute_SideSkirt_P2": "Brute Side Skirts", "HarborBrute_RearWing_P2": "Brute Ducktail Spoiler", "HarborBrute_RearWing_P3": "Brute GT Wing", "HarborBrute_Bonnet_P2": "Brute Hood Scoop", "HarborBrute_Louvers_P2": "Brute Rear Window Louvers", "CrewHauler_Roof_P2": "Crew Hauler Roof Rack With Light Bar", "CrewHauler_Bullbar_P2": "Crew Hauler Brush Guard", "CrewHauler_SideSkirt_P2": "Crew Hauler Side Steps", "CrewHauler_RollCage_P2": "Crew Hauler Sport Bar", "CrewHauler_Bonnet_P2": "Crew Hauler Hood Scoop", "SedanPolice_Bullbar_P5": "Marshal Police Push Bar", "SedanPolice_Roof_P5": "Marshal Police Light Bar"}
+SHOP_PART = {"HarborSport_RearWing_P2": "Harbor Sport Competition Boot Lip", "HarborSport_RearWing_P3": "Harbor Sport Track Wing", "HarborSport_FrontBumper_P2": "Harbor Sport Competition Front Lip", "HarborSport_FrontBumper_P3": "Harbor Sport Lightweight Special Splitter", "HarborSport_Bonnet_P1": "Harbor Sport Bonnet", "HarborSport_Bonnet_P2": "Harbor Sport Vented Carbon Bonnet", "HarborSport_RearBumper_P2": "Harbor Sport Black Tailpipes", "HarborSport_RearBumper_P3": "Harbor Sport Carbon Diffuser", "HarborSport_SideSkirt_P2": "Harbor Sport Side Blades", "EmeraldRush_Bonnet_P1": "Emerald Rush Bonnet", "EmeraldRush_RearWing_P1": "Emerald Rush Fixed Rear Wing", "EmeraldRush_Bonnet_P2": "Emerald Rush Carbon Vented Bonnet", "EmeraldRush_FrontBumper_P2": "Emerald Rush Circuit Front Lip", "EmeraldRush_Fender_P2": "Emerald Rush Circuit Fender Louvres", "EmeraldRush_SideSkirt_P2": "Emerald Rush Circuit Side Blades", "EmeraldRush_RearWing_P2": "Emerald Rush Circuit Wing", "EmeraldRush_RearBumper_P2": "Emerald Rush Circuit Diffuser", "EmeraldRush_FrontBumper_P3": "Emerald Rush Black Two-Stage Splitter", "EmeraldRush_Fender_P3": "Emerald Rush Black Arches", "EmeraldRush_SideSkirt_P3": "Emerald Rush Black Side Blades", "EmeraldRush_RearWing_P3": "Emerald Rush Black Stacked Wing", "EmeraldRush_RearBumper_P3": "Emerald Rush Black Diffuser", "FrostCoupe_Bonnet_P1": "Frost Coupe Bonnet", "FrostCoupe_Bonnet_P2": "Frost Coupe Track Vented Bonnet", "FrostCoupe_Bonnet_P3": "Frost Coupe Carbon Bonnet", "FrostCoupe_FrontBumper_P2": "Frost Coupe Track Splitter and Canards", "FrostCoupe_FrontBumper_P3": "Frost Coupe Night Front Lip", "FrostCoupe_Fender_P2": "Frost Coupe Track Arches", "FrostCoupe_SideSkirt_P2": "Frost Coupe Track Side Blades", "FrostCoupe_SideSkirt_P3": "Frost Coupe Night Side Blades", "FrostCoupe_RearWing_P2": "Frost Coupe Track Wing", "FrostCoupe_RearWing_P3": "Frost Coupe Night Ducktail", "FrostCoupe_RearBumper_P2": "Frost Coupe Track Diffuser", "FrostCoupe_RearBumper_P3": "Frost Coupe Night Diffuser", "SunRoadster_Roof_P1": "Sun Roadster Soft Top, Up", "SunRoadster_Bonnet_P1": "Sun Roadster Bonnet", "SunRoadster_Bonnet_P2": "Sun Roadster Hood Scoop", "SunRoadster_FrontBumper_P2": "Sun Roadster Chin Spoiler", "SunRoadster_RearBumper_P2": "Sun Roadster Big Tailpipes", "SunRoadster_RearWing_P2": "Sun Roadster Ducktail", "SunRoadster_SideSkirt_P2": "Sun Roadster Chrome Rocker Trims", "SunRoadster_Fender_P3": "Sun Roadster Wide Arches", "SunRoadster_RollCage_P2": "Sun Roadster Half Cage", "ZenkiTourer_RearWing_P1": "Zenki Tourer Factory Tall Wing", "ZenkiTourer_RearWing_P2": "Zenki Tourer Street Ducktail", "ZenkiTourer_RearWing_P3": "Zenki Tourer Drift Wing", "ZenkiTourer_FrontBumper_P2": "Zenki Tourer Street Front Lip", "ZenkiTourer_FrontBumper_P3": "Zenki Tourer Drift Splitter", "ZenkiTourer_Bonnet_P1": "Zenki Tourer Bonnet", "ZenkiTourer_Bonnet_P2": "Zenki Tourer Vented Carbon Bonnet", "ZenkiTourer_RearBumper_P2": "Zenki Tourer Big Bore Tailpipe", "ZenkiTourer_RearBumper_P3": "Zenki Tourer Carbon Diffuser", "ZenkiTourer_SideSkirt_P2": "Zenki Tourer Side Blades", "ZenkiTourer_Fender_P2": "Zenki Tourer Drift Wide Arches", "ZenkiTourer_RollCage_P2": "Zenki Tourer Half Cage", "SteelWedge_Bonnet_P1": "Steel Wedge Front Trunk Lid", "SteelWedge_Bonnet_P2": "Steel Wedge Colour Wrap Trunk Lid", "SteelWedge_Fender_P2": "Steel Wedge Colour Wrap", "SteelWedge_FrontBumper_P2": "Steel Wedge Street Front Lip", "SteelWedge_SideSkirt_P3": "Steel Wedge Street Side Blades", "SteelWedge_RearWing_P2": "Steel Wedge Street Tail Spoiler", "SteelWedge_Bullbar_P2": "Steel Wedge Trail Guard and Winch", "SteelWedge_Roof_P2": "Steel Wedge Trail Light Bar and Roof Tray", "SteelWedge_SideSkirt_P2": "Steel Wedge Trail Rock Sliders", "SteelWedge_RearBumper_P2": "Steel Wedge Trail Rear Guard and Shackles", "SteelWedge_Louvers_P2": "Steel Wedge Bed Spare Wheel and Cans", "StaticBolt_Bonnet_P1": "Static Bolt Front Trunk Lid", "StaticBolt_Bonnet_P2": "Static Bolt Carbon Vented Trunk Lid", "StaticBolt_FrontBumper_P2": "Static Bolt Launch Front Lip", "StaticBolt_SideSkirt_P2": "Static Bolt Launch Side Blades", "StaticBolt_RearWing_P2": "Static Bolt Launch Ducktail", "StaticBolt_RearBumper_P2": "Static Bolt Launch Diffuser", "StaticBolt_FrontBumper_P3": "Static Bolt Thrust Splitter and Canards", "StaticBolt_SideSkirt_P3": "Static Bolt Thrust Side Blades", "StaticBolt_RearWing_P3": "Static Bolt Thrust Rear Wing", "StaticBolt_RearBumper_P3": "Static Bolt Thrust Gas Nozzles", "StaticBolt_RollCage_P3": "Static Bolt Thrust Gas Bottles", "Bastion_Bonnet_P1": "Bastion Bonnet", "Bastion_Bonnet_P2": "Bastion Wide Carbon Bonnet", "Bastion_FrontBumper_P2": "Bastion Wide Front Lip and Lamps", "Bastion_Fender_P2": "Bastion Wide Bolt-On Arches", "Bastion_SideSkirt_P3": "Bastion Wide Side Blades", "Bastion_RearWing_P2": "Bastion Wide Roof Spoiler", "Bastion_RearBumper_P2": "Bastion Wide Rear Diffuser", "Bastion_Bullbar_P2": "Bastion Trail Guard and Winch", "Bastion_Fender_P3": "Bastion Trail Arches and Snorkel", "Bastion_Roof_P2": "Bastion Trail Roof Rack and Light Bar", "Bastion_SideSkirt_P2": "Bastion Trail Side Steps", "Bastion_Louvers_P2": "Bastion Trail Rear Ladder", "SherpaSix_Bonnet_P1": "Sherpa Six Bonnet", "SherpaSix_Bonnet_P2": "Sherpa Six Carbon Vented Bonnet", "SherpaSix_FrontBumper_P2": "Sherpa Six Carbon Front Lip", "SherpaSix_Fender_P3": "Sherpa Six Carbon Arch Trims", "SherpaSix_RearBumper_P2": "Sherpa Six Carbon Diffuser, Four Pipes", "SherpaSix_Bullbar_P2": "Sherpa Six Expedition Guard and Winch", "SherpaSix_Fender_P2": "Sherpa Six Expedition Snorkel", "SherpaSix_Roof_P2": "Sherpa Six Expedition Roof Rack", "SherpaSix_SideSkirt_P2": "Sherpa Six Expedition Side Steps", "SherpaSix_Louvers_P2": "Sherpa Six Bed Spare Wheel and Cans", "SherpaSix_RearWing_P2": "Sherpa Six Expedition Work Lights", "OnyxRacer_RearWing_P2": "Onyx Racer Lightweight Ducktail", "OnyxRacer_RearWing_P3": "Onyx Racer Race Wing", "OnyxRacer_FrontBumper_P2": "Onyx Racer Lightweight Carbon Lip", "OnyxRacer_FrontBumper_P3": "Onyx Racer Race Splitter", "OnyxRacer_Bonnet_P1": "Onyx Racer Bonnet", "OnyxRacer_Bonnet_P2": "Onyx Racer Vented Carbon Bonnet", "OnyxRacer_RearBumper_P3": "Onyx Racer Carbon Diffuser", "OnyxRacer_SideSkirt_P2": "Onyx Racer Side Blades", "OnyxRacer_Fender_P2": "Onyx Racer Race Wide Arches", "OnyxRacer_RollCage_P2": "Onyx Racer Half Cage", "ShaleCoupe_RearWing_P1": "Shale Coupe Factory Rear Wing", "ShaleCoupe_RearWing_P2": "Shale Coupe Lightweight Low Wing", "ShaleCoupe_RearWing_P3": "Shale Coupe Track Wing", "ShaleCoupe_FrontBumper_P2": "Shale Coupe GT Front Lip", "ShaleCoupe_FrontBumper_P3": "Shale Coupe Track Splitter", "ShaleCoupe_Bonnet_P1": "Shale Coupe Bonnet", "ShaleCoupe_Bonnet_P2": "Shale Coupe Vented Carbon Bonnet", "ShaleCoupe_RearBumper_P2": "Shale Coupe Black Tailpipes", "ShaleCoupe_RearBumper_P3": "Shale Coupe Track Diffuser", "ShaleCoupe_SideSkirt_P2": "Shale Coupe Side Blades", "ShaleCoupe_Fender_P2": "Shale Coupe Wide Arches", "ShaleCoupe_RollCage_P2": "Shale Coupe Half Cage", "Bastion_Bonnet_P1": "Bastion Bonnet", "Bastion_Bonnet_P2": "Bastion Wide Carbon Bonnet", "Bastion_FrontBumper_P2": "Bastion Wide Front Lip and Lamps", "Bastion_Fender_P2": "Bastion Wide Bolt-On Arches", "Bastion_SideSkirt_P3": "Bastion Wide Side Blades", "Bastion_RearWing_P2": "Bastion Wide Roof Spoiler", "Bastion_RearBumper_P2": "Bastion Wide Rear Diffuser", "Bastion_Bullbar_P2": "Bastion Trail Guard and Winch", "Bastion_Fender_P3": "Bastion Trail Arches and Snorkel", "Bastion_Roof_P2": "Bastion Trail Roof Rack and Light Bar", "Bastion_SideSkirt_P2": "Bastion Trail Side Steps", "Bastion_Louvers_P2": "Bastion Trail Rear Ladder", "SherpaSix_Bonnet_P1": "Sherpa Six Bonnet", "SherpaSix_Bonnet_P2": "Sherpa Six Carbon Vented Bonnet", "SherpaSix_FrontBumper_P2": "Sherpa Six Carbon Front Lip", "SherpaSix_Fender_P3": "Sherpa Six Carbon Arch Trims", "SherpaSix_RearBumper_P2": "Sherpa Six Carbon Diffuser, Four Pipes", "SherpaSix_Bullbar_P2": "Sherpa Six Expedition Guard and Winch", "SherpaSix_Fender_P2": "Sherpa Six Expedition Snorkel", "SherpaSix_Roof_P2": "Sherpa Six Expedition Roof Rack", "SherpaSix_SideSkirt_P2": "Sherpa Six Expedition Side Steps", "SherpaSix_Louvers_P2": "Sherpa Six Bed Spare Wheel and Cans", "SherpaSix_RearWing_P2": "Sherpa Six Expedition Work Lights", "SableGTX_FrontBumper_P1": "Sable GTX Chrome Grille Surround", "SableGTX_FrontBumper_P2": "Sable GTX Comp Black Grille and Lip", "SableGTX_FrontBumper_P3": "Sable GTX Club Carbon Lip", "SableGTX_FrontBumper_P4": "Sable GTX Track Splitter", "SableGTX_Bonnet_P1": "Sable GTX Bonnet", "SableGTX_Bonnet_P2": "Sable GTX Club Vented Carbon Bonnet", "SableGTX_RearWing_P1": "Sable GTX Street Wing", "SableGTX_RearWing_P2": "Sable GTX Track Wing", "SableGTX_RearWing_P3": "Sable GTX Club Ducktail", "SableGTX_RearBumper_P2": "Sable GTX Comp Black Tailpipes", "SableGTX_RearBumper_P3": "Sable GTX Track Diffuser", "SableGTX_SideSkirt_P2": "Sable GTX Carbon Side Blades", "SableGTX_Fender_P2": "Sable GTX Wide Arches", "SableGTX_RollCage_P2": "Sable GTX Track Half Cage", "DrakeGTS_FrontBumper_P1": "Drake GTS Extreme Front Aero", "CobaltBlade_RearBumper_P1": "Cobalt Blade Rear Diffuser", "DrakeGTS_RearBumper_P1": "Drake GTS Extreme Rear Diffuser", "HarborBrute_FrontBumper_P2": "Brute Front Splitter", "HarborBrute_SideSkirt_P2": "Brute Side Skirts", "HarborBrute_RearWing_P2": "Brute Ducktail Spoiler", "HarborBrute_RearWing_P3": "Brute GT Wing", "HarborBrute_Bonnet_P2": "Brute Hood Scoop", "HarborBrute_Louvers_P2": "Brute Rear Window Louvers", "CrewHauler_Roof_P2": "Crew Hauler Roof Rack With Light Bar", "CrewHauler_Bullbar_P2": "Crew Hauler Brush Guard", "CrewHauler_SideSkirt_P2": "Crew Hauler Side Steps", "CrewHauler_RollCage_P2": "Crew Hauler Sport Bar", "CrewHauler_Bonnet_P2": "Crew Hauler Hood Scoop", "SedanPolice_Bullbar_P5": "Marshal Police Push Bar", "SedanPolice_Roof_P5": "Marshal Police Light Bar"}
 # Part-level paint channels every car gets for a slot (a roll cage is always its own colour).
 SLOT_COLORS = {"RollCage": [("RollCage_01", "Roll Cage", (30, 30, 32))]}
-# The factory build: preset 1 is the car as sold (its stripped body carries none of these).
-DEFAULTS = ["FrontBumper_P1", "RearBumper_P1", "Bonnet_P1", "Roof_P1"]
-# a car whose kit is a single later preset (the police Sedan is preset 05) fits that preset's set
 
 
 # Presets reuse pieces: Muscle_02 and _04 carry the very same roof. partsig.py (scratchpad factory/)
@@ -147,6 +145,19 @@ def kit_parts(sigs=None, car="Biceps"):
             seen.add(key)
             out.append((slot, preset))
     return out
+
+
+# P1 parts that are upgrades, not pieces of the car as sold: the body is whole without them
+OPTIONAL = {("SableGTX", "RearWing"), ("AzureEdge", "RearWing"), ("AzureEdge", "SideSkirt"), ("CobaltBlade", "RearWing"), ("CobaltBlade", "SideSkirt"),
+            ("SunRoadster", "Roof")}      # the soft top, up: sold with the top down
+
+
+def stock_parts(car, parts):
+    """[(slot, 'P<n>')] the car leaves the factory with: every P1 piece, since the body was cut without it (28 Dec 2026: cars came
+    without a bonnet). A car whose kit IS one later preset (the police Sedan, 05) wears that whole preset."""
+    n = CARS[car]["presets"][0]
+    n = f"P{int(n)}" if n.isdigit() and parts and {p for _, p in parts} == {f"P{int(n)}"} else "P1"
+    return [(s, p) for s, p in parts if p == n and (car, s) not in OPTIONAL]
 
 
 def part_file(car, slot, preset):
@@ -474,13 +485,34 @@ def main():
         mt_path = r"D:\MT\MoreTuning\qxZap_MoreTuning_P\MotorTown\Content\DataAsset\VehicleParts\VehicleParts_MoreTuning.uasset"
         mt = framework.load(to_json(mt_path, os.path.join(os.environ.get("TEMP", "."), "bt_mt_parts.json")))
         mt_rows = {r["Name"]: r for r in mt["Exports"][0]["Table"]["Data"]}
+        # 27 Dec 2026 (user: the mod must stand alone): every boat's engine and gear is our own row now, and the engine and
+        # gearbox assets behind them are our own copies too (standalone.copy).
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "dc_work", "standalone")); import standalone
+        print("  marine engines, gears and sounds copied:", len(standalone.copy(DEST)))
+        # 28 Dec 2026 (user): race cars run More Tuning's track tyre, sports cars its sport tyre (car_fixes.TYRE). Same row names, same values, so
+        # with that mod it is one and the same tyre (a later parent of the composite replaces the row), without it ours is there with its own asset.
+        for tyre, asset in (("DragTire", "PerformanceTire_10"), ("PerformanceTire_15", "PerformanceTire_15")):
+            m_ = copy.deepcopy(mt_rows[tyre]); names.append(tyre); colors[tyre] = []; rows.append(m_)
+            for q in m_["Value"]:
+                if q.get("$type", "").startswith("UAssetAPI.PropertyTypes.Objects.ObjectPropertyData") and isinstance(q.get("Value"), int) and q["Value"] < 0:
+                    im = mt["Imports"][-q["Value"] - 1]; pk = mt["Imports"][-im["OuterIndex"] - 1]
+                    names.extend([pk["ObjectName"], im["ObjectName"], im["ClassName"]])
+                    q["Value"] = framework.add_import(src, im["ObjectName"], framework.add_import(src, pk["ObjectName"], 0, "/Script/CoreUObject", "Package"),
+                                                      im["ClassPackage"], im["ClassName"])
+            for x in ("uasset", "uexp"):
+                os.makedirs(os.path.join(str(DEST), "Cars", "Parts", "Tire"), exist_ok=True)
+                shutil.copy2(rf"D:\MT\MoreTuning\qxZap_MoreTuning_P\MotorTown\Content\Cars\Parts\Tire\{asset}.{x}", os.path.join(str(DEST), "Cars", "Parts", "Tire"))
         for src_row, new_name, label, keys in (("C0001_Marine3508C_1200HP", "BT_Marine_Cat3508C", "Caterpillar 3508C Marine 1200HP (Trawler)", ("C0712_Trawler",)),
-                                               ("C0001_MarineGear_Coastal", "BT_MarineGear_3to1", "Marine Reverse-Reduction Gear 3:1 (Trawler)", ("C0712_Trawler",))):
+                                               ("C0001_MarineGear_Coastal", "BT_MarineGear_3to1", "Marine Reverse-Reduction Gear 3:1 (Trawler)", ("C0712_Trawler",)),
+                                               *((a, b, None, None) for a, b in standalone.MARINE.items())):       # None: label and boats as in the source row
             m_ = copy.deepcopy(mt_rows[src_row])
             m_["Name"] = new_name
-            m_["Value"] = [text(label) if q["Name"] == "Name" else q for q in m_["Value"]]
-            vk = prop(m_, "VehicleKeys")
-            vk["Value"] = [dict(vk["Value"][0], Value=k, Name=str(i), ArrayIndex=i) for i, k in enumerate(keys)]
+            if label:
+                m_["Value"] = [text(label) if q["Name"] == "Name" else q for q in m_["Value"]]
+                vk = prop(m_, "VehicleKeys")
+                vk["Value"] = [dict(vk["Value"][0], Value=k, Name=str(i), ArrayIndex=i) for i, k in enumerate(keys)]
+            path = prop(m_, "TransmissionAsset" if "Gear" in new_name else "EngineAsset")["Value"]["AssetPath"]
+            path["PackageName"] = standalone.ours(path["PackageName"]); names.extend([path["PackageName"], path["AssetName"]])
             for q in m_["Value"]:
                 if q.get("$type", "").startswith("UAssetAPI.PropertyTypes.Objects.ObjectPropertyData") and isinstance(q.get("Value"), int) and q["Value"] < 0:
                     im = mt["Imports"][-q["Value"] - 1]; pk = mt["Imports"][-im["OuterIndex"] - 1]
@@ -520,7 +552,6 @@ def main():
 def demo():
     assert row_name("FrontBumper", "P1") == "Biceps_FrontBumper_P1"
     assert row_name("Roof", "P2", "Exotic") == "Exotic_Roof_P2"
-    assert all(d.rsplit("_", 1)[0] in TEMPLATE for d in DEFAULTS)
     print("ok")
 
 

@@ -120,13 +120,18 @@ p = Pic(24, 24); p.disc(12, 12, 11, "#59666f", INK, 1.5); p.line([(8, 8), (16, 1
 p = Pic(24, 30); p.poly([(1, 1), (1, 24), (7, 18), (12, 28), (16, 26), (11, 16), (20, 16)], "#ffffff"); p.line([(1, 1), (1, 24), (7, 18), (12, 28), (16, 26), (11, 16), (20, 16), (1, 1)], INK, 1.2); pics["arrow"] = p
 for n, p in pics.items(): p.save(n)
 
-# the hatched circle for the game's world map (map_mark.hpp); the Explorer uses the same picture
+# the pictures for the game's world map (map_mark.hpp): mark.png is the Electrician's, drawn about 30 px across; the hatched circle.png is the Explorer's
 def circle(px=512, c=(242, 120, 20)):
     k = 2; n = px * k; im = Image.new("RGBA", (n, n), c + (0,)); d = ImageDraw.Draw(im); m = Image.new("L", (n, n), 0); e = 6 * k; ImageDraw.Draw(m).ellipse((e, e, n - e, n - e), 255)
     h = Image.new("RGBA", (n, n), c + (36,)); hd = ImageDraw.Draw(h)
     for x in range(-n, n, 34 * k): hd.line([(x, n), (x + n, 0)], c + (190,), 9 * k)
     im.paste(h, (0, 0), m); d.ellipse((e, e, n - e, n - e), None, c + (255,), 13 * k); return im.resize((px, px), Image.LANCZOS)
 circle().save(os.path.join(OUT, "circle.png"))
+def mark(px=256):                                                      # an open ring with a bolt, so the icon under it still shows
+    n = px * 4; q = n / 100; im = Image.new("RGBA", (n, n), (255, 120, 0, 0)); d = ImageDraw.Draw(im); ring = lambda e, w, c: d.ellipse((e * q, e * q, n - e * q, n - e * q), None, c, int(w * q))
+    ring(1, 17, INK); ring(4, 11, "#ff7a10"); bolt = [(57, 18), (30, 54), (47, 54), (41, 82), (70, 43), (52, 43)]; b = [(x * q, y * q) for x, y in bolt]
+    d.line(b + b[:2], INK, int(9 * q), "curve"); d.polygon(b, "#ffe14a"); return im.resize((px, px), Image.LANCZOS)
+mark().save(os.path.join(OUT, "mark.png"))
 
 r = lambda name, L: f"static const URect {name}[] = {{" + ", ".join("{%d, %d, %d, %d}" % q for q in L) + "};"
 hexf = lambda c: "{" + ", ".join("%.3ff" % ((int(c[i:i + 2], 16) / 255) ** 2.2) for i in (1, 3, 5)) + ", 1}"

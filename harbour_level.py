@@ -51,6 +51,7 @@ def mesh_line(m):
 def build(manifest):
     out = []
     for p in manifest["points"]:
+        if p.get("on_demand"): continue      # the plugin spawns it where a net is thrown; never level content
         key = p["key"]
         # the delivery point: a placeholder the build turns into the mod's own class
         out.append(line(f"{PLACEHOLDERS}/DeliveryPoint_{key}.DeliveryPoint_{key}",
@@ -86,7 +87,8 @@ def main():
         print("the editor level carries the harbour (Harbour_* actors): shard emptied")
         return
     if not lines:
-        print("the manifest has no points: nothing to write")
+        open(SHARD, "w").close()             # an old harbour in the shard must not come back
+        print("the manifest has no level points: shard emptied")
         return
     os.makedirs(os.path.dirname(SHARD), exist_ok=True)
     with open(SHARD, "w", encoding="utf-8", newline="\n") as f:
@@ -105,6 +107,7 @@ def demo():
     assert lines[0]["asset_path"].startswith(PLACEHOLDERS + "/DeliveryPoint_K"), lines[0]
     assert lines[0]["world_coords"] is True
     assert lines[1]["asset_key"] == "Garage"
+    assert not build({"points": [{"key": "K", "x": 1.0, "y": 2.0, "z": 3.0, "on_demand": True}]})
     print("demo ok")
 
 

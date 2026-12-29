@@ -413,6 +413,10 @@ SKIP_KEYS = {
     "ExplorerShop",
 }
 
+# Takeaway homes shipped: Takeaway_Home_001 .. this number (27 Dec 2026). 0 = none, 2 = the test pair, 999 = all. Whether 66
+# more delivery points weigh on the world map (crash 806FB3C3287F) is unproven, hence the pair first.
+HOMES = int(os.environ.get("MTMI_HOMES", "2"))
+
 # Placeholder asset_keys (from bp_registry) become blueprint_actors entries
 # instead of static meshes. Registry keys are the single source of truth.
 BP_CLASS_FROM_KEY = {
@@ -1070,6 +1074,8 @@ def main():
                     delivery.append(dp_entry)
                 else:
                     print(f"  delivery: '{dp_key}' has no config in delivery_points.json — placeholder left empty (skipped)")
+            elif key == "TakeawayHome" and int(re.sub(r"\D", "", str(entry.get("actor_label"))) or 0) > HOMES:
+                skipped += 1
             elif key in PARKING_KEYS:
                 base_entry.update(BP_CLASS_FROM_KEY[key])
                 # Carry the registry key through so clone_bp_actors can look
@@ -1077,9 +1083,11 @@ def main():
                 # blueprint_class (e.g. FarmCorn + FarmTransformer both use
                 # Farm_Corn_C), so a class-based lookup is ambiguous.
                 base_entry["asset_key"] = key
+                if key == "BusTerminal":      # 28 Dec 2026: bus_routes.json finds a terminal by its name
+                    base_entry["actor_label"] = entry.get("actor_label") or ""
                 if entry.get("actor_guid"):   # 23 Dec 2026: a fixed actor FGuid (the dive shops: ItemSellers keys sellers by it)
                     base_entry["actor_guid"] = entry["actor_guid"]
-                elif key in ("DiveShop", "BoatShop", "ExplorerShop") and entry.get("actor_label"):
+                elif key in ("DiveShop", "BoatShop", "ExplorerShop", "PolShop_Uniform") and entry.get("actor_label"):
                     # 24 Dec 2026: an editor-placed shop (a copied folder too) gets the same label-derived FGuid as
                     # dc_work/suits/suits.py shop_guid, so its ItemSellers entry stays valid across builds
                     base_entry["actor_guid"] = hashlib.sha1(("MTLiveMap-ActorGuid|" + entry["actor_label"]).encode()).hexdigest()[:32].upper()
@@ -1332,24 +1340,7 @@ def main():
             print(f"  busstop: '{st.get('name')}' at world "
                   f"({w[0]:,.0f}, {w[1]:,.0f}, {w[2]:,.0f})")
 
-    # Bus terminals (9 Dec 2026), from bus_routes.json: world [X, Y, Z, Yaw] of the TERMINAL ACTOR, whose bay is a
-    # 50 x 2 m box at (-408, -300) cm in its own frame and its passenger box at (-116, 657). Routes start here.
-    try:
-        _routes = json.loads(pathlib.Path("bus_routes.json").read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        _routes = {}
-    for t in _routes.get("terminals") or []:
-        w = t["world"]
-        parking.append({
-            "X": float(w[0]), "Y": float(w[1]), "Z": float(w[2]),
-            "Pitch": 0.0, "Roll": 0.0, "Yaw": float(w[3]),
-            "world_coords": True,
-            "blueprint_path": "/Game/Objects/Mission/Bus/BusTerminal_01",
-            "blueprint_class": "BusTerminal_01_C",
-            "asset_key": "BusTerminal",
-            "actor_label": t["name"],
-        })
-        print(f"  busterminal: '{t['name']}' at world ({w[0]:,.0f}, {w[1]:,.0f}, {w[2]:,.0f})")
+    # Bus terminals: static_meshes_parts/mp_BusTerminals until the level Mangalia_Highland's export takes over (SCENE_SYNC.md).
 
     # Stations named by their mesh. Same actor as above, but the position and
     # the label both come from the mesh, so placing one in the editor is the

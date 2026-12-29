@@ -30,6 +30,8 @@ from mt_paths import GAME_CONTENT, CELLS_DIR, JEJU_MAIN, MOD_CONTENT_ROOT
 
 
 # asset_key -> template definition
+_POL = "/Game/Models/PolygonPoliceStation/Meshes/Buildings/"
+
 REGISTRY: dict[str, dict] = {
 
     # Bus stops, placed by editor coordinates along the first bridge
@@ -185,6 +187,13 @@ REGISTRY: dict[str, dict] = {
         "source_actor": "POI_FireStation_C_UAID_107C61471EBEF9A902_1375701102",
         "preload_bp": GAME_CONTENT / "Objects/PointOfInterest/POI_FireStation.uasset", "inject_into_main": True,
     },
+    # Takeaway homes (27 Dec 2026, dc_work/restaurants): the game's own home customer, a person at a door who orders food
+    # (up to 5 km), parcels and furniture. MTMI_HOMES decides how many ship (import_meshes). At most 3 open orders each.
+    "TakeawayHome": {
+        "bp_path": "/Game/Objects/Mission/Delivery/DeliveryPoint/Resident", "bp_class": "Resident_C", "source_umap": JEJU_MAIN,
+        "source_actor": "Resident54", "preload_bp": GAME_CONTENT / "Objects/Mission/Delivery/DeliveryPoint/Resident.uasset",
+        "inject_into_main": True, "actor_edits": {"int": "MaxDeliveryReceiveCount=3"},
+    },
     "Garage": {
         "bp_path":      "/Game/Objects/GarageActorBP",
         "bp_class":     "GarageActorBP_C",
@@ -195,6 +204,17 @@ REGISTRY: dict[str, dict] = {
         # live in the persistent level; cell-cloned ones showed on the map only
         # up close (verified in game 30 Oct 2026, fixed by this flag).
         "inject_into_main": True,
+    },
+    # 27 Dec 2026: a repair shop trucks and buses fit into (GarageFlags 1 = LargeVehicleGarage), 16 x 6 m along the marker's +X
+    "GarageLarge": {
+        "bp_path":      "/Game/Objects/GarageActorBP",
+        "bp_class":     "GarageActorBP_C",
+        "source_umap":  JEJU_MAIN,
+        "source_actor": "GarageActor2",
+        "preload_bp":   None,
+        "inject_into_main": True,
+        "actor_edits":  {"int": "GarageFlags=1"},
+        "component_edits": {"InteractionCube": {"vec": "RelativeLocation=0:0:150,RelativeScale3D=16:6:3"}},
     },
     # A road for the minimap / GPS / AI graph. Spline points are local to the
     # root, so a clone moved and turned is that road somewhere else. PROBE
@@ -441,6 +461,43 @@ REGISTRY: dict[str, dict] = {
         "source_umap":  CELLS_DIR / "3CBGHNCHHHXRZ0AAZZDTRVVRY.umap",
         "source_actor": "bench_UAID_2CF05D790A1C79CD01_1205532309",
         "preload_bp":   GAME_CONTENT / "Objects/Furniture/Seats_01.uasset",
+    },
+    # Police station (27 Dec 2026, dc_work/police): PolSeat_* = the game's own sittable police furniture, PolDoor_* = its F door
+    # (Base_OutDoor) with a police leaf. Rows and scales come from the level (bp_scale). Leave out of a build: MTMI_DROP_KEYS=PolSeat_,PolDoor_,PolLamp
+    **{f"PolSeat_{k}": {
+        "bp_path": f"/Game/Objects/Furniture/{c}", "bp_class": f"{c}_C", "source_umap": CELLS_DIR / f"{u}.umap", "source_actor": a,
+        "preload_bp": GAME_CONTENT / f"Objects/Furniture/{c}.uasset", "inject_into_main": True, **x}
+       for k, c, u, a, x in (
+        ("Bench_03", "Char_48", "91BLZRWHQD24RMI16MLZTLHMC", "SM_Prop_Bench_033_UAID_345A60416115557902_1155661737", {}),
+        ("Chair_03", "Char_49", "9GMGW5ZNJROZE09DU28C9S2JO", "SM_Prop_Chair_039_UAID_345A60416115CA7102_1551851620", {"detach_root": True}),
+        ("Chair_01", "Char_50", "557RSSZ41XBF6F6250XAIJPBS", "Char_50_C_UAID_345A60416115D68902_1289698792", {}),
+        ("Couch_01", "Char_51", "1ZFC84OV0HEWN3EITXWYVGVO2", "SM_Prop_Couch_01_UAID_345A60416115CA7102_1551875622", {"detach_root": True}),
+        ("Couch_02", "Char_52", "7LRVS11JNZMJX4AU8GDQSLE86", "SM_Prop_Couch_02_UAID_345A60416115CA7102_1551900623", {"detach_root": True}),
+        ("Chair_02", "Char_53", "AA1HX0FZHKUCL1W9GI4WWZX9W", "SM_Prop_Chair_023_UAID_345A60416115117602_1453398340", {"detach_root": True}),
+        ("Seating_01", "Char_54", "AA1HX0FZHKUCL1W9GI4WWZX9W", "SM_Prop_Seating_018_UAID_345A60416115117602_1453400343", {"detach_root": True}),
+        # 4 cm lower than vanilla: the sitter floats over this bench otherwise
+        ("Bench_02", "Char_55", "7LRVS11JNZMJX4AU8GDQSLE86", "SM_Prop_Bench_02_UAID_345A60416115CA7102_1549996250",
+         {"component_edits": {"MTSeat1": {"vec": "RelativeLocation=40:0:44.5"}, "MTSeat": {"vec": "RelativeLocation=-40:0:44.5"}}}))},
+    **{f"PolDoor_{n:02d}_{w}": {
+        "bp_path": "/Game/Objects/Doors/Base_OutDoor", "bp_class": "Base_OutDoor_C", "source_umap": CELLS_DIR / "557RSSZ41XBF6F6250XAIJPBS.umap",
+        "source_actor": "bars_01_door3_UAID_2CF05D790A1C983002_1553037041", "preload_bp": GAME_CONTENT / "Objects/Doors/Base_OutDoor.uasset",
+        "inject_into_main": True,
+        "actor_edits": {"object": f"DoorMesh={_POL}SM_Bld_Door_{n:02d}", "bool": f"bOpenClockwise={int(w == 'CW')}"},
+        "component_edits": {"LeftDoor": {"object": f"StaticMesh={_POL}SM_Bld_Door_{n:02d}"}}}
+       for n in range(1, 7) for w in ("CW", "CCW")},
+    # Police uniform shop (28 Dec 2026, user), in the station's locker room: the game's own police uniform vendor, sells Costume_Police_01/02 at the
+    # game's prices. Its marker's origin is the capsule's centre, 86 cm over the floor, front +X. Leave out of a build: MTMI_DROP_KEYS=PolShop_
+    "PolShop_Uniform": {
+        "bp_path": "/Game/Characters/NPC/Vendor_Uniform_Police", "bp_class": "Vendor_Uniform_Police_C", "source_umap": JEJU_MAIN,
+        "source_actor": "Vendor_Uniform_Police_C_UAID_74563CE78079707A02_1257878198",
+        "preload_bp": [GAME_CONTENT / "Characters/NPC/Vendor_Uniform_Police.uasset", MOD_CONTENT_ROOT / "Characters/NPC/Vendor_Uniform_MngPol.uasset"],
+        "target_bp_path": "/Game/Characters/NPC/Vendor_Uniform_MngPol", "target_bp_class": "Vendor_Uniform_MngPol_C", "rename_class_only": True,
+        "inject_into_main": True,
+    },
+    "PolLamp": {             # LampWall's own class and source, brighter: a ceiling light over a room (no shadows, as vanilla's; 9 m instead of 20: it shone through the floors)
+        "bp_path": "/Game/Objects/Light/WallLight_03", "bp_class": "WallLight_03_C", "source_umap": CELLS_DIR / "CCT61HTMP2NG9MCL5OP02P25G.umap",
+        "source_actor": "WallLight_03_C_UAID_2CF05D790A1CAAF801_1598833199", "preload_bp": GAME_CONTENT / "Objects/Light/WallLight_03.uasset",
+        "inject_into_main": True, "component_edits": {"SpotLight": {"float": "Intensity=600,AttenuationRadius=900"}},
     },
     # Race courses (2 Dec 2026, Arini GPA / Arini Speedway): cloned like vanilla's own -- checkpoints and the map icon
     # in the persistent level (where Jeju keeps them), the starting grid in cells. Placed from

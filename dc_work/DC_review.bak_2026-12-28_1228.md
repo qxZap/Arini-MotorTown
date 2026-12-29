@@ -1,0 +1,127 @@
+# To check in the game
+
+Tick with [x] = good. Leave [ ] and write what is wrong behind it. Everything you already ticked is gone from this list.
+Copy a `#tp` line into the chat to go there.
+
+# 1. In your game now
+
+- [ ] Shadows close to you are back, day time, anywhere (installed 28 Dec, passed my test)
+
+### Cars
+- [ ] Crimson Strike: indicator and reverse light sit on the lamps, no holes at the back, head under the roof, reverse camera on the minimap. `#tp -2157778 -1359307 -21706`
+- [ ] Any car: take off the bonnet and bumpers, no holes to look through
+- [ ] Any car: the outside camera looks at the middle of the car
+- [ ] Zino (the game's own): its bonnet has an Uninstall button
+
+### Mines and submarine
+- [ ] Boarded-up mine: walk in, find the treasure, walk out. `#tp -753719 187309 -9931`
+- [ ] Flooded mine: swim inside. `#tp -781342 -34024 1493`
+- [ ] Old mine. `#tp -984175 414424 -7845`
+- [ ] Big cavern: dark inside, also at noon. `#tp -1654432 -51394 13603`
+- [ ] Collapsed mine: squeeze through. `#tp -813138 -129499 -9401`
+- [ ] Maze. `#tp -1626872 35124 -9324`
+- [ ] Sunken submarine, put a diving suit on first: get in, breathe, swim back up. `#tp -1355986 1012811 -29681`
+- [ ] First cave: you hang still on the hook, and there is no text on screen. `#tp -847153 -602 2036`
+- [ ] Expedition map in your hand shows a real map with a circle
+- [ ] Suit lamps: not too strong, and the lamp on the helmet glows
+
+### Storms
+- [ ] Open the map (M) in a storm: steady "no signal"
+- [ ] Clouds look like the game's own, sometimes fully black
+- [ ] Bigger waves near a storm
+- [ ] Flying through one throws you around
+
+### Aircraft
+- [ ] Mangalia airport: helicopter lamps are small, sit outside the body and are not on all the time. `#tp -1860440 -1582859 -21700`
+- [ ] Airliner: you cannot walk through the cockpit roof, and nothing is open left and right of the dash
+- [ ] Airliner: luggage goes in through the low side doors
+- [ ] Cargo plane: open it, load it, unload it
+- [ ] Flaps go in steps
+- [ ] Doors open with X, and you can walk around inside
+- [ ] Fit a different engine in the parts shop
+- [ ] Tow to garage brings it to the airport
+
+### Boats
+- [ ] New fishing boat: has the roll net, and you cannot walk through the spinning radar. `#tp -341948 -10256 -21763`
+- [ ] Bigger net or more speed fills the net faster
+- [ ] Anchor is rusty red
+- [ ] Container ship: ramp opens from its panel. `#tp -1687208 -304790 -18077`
+- [ ] Car ferry: ramp opens from its panel. `#tp -810439 1193909 -19437`
+- [ ] Cargo cannot be picked up through a ship's wall
+- [ ] Dive compressor gives you air
+
+### Airports
+- [ ] Mangalia airport is one big bus stop: stop anywhere there and people get on. `#tp -1860440 -1582859 -21700`
+- [ ] Jeju airport, the same. `#tp -92800 -137250 -21700`
+
+# 2. After the next install (not in your game yet, I will tell you when)
+
+### Cars you already know
+- [ ] Feet stay above the floor: Crimson Strike, Brooklands 30, Drake GTS, Cobalt Blade, Azure Edge
+- [ ] You see the road over the dash: Drake GTS `#tp -2158269 -1358836 -21706`, Cobalt Blade `#tp -2158759 -1358365 -21706`, Azure Edge `#tp -2159250 -1357895 -21706`, Exotic `#tp -2347622 -1193393 -21706`
+- [ ] Brooklands 30: sits 10 cm lower, wheels closed on the inside. `#tp -2156183 -1360836 -21706`
+- [ ] Smoke comes out of the pipes: Blaze Coupe at the side `#tp -2155201 -1361778 -21706`, Drake GTS towards the back
+- [ ] Blaze Coupe: nothing sticks through the dials
+- [ ] Marshal Police: ring lights only on high beam, rear police lights throw light, you can choose the siren. `#tp -2157231 -1362283 -21708`
+- [ ] Biceps: no extra light under the headlights, small orange lamps blink. `#tp -2156674 -1360366 -21706`
+- [ ] Gravel Storm: middle needle faces the driver, windshield sticker in its place. `#tp -2349033 -1192295 -21706`
+- [ ] Apex GT3: stripes at the back look right. `#tp -2346919 -1194480 -21706`
+- [ ] Lumen LMP: side mirrors work. `#tp -1732129 171970 -21932`
+- [ ] Vortex Formula: tyres do not smoke all the time, and it grips. `#tp -1730803 182433 -21916`
+- [ ] Oval King: no more backflips. `#tp -830827 -274657 -18839`
+- [ ] Paddock Hauler: stands at the oval, a trailer fits under it, landing legs slide out like a telescope, drives straight
+- [ ] Side and rear windows match the windshield, and you can paint the tint
+- [ ] Hit a wall: the car gets damaged
+- [ ] Beams at night: pointed, and they do not light up the car itself
+
+### New cars at the European showroom `#tp -2347622 -1193393 -21706`
+- [ ] Sable GTX, Shale Coupe, Onyx Racer, Bastion, Sherpa Six, Static Bolt: sit in, drive, lights, take parts off
+- [ ] Steel Wedge: the same, plus steering wheel on its column, tailgate folds, bed cover slides away
+- [ ] Zenki Tourer, Sun Roadster, Emerald Rush, Frost Coupe: the same (their places come later)
+
+### Boats and nets
+- [ ] Trawler: rpm needle is steady, big crane is big. `#tp -327843 -20832 -21774`
+- [ ] Nets: no texts and nothing at the top of the F panel saying how full it is; the crane gauge is unchanged
+- [ ] Rescue cage: no engine, cargo can be strapped anywhere inside. `#tp -1843653 -1565139 -21720`
+- [ ] Explorer hook holds on to a moving ship
+
+### Aircraft
+- [ ] Helicopter: small left door, roomy seats, rear winch hangs straight, stays put when empty
+- [ ] Lever says what it does: open ramp, load, unload
+- [ ] Small plane: seats further from the dash, wipers
+- [ ] Planes: red and green lights steady, softer, no white one at the back
+- [ ] Repairs: planes only at the hangar, boats only at the harbour, cars at neither
+
+### Map
+- [ ] Night fog in Arini does not glow
+- [ ] Arini grass drives like dirt, not like asphalt
+- [ ] No plane taking off at Jeju airport by itself
+- [ ] Oval: trees at middle distance
+- [ ] Mangalia: more cracks, five more repair shops; only 59 bus stops now, with more people waiting at each
+- [ ] Airport cargo areas: half the size, goods between both airports
+- [ ] Metal mines: copper `#tp -1004403 302948 1100`, load a truck and drive it to the concentrator `#tp -1048103 184448 1400`
+- [ ] Takeaway: bring food to a home in Mangalia. Golden Wok `#tp -2110290 -1270521 -21650`
+- [ ] Police station: sit in the seats, open the doors; the cells open only if you wear the Police Uniform or came in a police car; the station has its own uniform shop `#tp -2183821 -1277500 -21600`
+
+### Electrician
+- [ ] The job place shows only after somebody takes the job. `#tp -2103836 -1314339 -21700`
+- [ ] Sewer: easy to find the way in, you can swim in the long channel
+
+### Chat
+- [ ] Typing in chat does not trigger any of our keys
+
+# 3. With a friend
+- [ ] They see your cranes, nets, anchors, winches, ramps, landing gear, flaps, rotors and doors move
+- [ ] Electrician: both of you work on the same panel, the pay splits by how much each did
+- [ ] Treasure can be taken only once
+- [ ] Both walk around inside a flying plane and on a moving ship
+- [ ] Cage and helicopter winch lift the other player
+- [ ] A shared load pays once
+
+# Questions for you
+- [ ] Move the pizza and burger delivery markers next to the new restaurants? (yes / no)
+- [ ] The cars Quasar Hybrid (i8), Lakeside XL (X7), Night Sprint, Kestrel Sport and Ember Rally, pictures on Telegram: put them in? (yes / no)
+- [ ] Hypercars Phoenix X and Onyx Apex, pictures on Telegram: good like this? (yes / no)
+- [ ] European showroom: 8 sales bays in front in place of the 11 customer parking spaces, picture on Telegram. Do it? (yes / no)
+- [ ] There is an old helicopter marker left in your Unreal level that does nothing in the game. Delete it? (yes / no)
+- [ ] Two boat docks for goods at the race tracks were planned but never built. Build them? (yes / no)

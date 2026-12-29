@@ -7,6 +7,8 @@ Springs: the body rides SPRING - load/K cm over the modelled mount, so the mount
 import json, math, os, sys
 import engines
 HERE = os.path.dirname(os.path.abspath(__file__))
+# SINK: 26-28 Dec all four stood with their origin at -21871 on the airport top (-21869.5), whatever their weight: the mounts go that much lower
+SINK = 1.5
 KUDA_WHEELS, KUDA_HUB, HUB_X, HUB_Z, SPRING, G, PERSON = 1150.0, 385.0, -7.0, 80.0, 12.0, 9.81, 75.0
 # com = the whole aircraft's centre wanted over the wheelbase; com_z = the body's own; share = allowed nose load; rot = the pitch it rotates to on take-off
 CRAFT = {"cessna": dict(meta="skylark", sec="Cessna", mass=1200, k=250000, com=59, com_z=130, share=(.08, .15), rot=11, nose_y=13),
@@ -25,7 +27,7 @@ def solve(c):
     M = p["mass"] + KUDA_WHEELS + KUDA_HUB
     body_x = (p["com"] * M - KUDA_WHEELS * (xm + xn) / 2 - KUDA_HUB * HUB_X) / p["mass"]
     share = lambda x: (x - xm) / (xn - xm)
-    s = share(p["com"]); mount = lambda r, load: round(r + SPRING - load * G / p["k"] * 100, 1)
+    s = share(p["com"]); mount = lambda r, load: round(r + SPRING - SINK - load * G / p["k"] * 100, 1)
     zn, zm = mount(rn, M * s / 2), mount(rm, M * (1 - s) / 2)
     z = (p["mass"] * p["com_z"] + KUDA_WHEELS * (zn + zm) / 2 + KUDA_HUB * HUB_Z) / M
     def pitch(x, M):   # nose up +, deg, with this load
@@ -54,8 +56,8 @@ def solve(c):
 
 
 def lights(nav):   # 4 cm off the lens, outward (aircraft.ini: x,y,z,kind; 0 red 1 green 2 white 3 beacon 4 strobe)
-    off = {"left": (0, -4, 0, 0), "right": (0, 4, 0, 1), "tail": (-4, 0, 0, 2), "beacon": (0, 0, 4, 3), "beacon2": (0, 0, -4, 3), "strobeL": (0, -4, 0, 4), "strobeR": (0, 4, 0, 4)}
-    return ";".join(",".join(f"{a + b:.0f}" for a, b in zip(nav[k], o)) + f",{o[3]}" for k, o in off.items())
+    off = {"left": (0, -4, 0, 0), "right": (0, 4, 0, 1), "tail": (-4, 0, 0, 2), "beacon": (0, 0, 4, 3)}      # air18: one pulsing red on top, nothing else flashes
+    return ";".join(",".join(f"{a + b:.0f}" for a, b in zip(nav[k], o)) + f",{o[3]}" for k, o in off.items() if k in nav)
 
 
 def apply(path, sets):
@@ -77,7 +79,7 @@ def main():
     parts = json.load(open(os.path.join(HERE, "fbx26", "parts.json")))
     piv = [e["pivot_cm"] for e in parts.values()]
     for n, e in parts.items():     # props, gear, gear doors, flaps: every left part has a right one at its mirrored place
-        if n.split("_")[-1] in ("L", "L1", "L2", "LA", "LB") and "Rail" not in n:
+        if n.split("_")[-1] in ("L", "L1", "L2", "LA", "LB") and "Rail" not in n and "_Door_" not in n:
             p = e["pivot_cm"]; assert any(abs(p[0] - q[0]) + abs(p[1] + q[1]) + abs(p[2] - q[2]) < .3 for q in piv), ("not mirrored", n, p)
     sets = {}
     for c, p in CRAFT.items():

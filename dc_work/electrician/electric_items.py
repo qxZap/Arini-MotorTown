@@ -9,6 +9,7 @@ src = open(EX, encoding="utf-8").read().split('if __name__ == "__main__":')[0]
 for a, b in (("/Game/DC/Explore/Merchant/ExplorerStand01", "/Game/DC/Electrician/Shop/ElectricStand01"), ("ExplorerStand01_C", "ElectricStand01_C"), ("/Game/DC/Explore", "/Game/DC/Electrician"),
              ("T_EX_Icon_", "T_EL_Icon_"), ("IT_EX_", "IT_EL_"), ("SM_EX_", "SM_EL_"), ("ExploreLab_P", "ElectricianLab_P")):
     assert a in src, a; src = src.replace(a, b)
+a = '"lab", "ElectricianLab_P"'; assert a in src; src = src.replace(a, f'"{os.environ.get("EL_LAB", "lab")}", "ElectricianLab_P"')   # EL_LAB=<folder>: a new staging folder
 X = {"__file__": os.path.join(HERE, "electric_items.py"), "__name__": "electric_recipe"}; exec(compile(src, EX, "exec"), X)
 suits, PKG = X["suits"], "/Game/DataAsset/Items/Items_Electrician"
 SPARES = [("EL_Fuse", "Spare Fuse", 120, "Fuse"), ("EL_Relay", "Spare Relay", 280, "Relay"), ("EL_Transistor", "Spare Transistor", 220, "Transistor")]

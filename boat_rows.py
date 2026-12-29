@@ -18,6 +18,14 @@ def garage_size(b):
 assert [garage_size({"hull": [0, x]}) for x in (464, 4128, 14466)] == ["Small", "Medium", "Large"]
 n = 0
 for v in json.load(open(CONFIG, encoding="utf-8"))["vehicles"]:
+    # 21 Dec 2026: extra PartValues per slot (the net crane factory-fitted in Attachment0, FISHING_DESIGN.md 7; 28 Dec: the police car's lamps)
+    for pv in v.get("part_values", []):
+        r = subprocess.run([INJ, "set-row-partvalues", "--uasset", TABLE, "--mappings", str(mt_paths.MAPPINGS), "--row", v["new_id"],
+                            "--slot", pv["slot"], "--int64s", ",".join(str(x) for x in pv.get("int64s", [])),
+                            "--strings", ",".join(pv.get("strings", [])), *(["--floats", ",".join(str(x) for x in pv["floats"])] if pv.get("floats") else []),
+                            "--vectors", ";".join(":".join(str(c) for c in p_) for p_ in pv.get("vectors", []))], capture_output=True, text=True)
+        print(r.stdout.strip() or r.stderr.strip()[-300:])
+        if r.returncode: sys.exit(1)
     if not v.get("boat") and not v.get("prop_wheels"): continue
     # 17 Nov 2026: the helicopter has prop slots but no hull, so it gets the slot queries only
     if v.get("boat"):
@@ -38,14 +46,6 @@ for v in json.load(open(CONFIG, encoding="utf-8"))["vehicles"]:
                          "--donor-row", "Terra", "--tag", "Vehicle.Boat." + garage_size(v["boat"])], capture_output=True, text=True)
      print(r.stdout.strip() or r.stderr.strip()[-300:])
      if r.returncode: sys.exit(1)
-    # 21 Dec 2026: extra PartValues per slot (the net crane factory-fitted in Attachment0, FISHING_DESIGN.md 7)
-    for pv in v.get("part_values", []):
-        r = subprocess.run([INJ, "set-row-partvalues", "--uasset", TABLE, "--mappings", str(mt_paths.MAPPINGS), "--row", v["new_id"],
-                            "--slot", pv["slot"], "--int64s", ",".join(str(x) for x in pv.get("int64s", [])),
-                            "--strings", ",".join(pv.get("strings", [])),
-                            "--vectors", ";".join(":".join(str(c) for c in p_) for p_ in pv.get("vectors", []))], capture_output=True, text=True)
-        print(r.stdout.strip() or r.stderr.strip()[-300:])
-        if r.returncode: sys.exit(1)
     # wheels only at the propellers (moretuning-d8 12 Nov: the tug took car wheels at the front): every other wheel slot
     # asks for a tag no part carries; prop slots ask for the tag only our props carry (biceps_parts.py)
     props = v.get("prop_wheels") or v["boat"].get("prop_wheels", ["Wheel2", "Wheel3"])

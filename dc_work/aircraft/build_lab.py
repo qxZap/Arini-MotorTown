@@ -104,7 +104,8 @@ def main():
     winch_holders()
     garage_rows()
     engines.write(os.path.join(STAGE, "MotorTown/Content"))
-    cage_box()
+    # 28 Dec 2026: no rescue cage here: Boater Town's own has the box since 27 Dec, and our older copy won over it and kept the engine
+    assert not any(f.startswith("RescueCage") for f in os.listdir(os.path.join(STAGE, "MotorTown/Content/Cars/Models/Kuda"))), "a stale RescueCage copy is staged"
     for f in os.listdir(gen): assert AIRLINER.encode() not in open(os.path.join(gen, f), "rb").read(), f"{f} still sells the Starliner"
     pak = os.path.join(HERE, LAB + ".pak")
     if os.path.exists(pak): os.remove(pak)
@@ -122,23 +123,6 @@ def garage_rows():
         assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
         print(r.stdout.strip().splitlines()[-1])
     b = open(table, "rb").read(); assert all(t.encode() in b for t in GARAGE_TAGS.values())
-
-
-CAGE_BOX = "RelativeLocation=0:0:123.5,RelativeScale3D=3:2.7:2"      # the whole deck inside the walls, from 1 cm over it to under the roof (Boater Town's: 0:0:120, 2.9:2.5:1.8)
-def cage_box():
-    """air15: the rescue cage (Boater Town's own vehicle) with a cargo space over its whole deck, as an override until vehicles_boats_0721.json carries the same line"""
-    rel = "MotorTown/Content/Cars/Models/Kuda/RescueCage_Kd4x2"; van = os.path.join(REPO, "vanilla_extract", rel); assert not os.path.exists(van + ".uasset")
-    subprocess.run([REPAK, "unpack", "-q", "-f", "-o", SRC, "-i", rel + ".uasset", "-i", rel + ".uexp", INSTALLED], check=True)
-    try:       # a blueprint only parses beside its vanilla neighbours
-        for e in (".uasset", ".uexp"): shutil.copy(os.path.join(SRC, rel + e), van + e)
-        r = subprocess.run([INJ, "set-component-props", "--uasset", van + ".uasset", "--export", "MTVehicleCargoSpace_GEN_VARIABLE", "--vec", CAGE_BOX, "--mappings", str(mt_paths.MAPPINGS)], capture_output=True, text=True)
-        assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
-        for e in (".uasset", ".uexp"): shutil.copy(van + e, os.path.join(STAGE, rel + e))
-    finally:
-        for e in (".uasset", ".uexp"):
-            if os.path.exists(van + e): os.remove(van + e)
-    a, b = (open(os.path.join(q, rel + ".uexp"), "rb").read() for q in (SRC, STAGE)); assert a != b and len(a) == len(b), "the cage's box did not change"
-    print("rescue cage: cargo space", CAGE_BOX)
 
 
 def winch_holders():

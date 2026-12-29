@@ -66,16 +66,47 @@
  },
  "SK_Cabrio_01": {
   "ref": "1968 full-size convertible, Mercury Cyclone class",
-  "curb": 1650,
+  "curb": 1720,
   "front": 0.56,
-  "engine": "SmallBlock_240HP",
+  "engine": "BT_BigV8_325HP",
   "awd": false,
   "display": "Sun Roadster",
   "paint": [
    140,
    20,
    24
-  ]
+  ],
+  "transmission": "BT_Sun3",
+  "cost": 39000,
+  "accent": [
+   196,
+   190,
+   178
+  ],
+  "seat": [
+   150,
+   108,
+   74
+  ],
+  "exhaust_at": [
+   [
+    -263.5,
+    -58.0,
+    29.8,
+    180
+   ],
+   [
+    -263.5,
+    58.0,
+    29.8,
+    -180
+   ]
+  ],
+  "engine_pos": "front",
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_bmw": "27 Dec 2026: dc_work/cars_bmw (engine / gearbox / springs in race_drive.py)"
  },
  "SK_Muscle_01": {
   "ref": "1982 Chevrolet Camaro Z28 (3rd gen)",
@@ -496,6 +527,11 @@
    150,
    120,
    85
+  ],
+  "steer": [
+   159.0,
+   -53.5,
+   138.0
   ]
  },
  "SK_Wagon_01": {
@@ -638,7 +674,23 @@
    "FinalDriveRatio": "105"
   },
   "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)",
-  "no_lights": []
+  "no_lights": [],
+  "part_sockets": {
+   "SideSkirt_P2": [
+    [
+     -86,
+     -93.5,
+     19.1,
+     -165
+    ],
+    [
+     -86,
+     93.5,
+     19.1,
+     165
+    ]
+   ]
+  }
  },
  "LP_Veh_Muscle_02": {
   "ref": "1975 Chevrolet Camaro Z28",
@@ -967,16 +1019,16 @@
   ],
   "exhaust_at": [
    [
-    -71.0,
-    -89.82,
-    21.43,
-    -90
+    -70.2,
+    -90.5,
+    22.4,
+    -135
    ],
    [
-    -71.0,
-    89.82,
-    21.43,
-    90
+    -70.2,
+    90.5,
+    22.4,
+    135
    ]
   ],
   "transmission": "BT_Manual6",
@@ -987,7 +1039,11 @@
   "row": {
    "FinalDriveRatio": "105"
   },
-  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)"
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group A block)",
+  "steer_adj": [
+   0,
+   -6
+  ]
  },
  "LP_Veh_Muscle_23": {
   "ref": "1971 Plymouth Barracuda 340",
@@ -1035,61 +1091,211 @@
  },
  "LP_Veh_Pickup_03": {
   "ref": "Mercedes-Benz G63 AMG 6x6",
-  "curb": 3000,
-  "front": 0.5,
-  "engine": "SmallBlock_320HP",
+  "curb": 3850,
+  "front": 0.42,
+  "engine": "BT_BiV8_536HP",
   "awd": true,
   "display": "Sherpa Six",
   "length_mm": 5875,
   "offroad": true,
   "paint": [
-   150,
+   196,
+   190,
+   176
+  ],
+  "cost": 210000,
+  "accent": [
+   22,
+   22,
+   24
+  ],
+  "seat": [
    120,
-   80
-  ]
+   78,
+   46
+  ],
+  "exhaust_at": [
+   [
+    33,
+    -98,
+    53,
+    -100
+   ],
+   [
+    33,
+    98,
+    53,
+    100
+   ]
+  ],
+  "engine_pos": "front",
+  "transmission": "BT_Wagon7",
+  "drive": "awd",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_merc": "27 Dec 2026: dc_work/cars_merc/specs.py",
+  "part_sockets": {
+   "RearBumper_P2": [
+    [
+     -259,
+     -35,
+     55.5,
+     180
+    ],
+    [
+     -259,
+     -24,
+     55.5,
+     180
+    ],
+    [
+     -259,
+     24,
+     55.5,
+     180
+    ],
+    [
+     -259,
+     35,
+     55.5,
+     180
+    ]
+   ]
+  }
  },
  "LP_Veh_Sedan_01": {
   "ref": "BMW M4 (F82) coupe",
-  "curb": 1600,
+  "curb": 1610,
   "front": 0.52,
-  "engine": "V6Sport_400HP",
+  "engine": "BT_TwinI6_431HP",
   "awd": false,
   "display": "Sable GTX",
   "length_mm": 4671,
   "paint": [
+   178,
+   142,
+   40
+  ],
+  "transmission": "BT_CoupeDCT7",
+  "cost": 72000,
+  "accent": [
    20,
    20,
    22
-  ]
+  ],
+  "seat": [
+   38,
+   38,
+   41
+  ],
+  "exhaust_at": [
+   [
+    -243.5,
+    -31.5,
+    31.2,
+    180
+   ],
+   [
+    -243.5,
+    31.5,
+    31.2,
+    180
+   ]
+  ],
+  "engine_pos": "front",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_m4": "27 Dec 2026: dc_work/cars_m4 (engine / gearbox / springs in race_drive.py)"
  },
  "LP_Veh_Sedan_03": {
   "ref": "1995 BMW M3 (E36) coupe",
-  "curb": 1400,
+  "curb": 1460,
   "front": 0.52,
-  "engine": "I6Sport_200HP",
+  "engine": "BT_NaI6_321HP",
   "awd": false,
   "display": "Shale Coupe",
   "length_mm": 4433,
   "paint": [
-   110,
-   110,
-   112
-  ]
+   150,
+   26,
+   30
+  ],
+  "transmission": "BT_Shale6",
+  "cost": 34000,
+  "accent": [
+   20,
+   20,
+   22
+  ],
+  "seat": [
+   38,
+   38,
+   41
+  ],
+  "exhaust_at": [
+   [
+    -227,
+    -50.8,
+    33.3,
+    180
+   ]
+  ],
+  "engine_pos": "front",
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_bmw": "27 Dec 2026: dc_work/cars_bmw (engine / gearbox / springs in race_drive.py)"
  },
  "LP_Veh_Sedan_05": {
-  "ref": "2018 BMW M5 (F90)",
-  "curb": 1855,
+  "ref": "2018 F90-type saloon",
+  "curb": 1930,
   "front": 0.52,
-  "engine": "V6Sport_400HP",
+  "engine": "BT_TurboV8_591HP",
   "awd": true,
   "display": "Harbor Sport",
   "length_mm": 4966,
   "paint": [
-   30,
-   50,
-   90
+   22,
+   44,
+   96
   ],
-  "label": "M5"
+  "label": "Bavaro Harbor Sport",
+  "transmission": "BT_Harbor8",
+  "cost": 98000,
+  "accent": [
+   20,
+   20,
+   22
+  ],
+  "seat": [
+   40,
+   40,
+   43
+  ],
+  "exhaust_at": [
+   [
+    -256.4,
+    -53.7,
+    35,
+    180
+   ],
+   [
+    -256.4,
+    53.7,
+    35,
+    -180
+   ]
+  ],
+  "engine_pos": "front",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_bmw": "27 Dec 2026: dc_work/cars_bmw (engine / gearbox / springs in race_drive.py)"
  },
  "LP_Veh_Sedan_06": {
   "ref": "1987 Mercedes 190E 2.5-16 Evo",
@@ -1121,17 +1327,49 @@
  },
  "LP_Veh_Sedan_08": {
   "ref": "Mercedes-Benz C63 AMG Coupe",
-  "curb": 1765,
-  "front": 0.53,
-  "engine": "V6Sport_400HP",
+  "curb": 1725,
+  "front": 0.54,
+  "engine": "BT_CoupeV8_503HP",
   "awd": false,
   "display": "Frost Coupe",
   "length_mm": 4751,
   "paint": [
-   220,
-   222,
-   225
-  ]
+   196,
+   200,
+   204
+  ],
+  "cost": 78000,
+  "accent": [
+   60,
+   62,
+   66
+  ],
+  "seat": [
+   92,
+   24,
+   26
+  ],
+  "exhaust_at": [
+   [
+    -243,
+    52,
+    32,
+    180
+   ],
+   [
+    -243,
+    -52,
+    32,
+    180
+   ]
+  ],
+  "engine_pos": "front",
+  "transmission": "BT_Coupe7",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_merc": "27 Dec 2026: dc_work/cars_merc/specs.py"
  },
  "LP_Veh_Sedan_09": {
   "ref": "2006 Subaru Impreza WRX STI",
@@ -1163,17 +1401,48 @@
  },
  "LP_Veh_Sedan_11": {
   "ref": "2004 BMW M3 (E46) coupe",
-  "curb": 1450,
+  "curb": 1570,
   "front": 0.52,
-  "engine": "V6Sport_400HP",
+  "engine": "BT_NaI6_343HP",
   "awd": false,
   "display": "Onyx Racer",
   "length_mm": 4492,
   "paint": [
-   15,
-   15,
-   18
-  ]
+   120,
+   128,
+   138
+  ],
+  "transmission": "BT_Onyx6",
+  "cost": 46000,
+  "accent": [
+   20,
+   20,
+   22
+  ],
+  "seat": [
+   36,
+   36,
+   39
+  ],
+  "exhaust_at": [
+   [
+    -222.5,
+    -28.4,
+    26.6,
+    180
+   ],
+   [
+    -222.5,
+    28.4,
+    26.6,
+    -180
+   ]
+  ],
+  "engine_pos": "front",
+  "row": {
+   "FinalDriveRatio": "105"
+  },
+  "_bmw": "27 Dec 2026: dc_work/cars_bmw (engine / gearbox / springs in race_drive.py)"
  },
  "LP_Veh_Sedan_12": {
   "ref": "2006 Mitsubishi Lancer Evo VIII",
@@ -1637,7 +1906,11 @@
   "row": {
    "FinalDriveRatio": "105"
   },
-  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)",
+  "steer_adj": [
+   0,
+   -2
+  ]
  },
  "LP_Veh_Sports_16": {
   "ref": "Ford GT (2017)",
@@ -1678,7 +1951,11 @@
    "FinalDriveRatio": "105",
    "Turbocharger": "Turbocharger_Stage1"
   },
-  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)",
+  "steer_adj": [
+   0,
+   -5
+  ]
  },
  "LP_Veh_Sports_17": {
   "ref": "Hennessey Venom F5",
@@ -1898,15 +2175,41 @@
   "ref": "Mercedes-AMG GT R",
   "curb": 1630,
   "front": 0.47,
-  "engine": "V6Sport_400HP",
+  "engine": "BT_GTV8_577HP",
   "awd": false,
   "display": "Emerald Rush",
   "length_mm": 4551,
   "paint": [
+   58,
+   140,
+   44
+  ],
+  "cost": 138000,
+  "accent": [
    60,
-   110,
-   50
-  ]
+   62,
+   66
+  ],
+  "seat": [
+   26,
+   26,
+   28
+  ],
+  "exhaust_at": [
+   [
+    -213,
+    0,
+    28,
+    180
+   ]
+  ],
+  "engine_pos": "front",
+  "transmission": "BT_GT7",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_merc": "27 Dec 2026: dc_work/cars_merc/specs.py"
  },
  "LP_Veh_Sports_32": {
   "ref": "Gumpert Apollo, mid-engine kit supercar",
@@ -2001,17 +2304,17 @@
  },
  "LP_Veh_Sports_38": {
   "ref": "Tesla Roadster (2020)",
-  "curb": 1300,
-  "front": 0.48,
-  "engine": "Electric_670HP",
+  "curb": 1990,
+  "front": 0.49,
+  "engine": "BT_TriMotor_1000HP",
   "awd": true,
   "display": "Static Bolt",
   "length_mm": 4200,
   "engine_pos": "mid",
   "paint": [
-   40,
-   90,
-   180
+   150,
+   14,
+   22
   ],
   "transmission": "Electric1Speed_01",
   "ev": {
@@ -2019,7 +2322,20 @@
   },
   "row": {
    "FinalDriveRatio": "FD_10.65"
-  }
+  },
+  "cost": 185000,
+  "accent": [
+   24,
+   24,
+   27
+  ],
+  "seat": [
+   208,
+   206,
+   202
+  ],
+  "exhaust_at": [],
+  "_merc": "27 Dec 2026: dc_work/cars_merc/specs.py"
  },
  "LP_Veh_Suv_01": {
   "ref": "Porsche Cayenne Turbo Coupe",
@@ -2094,18 +2410,51 @@
  },
  "LP_Veh_Suv_06": {
   "ref": "Mercedes-AMG G63",
-  "curb": 2540,
-  "front": 0.5,
-  "engine": "V6Sport_400HP",
+  "curb": 2560,
+  "front": 0.52,
+  "engine": "BT_BiV8_577HP",
   "awd": true,
   "display": "Bastion",
   "length_mm": 4873,
   "offroad": true,
   "paint": [
-   20,
-   20,
-   22
-  ]
+   74,
+   84,
+   66
+  ],
+  "cost": 128000,
+  "accent": [
+   14,
+   14,
+   16
+  ],
+  "seat": [
+   104,
+   52,
+   30
+  ],
+  "exhaust_at": [
+   [
+    -83,
+    -108,
+    30.4,
+    -125
+   ],
+   [
+    -83,
+    108,
+    30.4,
+    125
+   ]
+  ],
+  "engine_pos": "front",
+  "transmission": "BT_Wagon9",
+  "drive": "awd",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_merc": "27 Dec 2026: dc_work/cars_merc/specs.py"
  },
  "LP_Veh_Suv_07": {
   "ref": "Lamborghini Urus",
@@ -2209,7 +2558,23 @@
   ],
   "transmission": "BT_GT3Seq6",
   "cost": 220000,
-  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)"
+  "_1226_drive": "26 Dec: own engine / gearbox / springs in race_drive.py (group B block; ride heights are SUSP lift)",
+  "part_sockets": {
+   "RearBumper_P2": [
+    [
+     -265.3,
+     -29.53,
+     49.5,
+     180
+    ],
+    [
+     -265.3,
+     28.45,
+     49.5,
+     180
+    ]
+   ]
+  }
  },
  "PR_Rally_01": {
   "display": "Gravel Storm",
@@ -2304,7 +2669,31 @@
     46.53,
     -180
    ]
-  ]
+  ],
+  "part_sockets": {
+   "RearBumper_P2": [
+    [
+     -240.1,
+     -50.65,
+     33.5,
+     180
+    ],
+    [
+     -240.1,
+     50.65,
+     33.5,
+     180
+    ]
+   ],
+   "RearBumper_P3": [
+    [
+     -243.5,
+     0,
+     49,
+     180
+    ]
+   ]
+  }
  },
  "PR_Prototype_01": {
   "display": "Lumen LMP",
@@ -2738,12 +3127,12 @@
   "display": "Zenki Tourer",
   "curb": 1490,
   "front": 0.55,
-  "engine": "I6Sport_200HP",
+  "engine": "BT_TurboI6_276HP",
   "awd": false,
   "paint": [
-   235,
-   235,
-   238
+   225,
+   226,
+   230
   ],
   "length_mm": 4715,
   "src": "D:/MTLiveMap/dc_work/packs/new_1106/Toyota_Chaser.blend",
@@ -2840,7 +3229,33 @@
    ]
   ],
   "lamp_two_sided": true,
-  "fx_cover_drop": true
+  "fx_cover_drop": true,
+  "transmission": "BT_Zenki5",
+  "cost": 38000,
+  "accent": [
+   50,
+   50,
+   54
+  ],
+  "seat": [
+   92,
+   92,
+   97
+  ],
+  "exhaust_at": [
+   [
+    -234.5,
+    46.3,
+    25.4,
+    180
+   ]
+  ],
+  "engine_pos": "front",
+  "row": {
+   "FinalDriveRatio": "105",
+   "Turbocharger": "Turbocharger_Stage1"
+  },
+  "_bmw": "27 Dec 2026: dc_work/cars_bmw (engine / gearbox / springs in race_drive.py)"
  },
  "FX_Sports_Koenigsegg_01": {
   "ref": "Koenigsegg One:1 / Agera class hypercar, mid-engine twin-turbo V8, RWD",
@@ -2888,13 +3303,13 @@
   "ref": "Tesla Cybertruck tri-motor, stainless steel body, AWD",
   "display": "Steel Wedge",
   "curb": 3100,
-  "front": 0.48,
-  "engine": "Electric_670HP",
+  "front": 0.5,
+  "engine": "BT_TriMotor_845HP",
   "awd": true,
   "paint": [
-   190,
-   192,
-   196
+   34,
+   35,
+   38
   ],
   "length_mm": 5680,
   "src": "D:/MTLiveMap/dc_work/packs/new_1106/Tesla_Cybertruck.blend",
@@ -2941,82 +3356,138 @@
   },
   "doors": [
    {
-    "name": "Tonneau",
-    "islands": true,
-    "boxes": [
-     [
-      -2.82,
-      -1.0,
-      1.295,
-      -0.88,
-      1.0,
-      1.7
-     ]
-    ],
-    "face": null,
-    "hinge": "at",
-    "hinge_at": [
-     -1.0,
-     0.0,
-     1.6
-    ],
-    "rot": [
-     0,
-     0,
-     0
-    ],
+    "name": "Cover1",
     "donor": "BackDoor_Left",
     "props": [
+     "--drop",
+     "InteractionsWhileOpened",
      "--enum",
      "DoorMoveType=EMTDoorMoveType::Slide",
      "--vec",
-     "SlidingVector=0.985:0:-0.17",
+     "SlidingVector=0.99421:0:0.10749",
      "--float",
-     "SlidingMaxDistance=120,SlidingSpeed=60,DoorMaxAngleDegree=0"
-    ],
-    "_": "13 Nov 2026 (user): the grey bed cover retracts -- slides 1.2 m forward along its slope"
+     "SlidingMaxDistance=25.96,SlidingSpeed=8.65,DoorMaxAngleDegree=0",
+     "--int",
+     "DoorId=1,DoorFlags=0",
+     "--names",
+     "SyncedDoorNames=DoorCover2:DoorCover3:DoorCover4:DoorCover5:DoorCover6"
+    ]
    },
    {
-    "name": "Tailgate",
-    "boxes": [
-     [
-      -2.86,
-      -0.95,
-      0.62,
-      -2.6,
-      0.95,
-      1.27
-     ]
-    ],
-    "face": [
-     -1,
-     0,
-     0
-    ],
-    "thick": 0.03,
-    "hinge": "at",
-    "hinge_at": [
-     -2.84,
-     0.0,
-     0.62
-    ],
-    "rot": [
-     0,
-     0,
-     90
-    ],
+    "name": "Cover2",
     "donor": "BackDoor_Left",
     "props": [
+     "--drop",
+     "InteractionsWhileOpened",
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=0.99421:0:0.10749",
      "--float",
-     "DoorMaxAngleDegree=90"
-    ],
-    "_": "13 Nov 2026 (user): drops from its modelled angle to flat; hinge on the bottom edge, axis across the car"
+     "SlidingMaxDistance=51.91,SlidingSpeed=17.30,DoorMaxAngleDegree=0",
+     "--int",
+     "DoorId=2,DoorFlags=0",
+     "--names",
+     "SyncedDoorNames=DoorCover1:DoorCover3:DoorCover4:DoorCover5:DoorCover6"
+    ]
+   },
+   {
+    "name": "Cover3",
+    "donor": "BackDoor_Left",
+    "props": [
+     "--drop",
+     "InteractionsWhileOpened",
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=0.99421:0:0.10749",
+     "--float",
+     "SlidingMaxDistance=77.87,SlidingSpeed=25.96,DoorMaxAngleDegree=0",
+     "--int",
+     "DoorId=3,DoorFlags=0",
+     "--names",
+     "SyncedDoorNames=DoorCover1:DoorCover2:DoorCover4:DoorCover5:DoorCover6"
+    ]
+   },
+   {
+    "name": "Cover4",
+    "donor": "BackDoor_Left",
+    "props": [
+     "--drop",
+     "InteractionsWhileOpened",
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=0.99421:0:0.10749",
+     "--float",
+     "SlidingMaxDistance=103.83,SlidingSpeed=34.61,DoorMaxAngleDegree=0",
+     "--int",
+     "DoorId=4,DoorFlags=0",
+     "--names",
+     "SyncedDoorNames=DoorCover1:DoorCover2:DoorCover3:DoorCover5:DoorCover6"
+    ]
+   },
+   {
+    "name": "Cover5",
+    "donor": "BackDoor_Left",
+    "props": [
+     "--drop",
+     "InteractionsWhileOpened",
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=0.99421:0:0.10749",
+     "--float",
+     "SlidingMaxDistance=129.78,SlidingSpeed=43.26,DoorMaxAngleDegree=0",
+     "--int",
+     "DoorId=5,DoorFlags=0",
+     "--names",
+     "SyncedDoorNames=DoorCover1:DoorCover2:DoorCover3:DoorCover4:DoorCover6"
+    ]
+   },
+   {
+    "name": "Cover6",
+    "donor": "BackDoor_Left",
+    "props": [
+     "--drop",
+     "InteractionsWhileOpened",
+     "--enum",
+     "DoorMoveType=EMTDoorMoveType::Slide",
+     "--vec",
+     "SlidingVector=0.99421:0:0.10749",
+     "--float",
+     "SlidingMaxDistance=155.74,SlidingSpeed=51.91,DoorMaxAngleDegree=0",
+     "--int",
+     "DoorId=6,DoorFlags=0",
+     "--names",
+     "SyncedDoorNames=DoorCover1:DoorCover2:DoorCover3:DoorCover4:DoorCover5"
+    ]
    }
-  ]
+  ],
+  "cost": 96000,
+  "accent": [
+   122,
+   26,
+   30
+  ],
+  "seat": [
+   196,
+   197,
+   199
+  ],
+  "exhaust_at": [],
+  "engine_pos": "front",
+  "drive": "awd",
+  "_merc": "27 Dec 2026: dc_work/cars_merc/specs.py"
  },
  "FX_Sports_Speedster_01": {
   "ref": "Opel Speedster / Vauxhall VX220 Turbo, mid-engine 2.0 turbo, 930 kg, RWD",
   "display": "Hornet Speedster",
+  "steer": [
+   47,
+   -34.5,
+   59
+  ],
   "curb": 930,
   "front": 0.38,
   "engine": "I4_150HP",
@@ -3253,7 +3724,12 @@
    "row_remove": [
     "FrontBumper"
    ]
-  }
+  },
+  "steer": [
+   143.0,
+   -55.0,
+   218.0
+  ]
  },
  "SK_Truck_04": {
   "ref": "American long-nose 6x4 sleeper semi tractor (Assetsville Truck_04)",
@@ -3279,7 +3755,12 @@
    "row_remove": [
     "FrontBumper"
    ]
-  }
+  },
+  "steer": [
+   54.0,
+   -44.5,
+   228.0
+  ]
  },
  "SK_TruckTrailer_Flatbed": {
   "ref": "12 m flatbed semi trailer, tandem axle (Assetsville)",
@@ -3421,9 +3902,9 @@
   },
   "base_bp": "Kuda_Dyrvan_4x2",
   "steer": [
-   195.0,
-   -46.0,
-   160.0
+   232.0,
+   -49.7,
+   162.0
   ],
   "doors": [
    {
@@ -4180,9 +4661,9 @@
    ]
   },
   "steer": [
-   195.0,
-   -46.0,
-   160.0
+   232.0,
+   -49.7,
+   162.0
   ],
   "cut": {
    "DROP": [
@@ -4857,7 +5338,7 @@
   "pr_weld": true,
   "rig": {
    "hook": [
-    0.0,
+    50.0,
     0.0,
     98.0
    ],

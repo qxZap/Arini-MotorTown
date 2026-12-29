@@ -89,3 +89,4 @@ TrashBag
 Trash_Big
 WoodPlank_14ft_5t
 lHBeam_6m
+CircuitBoardPallet

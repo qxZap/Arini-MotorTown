@@ -12,7 +12,9 @@ def E(m, cls, x, y, **p):
 def matte(m, base, rough=0.95, spec=0.15):
     """base: an RGB tuple, or None = the vertex colour"""
     b = E(m, unreal.MaterialExpressionVertexColor, -500, 0) if base is None else E(m, unreal.MaterialExpressionConstant3Vector, -500, 0, constant=unreal.LinearColor(*base, 1))
-    mel.connect_material_property(b, "RGB" if base is None else "", unreal.MaterialProperty.MP_BASE_COLOR)
+    if base is None:   # VertexColor has no pin called "RGB": that call failed silently and drew black. Stored colours are sRGB bytes, hence ^2.2
+        pw = E(m, unreal.MaterialExpressionPower, -300, 0, const_exponent=2.2); assert mel.connect_material_expressions(b, "", pw, "Base"); b = pw
+    assert mel.connect_material_property(b, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(E(m, unreal.MaterialExpressionConstant, -500, 200, r=0.0), "", unreal.MaterialProperty.MP_METALLIC)
     mel.connect_material_property(E(m, unreal.MaterialExpressionConstant, -500, 300, r=rough), "", unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(E(m, unreal.MaterialExpressionConstant, -500, 400, r=spec), "", unreal.MaterialProperty.MP_SPECULAR)

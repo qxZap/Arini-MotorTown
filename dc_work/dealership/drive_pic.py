@@ -1,0 +1,15 @@
+import pickle, os, sys, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib.collections import PolyCollection
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from drive_check import top; R, W, CF = pickle.load(open(os.path.join(H, "out", "drive_check.pkl"), "rb"))
+COL = {"conc2": (.72, .72, .70), "conc": (.52, .52, .51), "white": (.95,) * 3, "yellow": (.93, .75, .2)}
+f, ax = plt.subplots(3, 2, figsize=(19, 20), gridspec_kw={"height_ratios": [1, 1, .55]}); plt.rcParams["font.size"] = 13
+for r, (i, name, x0, x1, d0, d1) in enumerate((("US", "American dealer", -33, 2, 14, 40), ("EU", "European dealer", 70, 100, 4, 30))):
+    for c, n in enumerate(("old", "new")):
+        A = ax[r, c]; P, K, q, C = W[i, n]; T = np.concatenate([P, q]); col = np.concatenate([np.clip(K[:, :3], 0, 1) ** .6, [next((v for k, v in (("PavingDark", (.52, .52, .51)), ("Paving", (.74, .74, .72)), ("Concrete", (.74, .74, .72)), ("White", (.95,) * 3), ("Yellow", (.93, .75, .2))) if k.lower() in s.lower()), (.6, .6, .6)) for s in C]])
+        ALL = T; m = (T[..., 0].max(1) > x0) & (T[..., 0].min(1) < x1) & (T[..., 1].max(1) > d0) & (T[..., 1].min(1) < d1) & (T[..., 2].max(1) < .5); T, col = T[m], col[m]; nn = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); s = abs(nn[:, 2]) / np.maximum(np.linalg.norm(nn, axis=1), 1e-12); steep = (s < .9) & (T[..., 2].max(1) > .02)
+        slope = (s < .9999) & ~steep & (T[..., 2].max(1) > .01); col = np.where(slope[:, None], col * [.86, .93, 1.0], col); o = np.argsort(T[..., 2].mean(1)); A.add_collection(PolyCollection(T[o][..., :2], facecolors=col[o], edgecolors="none"))
+        for t in np.where(steep)[0]:                                                       # only edges in the open: a joint buried between two level pieces is none
+            e = nn[t, :2] / np.linalg.norm(nn[t, :2]) * .02; c_ = T[t].mean(0)[:2]; h = [top(ALL, *(c_ - e)), max(top(ALL, *(c_ + k * e)) for k in (-.05, 0, .05)), top(ALL, *(c_ + e))]; steep[t] = max(h) - min(h) > .003
+        A.add_collection(PolyCollection(T[steep][..., :2], facecolors="none", edgecolors="red", linewidths=2.2)); A.set_xlim(x0, x1); A.set_ylim(d1, d0); A.set_aspect("equal"); A.set_title(f"{name}, way in: {'BEFORE' if n == 'old' else 'AFTER'}   (red = an upright edge)", fontsize=16); A.set_xlabel("metres"); A.set_facecolor((.35, .45, .3))
+for A, i, t, rr in ((ax[2, 0], "US", "American dealer: driving in on the side with the kerb strip", "side with the kerb"), (ax[2, 1], "US", "Forecourt against the pavement (front, American dealer)", "front pavement")):
+    r = next(q for q in R if q[0] == i and rr in q[1]); A.plot(r[2], r[3] * 100, "r-", lw=2.5, label="before"); A.plot(r[6], r[7] * 100, "g-", lw=2.5, label="after"); A.set_ylim(-3, 16); A.set_title(t, fontsize=16); A.set_xlabel("metres from the road"); A.set_ylabel("cm over the asphalt"); A.grid(alpha=.4); A.legend()
+f.tight_layout(); f.savefig(r"C:\Users\Milea\Downloads\BT_dealer_drives_before_after.png", dpi=75)

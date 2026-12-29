@@ -24,13 +24,15 @@ def build(name, solids, lamp=(0.9, 0.05, 0.03), scale=1.0, xf=None):
     for q in solids:
         vs = [bm.verts.new(v) for v in q["v"]]
         for f in q["f"]:
-            face = bm.faces.new([vs[i] for i in f]); face.material_index = 1 if q["lamp"] else 0
+            face = bm.faces.new([vs[i] for i in f]); face.material_index = q["lamp"] if any(p["lamp"] == 1 for p in solids) else min(1, q["lamp"])
             for l in face.loops: l[col] = (*q["c"], 1)
     assert all(len(e.link_faces) == 2 for e in bm.edges), name
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     me.polygons.foreach_set("use_smooth", [0] * len(me.polygons))
     me.materials.append(material(name + "_Body")); 
     if any(q["lamp"] for q in solids): me.materials.append(material(name + "_Lamp", lamp))
+    if any(q["lamp"] == 2 for q in solids):
+        h = material(name + "_Hole"); b = next(n for n in h.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value = 1; b.inputs["Specular IOR Level"].default_value = 0; me.materials.append(h)
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     o.matrix_world = (xf or Matrix()) @ Matrix.Scale(scale, 4)
     return o
@@ -73,7 +75,16 @@ if "stills" in sys.argv:                                                # stills
         for x, y, z, cd in M.SEWER_LIGHTS:
             l = bpy.data.objects.new("l", bpy.data.lights.new("l", "POINT")); l.data.energy = cd / (1 if hasattr(M, "sewer_water") else 8) * 2.5; l.data.use_shadow = False; l.data.color = (1, 0.72, 0.42); l.location = (x * K, y * K, z * K); bpy.context.scene.collection.objects.link(l)
         look(p, q, sky=0.03, sun=0); shoot(os.path.join(SHOT, f"r3_{tag}_{n}.png"))
-    fresh(); build("tower", M.tower(), scale=K); look((5.2, 7.2, 5.6), (0, 1.6, 4.6)); shoot(os.path.join(SHOT, f"r3_{tag}_stairs.png")); sys.exit()
+    fresh(); build("tower", M.tower(), scale=K); look((5.2, 7.2, 5.6), (0, 1.6, 4.6)); shoot(os.path.join(SHOT, f"r3_{tag}_stairs.png"))
+    if hasattr(M, "works_stairs"):                                      # the ways in, by day from the street and at night with their lamps
+        G = [M.box(-2500, -2500, -10, 2500, 2500, 0, (0.45, 0.44, 0.42))]; ld = (1, 0.8, 0.5)
+        for n, parts, p, q, lt in (("manhole", [M.manhole()], (5.2, -2.4, 1.75), (0, 0.1, 0.9), "Manhole"), ("manhole_near", [M.manhole()], (1.9, 0.35, 1.7), (-0.1, 0, 0.3), "Manhole"),
+                                   ("cabinet", [M.cabinet(), M.works_cabinet()], (4.4, -1.6, 1.75), (0, 0, 0.8), "WorksCabinet"), ("stairfoot", [M.tower(), M.works_stairs()], (-9.5, 5.2, 1.75), (-2.6, 2.2, 2.2), "WorksStairs")):
+            for night in (0, 1):
+                fresh(); build("g", G, scale=K); [build("w%d" % i, s, ld if i or len(parts) == 1 else (0.9, 0.05, 0.03), K) for i, s in enumerate(parts)]
+                if night: x, y, z, cd = M.WORKS_LIGHT[lt]; l = bpy.data.objects.new("l", bpy.data.lights.new("l", "POINT")); l.data.energy = cd * 2.5; l.data.use_shadow = False; l.data.color = (1, 0.72, 0.42); l.location = (x * K, y * K, z * K); bpy.context.scene.collection.objects.link(l)
+                look(p, q, **(dict(sky=0.05, sun=0) if night else {})); shoot(os.path.join(SHOT, f"{tag}_{n}_{'night' if night else 'day'}.png"))
+    sys.exit()
 
 for name, fn in M.MESHES.items():
     fresh(); s = fn(); objs = [build("SM_EL_" + name, s)]

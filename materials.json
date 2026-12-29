@@ -184,6 +184,63 @@
         "existing": "DC/Materials/MI_DC_GravelTrap"
       },
       "_": "2 Dec 2026: the racetracks' gravel traps (and the sand paths/lots) drove like asphalt: their pack material declared no PhysMaterial. MI_DC_GravelTrap is MI_DC_DirtBase in a gravel colour (dc_work/racetrack/design/w_gravel_mi.py); its surface is vanilla PM_Sand unchanged (RollingResistance 15, friction 0.4, digging 5-35) -- a clone only because the physmat must live at our own path. 2 Dec review: a stuck car could not crawl out (friction 0.4, digging 5-35 at resistance 6): friction 0.8, digging 2-12 at resistance 3; RollingResistance 15 still slows."
+    },
+    {
+      "key": "Mangalia_Grass",
+      "physmat": {
+        "from": "Physics/PM_Dirt",
+        "to": "DC/Physics/PM_Mangalia_Grass",
+        "set": {
+          "bAllowDigging": true,
+          "DiggingDepth": "(4.58;18.3)",
+          "DiggingSpeed": 3,
+          "DiggingResistForceMultiplier": 2,
+          "bIsOffroad": true
+        }
+      },
+      "material": {
+        "template": "AssetsvilleTown2/Materials/MI_Dirt_01",
+        "to": "DC/Materials/MI_Mangalia_Grass",
+        "parent": "/Game/DC/Seabed/M_SB_Floor",
+        "parent_class": "Material"
+      },
+      "remap": {
+        "from": "/Game/DC/Seabed/M_SB_Floor",
+        "folders": [
+          "DC/Metropolis/Terrain2",
+          "DC/Metropolis/Airport"
+        ]
+      },
+      "_": "28 Dec 2026: Mangalia's ground (149 terrain tiles, the airport's Grass slot) is on the seabed's M_SB_Floor, which has no PhysMaterial, so grass drove like asphalt. Same look, Arini_GrassHill's physics. The street surface (M_MP_Surface) stays asphalt; the seabed keeps M_SB_Floor itself."
+    },
+    {
+      "key": "Arini_DirtPath",
+      "physmat": {
+        "from": "Physics/PM_DirtRoad",
+        "to": "DC/Physics/PM_Arini_DirtPath",
+        "set": {
+          "bAllowDigging": true,
+          "DiggingDepth": "(3.12;12.5)",
+          "DiggingSpeed": 3,
+          "DiggingResistForceMultiplier": 2,
+          "bIsOffroad": true
+        }
+      },
+      "material": {
+        "template": "AssetsvilleTown2/Materials/MI_Dirt_01",
+        "to": "DC/Materials/MI_Arini_DirtPath",
+        "parent": "/Game/AssetsvilleTown2/Materials/MasterMaterials/M_BaseColor",
+        "parent_class": "Material",
+        "keep_params": true
+      },
+      "remap": {
+        "from": "/Game/AssetsvilleTown2/Materials/MI_Dirt_01",
+        "folders": [
+          "VRS_LowPolyNature",
+          "Racetrack"
+        ]
+      },
+      "_": "28 Dec 2026: the racetracks' dirt paths and spectator lots and SM_DarkGrassMoundB: MI_Dirt_01 has no PhysMaterial, so they drove like asphalt. Packed dirt, as Arini_DirtRoad."
     }
   ],
   "_fx_map_entries_0721": "22 Dec 2026 (0.7.21): DataAsset/FX no longer ships in the island pak (qxZap_SmokeFactory_P ships a whole FX and sorts after us, and MotorTownFXAsset gained 4 fields). The snow-spray entries below are handed to SmokeFactory rebuild; rename back to fx_map_entries to ship them here again.",

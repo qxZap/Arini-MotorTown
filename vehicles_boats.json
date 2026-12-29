@@ -3593,7 +3593,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,320.0,1844.0",
+       "-5426.5,320.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -3718,7 +3718,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,200.0,1844.0",
+       "-5426.5,200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -3777,7 +3777,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,-200.0,1844.0",
+       "-5426.5,-200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -16099,7 +16099,8 @@
    "_ramp_replicates_22dec": "22 Dec 2026 (MP test: 'the container ship is missing its ramp'): SideRamp is still in the data, the staged blueprint and the pak (SM_ContainerShip_SideRamp, Constraint_Ramp, RampPanel); nothing about it changed since 19 Dec. Its vanilla sample (Kira_Rollback Bed) replicates, ours did not, so on a client the jointed ramp and the four gangway halves were never synced -- bReplicates=1 on all five. Unconfirmed as the cause.",
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
    "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch",
-   "_stairs3": "26 Dec 2026: stairs as on the tug (door Stair3<Side> + fold-out, two sliders and the climbable ladder worked by mt_loader/plugins/stairs3.hpp), container rows 260 cm apart; dc_work/boats_1226/large/stairs3_cfg.py"
+   "_stairs3": "26 Dec 2026: stairs as on the tug (door Stair3<Side> + fold-out, two sliders and the climbable ladder worked by mt_loader/plugins/stairs3.hpp), container rows 260 cm apart; dc_work/boats_1226/large/stairs3_cfg.py",
+   "_panels_28dec": "28 Dec 2026 (user: the panels are inside the wall): the bridge consoles of 26 Dec (SM_BT_Fit_BigShip_Bridge, 42 cm deep, y +-150..526) were built over them; standing x -5375 -> -5426.5, box front 20 cm proud of the console. Check: dc_work/boats_1228/panel_check.py"
   },
   {
    "base": "Kuda_Flatbed_4x2",
@@ -22237,7 +22238,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,200.0,1844.0",
+       "-5426.5,200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -22296,7 +22297,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,-200.0,1844.0",
+       "-5426.5,-200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -25372,7 +25373,8 @@
    "_hull_inner_21dec": "21 Dec 2026 (user: no seeing out through the hull when the camera clips into it): HullInner = the hull's LOD0 again facing inward (dc_work/factory/hull_inner/inner_shell.py, editor/import_hull_inner.py, /Game/DC/BoaterTown/HullInner), glass and lamps left out; no collision (set-collision NoCollision), no shadow, no distance field, drawn within LDMaxDrawDistance",
    "_navlights_22dec_r2": "22 Dec 2026 round 2 (user: the nav lights were bulbs at random spots, not fixtures): SM_BT_ShipNavLights (dc_work/factory/lights/ship_navlights.py, editor/import_shipnavlights.py), one hull-space mesh: boxed side lights with inboard screen, hood and tray on brackets set into the bridge wing end plates (stbd green, port red), a round white masthead lantern on an arm off the radar mast front, a white stern lantern facing aft on the transom top. Lenses are the always-lit glow MIs (fixed 22 Dec). The component name has no 'Beacon' prefix, so the Sea plugin leaves it steady; round 1's three bulb components are gone.",
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
-   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch"
+   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch",
+   "_panels_28dec": "28 Dec 2026 (user: the panels are inside the wall): the bridge consoles of 26 Dec (SM_BT_Fit_BigShip_Bridge, 42 cm deep, y +-150..526) were built over them; standing x -5375 -> -5426.5, box front 20 cm proud of the console. Check: dc_work/boats_1228/panel_check.py"
   },
   {
    "base": "Kuda_Flatbed_4x2",
@@ -26115,7 +26117,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,200.0,1844.0",
+       "-5426.5,200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -26174,7 +26176,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,-200.0,1844.0",
+       "-5426.5,-200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -29253,7 +29255,8 @@
    "_hull_inner_21dec": "21 Dec 2026 (user: no seeing out through the hull when the camera clips into it): HullInner = the hull's LOD0 again facing inward (dc_work/factory/hull_inner/inner_shell.py, editor/import_hull_inner.py, /Game/DC/BoaterTown/HullInner), glass and lamps left out; no collision (set-collision NoCollision), no shadow, no distance field, drawn within LDMaxDrawDistance",
    "_navlights_22dec_r2": "22 Dec 2026 round 2 (user: the nav lights were bulbs at random spots, not fixtures): SM_BT_ShipNavLights (dc_work/factory/lights/ship_navlights.py, editor/import_shipnavlights.py), one hull-space mesh: boxed side lights with inboard screen, hood and tray on brackets set into the bridge wing end plates (stbd green, port red), a round white masthead lantern on an arm off the radar mast front, a white stern lantern facing aft on the transom top. Lenses are the always-lit glow MIs (fixed 22 Dec). The component name has no 'Beacon' prefix, so the Sea plugin leaves it steady; round 1's three bulb components are gone.",
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
-   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch"
+   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch",
+   "_panels_28dec": "28 Dec 2026 (user: the panels are inside the wall): the bridge consoles of 26 Dec (SM_BT_Fit_BigShip_Bridge, 42 cm deep, y +-150..526) were built over them; standing x -5375 -> -5426.5, box front 20 cm proud of the console. Check: dc_work/boats_1228/panel_check.py"
   },
   {
    "base": "Kuda_Flatbed_4x2",
@@ -29996,7 +29999,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,200.0,1844.0",
+       "-5426.5,200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -30055,7 +30058,7 @@
        "--parent",
        "Mesh",
        "--loc",
-       "-5375.0,-200.0,1844.0",
+       "-5426.5,-200.0,1844.0",
        "--rot",
        "0,0,0"
       ],
@@ -33132,7 +33135,8 @@
    "_hull_inner_21dec": "21 Dec 2026 (user: no seeing out through the hull when the camera clips into it): HullInner = the hull's LOD0 again facing inward (dc_work/factory/hull_inner/inner_shell.py, editor/import_hull_inner.py, /Game/DC/BoaterTown/HullInner), glass and lamps left out; no collision (set-collision NoCollision), no shadow, no distance field, drawn within LDMaxDrawDistance",
    "_navlights_22dec_r2": "22 Dec 2026 round 2 (user: the nav lights were bulbs at random spots, not fixtures): SM_BT_ShipNavLights (dc_work/factory/lights/ship_navlights.py, editor/import_shipnavlights.py), one hull-space mesh: boxed side lights with inboard screen, hood and tray on brackets set into the bridge wing end plates (stbd green, port red), a round white masthead lantern on an arm off the radar mast front, a white stern lantern facing aft on the transom top. Lenses are the always-lit glow MIs (fixed 22 Dec). The component name has no 'Beacon' prefix, so the Sea plugin leaves it steady; round 1's three bulb components are gone.",
    "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
-   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch"
+   "_gear28": "26 Dec 2026: stairs (and the side ramp) are vehicle doors with a fold-out, dc_work/boats_1226/large/gear.py; the plugin (quay_gear.hpp) makes them rest on what they touch",
+   "_panels_28dec": "28 Dec 2026 (user: the panels are inside the wall): the bridge consoles of 26 Dec (SM_BT_Fit_BigShip_Bridge, 42 cm deep, y +-150..526) were built over them; standing x -5375 -> -5426.5, box front 20 cm proud of the console. Check: dc_work/boats_1228/panel_check.py"
   },
   {
    "base": "Kuda_Flatbed_4x2",
@@ -48360,9 +48364,9 @@
        "--export",
        "WinchMount2_GEN_VARIABLE",
        "--vec",
-       "RelativeLocation=1200.0:1190.2:315.0",
+       "RelativeLocation=1176.832:1188.069:307.11",
        "--rotator",
-       "RelativeRotation=0:90:0"
+       "RelativeRotation=-3.101:89.519:8.82"
       ],
       [
        "set-component-props",
@@ -51178,7 +51182,8 @@
    "_wheel_20dec_r4": "20 Dec 2026 r4 (user: the wheel sits behind the dashboard): console 10 cm toward the bow (DashboardMeshLocation x 11.23); wheel at pitch -15 (its plane = the console face), column foot 1 cm into the face at the tachometers' height, right of / below the nav tablet (y 31). Renders dc_work/boats_wheels/r3/ferry_{before,after}_*.png (helm_v3.py)",
    "_dry_grow_21dec": "21 Dec 2026 (user: the speedboat floor 'collides' with the water at the edges -- the dry boxes stopped short of the room): dc_work/boats_r13/dry_grow.py grew every box's sides out to the hull skin + 3 cm, made stacked layers overlap 1 cm, and added filler boxes over room space at the sea band (waterline -10..+60) still missed",
    "_hull_inner_21dec": "21 Dec 2026 (user: no seeing out through the hull when the camera clips into it): HullInner = the hull's LOD0 again facing inward (dc_work/factory/hull_inner/inner_shell.py, editor/import_hull_inner.py, /Game/DC/BoaterTown/HullInner), glass and lamps left out; no collision (set-collision NoCollision), no shadow, no distance field, drawn within LDMaxDrawDistance",
-   "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it."
+   "_util_26dec": "26 Dec 2026 (user): no utility slots, no built-in cabinets or tanks on our boats (cabinets come as attachments now). Utility0/1 are the Kuda's own, 2..7 the mounts mod's (boats_with_mounts.py guarantees they are there, so every removal finds its slot). The part row C0700_BoatCabinet stays: owned boats' saves name it.",
+   "_winch_28dec": "28 Dec 2026 (user: the right winch sits rotated): the Falcon holder's socket Prop_01 is itself turned (pitch 3.14, roll -8.81) and sits elsewhere than the Sparrow's; the holder is counter-turned so the winch is the exact mirror of the left"
   },
   {
    "base": "Kuda_Flatbed_4x2",
@@ -52144,11 +52149,20 @@
        "--export",
        "BackFaces_GEN_VARIABLE",
        "--bool",
-       "bVisible=1,bHiddenInGame=0,CastShadow=0",
+       "bVisible=1,bHiddenInGame=0,CastShadow=0,bAffectDistanceFieldLighting=0,bAffectDynamicIndirectLighting=0",
        "--fname",
        "BodyInstance.CollisionProfileName=NoCollision",
        "--drop",
        "OverrideMaterials"
+      ],
+      [
+       "set-collision",
+       "--export",
+       "BackFaces_GEN_VARIABLE",
+       "--enabled",
+       "NoCollision",
+       "--profile",
+       "NoCollision"
       ],
       [
        "vehicle-mesh-component",

@@ -1226,6 +1226,8 @@ def main():
                 spec["hide_template_mesh"] = True
             if tpl.get("fresh_child_actors"):
                 spec["fresh_child_actors"] = True
+            if tpl.get("detach_root"):
+                spec["detach_root"] = True
             # 24 Dec 2026: a rename_class_only class keeps its SCS variable names, so the components' archetypes
             # (<var>_GEN_VARIABLE) can move onto the new class; on the vanilla ones the shops sold Biker 02's list.
             if tpl.get("rename_class_only") and tpl.get("target_bp_class"):

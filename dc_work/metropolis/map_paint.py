@@ -194,6 +194,10 @@ def paint(canvas, to_px, uu_px):
     else:
         for b in L["buildings"]:
             rect(b["u"], b["v"], b["w"], b["d"], b["yaw"], BLD.get(b.get("district"), (110, 106, 108)))
+    ps = os.path.join(os.path.dirname(os.path.dirname(HERE)), "static_meshes_parts", "smmang_S_Mid_00000.jsonl")      # 28 Dec 2026: the police station (dc_work/police) as it stands in the level
+    for r in ([json.loads(l) for l in open(ps, encoding="utf-8") if "SM_POL_Building" in l] if os.path.isfile(ps) else []):
+        t = math.radians(r["Yaw"]); c, s = math.cos(t), math.sin(t); X0, Y0 = r["X"] + float(os.environ.get("MTMI_OFFSET_X", -512003.0)), r["Y"] + float(os.environ.get("MTMI_OFFSET_Y", 123148.0))
+        dr.polygon([to_px(X0 + c * a - s * b, Y0 + s * a + c * b) for a, b in ((0, 0), (3600, 0), (3600, 2400), (0, 2400))], fill=BLD["Tomis"] + (255,)); n += 1
     n = paint_airport(dr, P, n)
     # the Agigea terminal (agigea.py rows, game cm): its deck pontoons, each its own turned 40 x 12 m plate. 17 Dec 2026:
     # they were drawn as 20 m squares square to the map, which left holes between the -45 deg pontoons (the user's

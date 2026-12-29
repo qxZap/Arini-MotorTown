@@ -37,7 +37,8 @@ def material(name, masked, tex=None):
         at.create_asset(name, D, unreal.Material, unreal.MaterialFactoryNew())
     mel.delete_all_material_expressions(m)
     vc = mel.create_material_expression(m, unreal.MaterialExpressionVertexColor, -600, 0)
-    mel.connect_material_property(vc, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    pw = mel.create_material_expression(m, unreal.MaterialExpressionPower, -400, 0); pw.set_editor_property("const_exponent", 2.2)   # VertexColor has no pin called "RGB": that call failed silently and drew black. Stored colours are sRGB bytes, hence ^2.2
+    assert mel.connect_material_expressions(vc, "", pw, "Base") and mel.connect_material_property(pw, "", unreal.MaterialProperty.MP_BASE_COLOR), name
     rough = mel.create_material_expression(m, unreal.MaterialExpressionConstant, -600, 200)
     rough.set_editor_property("r", 0.65)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)

@@ -6193,3 +6193,79 @@ Check: `scene_check.py`.
 - A `span` may name its own point: `margin` = half length, `width`, `yaw` (world), `offset_m` (world). `Mangalia_Airport_Cargo` / `Jeju_Airport_Cargo` use it.
 - Air freight loop: each side makes three goods the other takes and hands on 1:1 to trucks. Goods over 1.1 m tall do not fit the airliner's belly.
 - Check + plot: `dc_work/metropolis/airport/terminal_stop_check.py <png>`. Build: `dc_work/round_map5.sh`.
+
+### The mod stands alone: no More Tuning rows or assets (27 Dec 2026, untested in game)
+- Marine engines and gears are our own rows (`BT_...`, `dc_work/standalone/standalone.py` MARINE) and our own copies of the assets and sounds
+  (`/Game/DC/BoaterTown/Drv`, `Drive/Box`, `Drive/Snd`: same-length path swaps). `standalone.py` checks every row part and every real asset reference
+  before `build_boats_0721.sh` packs, and stops it. A name in an asset's name map is not a reference: 0.7.x cooked files keep unused ones.
+- Boats bought earlier carry `C0001_...` parts: fishing.hpp `marineSwap` refits them only where More Tuning is missing.
+- **A vehicle without engine and fuel, vanilla's way** (trailers, the rescue cage): `bHasDriverSeat=0`, Engine component without `EngineData`,
+  `FuelTankCapacityInLiter=0`, no Engine / Transmission / FinalDriveRatio / CoolantRadiator in the row.
+
+### Bus passengers, "{Place}", airport freight, repair shops, street wear (27 Dec 2026, t3, untested in game)
+- **How residents pick a stop (0.7.21 exe+0x5a5011b):** the stop nearest to the POI they leave, then any stop within `mh.busPassengerStartBusStopShareDistance`
+  (game 100 m) of THAT stop, at random, weighted by the buses running a route through it. People = residents (`MTMI_POP_RESIDENTS`), not stops: more stops only
+  spread them thinner. boater_town.cpp sets the distance to 600 m (host / server side), so a line somebody drives fills up. A POI outside every zone gets nobody.
+- `dc_work/metropolis/bus_thin.py` plans 240 -> 59 Mangalia stops (~480 m apart); bus_routes.json already uses only the ones that stay. The removal is a level edit
+  that waits for the user's OK: `level_merge/level_merge_busstops.json`.
+- **"{Place}" in a shown name:** FastFood / Pizza / Burger templates carry `PointName.Pattern` "{Brand} {Place}" + ArgumentNames; CloneBatch only rewrote Texts.
+  It now keeps Texts alone and refuses a label with a brace.
+- **Freight that flies:** `Air*` cargoes (CargoType None) are made and taken by the two airport points only. Never let either airport take a plain cargo the other hands on.
+- `GarageLarge` (bp_registry) = a repair shop for trucks: `GarageFlags=1`, zone 16 x 6 m along the marker's +X. Plan + check: `dc_work/metropolis/repair_shops/find_lots.py`.
+- `surface.wear_marks`: each street has its own condition (0.15-4). Everything on the road is flat; only broken pavers dip 2 cm. Rates are the `num(...)` calls; watch the triangle total.
+
+### Repair places by kind of vehicle: garage_rule.hpp (28 Dec 2026, untested in game)
+- Planes and helicopters only at their own garages, boats only at boat garages, everything else at neither. The kind is the tag already in the data: the row's GarageGameplayTagQuery and the
+  garage's GameplayTags, only `Vehicle.Boat.*` / `Vehicle.Aircraft.*` counting; no or unreadable tag = car / car garage. So a new boat or aircraft garage must be tagged, a car garage must not be.
+- `mt_loader/plugins/garage_rule.hpp` is compiled into BoaterTown and AircraftLab; the first in the process runs it (mutex + event with the pid), never two patches at exe+0x60a363f. Tow = one more
+  question in the game's loop. Driving in = the garage's InteractionCube loses its collision on this machine while you sit in the wrong vehicle, looked at twice a second, so it comes back by itself.
+  Calling a vehicle up on foot is as in the game.
+- Never install its DLL next to an AircraftLab older than the one that includes it (that one patches the same bytes itself; whichever comes second finds no match and switches its part off).
+- In plugins `small`, `near`, `far` are windows.h macros, and a function named `apply` taking a std::vector is ambiguous with std::apply.
+
+### Cars: seats, police extras, part exhausts (28 Dec 2026, untested in game)
+- **Feet through the floor = the sitting body is too big for a low car.** `car_fixes.POSE` holds each car's final seat, eye and body scale, measured with the game's own sitting
+  body (`dc_work/cars_m5/feet.py`, pictures `look5.py`, both take an override json). Vanilla soles sit -13..+2 cm to the floor. New car: measure, add a POSE row.
+- `bHighBeamOnly` does nothing. A lamp for high beam only = a factory-fitted `Attachment_Light_*` (row Parts AttachmentN + PartValues int64 `[pattern, 2]`; 8 = with the siren), written by
+  `boat_rows.py` from an entry's `part_values`. The siren choice is the class default array `SirenSounds` (injector path edit `--objects "Prop=/Game/A@Class:/Game/B@Class"`).
+- The game reads `Exhaust*` sockets only on the BODY. Pipes on a tuning part: refs `part_sockets` -> sockets `ExhaustPart_N` on the part mesh, followed by the plugin `exhaust_follow.hpp`.
+- The same row name in two parents of a composite table is no error, the later parent wins: `DragTire` ships in our table with More Tuning's own values.
+- Raising a car by `DefaultRideHeightAdjust` adds droop, and long droop throws the nose up (Oval King): lower the wheel mounts instead.
+
+### Ground physics, one actor out of a vanilla cell, a lighter street mesh (28 Dec 2026, untested in game)
+- **"Grass drives like asphalt":** a `PhysMaterial` import must carry the class package `/Script/MotorTown` (class MTPhysicalMaterial) and stand in the material's CreateBeforeSerializationDependencies, else the
+  loader may leave it null and the parent's surface wins. `LinkPhysMat` in Program.cs does both; `dc_work/physmat/audit.py` lists every ground mesh, its material and its surface.
+- `MTBPInjector clear-cell-actor` empties one actor's slot in a vanilla cell (4 bytes; vanilla has empty slots too). build.bat uses it for the plane on Jeju airport's runway, client and server cell.
+- `surface.py`: cracks are their own thin closed keels (`crack_solid`), never cut into the street: one crack in the linework made whole tiles fall back to a bottom per face. Draped paths use the terrain's own 4 m quads (`drape.ORG_U/V`).
+- Bus stops: 181 removed from the Mangalia levels (`level_merge_busstops.json`), 60 left, the airport's included. Before/after check: `dc_work/metropolis/bus_plan/after.py`.
+
+### Air freight pay, taxi turns, calling vehicles up (28 Dec 2026, prepared, not built)
+- **Cargo pays per ROAD km, also when flown:** Mangalia <-> Jeju is 59.9 km by road, 22.7 km in a straight line, and a freighter takes ~157 pieces. So air goods pay 8-9 per km, not 250-300 (~77,000 a load).
+- **Every garage / parking call-up is `MotorTownPlayerController.ServerChangeVehicle`;** a non-zero return from its watch refuses it. garage_rule.hpp judges it now. `ServerChangeToCompanyVehicle` is not covered.
+- `dc_work/metropolis/airport/taxi_check.py` drives the airliner's wheels and wings along the taxi lines: run it after any airport.py change. Apply step: `dc_work/taxiturn_go.sh`, then level export and a full build.
+
+### "LOADING ..." after a teleport: cells load largest first (28 Dec 2026, read from 0.7.21, fix untested in game)
+- The game holds a character while any streaming cell within 5 m of it is not shown (a vehicle: half its length + 10 m; `UWorldPartitionSubsystem::IsStreamingCompleted`, exe+0x5c0da00). The engine loads 4 cells at a time,
+  sorted by cell SIZE over the whole ring, so the small MainGrid L0/L1 cells under the feet came last of our 300-550. Measured: ~55 s at Mangalia. `wp.Runtime.RuntimeSpatialHashSortUsingCellExtent 0` puts them in the first ~10-35
+  (simulated on the shipped map; boater_town.cpp consoleVars, a [ConsoleVariables] line wins). More cells per ring = a longer queue, so a wider LandscapeRange makes it worse, not better.
+- The game's own teleports block until everything is in (3-4 s freeze, `mh.teleportFlushStreaming`); `#tp` does not. Its join gate heals itself, a later hold does not.
+- `loading_watch.hpp` logs the missing cells when a player hangs on one spot for over 5 s ("LOADING: ... missing: ...").
+
+### Mangalia grass, mine banks, what slows the towers (28 Dec 2026, prepared, not built)
+- Mangalia's ground is the seabed's `M_SB_Floor`, which has no surface: materials.json `Mangalia_Grass` gives the terrain tiles and the airport's Grass slot their own instance with dirt physics. The seabed keeps the old one.
+- `dc_work/restaurants/mine_banks.py` makes one closed earth bank per highland mine and sinks heaps and rocks; `mine_see.py` counts rays from eye height that hit a back face. Apply: `dc_work/mines_go.sh`.
+- The playable restaurants come ONLY from Restaurants_P.pak + mt_plugin_Restaurants.dll; without them only the delivery point stands there.
+- Tower floors are one actor each (17,516 in 1,889 towers, only 100 mesh/height combinations). In a plugin never call `find_object` repeatedly: it searches every loaded object by name.
+
+### Lamps readable by day, stiff sports cars (28 Dec 2026, untested in game)
+- **The game switches a lamp with 3 (TurnLight / BrakeLight / ReverseLight); vanilla's 15 units are ~5 % of sunlight by day and white at dusk.** Our lamp materials divide by the camera's exposure
+  (`EyeAdaptationInverse`), so they look the same at any hour. `dc_work/cars_sig/w_lamps.py` builds the five materials and sets them by slot name; `lampset.py` says which lens each car has when off. Cars whose red
+  lamp flashes have `Left/RightTailLight` faces and `euro_tail` false in info.json; every other car needs `euro_tail` true.
+- `race_drive.STIFF_28` / `car_fixes.STIFF` hold the stiff springs; ride height never moves. Table + check: `dc_work/cars_sig/susp_table.py old.json new.json`.
+- All car imports in one go: `dc_work/cars_sig/ship.sh` (CARS, PARTS, DASH, COOK=1), through `dc_work/UE_LOCK`. Python cannot read a convex hull's VertexData; `export_text()` can.
+
+### Between players: what reaches a guest (28 Dec 2026, first two-player test, dc_work/tests/tommy_1228/COMPARE.md)
+- **A value a plugin writes raw into a replicated field never reaches a guest (0 of 16), and a replicated actor made by a plugin never appears there.** bt_net messages always arrive (reliable, 60-90 ms there and back).
+- A door the game drives in manual mode (ServerSetDoorControl) never moves `Net_DoorProgress`; each accepted press adds 1 to the byte `Net_DoorMotionSeq` and leaves `Net_DoorState` 1/2 (on) or 3/0 (off). Read those.
+- `boat_sync.hpp` (channel "BOAT" in the BoaterTown DLL): levers, catch, net depth and the swallowing creatures go host -> guests. New state that others must see goes there, never into a game field.
+- "Waiting for the other player's permission." is the game's ServerAttachWinch, not our levers. Who may use a boat's levers is the owner's setting (everyone / party / owner) plus 30 m from its centre.

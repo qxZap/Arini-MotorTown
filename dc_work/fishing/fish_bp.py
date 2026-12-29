@@ -175,21 +175,21 @@ def sacks(out, td):
         print(f"  {n}: mesh {mesh}")
 
 
-def radar(out, td):
+def radar(out, td, n="BP_BT_Radar", mesh="SM_BT_RadarUnit", folder=GEAR):
     """BP_BT_Radar (26 Dec 2026) from vanilla Plate_TestDriver, the attachment that is one mesh and nothing else (no switch)."""
-    n, v = "BP_BT_Radar", "Plate_TestDriver"
+    v = "Plate_TestDriver"
     t = swap(to_json(vanilla(f"Objects/VehicleAttachment/{v}", td), os.path.join(td, "plate.json")),
-             [(f"/Game/Objects/VehicleAttachment/{v}", f"{GEAR}/{n}"), (f"Default__{v}_C", f"Default__{n}_C"), (f"{v}_C", f"{n}_C"),
-              (f"/Game/Objects/VehicleAttachment/Meshes/{v}", f"{GEAR}/SM_BT_RadarUnit"), (f"{v}_GEN_VARIABLE", "SM_BT_RadarUnit_GEN_VARIABLE"),
-              (v, "SM_BT_RadarUnit")])
+             [(f"/Game/Objects/VehicleAttachment/{v}", f"{folder}/{n}"), (f"Default__{v}_C", f"Default__{n}_C"), (f"{v}_C", f"{n}_C"),
+              (f"/Game/Objects/VehicleAttachment/Meshes/{v}", f"{folder}/{mesh}"), (f"{v}_GEN_VARIABLE", f"{mesh}_GEN_VARIABLE"),
+              (v, mesh)])
     assert v not in t.replace(f'"FolderName": "/Game/Objects/VehicleAttachment/{v}"', ""), "a name was missed"
     j = json.loads(t); j["PackageGuid"] = guid(n)
-    dst = os.path.join(out, "DC", "BoaterTown", "DeckGear", n + ".uasset")
+    dst = os.path.join(out, *folder[6:].split("/"), n + ".uasset")
     from_json(json.dumps(j), dst, td)
     back = json.loads(to_json(dst, os.path.join(td, n + "_back.json")))
     assert not any("RawExport" in e["$type"] for e in back["Exports"]), n
-    assert any(i["ObjectName"] == "SM_BT_RadarUnit" and i["ClassName"] == "StaticMesh" for i in back["Imports"])
-    print(f"  {n}: mesh SM_BT_RadarUnit")
+    assert any(i["ObjectName"] == mesh and i["ClassName"] == "StaticMesh" for i in back["Imports"])
+    print(f"  {n}: mesh {mesh}")
 
 
 if __name__ == "__main__":
@@ -197,5 +197,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as td:
         for bp, chain, label in KINDS: crane(out, td, bp, chain, label, base_scale=BIG_SCALE if bp == "BP_BT_NetCraneBig" else 1.0)
         for bp, chain, label in GEAR_KINDS: crane(out, td, bp, chain, label, folder=GEAR)
-        radar(out, td)
+        radar(out, td); radar(out, td, "BP_BT_WeatherRadar", "SM_BT_WeatherRadar", "/Game/DC/BoaterTown/Radar")
         sacks(out, td)

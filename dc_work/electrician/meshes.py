@@ -86,14 +86,61 @@ def door():
 
 
 # ---------------------------------------------------------------- the way down: a manhole with its working barrier
+HOLE = 2                                            # the third material: black without any light, so a shallow well reads as a deep one
+
+
+def turn(s, deg, at=(0, 0, 0)):
+    c, n = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [dict(q, v=[[at[0] + c * x - n * y, at[1] + n * x + c * y, at[2] + z] for x, y, z in q["v"]]) for q in s]
+
+
+def cone(x, y):
+    r = lambda z: 14.5 - z * 0.23
+    return [box(x - 19, y - 19, -3, x + 19, y + 19, 3.5, DARK)] + [cyl((x, y, a), (x, y, b), r(a), c, 12, r(b)) for a, b, c in ((3.0, 22, ORANGE), (22, 32, WHITE), (32, 40, ORANGE), (40, 47, WHITE), (47, 56, ORANGE))]
+
+
+def work_lamp(x, y, h, yaw):
+    """a lamp on three legs, shining along yaw; the light itself is the plugin's, in front of it"""
+    s = [cyl((x, y, 22), (x, y, h), 2.2, DARK, 8)] + [cyl((x + 26 * math.cos(t), y + 26 * math.sin(t), -2), (x, y, 45), 1.6, DARK, 8) for t in (0.5, 2.6, 4.7)]
+    return s + turn([box(-5, -20, 0, 5, 20, 26, YELLOW), box(5, -16, 4, 6.5, 16, 22, WHITE, 1)], yaw, (x, y, h - 1))
+
+
 def manhole():
-    s = [cyl((0, 0, -20), (0, 0, 3.0), 46, CONC2, 20), cyl((0, 0, 3.0), (0, 0, 5.0), 38, DARK, 20)]
-    for k in range(-2, 3): s.append(box(-30 + abs(k) * 4, k * 12 - 2.2, 5.0, 30 - abs(k) * 4, k * 12 + 2.2, 6.2, STEEL))
-    for sx, sy in ((-1, -1), (-1, 1), (1, -1), (1, 1)): s.append(cyl((sx * 62, sy * 62, -10), (sx * 62, sy * 62, 100), 3, ORANGE, 8))
-    for sy in (-62, 62):
-        for z in (45, 88): s.append(box(-59, sy - 1.6, z, 59, sy + 1.6, z + 10, ORANGE if z > 60 else WHITE))
-    for z in (45, 88): s.append(box(-63.6, -59, z, -60.4, 59, z + 10, ORANGE if z > 60 else WHITE))
-    return s + warning(0, 71, 24, -60.4, -59.6)
+    """open: the ring, the black well with its ladder, the cover leaning at the side, a tripod with a hoist over it, a barrier on
+    three sides and cones at the open one (+x). Solid ground cannot be cut, so the well stands 20 cm proud and is black inside."""
+    s = [cyl((0, 0, -20), (0, 0, 1.2), 43, BLACK, 24, lamp=HOLE)]
+    N = 20; p = lambda r, k, z: (r * math.cos(2 * math.pi * k / N), r * math.sin(2 * math.pi * k / N), z)
+    for k in range(N): s.append(hexa([p(41, k, -20), p(54, k, -20), p(54, k + 1, -20), p(41, k + 1, -20), p(41, k, 20), p(52, k, 20), p(52, k + 1, 20), p(41, k + 1, 20)], (YELLOW, DARK)[k % 2]))
+    for y in (-20, 20): s.append(cyl((-31, y, 1), (-31, y, 122), 2.4, YELLOW, 8))                         # the ladder's head: hold on, step over
+    for z in (8, 34, 60, 86): s.append(cyl((-31, -20, z), (-31, 20, z), 1.8, STEEL, 8))
+    a = math.radians(15); s += [cyl((0, 101, 37.5), (0, 101 - 5 * math.cos(a), 37.5 - 5 * math.sin(a)), 39, DARK, 20), cyl((0, 101.6, 37.7), (0, 104, 38.3), 30, STEEL, 20)]   # the cover, outside against the barrier
+    for t in (60, 180, 300):
+        c, n = math.cos(math.radians(t)), math.sin(math.radians(t)); s.append(cyl((66 * c, 66 * n, -4), (7 * c, 7 * n, 232), 2.6, STEEL, 8))
+    s += [cyl((0, 0, 226), (0, 0, 240), 11, RED, 12), cyl((0, -3, 208), (0, 3, 208), 9, YELLOW, 14), cyl((0, 0, 216), (0, 0, 227), 1.6, DARK, 8), cyl((0, 9, 1), (0, 9, 206), 0.9, WHITE, 6)]    # head, pulley, rope down the well
+    for sx, sy in ((-1, -1), (-1, 1), (1, -1), (1, 1)): s += [cyl((sx * 80, sy * 80, -10), (sx * 80, sy * 80, 104), 3, ORANGE, 8), cyl((sx * 80, sy * 80, 104), (sx * 80, sy * 80, 114), 5, WHITE, 10, 4, lamp=1)]
+    for sy in (-80, 80):
+        for z in (45, 88): s += [box(q, sy - 1.6, z, q + 30.8, sy + 1.6, z + 12, (ORANGE, WHITE)[i % 2]) for i, q in enumerate((-77, -46.2, -15.4, 15.4, 46.2))]
+    for z in (45, 88): s += [box(-81.6, q, z, -78.4, q + 30.8, z + 12, (ORANGE, WHITE)[i % 2]) for i, q in enumerate((-77, -46.2, -15.4, 15.4, 46.2))]
+    for t, d in ((0, -78.4), (90, 81.6), (180, 81.6), (270, 81.6)):                                      # the warning triangle on each barrier, outward, and inward at the back
+        s += turn(warning(0, 74, 30, d, d + 0.8), t)
+    return s + cone(112, -84) + cone(112, 84) + work_lamp(-56, -112, 190, 58)
+
+
+# the same signs without a well: beside a cabinet (its frame, front +x), and at the foot of a stair tower (the tower's frame; the stairs start at -x)
+def works_cabinet(): return cone(44, -86) + cone(44, 86) + work_lamp(-4, 94, 120, -40)
+
+
+def works_stairs():
+    s = cone(-410, 84) + cone(-410, 296) + work_lamp(-318, 120, 190, 100)
+    for y in (182, 306): s.append(box(-296, y - 4, -10, -288, y + 4, 300, YELLOW))                       # a gate over the first step
+    s += [box(-295, 186 + i * 19.33, 236, -289, 186 + (i + 1) * 19.33, 254, (YELLOW, BLACK)[i % 2]) for i in range(6)] + [box(-295, 186, 254.5, -289, 302, 300, DARK)]
+    s += turn(warning(0, 0, 36, 0, 0.8), 180, (-295, 212, 276))
+    for i in range(4): s.append(box(-296.2, 238 + i * 14, 260, -295, 252 + i * 14, 268 + i * 8, YELLOW))    # steps going up
+    return s
+
+
+WORKS_LIGHT = {"Manhole": (-30, -70, 205, 90), "WorksCabinet": (22, 72, 128, 45), "WorksStairs": (-322, 150, 205, 90)}   # x y z candela, just in front of each lamp
+WAY_IN = {0: (75, 0), 1: (95, 0), 2: (-360, 245)}      # where the map's marker stands, in the frame of the way in: street, sewer, roof
 
 
 # ---------------------------------------------------------------- the stair tower: origin on the wall plane at the ground,
@@ -180,7 +227,8 @@ SEWER_START, SEWER_EXIT = (0.0, 0.0, 95.0), (-150.0, 0.0)
 SEWER_PANEL = (2050.0, 1950.0, 0.0, -90.0)          # x y z yaw: end chamber's far wall, front toward the tunnel (-y)
 SEWER_LIGHTS = [(40, 0, 275, 70), (620, 120, 245, 45), (1200, 120, 245, 45), (1860, 60, 245, 60), (1900, 560, 245, 45), (1900, 1120, 245, 45), (2050, 1560, 290, 80), (2050, 1862, 250, 40)]   # x y z candela:
 # each hangs just under its own lamp; the last is the arm over the panel
-BED, WATER, STEP = -78.0, -42.0, -36.0              # the channel's bed, the water on it, and the step between bed and walkway
+BED, WATER, GAP, STEP = -210.0, -42.0, -78.0, -36.0   # the channel's bed (1.7 m of water: he swims), the water, the wading place in the walkway's gap, its one step
+UP, RUN, DEEP = 35.0, 34.0, -255.0                  # the stairs out of the channel; how far down the concrete goes
 SEWER_WALK = [(0, 0), (260, 0), (300, 165), (900, 165), (1160, 165), (1330, 165), (1900, 165), (1900, 700), (1900, 1300), (2050, 1500), (2050, 1840)]
 
 
@@ -193,13 +241,15 @@ def sewer():
     for y in (-26, 26): s.append(cyl((-228, y, 0), (-228, y, 420), 3, RUST, 8))
     # tunnel 1: x 300..2150 along y -250..250; the channel runs in the middle, walkways both sides
     X1, X2 = 340, 1650
-    s += [box(X1, -W, -T - 60, X2, -C, 0, CONC2), box(X1, C, -T - 60, 1150, W, 0, CONC2), box(1310, C, -T - 60, X2, W, 0, CONC2),   # a 1.6 m break in the right walkway
-          box(X1 - 40, -W, -T - 60, X1, W, 0, CONC2), box(X1, -C, -T - 80, X2, C, BED, CONC), box(1150, C, -T - 80, 1310, W, BED, CONC),
-          box(1150, C, BED - 4, 1182, W, STEP, CONC2), box(1278, C, BED - 4, 1310, W, STEP, CONC2),                                   # one step down and up again
-          box(X1, -C, BED - 4, X1 + 36, C, STEP, CONC2), box(X2 - 36, -C, BED - 4, X2, C, STEP, CONC2)]                                 # and out of the channel at its ends
+    s += [box(X1, -W, DEEP, X2, -C, 0, CONC2), box(X1, C, DEEP, 1150, W, 0, CONC2), box(1310, C, DEEP, X2, W, 0, CONC2),            # a 1.6 m break in the right walkway
+          box(X1 - 40, -W, DEEP, X1, W, 0, CONC2), box(X1, -C, DEEP, X2, C, BED, CONC), box(1150, C, DEEP, 1310, W, GAP, CONC),
+          box(1150, C, GAP - 4, 1182, W, STEP, CONC2), box(1278, C, GAP - 4, 1310, W, STEP, CONC2)]                                     # one step down and up again
+    for i in range(1, 6):                                                                                                               # stairs out of the channel at both ends
+        s += [box(X1 + (i - 1) * RUN, -C, BED - 4, X1 + i * RUN, C, -UP * i, CONC2), box(X2 - i * RUN, -C, BED - 4, X2 - (i - 1) * RUN, C, -UP * i, CONC2)]
+    for i in (1, 2, 3): s.append(box(1150, C - i * RUN, BED - 4, 1310, C - (i - 1) * RUN, GAP - 33 * i, CONC2))                          # and up to the wading place
     s += [box(X1, -W - T, -T - 60, 2150 + T, -W, H, CONC), box(X1, W, -T - 60, X2, W + T, H, CONC), box(X1, -W - T, H, 2150 + T, W + T, H + T, CONC2)]
     # the bend and tunnel 2: x 1650..2150, y -250..1300
-    s += [box(X2, -W, -T - 60, 2150, W, 0, CONC2), box(2150, -W - T, -T - 60, 2150 + T, 1300, H, CONC), box(X2 - T, W + T, -T - 60, X2, 1300, H, CONC),
+    s += [box(X2, -W, DEEP, 2150, W, 0, CONC2), box(2150, -W - T, -T - 60, 2150 + T, 1300, H, CONC), box(X2 - T, W + T, -T - 60, X2, 1300, H, CONC),
           box(X2, W, -T - 60, 1825 - 0, 1300, 0, CONC2), box(1975, W, -T - 60, 2150, 1300, 0, CONC2), box(1825, W, -T - 60, 1975, 1300, -34, CONC), box(X2 - T, W + T, H, 2150 + T, 1300 + T, H + T, CONC2)]
     # end chamber: x 1550..2550, y 1300..2000, 4.6 m high
     s += [box(1550, 1300, -T, 2550, 2000, 0, CONC2), box(1550 - T, 1300, -T, 1550, 2000 + T, 460, CONC), box(2550, 1300, -T, 2550 + T, 2000 + T, 460, CONC), box(1550, 2000, -T, 2550, 2000 + T, 460, CONC),
@@ -228,6 +278,8 @@ def sewer_water():
 
 # ---------------------------------------------------------------- the shop: a stand on the paving; front +x, the electrician in front
 STAND_VENDOR = (18.0, -95.0)
+# where the game's water tests answer: x0 y0 x1 y1, bed, level (the wide box holds the walkway's gap too: a bed is a bed)
+WET_BOX = [(340, -CHAN, 1650, CHAN, BED, WATER), (1150, CHAN, 1310, SW_W, GAP, WATER), (1825, SW_W, 1975, 1300, -34, -8)]
 
 
 def stand():
@@ -260,7 +312,7 @@ def transistor():
     return [box(-2.5, -8, 6, 0, 8, 16, STEEL), box(-2.5, -8, -6, 3.5, 8, 6, BLACK), box(3.5, -5, -2, 3.8, 5, 3, WHITE)] + [box(-0.6, y - 0.8, -18, 0.6, y + 0.8, -6, COPPER) for y in (-5, 0, 5)]
 
 
-MESHES = dict(Cabinet=cabinet, CabinetDoor=door, Manhole=manhole, StairTower=tower, Sewer=sewer, SewerWater=sewer_water, Stand=stand, Fuse=fuse, Relay=relay, Transistor=transistor)
+MESHES = dict(Cabinet=cabinet, CabinetDoor=door, Manhole=manhole, WorksCabinet=works_cabinet, WorksStairs=works_stairs, StairTower=tower, Sewer=sewer, SewerWater=sewer_water, Stand=stand, Fuse=fuse, Relay=relay, Transistor=transistor)
 
 
 def check():
@@ -285,7 +337,7 @@ def check():
     boxes = [(np.min(q["v"], 0), np.max(q["v"], 0)) for q in S]; last = 0.0
     for x, y in P:
         fl = max(h[2] for l, h in boxes if l[0] <= x <= h[0] and l[1] <= y <= h[1] and h[2] <= last + 45)
-        assert fl >= BED and abs(fl - last) <= 45, (x, y, fl, last)
+        assert fl >= GAP and abs(fl - last) <= 45, (x, y, fl, last)
         last = fl
         for l, h in boxes:
             if l[0] < x + R - 8 and h[0] > x - R + 8 and l[1] < y + R - 8 and h[1] > y - R + 8 and h[2] > fl + 45 and l[2] < fl + 205: raise AssertionError(("blocked", x, y, l, h))
@@ -296,6 +348,13 @@ def check():
         see = [math.dist((x, y, 100), q[:3]) for q in SEWER_LIGHTS if not any(all(l[i] < 0.02 * k * q[i] + (1 - 0.02 * k) * (x, y, 100)[i] < h[i] for i in range(3)) for l, h in boxes for k in range(1, 50))]
         assert see and min(see) < 420, ("dark", x, y, see); far = max(far, min(see))
     assert BED < WATER - 25 and all(h[2] <= WATER - 25 for l, h in boxes if l[0] < 1000 < h[0] and l[1] < 0 < h[1] and h[2] < 0), "something solid at the water's surface"
+    for path in ([(500, 0), (300, 0)], [(1500, 0), (1700, 0)], [(1230, -20), (1230, 160)], [(1230, 160), (1100, 165)]):   # out of the deep water: never more than one step at a time
+        last = max(h[2] for l, h in boxes if l[0] <= path[0][0] <= h[0] and l[1] <= path[0][1] <= h[1] and h[2] < -20); n = 60
+        for i in range(n + 1):
+            x, y = (path[0][j] + (path[1][j] - path[0][j]) * i / n for j in (0, 1)); fl = max(h[2] for l, h in boxes if l[0] <= x <= h[0] and l[1] <= y <= h[1] and h[2] <= last + 45)
+            assert fl >= last - 1 or path[0][0] == 1230, ("a hole", x, y); assert fl - last <= 42.1, ("a wall", x, y, fl, last); last = fl
+        assert last == (0 if path[1][0] != 1230 else GAP), path
+    for x0, y0, x1, y1, bed, lev in WET_BOX: assert max(h[2] for l, h in boxes if l[0] <= (x0 + x1) / 2 <= h[0] and l[1] <= (y0 + y1) / 2 <= h[1] and h[2] < -5) == bed and lev - bed > 25
     print(f"lamps ok: never more than {far / 100:.1f} m from the one that lights him")
     print(f"meshes ok: {FLIGHTS * RISERS} steps of {RISE:.1f} cm to {TOP / 100:.2f} m, sewer walk {sum(math.dist(a, b) for a, b in zip(SEWER_WALK, SEWER_WALK[1:])) / 100:.0f} m")
 
@@ -304,7 +363,10 @@ def write_inc():
     f = lambda t: "{" + ", ".join("%.1f" % v for v in t) + "}"
     out = ["// GENERATED by dc_work/electrician/meshes.py -- edit that, not this", "#pragma once",
            f"static const double kHinge[3] = {f(DOOR_HINGE)};", f"static const double kSewerStart[3] = {f(SEWER_START)}, kSewerExit[2] = {f(SEWER_EXIT)}, kSewerPanel[4] = {f(SEWER_PANEL)};",
-           "static const double kSewerLights[][4] = {" + ", ".join(f(q) for q in SEWER_LIGHTS) + "};", f"static const double kStandVendor[2] = {f(STAND_VENDOR)};"]
+           "static const double kSewerLights[][4] = {" + ", ".join(f(q) for q in SEWER_LIGHTS) + "};", f"static const double kStandVendor[2] = {f(STAND_VENDOR)};",
+           "static const double kWet[][6] = {" + ", ".join(f(q) for q in WET_BOX) + "};   // x0 y0 x1 y1 bed level",
+           "static const double kWorksLight[3][4] = {" + ", ".join(f(WORKS_LIGHT[k]) for k in ("WorksCabinet", "Manhole", "WorksStairs")) + "};   // by the site's type",
+           "static const double kWayIn[3][2] = {" + ", ".join(f(WAY_IN[k]) for k in (0, 1, 2)) + "};"]
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "mt_loader", "plugins", "electric_mesh.inc")
     open(p, "w").write("\n".join(out) + "\n")
 

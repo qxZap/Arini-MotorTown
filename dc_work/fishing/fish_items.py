@@ -107,6 +107,9 @@ RADAR = "Attachment_BT_Radar"
 ANY_VEHICLE = "any"      # keeps the vanilla row's target, MTVehicle: boats, cars and trucks
 if RADAR_ON:
     ITEMS += [(RADAR, "Radar", f"{GEAR}/BP_BT_Radar", 7500, 3.5, (0.5, 1.5), f"{GEAR}/T_BT_RadarIcon", ANY_VEHICLE)]
+# 29 Dec 2026 (user): the Weather Radar, an outside unit whose window is the weather map (dc_work/weather_radar, mt_loader/plugins/radar_host.hpp)
+WX, WXD = "Attachment_BT_WeatherRadar", "/Game/DC/BoaterTown/Radar"
+ITEMS += [(WX, "Weather Radar", f"{WXD}/BP_BT_WeatherRadar", 14000, 14.0, (0.5, 2.0), f"{WXD}/T_BT_WeatherRadarIcon", ANY_VEHICLE)]
 
 
 # 23 Dec 2026 (user: the small and the big crane showed the same preview -- every row carried the vanilla crate): each item
@@ -117,7 +120,17 @@ PREVIEW = {KEY: ("/Game/DC/BoaterTown/Fishing/SM_BT_NetCranePreview", 0.3),
            # the deck gear: its own mesh, shrunk to ~1 m in the hand
            "Attachment_BT_AnchorS": (f"{GEAR}/SM_BT_AnchorWinchS", 1.0), "Attachment_BT_AnchorM": (f"{GEAR}/SM_BT_AnchorWinchM", 0.7),
            "Attachment_BT_AnchorL": (f"{GEAR}/SM_BT_AnchorWinchL", 0.4), "Attachment_BT_DiveCompressor": (f"{GEAR}/SM_BT_DiveCompressor", 1.0),
-           "Attachment_BT_DeckControl": (f"{GEAR}/SM_BT_DeckControl", 0.8), RADAR: (f"{GEAR}/SM_BT_RadarUnit", 1.0)}
+           "Attachment_BT_DeckControl": (f"{GEAR}/SM_BT_DeckControl", 0.8), RADAR: (f"{GEAR}/SM_BT_RadarUnit", 1.0), WX: (f"{WXD}/SM_BT_WeatherRadar", 0.9)}
+
+
+# 28 Dec 2026: factory-fitted only, in no shop: the police car's pillar search lamp (dc_work/cars_hood/searchlight.py), vanilla Light_02's row with our actor
+CAR_ITEMS = [("Attachment_BT_Searchlight", "Attachment_Light_02", "Search Lamp", "/Game/DC/BoaterTown/CarSearchlt/BTLamp02")]
+
+
+def car_row(table, key, donor_key, name, actor):
+    row = copy.deepcopy(next(r for r in table["Exports"][0]["Table"]["Data"] if r["Name"] == donor_key)); row["Name"] = key
+    for f in ("ItemName", "ItemNameAndNumber", "ItemNameTexts"): literal(prop(row, f), name)
+    set_soft(prop(row, "AttachmentPartActorClass"), actor, actor.rsplit("/", 1)[1] + "_C"); return row
 
 
 def make_row(donor_row, spec=None):
@@ -199,7 +212,7 @@ if __name__ == "__main__":
     self_test()
     work = os.path.join(HERE, "work"); os.makedirs(work, exist_ok=True)
     table, d = donor(work)
-    rows = [make_row(d, spec) for spec in ITEMS]
+    rows = [make_row(d, spec) for spec in ITEMS] + [car_row(table, *c) for c in CAR_ITEMS]
     from pipeline import to_json
     rows += suits.item_rows(json.load(open(to_json(os.path.join(V721, "DataAsset", "Items", "Items_Etc.uasset"),
                                                    os.path.join(work, "Items_Etc.721.json")), encoding="utf-8")))
