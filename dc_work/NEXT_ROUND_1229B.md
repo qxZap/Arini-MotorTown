@@ -23,3 +23,5 @@ SHOPS
 - electrician shop: way too much light, inside more than outside
 - Explorer shop: beaming with light around, not crazy; shadows follow the walls, but reduce the intensity inside
 - boat shop and dive shop: lamps at the top make no light at all, and a missing material. "Fix it up."
+WHEELS (11:20): "can u bake rubber physics into the wheels we add in just like proxy did for proxy wheels?" + default tyre type of our vehicles to match.
+FLASHLIGHT: "does not do anything in caves" -> explore_torch.hpp 900 / 2500 cd underground. SUBMARINE: crash on tp -> null entry in kKit (explore_wrecks2_wip.hpp).
