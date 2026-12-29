@@ -6269,3 +6269,9 @@ Check: `scene_check.py`.
 - A door the game drives in manual mode (ServerSetDoorControl) never moves `Net_DoorProgress`; each accepted press adds 1 to the byte `Net_DoorMotionSeq` and leaves `Net_DoorState` 1/2 (on) or 3/0 (off). Read those.
 - `boat_sync.hpp` (channel "BOAT" in the BoaterTown DLL): levers, catch, net depth and the swallowing creatures go host -> guests. New state that others must see goes there, never into a game field.
 - "Waiting for the other player's permission." is the game's ServerAttachWinch, not our levers. Who may use a boat's levers is the owner's setting (everyone / party / owner) plus 30 m from its centre.
+
+### Preload arcs, building with our own test paks installed, merging (29 Dec 2026)
+- **A property whose import is not in its export's dependency lists loads as null whenever that import is slow** (the trawler without a hull, 1 load in ~6 on a slower PC). Vanilla has none. `python dc_work/tests/object_arcs.py [--fix] <staging root>`; MTBPInjector run-chain writes them itself now.
+- `mt_paths.effective_asset` takes the installed winner, minus our own pak NAMES only: our loose test paks (`TrawlerArcs_3_P`, `*_2_P`) are read as "another mod" and edited twice (Crany failed). Aircraft rows C0730-C0733 resolve only with `AircraftLab_1_P.pak` installed. `dc_work/round_1229_island.sh` does both and puts everything back.
+- `dc_work/mp_pack/merge2.py` = the one shipped pak (island + labs, preload fix, every file proven by hash). `dc_work/tests/install_mp4.py [undo]` installs it.
+- After a new boat item: rerun `fish_bp.py` and `fish_items.py dc_work/fishing/stage/Content` before the boats build, or the shop check stops it.
