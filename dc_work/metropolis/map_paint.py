@@ -5,7 +5,7 @@ worldmap_extra.json has "mangalia": true -- so every build's map carries it.
 Drawn from layout.json in the capture's own look (top-down, grey ground, light roads): land and beach, the park and
 its lake, building footprints (22 Dec 2026: from the district level exports, level_footprints), the car parks, the roads at their real widths by class, the Agigea terminal deck.
 """
-import json, math, os, sys
+import json, math, os, re, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,13 +13,21 @@ MARGIN = 150000.0                                    # cm of sea round the islan
 
 LAND, BEACH, EDGE = (138, 131, 138), (176, 166, 140), (96, 92, 98)
 PARK, LAKE, PATH = (96, 118, 74), (40, 82, 120), (170, 160, 135)
-S_BUILT = (1, 11, 15)                                              # car parks with a building on them now (the two dealers, the police station): grass, no lot
+S_BUILT = (1, 11, 15)                                              # car parks with a building on them now (the two dealers, the police station): surface.py paves no stalls there; painted by paint_sites
 ROAD = {"boulevard": (222, 220, 214), "ring": (222, 220, 214), "arterial": (214, 212, 206), "local": (196, 194, 190),
         "spur": (190, 188, 184), "link": None}
 BLD = {"Tomis": (98, 104, 118), "Palazu": (112, 106, 106), "Market": (118, 104, 96), "Ovidiu": (124, 112, 108),
        "Mamaia": (128, 122, 114), "Navodari": (96, 90, 88), "Logistics": (104, 98, 92), "Agigea": (104, 98, 92),
        "Midia": (100, 108, 112)}
 YARD, DECK = (110, 110, 114), (122, 122, 126)
+FORECOURT, DIRT = (196, 194, 190), (150, 132, 104)
+# 29 Dec 2026 (user: the car dealers are "like grass" on the map): places added after the layout. {mesh: (x0, x1, y0, y1) cm, its own frame},
+# plan sizes from the generators / cooked bounds; None colour = the district's building colour
+SITE = {"SM_POL_Building": (0, 3600, 0, 2400), "SM_DLR_US_Building": (0, 6400, 0, 2800), "SM_DLR_EU_Building": (0, 7300, 0, 2600)}
+HIGHLAND = {"SM_HL_Bank_Nickel": ((-2425, 1975, -2575, 2350), DIRT), "SM_HL_Bank_Tin": ((-2250, 2225, -2175, 2200), DIRT),
+            "SM_HL_Bank_Copper": ((-2425, 1875, -2275, 2325), DIRT), "SM_24x24_ParcelDirt_01": ((0, 2400, -2400, 0), (172, 154, 124)),
+            "SM_Bld_Portable_Office_01": ((-150, 150, -300, 300), BLD["Navodari"]), "SM_Ballmill_01": ((-325, 325, -870, 1040), BLD["Navodari"]),
+            "SM_SiloBig_01": ((-325, 325, -325, 325), BLD["Navodari"])}
 
 
 def _w():
@@ -73,6 +81,59 @@ def paint_airport(dr, P, n):
     return n
 
 
+def _rows(shard, key):
+    """level-export rows of one shard whose line names `key`"""
+    p = os.path.join(os.path.dirname(os.path.dirname(HERE)), "static_meshes_parts", f"smmang_{shard}_00000.jsonl")
+    return [json.loads(l) for l in open(p, encoding="utf-8") if key in l] if os.path.isfile(p) else []
+
+
+def _place(r, xy):
+    """points in an actor's own frame (cm) -> game cm; r: a level-export row"""
+    t = math.radians(r["Yaw"]); c, s = math.cos(t), math.sin(t)
+    X, Y = r["X"] + float(os.environ.get("MTMI_OFFSET_X", -512003.0)), r["Y"] + float(os.environ.get("MTMI_OFFSET_Y", 123148.0))
+    xy = np.asarray(xy, float) * (r.get("ScaleX", 1.0), r.get("ScaleY", 1.0))
+    return np.c_[X + c * xy[:, 0] - s * xy[:, 1], Y + s * xy[:, 0] + c * xy[:, 1]]
+
+
+def _box(b):
+    return [(b[0], b[2]), (b[1], b[2]), (b[1], b[3]), (b[0], b[3])]
+
+
+def paint_sites(dr, to_px, lots, P):
+    """29 Dec 2026: the two car dealers and the police station on their old car parks: the lot paved, then the grass, paths and helipad
+    as the ground meshes have them (dealership/grounds/grounds.npz), the dealers' forecourt light. Buildings follow with the others."""
+    n, DLR = 0, os.path.join(os.path.dirname(HERE), "dealership")
+    for poly in lots:
+        dr.polygon([P(u, v) for u, v in poly], fill=YARD + (255,)); n += 1
+    Z = np.load(os.path.join(DLR, "grounds", "grounds.npz"))
+    kinds = [((.24, .40, .16), PARK), ((.075, .075, .08), YARD), ((.50, .49, .46), PATH), ((.42, .41, .39), PATH), ((.85, .85, .82), (240, 240, 236))]
+    for site, shard in (("EU", "S_West"), ("US", "N_Mid"), ("Police", "S_Mid")):
+        for r in _rows(shard, "SM_GRD_" + site):
+            v, t, c = Z["V_" + site], Z["T_" + site], Z["C_" + site]
+            up = (v[t][..., 2] > -.05).all(1)                        # tops only, no walls or bottoms
+            w = _place(r, v[:, :2] * 100.0)
+            for tri, col in zip(t[up], c[up]):
+                k = min(kinds, key=lambda q: sum(abs(a - b) for a, b in zip(q[0], col)))[1]
+                dr.polygon([to_px(*w[i]) for i in tri], fill=k + (255,)); n += 1
+        for r in _rows(shard, f"SM_DLR_{site}_Building"):
+            m = json.load(open(os.path.join(DLR, "out", site, "map.json")))   # editor cm; shifted along if the user moves the building
+            q = np.array(m["slab"]) - m["building"][0]
+            t = math.radians(r["Yaw"]) - math.atan2(m["building"][1][1] - m["building"][0][1], m["building"][1][0] - m["building"][0][0])
+            q = q @ np.array([[math.cos(t), math.sin(t)], [-math.sin(t), math.cos(t)]])
+            dr.polygon([to_px(*a) for a in _place({**r, "Yaw": 0.0}, q)], fill=FORECOURT + (255,)); n += 1
+    return n
+
+
+def paint_highland(dr, to_px):
+    """the four mine / concentrator pads on Arini: their level is not in the capture (map.py shoots testeziarna only)"""
+    rows = [r for r in _rows("Highland", "Highland_") if r["asset_key"] in HIGHLAND]
+    order = list(HIGHLAND)
+    for r in sorted(rows, key=lambda r: order.index(r["asset_key"])):
+        b, col = HIGHLAND[r["asset_key"]]
+        dr.polygon([to_px(*a) for a in _place(r, _box(b))], fill=col + (255,))
+    return len(rows)
+
+
 def level_footprints(L, D):
     """22 Dec 2026: every building's ground footprint from the district level exports (smmang_*, editor cm; the levels
     are the truth -- turned to the streets, jittered, cleared for roundabouts, moved by the user), as [(game-cm polygon,
@@ -93,13 +154,16 @@ def level_footprints(L, D):
         for l in open(f, encoding="utf-8"):
             r = json.loads(l)
             p = r["asset_path"].split(".")[0]
-            if not r.get("actor_label", "").startswith("Mangalia_B_") or p not in S:
+            if p.rsplit("/", 1)[1] not in SITE and (p not in S or not r.get("actor_label", "").startswith(("Mangalia_B_", "MangaliaShop_"))):
                 continue
             k = (round(r["X"] / 200), round(r["Y"] / 200))           # a stack's pieces sit within cm of each other
             if k not in ground or r["Z"] < ground[k]["Z"]:
                 ground[k] = r
     hull = {}
     for p in {r["asset_path"].split(".")[0] for r in ground.values()}:
+        if p.rsplit("/", 1)[1] in SITE:
+            hull[p] = np.c_[_box(SITE[p.rsplit("/", 1)[1]]), np.zeros(4)]
+            continue
         v = S[p][1]
         # shortcut: convex hull fills an L-shaped plan's inner corner (1-2 px at map scale); real outline only if it shows
         xy = v[:, :2][ConvexHull(v[:, :2]).vertices]
@@ -115,6 +179,11 @@ def level_footprints(L, D):
         X, Y = r["X"] + ox, r["Y"] + oy
         dist = L["buildings"][int(tree.query((X, Y))[1])].get("district")
         out.append(([(X + a, Y + b) for a, b in w[:, :2]], BLD.get(dist, (110, 106, 108))))
+    # the three playable restaurants: the plugin puts them there (mt_loader/plugins/rest_places.inc), no level holds them
+    inc = os.path.join(root, "mt_loader", "plugins", "rest_places.inc")
+    for m in re.findall(r"SM_RS_\w+\.SM_RS_\w+\", (-?[\d.]+), (-?[\d.]+), -?[\d.]+, (-?[\d.]+)\}", open(inc, encoding="utf-8").read()) if os.path.isfile(inc) else []:
+        x, y, yaw = map(float, m)
+        out.append((_place({"X": x - ox, "Y": y - oy, "Yaw": yaw}, _box((0, 1360, -635, 635))).tolist(), BLD["Tomis"]))
     return out
 
 
@@ -157,7 +226,9 @@ def paint(canvas, to_px, uu_px):
         if c.get("yard"):
             poly([tuple(p) for p in c["yard"]], YARD)
     for i, p in enumerate(L["parking"]):
-        poly([tuple(q) for q in p["poly"]], PARK if i in S_BUILT else YARD)
+        if i not in S_BUILT:
+            poly([tuple(q) for q in p["poly"]], YARD)
+    n += paint_sites(dr, to_px, [L["parking"][i]["poly"] for i in S_BUILT], P)
     for path in pk["paths"]:                                         # park paths, 4 m
         dr.line([P(u, v) for u, v in path], fill=PATH + (255,), width=max(1, int(round(4 * m_px))), joint="curve")
     import drape                                                     # 24 Dec 2026 (user): the lake boardwalk, deck span, 3.6 m
@@ -195,10 +266,7 @@ def paint(canvas, to_px, uu_px):
     else:
         for b in L["buildings"]:
             rect(b["u"], b["v"], b["w"], b["d"], b["yaw"], BLD.get(b.get("district"), (110, 106, 108)))
-    ps = os.path.join(os.path.dirname(os.path.dirname(HERE)), "static_meshes_parts", "smmang_S_Mid_00000.jsonl")      # 28 Dec 2026: the police station (dc_work/police) as it stands in the level
-    for r in ([json.loads(l) for l in open(ps, encoding="utf-8") if "SM_POL_Building" in l] if os.path.isfile(ps) else []):
-        t = math.radians(r["Yaw"]); c, s = math.cos(t), math.sin(t); X0, Y0 = r["X"] + float(os.environ.get("MTMI_OFFSET_X", -512003.0)), r["Y"] + float(os.environ.get("MTMI_OFFSET_Y", 123148.0))
-        dr.polygon([to_px(X0 + c * a - s * b, Y0 + s * a + c * b) for a, b in ((0, 0), (3600, 0), (3600, 2400), (0, 2400))], fill=BLD["Tomis"] + (255,)); n += 1
+    n += paint_highland(dr, to_px)
     n = paint_airport(dr, P, n)
     # the Agigea terminal (agigea.py rows, game cm): its deck pontoons, each its own turned 40 x 12 m plate. 17 Dec 2026:
     # they were drawn as 20 m squares square to the map, which left holes between the -45 deg pontoons (the user's
@@ -217,9 +285,10 @@ def paint(canvas, to_px, uu_px):
         BOX = {"SM_BT_Pontoon": ((-20.3, 20.3), (-6.3, 6.3), DECK), "SM_MP_FerryRamp": ((-4.7, 4.7), (-41.0, 2.0), DECK),
                "SM_Env_PortEdge_01": ((0, 10), (0, 1.417), EDGE), "SM_Bld_Warehouse_01": ((-7.25, 7.25), (-4, 4), BLD["Agigea"]),
                "SM_MP_Container": ((-1.25, 1.25), (-6, 6), (150, 84, 60)),
-               "SM_Veh_ContainerCrane_01_Preset": ((-11.8, 11.8), (-7.45, 7.45), (170, 140, 60))}
+               "SM_Veh_ContainerCrane_01_Preset": ((-11.8, 11.8), (-7.45, 7.45), (170, 140, 60)),
+               "SM_BT_DiveShop": ((-.15, 8.77), (-4.65, 4.65), BLD["Tomis"]), "SM_BT_FishingShop": ((-.38, 10.33), (-5.47, 5.47), BLD["Tomis"])}
         order = ["SM_BT_Pontoon", "SM_MP_FerryRamp", "SM_Env_PortEdge_01", "SM_Bld_Warehouse_01", "SM_MP_Container",
-                 "SM_Veh_ContainerCrane_01_Preset"]
+                 "SM_Veh_ContainerCrane_01_Preset", "SM_BT_DiveShop", "SM_BT_FishingShop"]
         rows = [json.loads(l) for l in open(exp, encoding="utf-8")]
         for r in sorted((r for r in rows if r["asset_key"] in BOX), key=lambda r: order.index(r["asset_key"])):
             (x0, x1), (y0, y1), col = BOX[r["asset_key"]]

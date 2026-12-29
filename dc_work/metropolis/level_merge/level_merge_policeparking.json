@@ -1,0 +1,62 @@
+{
+ "levels": {
+  "S_Mid": {
+   "move": [],
+   "add": [
+    {
+     "asset_path": "/Game/DC/Actors/ParkingSmall.ParkingSmall",
+     "asset_key": "ParkingSmall",
+     "actor_label": "Mangalia_Police_Parking_08",
+     "X": -1675600.9,
+     "Y": -1405058.3,
+     "Z": 316.0,
+     "Pitch": 0.0,
+     "Roll": 0.0,
+     "Yaw": 48.033,
+     "ScaleX": 0.7999999999999998,
+     "ScaleY": 0.925,
+     "ScaleZ": 1.0,
+     "bp_scale": true,
+     "folder": "Mangalia/PoliceStation/Parking"
+    },
+    {
+     "asset_path": "/Game/DC/Actors/ParkingSmall.ParkingSmall",
+     "asset_key": "ParkingSmall",
+     "actor_label": "Mangalia_Police_Parking_09",
+     "X": -1675876.0,
+     "Y": -1404810.9,
+     "Z": 316.0,
+     "Pitch": 0.0,
+     "Roll": 0.0,
+     "Yaw": 48.033,
+     "ScaleX": 0.7999999999999998,
+     "ScaleY": 0.925,
+     "ScaleZ": 1.0,
+     "bp_scale": true,
+     "folder": "Mangalia/PoliceStation/Parking"
+    },
+    {
+     "asset_path": "/Game/DC/Actors/ParkingSmall.ParkingSmall",
+     "asset_key": "ParkingSmall",
+     "actor_label": "Mangalia_Police_Parking_10",
+     "X": -1676151.1,
+     "Y": -1404563.4,
+     "Z": 316.0,
+     "Pitch": 0.0,
+     "Roll": 0.0,
+     "Yaw": 48.033,
+     "ScaleX": 0.7999999999999998,
+     "ScaleY": 0.925,
+     "ScaleZ": 1.0,
+     "bp_scale": true,
+     "folder": "Mangalia/PoliceStation/Parking"
+    }
+   ],
+   "remove": []
+  }
+ },
+ "conflicts": [],
+ "inputs": {
+  "generator": "dc_work/police/parking_plan.py"
+ }
+}
