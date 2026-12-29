@@ -198,3 +198,6 @@ bp_registry: rarity 'unique' got a respawn time (it stopped every build).
 - Biceps: rev counter 1-4 and half the fuel gauge behind the rim, smaller. Shot 082435_biceps_c2.png
 - Harbor Sport: not judged yet, engine was off.
 - Helicopter ramp cargo with air31: not tested, needs a real cargo (trash bags have no body for vehicles).
+- Harbor Sport (29 Dec 08:39, engine on): no instruments visible at all. Shot 083938_hs3.png
+- Mine second switch box: explore_review31 picks box spots beside a lamp, so the old test coordinates are stale. Read the new spot from the plugin and test it.
+- F map from the helicopter seat once put the player into the cabin (08:29:26), not repeated in 3 tries.
