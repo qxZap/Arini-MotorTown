@@ -7,7 +7,7 @@ from merge import hashes
 md = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
 BK = os.path.join(I.DIS, "replaced_2026-12-29"); MAIN = "qxZap_BoaterTown_P.pak"; R6 = W + r"\explore\lab\round6"
 LOOSE = ["WeatherRadar_2_P.pak", "TrawlerArcs_3_P.pak", "StormSounds_2_P.pak", "ExploreEstate_2_P.pak", "ExploreSites_2_P.pak", "ExploreWreck_2_P.pak"]
-DLL = {"BoaterTown": ("out_mp33", "28eed62b"), "StormWeather": ("out_map32", "fa83e148"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_review31", "f4a4f344")}
+DLL = {"BoaterTown": ("out_mp33", "28eed62b"), "StormWeather": ("out_map33", "b081ea0d"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_lens32", "484735c2")}
 MAPS = N.PLUG + r"\explore\maps"
 assert not N.running() and not os.path.exists(W + r"\BUILD_LOCK"), "game or build running"
 def ini(paks): I.write(N.INI, I.set_ini(open(N.INI, "rb").read(), paks)); t = N.text(N.INI); assert "IncompleteBootDisabled=True" not in t; print("CustomPak.ini", t.count("UserEnabled=True"), "enabled")
