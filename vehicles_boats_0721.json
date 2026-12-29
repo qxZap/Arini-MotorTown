@@ -73252,13 +73252,6 @@
               "CameraSpringArm",
               "--vec",
               "RelativeLocation=-9.8:0:0,TargetOffset=0:0:100"
-            ],
-            [
-              "set-component-props",
-              "--export",
-              "SteeringWheel",
-              "--vec",
-              "RelativeLocation=0:0:-6"
             ]
           ]
         },

@@ -11,7 +11,7 @@ W = r"D:\MTLiveMap\dc_work"; WHAT = sys.argv[1] if len(sys.argv) > 1 else "plan"
 sys.path[:0] = [W + r"\perf", r"D:\MTLiveMap\mt_loader\tools", W + r"\police"]
 import perf_lab as P, autobench as ab
 N = P.N; OUT = W + r"\tests\out"; os.makedirs(OUT, exist_ok=True); LOG = open(f"{OUT}\\{WHAT}_{time.strftime('%H%M')}.txt", "w", encoding="utf8") if WHAT != "plan" else sys.stdout
-P.DLL = r"D:\MTLiveMap\mt_loader\out_cells\mt_plugin_PerfLab.dll"      # the newest one: WEAR / EQUIP
+P.DLL = r"D:\MTLiveMap\mt_loader\out_perfmp\mt_plugin_PerfLab.dll"      # the newest one: WEAR / EQUIP
 TOWERS, STATION = "-2096445,-1250681,-21700,45", "-2182082,-1277139,-21750,45"
 STINGER, V66, VEA = "35259,-160488,-21800,0", "-2346778,-1194827,-21750,0", "-2154355,-1361417,-21750,0"
 WOK = (-2110290, -1270521, -21650)

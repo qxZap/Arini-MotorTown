@@ -1,4 +1,5 @@
 # Night 29 Dec, after the user says he goes to sleep (game + editor closed, no BUILD_LOCK / UE_LOCK / GAME_LOCK)
+FINAL SET 08:15: pak from repack_1229.sh, BoaterTown out_mp33 28eed62b, StormWeather out_map32 fa83e148, AircraftLab out_air31 0125be3a, Explore out_review31 f4a4f344, Wildlife bc58c895. NEXT boats build must also carry: RearCam material + 3 render targets, ShaleCoupe dash (all in the editor project), heli_row.py (in the build script).
 DONE 05:16: steps 0-10 (merged pak 8401527258, install_mp4.py; undo = python dc_work/tests/install_mp4.py undo). Now step 11. Build again only with our loose *_2_P / *_3_P paks out of Paks and AircraftLab_1_P in it (round_1229_island.sh does it).
 Clear leaked env vars first. Stop on any STOP / FAILED line; never build half a set.
 0. dotnet build -c Release MTBPInjector (new: run-chain lists every referenced asset)

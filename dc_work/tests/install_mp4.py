@@ -7,7 +7,7 @@ from merge import hashes
 md = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
 BK = os.path.join(I.DIS, "replaced_2026-12-29"); MAIN = "qxZap_BoaterTown_P.pak"; R6 = W + r"\explore\lab\round6"
 LOOSE = ["WeatherRadar_2_P.pak", "TrawlerArcs_3_P.pak", "StormSounds_2_P.pak", "ExploreEstate_2_P.pak", "ExploreSites_2_P.pak", "ExploreWreck_2_P.pak"]
-DLL = {"BoaterTown": ("out_mp30", "0245c486"), "StormWeather": ("out_map", "7e49f8f4"), "AircraftLab": ("out_air27", "48281844"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_review29", "db5cc457")}
+DLL = {"BoaterTown": ("out_mp33", "28eed62b"), "StormWeather": ("out_map32", "fa83e148"), "AircraftLab": ("out_air31", "0125be3a"), "Wildlife": ("out_wildmodels", "bc58c895"), "Explore": ("out_review31", "f4a4f344")}
 MAPS = N.PLUG + r"\explore\maps"
 assert not N.running() and not os.path.exists(W + r"\BUILD_LOCK"), "game or build running"
 def ini(paks): I.write(N.INI, I.set_ini(open(N.INI, "rb").read(), paks)); t = N.text(N.INI); assert "IncompleteBootDisabled=True" not in t; print("CustomPak.ini", t.count("UserEnabled=True"), "enabled")
@@ -19,6 +19,10 @@ if "undo" in sys.argv:
 new = W + r"\mp_pack" + "\\" + MAIN; h = {k.lower() for k in hashes(new)}
 for k in ("dc/boatertown/mapscreen/bp_bt_mapscreen.uasset", "dc/wildlife/sk_wl_horse_pinto.uasset", "stormsounds/sw_wx_far1.uasset", "maps/jeju/jeju_world.umap", "dc/vehicles/rescuecage/sm_rescuecage.uasset"): assert "motortown/content/" + k in h, k
 for n, (o, want) in DLL.items(): assert md(rf"{ML}\{o}\mt_plugin_{n}.dll").startswith(want), n
+if "again" in sys.argv:      # same set, newer pak or DLLs; undo still leads back to the 28 Dec set
+    t = os.path.join(I.PK, MAIN); assert os.path.exists(os.path.join(BK, MAIN)); shutil.copy2(new, t); assert md(new) == md(t)
+    for n, (o, want) in DLL.items(): d = rf"{N.PLUG}\mt_plugin_{n}.dll"; shutil.copy2(rf"{ML}\{o}\mt_plugin_{n}.dll", d); assert md(d).startswith(want)
+    ini([t]); print("again:", os.path.getsize(t)); sys.exit()
 assert len(glob.glob(R6 + r"\*.pak")) >= 5 and not os.path.exists(BK)
 os.makedirs(BK + r"\plugins"); shutil.copytree(MAPS, BK + r"\maps")
 for n in DLL: shutil.copy2(rf"{N.PLUG}\mt_plugin_{n}.dll", BK + r"\plugins")

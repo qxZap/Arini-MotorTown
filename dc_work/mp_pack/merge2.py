@@ -7,7 +7,7 @@ D = r"D:\SteamLibrary\steamapps\common\Motor Town\MotorTown\Content\_disabled_pa
 NEXT = P[:-4] + rf"_next_pak\{MAIN}.pak"
 SRC = [NEXT if os.path.exists(NEXT) else rf"{P}\{MAIN}.pak", D + r"\ElectricianLab_P.pak", D + r"\Restaurants_P.pak", *sorted(glob.glob(R6 + r"\*.pak"), key=lambda p: "House" in p), W + r"\wildlife\lab\WildlifeLab_P.pak", D + r"\StormWeather_P.pak", r"D:\MTLiveMap\mt_loader\out_storm3\StormSounds_2_P.pak", W + r"\aircraft\AircraftLab_1_P.pak"]
 COOK = r"C:\Users\Milea\Documents\Unreal Projects\MTMapAddon\Saved\Cooked\Windows\MTMapAddon\Content"   # cooked tonight, newer than the lab paks
-EXTRA = ["DC/Explore/M_EX_VertexColor", "DC/Vehicles/Aircraft/M_Air_LitNav", "DC/Vehicles/Aircraft/M_Air_HaloNav"]
+EXTRA = ["DC/Explore/M_EX_VertexColor", "DC/Vehicles/Aircraft/M_Air_LitNav", "DC/Vehicles/Aircraft/M_Air_HaloNav", "DC/RearCam/M_DC_RearCam", "DC/RearCam/RT_DC_RearCam_SteelWedge", "DC/RearCam/RT_DC_RearCam_StaticBolt", "DC/RearCam/RT_DC_RearCam_CrimsonStrike", "DC/Vehicles/ShaleCoupe/SM_ShaleCoupe_Dash"]
 OVER = {("StormSounds_2_P", "StormWeather_P"), ("ExploreHouse_P", "ExploreSites_P")}   # the house of round 6 is newer than the copy in Sites
 ST = os.path.join(H, MAIN)
 if __name__ == "__main__":
@@ -25,9 +25,10 @@ if __name__ == "__main__":
     if "--check" in sys.argv: sys.exit()
     for s in SRC: sp.run([RP, "unpack", "-q", "-f", "-o", ST, s], check=True)
     old = {}; low = {k.lower(): k for k in want}
-    for a in EXTRA:
-        for x in (".uasset", ".uexp"):
-            c, k = os.path.join(COOK, a + x), "MotorTown/Content/" + a + x; assert k.lower() in low and os.path.getmtime(c) > 1798506000, k     # in a pak already, cooked after 28 Dec
+    for a, root in [(a, COOK) for a in EXTRA] + [("DataAsset/Vehicles/Vehicles_BoaterTown", r"D:\MTLiveMap\BoaterTown_P\MotorTown\Content")]:   # the helicopter row (heli_row.py), newer than _next_pak
+        for x in (".uasset", ".uexp", ".ubulk"):
+            if x == ".ubulk" and not os.path.exists(os.path.join(root, a + x)): assert ("motortown/content/" + a + x).lower() not in low; continue
+            c, k = os.path.join(root, a + x), "MotorTown/Content/" + a + x; assert k.lower() in low and os.path.getmtime(c) > 1798506000, k     # in a pak already, cooked after 28 Dec
             shutil.copy2(c, os.path.join(ST, k)); want[low[k.lower()]] = hashlib.sha256(open(c, "rb").read()).hexdigest()
     for d, _, fs in os.walk(os.path.join(ST, "MotorTown", "Content")):
         for f in fs:

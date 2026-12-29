@@ -311,3 +311,22 @@ Install: `bash dc_work/install_air14.sh`, or `... jeju` (same pak plus the freig
 - Head lamps set in memory (`dim`): 4 + 1 (helper) a lamp on low, + 8 on high, never past 120 m. Were 12 + 5, + 25, 300 m. Vanilla car: 10 + 5.
 - Cabin light: 6 cd at night, up to ~200 by day (was 20 / 2,500); reach 1.75 m helicopter, 1.1 m light plane, 2.5 m big planes. New ini key `CabinCandela`; `CabinLight` is no longer read. Check: `air27/cabinlight.py`.
 - Fuel is ours (`burnFuel`): litres a minute at full power, helicopter 40, light plane 6, big planes 320 (`FuelPerMinute` in the aircraft's section), a fifth at idle, whatever engine is fitted. `thirst` is gone.
+
+## air28 (29 Dec 2026, untested in game): one helicopter row, side lamps fully dark in turn
+- The dealer sold Boater Town's old row `C0710_Helicopter` (same class as `C0732_HeliLab`, 489 hp truck engine, no winches). `heli_row.py` copies C0732's whole row onto it, the NAME stays (saves). Runs in build_boats_0721.sh after
+  boat_rows.py, `--check` only reads. Helicopters bought before keep the parts they were bought with.
+- Side lamps: the 12 % rest was still bright at night. Glass (`w_import_aircraft.py` mode 3, import with `air27/w_nav_alt.py`) and light (`sideBeat`, `out_air28`) now go to 0. Needs both: material cook and DLL.
+
+## air29 (29 Dec 2026, built, not run in game): the bought helicopter that cost 0.8-9 s a frame
+- Seen by the tester in 2 of 4 loads, only within a few metres (its body simulates only then). The time goes into finding contacts between a simple shape of the aircraft and a ground triangle mesh (exe+0x23ab6f0 <- 23852xx <- 234f9c0 <- 2392c40), not into joints or the winch.
+- PROVEN (start 7): the ramp box, placed 11.4 km from the helicopter, because the world had loaded with the player far away and the ramp's parts were not in their place yet when its position was worked out from them. Box off 76 fps, on 0.1. `padSane` now refuses such a place and tries again every 0.25 s.
+- Before that proof: Collision of the whole actor off and on again cured it for good. Suspect: the ramp box (heli_cargo.hpp `padTick`), the only shape we make at run time, made solid while the game still held the body.
+- `PadWake`: the box is solid only on a body that simulates and stayed in place 0.1 s, made solid afresh each time. `Heal`: four frames over 85 ms in a row beside a standing aircraft = its collision off for two frames, then on; 3 times at most, 10 s apart. Log: "frames of N ms beside it -- its collision off".
+- "Heal" lines with this build = something else is slow too.
+
+## air30 (29 Dec 2026, built, not run in game): air29 plus the box's place read back
+- The box was always attached and placed relative; the wrong number was the hinge's world place (the ramp's parts still stood where they were before the game had moved the saved aircraft) minus the aircraft's.
+- `padSane` checks the number, `padThere` the box's real distance after placing; else it stays off, is set again every 0.25 s, one log line a minute. "holds cargo" now ends with "box N m from its middle"; it comes when somebody is near, not at world load.
+
+## air31 (29 Dec 2026, built, not run in game): air30 without the self-heal
+- NEVER install air29 or air30: their self-heal switched the whole aircraft's collision off for two frames; slow loading frames set it off and the tester's bought helicopter fell through the ground and was gone. Never switch a whole vehicle's collision off.

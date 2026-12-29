@@ -355,3 +355,8 @@ The first (sealed) set is `lab/round4`; its sources are `lab/src_round4`. Everyt
 - **Nothing floats:** `rock_pack.py` takes the floor and wall that SHIP (`work/review29/floors.py`, `walls.py`); `contact_rock.py`, `contact_tun.py` = the ray scan, run them after any change to rock or props.
 - **Ladders:** none in the drawn mines. Tunnels: only the 12 m shafts down keep their ledges (whoever drops in must get out); up to a side room it takes hooks.
 - `explore.ini [Pool] OldInsides=1` / `Disabled=1` (the old insides) are dark too, but still have their ladders and were not scanned.
+
+**Light at the way in, second try (29 Dec, `out_review30`):** `explore_light.hpp`. Daylight moves only while the eye stands still, the eye only in the dark. The flash of round6 came from
+darkest == brightest exposure: UE then makes the eye JUMP in one frame, with the sun still on. `explore_light_test.cpp` walks it with the engine's formulas.
+
+**`out_review31` (29 Dec):** the first lamp of each third hangs beside its switch box (at most 3.5 m) or in the generator's room, and lights up first. The Explorer shop has four real lights with shadows under its lanterns.

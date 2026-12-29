@@ -253,7 +253,6 @@ def apply(cfg):
             ops.append(P("LandingGear_GEN_VARIABLE", "--enum", "DoorMoveType=EMTDoorMoveType::Slide", "--vec", "SlidingVector=0:0:1,RelativeLocation=0:0:0,RelativeScale3D=1:1:1", "--float", "SlidingMaxDistance=55,SlidingSpeed=10,DoorMaxAngleDegree=0"))
             ops += [P(f"Wheel{n}" + ("_GEN_VARIABLE" if n > 3 else ""), "--float", f"SpringK={400000 if n in (2, 3) else 200000},SpringLength=5.4,SpringBoundDamping={4000 if n in (2, 3) else 2000},SpringReboundDamping={26000 if n in (2, 3) else 13000}") for n in range(6)]
         if car == "GravelStorm": ops.append(P("SteeringWheel", "--vec", "RelativeLocation=0:0:-3"))      # its hub hid the lower half of the middle dial (view.py)
-        if car == "ShaleCoupe": ops.append(P("SteeringWheel", "--vec", "RelativeLocation=0:0:-6"))      # the same, its dials came 7 cm nearer (car_dash.json)
         # rear camera (cams.py: nothing in front of it, no bumper or wing) and its picture on the tablet as it is since 28 Dec (scr.py: the old place was inside the new one)
         if car in REAR_CAM: ops.append(P("QX_RearCam_GEN_VARIABLE", "--vec", "RelativeLocation=" + REAR_CAM[car]))
         if car in REAR_SCREEN: ops.append(P("QX_RearCamScreen_GEN_VARIABLE", "--vec", "RelativeLocation=%s,RelativeScale3D=%s" % REAR_SCREEN[car], "--rotator", "RelativeRotation=0:0:0"))
