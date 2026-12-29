@@ -106,18 +106,19 @@ POSE = {
         "Peakline": ((3, -49.8, 74.6), (-7, -49.8, 148), 0.95),
         }
 HEAD = 15.5                                          # roof over the eye below which the head pokes through (the game's head tops out 13 cm over it)
-DASH = {"GravelStorm": ((-1, 0, 3), 0), "OvalKing": ((6.1, 0, 17.1), -6), "AzureEdge": ((7.5, 0, 7.8), 0), "CobaltBlade": ((7, 0, 9.1), 0), "DrakeGTS": ((12.12, 0, 9.81), -14), "Exotic": ((2, 0, 3), 0),
+DASH = {"GravelStorm": ((-1, 0, 3), 0), "OvalKing": ((6.1, 0, 17.1), -6), "AzureEdge": ((7.5, 0, 7.8), 0), "CobaltBlade": ((7, 0, 9.1), 0), "DrakeGTS": ((9.6, 0, 7.8), -14), "Biceps": ((4, 0, 5), None), "Exotic": ((2, 0, 3), 0),
         "NimbusGT": ((4, 0, 1.6), None), "Peakline": ((4, 0, -2.3), None), "WaspCoupe": ((4, 0, 5.5), None), "Razorback": ((4, 0, 0.2), None), "Abyssal": ((4, 0, 1.1), None), "Bigwood": ((4, 0, 2.9), None), "SlateHammer": ((4, 0, 0.5), None), "Trailhawk": ((4, 0, 2.4), None), "HighlinerSleeper": ((4, 0, 6.7), None), "GullSport": ((4, 0, 6.1), None), "MossFury": ((4, 0, 4), None), "NightEmber": ((4, 0, 3.1), None), "ObsidianRay": ((4, 0, 5.3), None), "SaffronBlade": ((4, 0, 6.8), None), "ScarletRush": ((4, 0, 1.5), None), "ShadowWedge": ((4, 0, -0.2), None), "StormHawk": ((4, 0, -0.3), None), "AuroraGT": ((4, 0, 0.8), None), "CoralSpear": ((4, 0, -1), None), "CycloneST": ((4, 0, 2.6), None), "EmberRacer": ((4, 0, 2.9), None), "GaleStrike": ((4, 0, 1.1), None), "KestrelSport": ((4, 0, 6.1), None), "MonarchGT": ((4, 0, 4.6), None), "NightSprint": ((4, 0, 6.7), None), "Obsidian": ((4, 0, -3), None), "RedlineCoupe": ((4, 0, 1.1), None), "RegalCoupe": ((4, 0, 7), None), "Stiletto": ((4, 0, -1), None), "VesperGT": ((4, 0, -0.1), None), "GoldHornet": ((4, 0, 5.4), None), "SolarGT": ((4, 0, 4.9), None), "GlacierGT": ((4, 0, 2.6), None), "NightfallRS": ((4, 0, 4.9), None), "SummitTurbo": ((4, 0, 7.4), None), "TsunamiGT": ((4, 0, 2.4), None)}      # dials: cm in the wheel's frame, pitch
 MID = ("AzureEdge", "CobaltBlade", "Exotic", "LumenLMP", "VortexFormula", "SprintKart", "StaticBolt")        # engine behind the driver: a nose hit must not wreck it
 AERO = {"VortexFormula": (-4000, -5500, 2359), "LumenLMP": (-5000, -7000, 2359), "ApexGT3": (-2500, -4000, 2359), "OvalKing": (-2500, -2500, 2359),      # front, rear (minus = down), pitch part
         **{c: (-300, -300, 10000) for c in ("CrimsonBolt", "CrimsonStrike", "DrakeGTS", "CobaltBlade", "AzureEdge", "HarborBrute", "SableGTX", "Bastion", "SherpaSix", "ShaleCoupe", "OnyxRacer", "SteelWedge", "StaticBolt", "ZenkiTourer", "SunRoadster", "EmeraldRush", "FrostCoupe", "HarborSport")}, "Exotic": (-500, -600, 5000),
         "SprintKart": (-120, 0, 0)}                 # vanilla kart: none of Stinger's 47000 pitch part and lift, made for a 1.1 t car, on 134 kg
 STRONG = ("Biceps", "LumenLMP", "VortexFormula", "OvalKing", "BlazeCoupe", "CrimsonBolt", "CrimsonStrike", "DrakeGTS", "ApexGT3", "AzureEdge", "CobaltBlade", "Exotic", "SedanPolice", "HarborBrute", "SableGTX", "ShaleCoupe", "OnyxRacer", "StaticBolt", "ZenkiTourer", "SunRoadster", "EmeraldRush", "FrostCoupe", "HarborSport")
-# factory tyres (28 Dec, user): More Tuning's "Track Tire" and "Sport Performance Tire", in our own table too (biceps_parts.py). Every other car keeps its own:
-# Marshal, police, trucks, SUVs, Steel Wedge; Gravel Storm its gravel tyres; Brooklands (1930) and the kart (15 kg more a wheel on 134 kg). Tip check: dc_work/cars_hood/tyres.py
-TYRE = {**{c: "DragTire" for c in ("VortexFormula", "LumenLMP", "OvalKing", "ApexGT3")},
-        **{c: "PerformanceTire_15" for c in ("Biceps", "BlazeCoupe", "CrimsonBolt", "CrimsonStrike", "DrakeGTS", "AzureEdge", "CobaltBlade", "Exotic", "HarborBrute", "SableGTX", "HarborSport", "ShaleCoupe",
-                                             "OnyxRacer", "StaticBolt", "ZenkiTourer", "SunRoadster", "EmeraldRush", "FrostCoupe", "NightSprint", "KestrelSport", "EmberRally", "QuasarHybrid")}}
+# factory tyres (29 Dec b, the user's list): track cars KM2-10 (DragTire), super cars and the heavy fast ones KM2-15, sports cars KM4-25 (PerformanceTire_25; all three are More Tuning's, copied into
+# our own table by biceps_parts.py), ordinary cars vanilla's KM2-45 (PerformanceTire_46). Trucks, 6x6, rally car and kart keep their own. Tip check: dc_work/cars_hood/tyres.py
+TYRE = {**{c: "DragTire" for c in ("VortexFormula", "LumenLMP", "OvalKing", "ApexGT3", "Brooklands30")},
+        **{c: "PerformanceTire_15" for c in ("HarborSport", "HarborBrute", "CrimsonBolt", "DrakeGTS", "AzureEdge", "CobaltBlade", "Exotic", "StaticBolt", "EmeraldRush", "Bastion", "SteelWedge", "KestrelSport", "QuasarHybrid")},
+        **{c: "PerformanceTire_25" for c in ("Biceps", "BlazeCoupe", "CrimsonStrike", "SableGTX", "ShaleCoupe", "OnyxRacer", "ZenkiTourer", "FrostCoupe", "NightSprint", "EmberRally")},
+        **{c: "PerformanceTire_46" for c in ("SunRoadster", "Sedan", "SedanPolice")}}
 BRAKE = {"BlazeCoupe": 150, "Biceps": 150, "SedanPolice": 150, "GravelStorm": 150, "SprintKart": 130, "Bastion": 200, "SherpaSix": 200, "SteelWedge": 200, "StaticBolt": 200, "EmeraldRush": 200, "FrostCoupe": 200}      # the rest of STRONG 200
 NAMES = {"Biceps": "Cheverell Biceps", "CrimsonBolt": "Dodson Crimson Bolt", "BlazeCoupe": "Cheverell Blaze Coupe", "CrimsonStrike": "Cheverell Crimson Strike", "DrakeGTS": "Dodson Drake GTS",
          "ApexGT3": "Bavaro Apex GT3", "SableGTX": "Bavaro Sable GTX", "HarborSport": "Bavaro Harbor Sport", "SunRoadster": "Quicksilver Sun Roadster", "ZenkiTourer": "Mikado Zenki Tourer", "OnyxRacer": "Bavaro Onyx Racer", "ShaleCoupe": "Bavaro Shale Coupe", "AzureEdge": "Fordane Azure Edge", "CobaltBlade": "Fordane Cobalt Blade", "Exotic": "Lamborani Exotic", "Sedan": "Dodson Marshal",
@@ -263,6 +264,10 @@ def apply(cfg):
             parts |= {"Attachment0": "DefaultAttachment", "Attachment1": "DefaultAttachment"}
             e["part_values"] = [{"slot": f"EMTVehiclePartSlot::Attachment{n}", "int64s": [0, 2], "strings": ["Attachment_BT_Searchlight", "None"], "floats": [0, 0.55],
                                  "vectors": [[77.2, y, 134], [0, -4, 0], [1, 1, 1]], "_r3": 1} for n, y in ((0, -92), (1, 92))]      # int64s: pattern, 2 = with high beam
+            # 29 Dec: what the roof bar throws: red and blue flashers (dc_work/cars_hood/policelight.py) set to "with siren" (8), over the bonnet and the boot lid so none of it falls into the cabin
+            parts |= {f"Attachment{n}": "DefaultAttachment" for n in range(2, 6)}
+            e["part_values"] += [{"slot": f"EMTVehiclePartSlot::Attachment{n}", "int64s": [0, 8], "strings": ["Attachment_BT_PoliceLight" + c, "None"], "vectors": [[x, y, 160], [0, -10, yaw], [1, 1, 1]], "_r3": 1}
+                                 for n, c, x, y, yaw in ((2, "Red", 85, -40, -30), (3, "Blue", 85, 40, 30), (4, "Red", -165, -40, -150), (5, "Blue", -165, 40, 150))]
         if car in STRONG:
             parts |= {f"BrakePad{n}": "BrakePad_Small_02" for n in range(4)} | {"CoolantRadiator": "SmallRadiator_110"}
         if car in TYRE or car in STRONG: parts |= {f"Tire{n}": TYRE.get(car, "PerformanceTire_46") for n in range(4)}

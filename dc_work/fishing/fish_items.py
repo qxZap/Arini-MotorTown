@@ -129,7 +129,9 @@ PREVIEW = {KEY: ("/Game/DC/BoaterTown/Fishing/SM_BT_NetCranePreview", 0.3),
 
 
 # 28 Dec 2026: factory-fitted only, in no shop: the police car's pillar search lamp (dc_work/cars_hood/searchlight.py), vanilla Light_02's row with our actor
-CAR_ITEMS = [("Attachment_BT_Searchlight", "Attachment_Light_02", "Search Lamp", "/Game/DC/BoaterTown/CarSearchlt/BTLamp02")]
+CAR_ITEMS = [("Attachment_BT_Searchlight", "Attachment_Light_02", "Search Lamp", "/Game/DC/BoaterTown/CarSearchlt/BTLamp02"),
+             ("Attachment_BT_PoliceLightRed", "Attachment_Light_11", "Light Bar Red", "/Game/DC/BoaterTown/CarSearchlt/BTPoliceLightRed"),      # 29 Dec: what its roof bar throws (dc_work/cars_hood/policelight.py)
+             ("Attachment_BT_PoliceLightBlue", "Attachment_Light_11", "Light Bar Blue", "/Game/DC/BoaterTown/CarSearchlt/BTPoliceLightBlu")]
 
 
 def car_row(table, key, donor_key, name, actor):

@@ -579,7 +579,7 @@ FINAL_DRIVE['StaticBolt'] = ('105', 4.0)
 
 
 # --- cars_merc/SteelWedge: from dc_work/cars_merc/specs.py (27 Dec 2026)
-SUSP['SteelWedge'] = {'mass': 3100, 'hz': (1.5, 1.6), 'zeta': (0.55, 0.19), 'arb': (6000, 4000), 'lift': (3.0, 3.0), 'parts': 420, 'com': (24.4, -36.9)}
+SUSP['SteelWedge'] = {'mass': 3100, 'hz': (1.5, 1.6), 'zeta': (0.55, 0.19), 'arb': (6000, 4000), 'lift': (3.0, 3.0), 'parts': 420, 'com': (24.4, -43.5)}          # 6.6 cm lower for KM2-15
 FINAL_DRIVE['SteelWedge'] = ('105', 4.0)
 # --- cars_merc/SteelWedge end
 
@@ -642,7 +642,7 @@ ENGINES.update({
 VOICE.update({'BT_BiV8_577HP': {'sound': ('Sound/V8/SC_V8Engine', None), 'curve': 'SmallBlock', 'bang': 0.6, 'boost': 1.2}, 'BT_BiV8_690HP': {'sound': ('Sound/V8/SC_V8Engine', None), 'curve': 'SmallBlock', 'bang': 0.8, 'boost': 1.2}})
 _MT_SOUND.update({'BT_BiV8_577HP': 'amg/SC_V8Engine', 'BT_BiV8_690HP': 'amg/SC_V8Engine'})
 GEARBOXES.update({'BT_Wagon9': ('9-Speed Off-Road Automatic', 'C0394_Bastion', 'TQ6Speed_Hydra-Matic_6L80', 100, 12000, (4.226, 2.56, 1.778, 1.296, 0.956, 0.79, 0.683, 0.566, 0.475), None)})
-SUSP['Bastion'] = {'mass': 2560, 'hz': (1.45, 1.55), 'zeta': (0.52, 0.18), 'arb': (5000, 2500), 'lift': (3.0, 3.0), 'parts': 330, 'com': (33.8, -37.7)}
+SUSP['Bastion'] = {'mass': 2560, 'hz': (1.45, 1.55), 'zeta': (0.52, 0.18), 'arb': (5000, 2500), 'lift': (3.0, 3.0), 'parts': 330, 'com': (33.8, -56)}          # 18 cm under the real one: on KM2-15 (grip 1.8) it would roll over (cars_hood/tyres.py)
 FINAL_DRIVE['Bastion'] = ('105', 4.0)
 # --- cars_merc/Bastion end
 

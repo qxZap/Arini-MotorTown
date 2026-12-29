@@ -148,8 +148,7 @@ def kit_parts(sigs=None, car="Biceps"):
 
 
 # P1 parts that are upgrades, not pieces of the car as sold: the body is whole without them
-OPTIONAL = {("SableGTX", "RearWing"), ("AzureEdge", "RearWing"), ("AzureEdge", "SideSkirt"), ("CobaltBlade", "RearWing"), ("CobaltBlade", "SideSkirt"),
-            ("SunRoadster", "Roof")}      # the soft top, up: sold with the top down
+OPTIONAL = {("SableGTX", "RearWing"), ("AzureEdge", "RearWing"), ("AzureEdge", "SideSkirt"), ("CobaltBlade", "RearWing"), ("CobaltBlade", "SideSkirt")}      # 29 Dec 2026 b, user: the Sun Roadster is sold with its soft top up (the part comes off for an open car)
 
 
 def stock_parts(car, parts):
@@ -491,7 +490,7 @@ def main():
         print("  marine engines, gears and sounds copied:", len(standalone.copy(DEST)))
         # 28 Dec 2026 (user): race cars run More Tuning's track tyre, sports cars its sport tyre (car_fixes.TYRE). Same row names, same values, so
         # with that mod it is one and the same tyre (a later parent of the composite replaces the row), without it ours is there with its own asset.
-        for tyre, asset in (("DragTire", "PerformanceTire_10"), ("PerformanceTire_15", "PerformanceTire_15")):
+        for tyre, asset in (("DragTire", "PerformanceTire_10"), ("PerformanceTire_15", "PerformanceTire_15"), ("PerformanceTire_25", "PerformanceTire_25")):
             m_ = copy.deepcopy(mt_rows[tyre]); names.append(tyre); colors[tyre] = []; rows.append(m_)
             for q in m_["Value"]:
                 if q.get("$type", "").startswith("UAssetAPI.PropertyTypes.Objects.ObjectPropertyData") and isinstance(q.get("Value"), int) and q["Value"] < 0:

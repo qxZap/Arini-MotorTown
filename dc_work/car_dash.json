@@ -1,0 +1,13026 @@
+{
+ "_": [
+  "Per-car instrument clusters (car_dash.py builds the mesh, import_car_dash.py imports it, kit_cars dash_car_ops wires it).",
+  "Frame = the Dashboard component's own (Unreal cm): the driver looks +X, Y is to the right, Z up; dials face -X.",
+  "pods: [y, z, r] round recesses with a chrome bezel. gauges: kind -> [y, z, r]; each gauge sits in a pod.",
+  "cfg: vehicle-gauges --float edits (Kind.Field=value). Speed is km/h (240 = 150 mph); RPM is x1000."
+ ],
+ "Biceps": {
+  "ref": "1968-70 Dodge Charger R/T, Rallye dash: tach (Tic-Toc-Tach hole), 150 mph speedo, fuel + temp pod",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    0.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    0.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    10.5,
+    2.3
+   ],
+   "Temp": [
+    11.6,
+    5.5,
+    2.3
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "Exotic": {
+  "ref": "mid-engined Italian V10 supercar",
+  "kind": "car",
+  "style": "analog",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": 24.4,
+  "panel": [
+   -15.8,
+   15.8,
+   -3.4,
+   7.8
+  ],
+  "pods": [
+   {
+    "rect": [
+     0,
+     2.1,
+     26.4,
+     9.4
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0,
+    2.1,
+    4.5
+   ],
+   "Fuel": [
+    -9.2,
+    4.2,
+    1.95
+   ],
+   "Temp": [
+    -9.2,
+    -0.2,
+    1.95
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.2,
+    2.1,
+    6.6,
+    8.0
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.83,
+   "Fuel": 0.85,
+   "Temp": 0.85
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    24.0,
+    48.7,
+    -8.6
+   ],
+   "w": 17.5,
+   "h": 9.8,
+   "lean": 14,
+   "margin": 0.8,
+   "depth": 6.0
+  },
+  "pin": true,
+  "tilt": 0,
+  "back": 2.2,
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -15.8,
+    -3.4
+   ],
+   [
+    15.8,
+    -3.4
+   ],
+   [
+    15.8,
+    4.6
+   ],
+   [
+    13.6,
+    7.8
+   ],
+   [
+    -13.6,
+    7.8
+   ],
+   [
+    -15.8,
+    4.6
+   ]
+  ],
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashTrim"
+  }
+ },
+ "Sedan": {
+  "ref": "2015 Dodge Charger class full-size sedan",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "tilt": 14,
+  "plane_x": 21.19,
+  "back": 1.6,
+  "panel": [
+   -19.4,
+   19.4,
+   -5.798,
+   11.519
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -19.4,
+    -5.798
+   ],
+   [
+    19.4,
+    -5.798
+   ],
+   [
+    17.4,
+    2.654
+   ],
+   [
+    10.2,
+    9.457
+   ],
+   [
+    0.0,
+    11.519
+   ],
+   [
+    -10.2,
+    9.457
+   ],
+   [
+    -17.2,
+    2.654
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -8.6,
+    2.036,
+    4.4
+   ],
+   [
+    8.6,
+    2.036,
+    4.4
+   ],
+   {
+    "rect": [
+     0,
+     2.44,
+     5.6,
+     7.6
+    ]
+   },
+   [
+    -15.1,
+    -1.881,
+    1.75
+   ],
+   [
+    15.1,
+    -1.881,
+    1.75
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -8.6,
+    2.036,
+    4.25
+   ],
+   "Speed": [
+    8.6,
+    2.036,
+    4.25
+   ],
+   "Fuel": [
+    -15.1,
+    -1.881,
+    1.65
+   ],
+   "Temp": [
+    15.1,
+    -1.881,
+    1.65
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    2.44,
+    5.4,
+    7.4
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8,
+   "RPM.ValueScale": 1000,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.8,
+   "Speed": 0.8,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "tablet": {
+   "centre": [
+    15.125,
+    41.2,
+    -15.192
+   ],
+   "w": 17.0,
+   "h": 9.6,
+   "lean": 0.0,
+   "axes": {
+    "right": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "up": [
+     -0.073,
+     0.0,
+     0.997
+    ]
+   },
+   "margin": 0.9,
+   "depth": 2.0,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  }
+ },
+ "SedanPolice": {
+  "ref": "2015 Dodge Charger class full-size sedan, pursuit package",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "tilt": 14,
+  "plane_x": 21.29,
+  "back": 1.6,
+  "panel": [
+   -19.4,
+   19.4,
+   -5.774,
+   11.543
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -19.4,
+    -5.774
+   ],
+   [
+    19.4,
+    -5.774
+   ],
+   [
+    17.4,
+    2.679
+   ],
+   [
+    10.2,
+    9.482
+   ],
+   [
+    0.0,
+    11.543
+   ],
+   [
+    -10.2,
+    9.482
+   ],
+   [
+    -17.2,
+    2.679
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -8.6,
+    2.06,
+    4.4
+   ],
+   [
+    8.6,
+    2.06,
+    4.4
+   ],
+   {
+    "rect": [
+     0,
+     2.46,
+     5.6,
+     7.6
+    ]
+   },
+   [
+    -15.1,
+    -1.857,
+    1.75
+   ],
+   [
+    15.1,
+    -1.857,
+    1.75
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -8.6,
+    2.06,
+    4.25
+   ],
+   "Speed": [
+    8.6,
+    2.06,
+    4.25
+   ],
+   "Fuel": [
+    -15.1,
+    -1.857,
+    1.65
+   ],
+   "Temp": [
+    15.1,
+    -1.857,
+    1.65
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    2.46,
+    5.4,
+    7.4
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8,
+   "RPM.ValueScale": 1000,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.8,
+   "Speed": 0.8,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "tablet": {
+   "centre": [
+    7.316,
+    56.8,
+    -13.223
+   ],
+   "w": 22.0,
+   "h": 13.8,
+   "lean": 0.0,
+   "axes": {
+    "right": [
+     -0.33,
+     0.94,
+     -0.082
+    ],
+    "up": [
+     0.094,
+     0.12,
+     0.988
+    ]
+   },
+   "margin": 1.0,
+   "depth": 1.4,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  }
+ },
+ "CargoVan": {
+  "_gen": true,
+  "ref": "2010 Ford E-150 cargo van (E-Series)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -12.2,
+   12.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -5.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -5.3,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    6.3,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    6.3,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "Speed.MaxValue": 160
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "dz": -6.0
+ },
+ "SunRoadster": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "ref": "1968 full-size convertible",
+  "style": "analog",
+  "digital": false,
+  "tilt": 8,
+  "plane_x": 11.4,
+  "back": 9,
+  "panel": [
+   -23.4,
+   23.4,
+   -1.0,
+   16.0
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -22.4,
+    -1.0
+   ],
+   [
+    22.4,
+    -1.0
+   ],
+   [
+    23.4,
+    0.6
+   ],
+   [
+    23.4,
+    13.6
+   ],
+   [
+    21,
+    16.0
+   ],
+   [
+    -21,
+    16.0
+   ],
+   [
+    -23.4,
+    13.6
+   ],
+   [
+    -23.4,
+    0.6
+   ]
+  ],
+  "mats": {
+   "panel": "DashAlu",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -5.7,
+    8.6,
+    5.3
+   ],
+   [
+    5.7,
+    8.6,
+    5.3
+   ],
+   [
+    -13.0,
+    4.4,
+    2.85
+   ],
+   [
+    13.0,
+    4.4,
+    2.85
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -5.7,
+    8.6,
+    5.15
+   ],
+   "RPM": [
+    5.7,
+    8.6,
+    5.15
+   ],
+   "Fuel": [
+    -13.0,
+    4.4,
+    2.7
+   ],
+   "Temp": [
+    13.0,
+    4.4,
+    2.7
+   ]
+  },
+  "screens": {},
+  "needle_scale": {
+   "Speed": 0.95,
+   "RPM": 0.95,
+   "Fuel": 1.25,
+   "Temp": 1.25
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 200
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -24.4,
+      16.4
+     ],
+     [
+      24.4,
+      16.4
+     ],
+     [
+      24.4,
+      17.0
+     ],
+     [
+      23.2,
+      18.2
+     ],
+     [
+      -23.2,
+      18.2
+     ],
+     [
+      -24.4,
+      17.0
+     ]
+    ],
+    "x": [
+     9.0,
+     21
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -24.4,
+      1.6
+     ],
+     [
+      -23.8,
+      1.6
+     ],
+     [
+      -23.8,
+      16.0
+     ],
+     [
+      -24.0,
+      16.2
+     ],
+     [
+      -24.2,
+      16.2
+     ],
+     [
+      -24.4,
+      16.0
+     ]
+    ],
+    "x": [
+     9.5,
+     21
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      23.8,
+      1.6
+     ],
+     [
+      24.4,
+      1.6
+     ],
+     [
+      24.4,
+      16.0
+     ],
+     [
+      24.2,
+      16.2
+     ],
+     [
+      24.0,
+      16.2
+     ],
+     [
+      23.8,
+      16.0
+     ]
+    ],
+    "x": [
+     9.5,
+     21
+    ]
+   }
+  ],
+  "pin": true,
+  "loc": [
+   0,
+   0,
+   0
+  ]
+ },
+ "PonyCoupe": {
+  "ref": "1982 Chevrolet Camaro Z28 (3rd gen)",
+  "kind": "car",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "_doc": "13 Nov (user): our dials set into the car's OWN pods, 5 mm proud, no added panel",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": -12.7,
+  "panel": null,
+  "pods": [],
+  "gauges": {
+   "Speed": [
+    -7.2,
+    -21.55,
+    4.98,
+    -12.7,
+    5.7
+   ],
+   "RPM": [
+    7.8,
+    -21.55,
+    4.98,
+    -12.7,
+    5.7
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 140,
+   "RPM.ValueScale": 1000
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "ThunderCoupe": {
+  "ref": "1982 Pontiac Firebird Trans Am (3rd gen)",
+  "kind": "car",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "_doc": "13 Nov (user): our dials set into the car's OWN pods (survey/pods2.py), 5 mm proud, no added panel",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 16.3,
+  "panel": null,
+  "pods": [],
+  "gauges": {
+   "Speed": [
+    -7.4,
+    -1.85,
+    4.98,
+    16.3,
+    5.7
+   ],
+   "RPM": [
+    7.6,
+    -1.85,
+    4.98,
+    16.3,
+    5.7
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 140,
+   "RPM.ValueScale": 1000
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "CrewHauler": {
+  "ref": "1990s heavy-duty crew-cab pickup",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "pin": true,
+  "tilt": 18.6,
+  "plane_x": 18.14,
+  "back": 0.9,
+  "panel": [
+   -27.95,
+   43.15,
+   -6.713,
+   7.532
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -11.6,
+    0.409,
+    5.4
+   ],
+   [
+    1.9,
+    0.409,
+    5.4
+   ],
+   [
+    14.6,
+    0.409,
+    4.2
+   ],
+   [
+    25.6,
+    0.409,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    1.9,
+    0.409,
+    5.2
+   ],
+   "Speed": [
+    -11.6,
+    0.409,
+    5.2
+   ],
+   "Fuel": [
+    14.6,
+    0.409,
+    4.0
+   ],
+   "Temp": [
+    25.6,
+    0.409,
+    4.0
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 5,
+   "RPM.ValueScale": 1000,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 180
+  },
+  "needle_scale": {
+   "RPM": 0.96,
+   "Speed": 0.96,
+   "Fuel": 1.7,
+   "Temp": 1.7
+  }
+ },
+ "TrailWagon": {
+  "ref": "1996 Jeep Cherokee XJ (Sport)",
+  "kind": "car",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "_doc": "13 Nov (user): our dials set into the car's OWN pods (survey/pods2.py), 5 mm proud, no added panel",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 10.4,
+  "panel": null,
+  "pods": [],
+  "gauges": {
+   "Fuel": [
+    -16.5,
+    -4.3,
+    4.64,
+    10.4,
+    0
+   ],
+   "Speed": [
+    -3.6,
+    -4.3,
+    4.64,
+    10.4,
+    0
+   ],
+   "RPM": [
+    9.6,
+    -4.3,
+    4.64,
+    10.4,
+    0
+   ],
+   "Temp": [
+    22.4,
+    -4.3,
+    4.64,
+    10.4,
+    0
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 160,
+   "RPM.ValueScale": 1000
+  },
+  "needle_scale": {
+   "Fuel": 2.02,
+   "Speed": 0.85,
+   "RPM": 0.85,
+   "Temp": 2.02
+  }
+ },
+ "StepsidePickup": {
+  "_gen": false,
+  "ref": "1977 Dodge D100 short-bed pickup",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -12.2,
+   12.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -5.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -5.3,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    6.3,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    6.3,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "Speed.MaxValue": 160
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "loc": [
+   16,
+   0,
+   -5
+  ],
+  "_loc": "14 Nov review: onto the car's own dash face (vertical, x ~87 cm = 19 cm ahead of the wheel centre, -12..+8 cm around it) instead of floating 4 cm ahead of the wheel"
+ },
+ "FullSizeSUV": {
+  "_gen": true,
+  "ref": "1995 Chevrolet Tahoe (GMT400), US",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 5.0,
+   "Speed.MaxValue": 140
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "WedgeSupercar": {
+  "_gen": false,
+  "ref": "1974 Lamborghini Urraco P250",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 280
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "loc": [
+   24,
+   0,
+   10
+  ],
+  "_loc": "13 Nov review: in the car's own dash (its instrument face x ~47 cm, 8-16 cm over the wheel centre at x 20.2), not 4 cm in front of the wheel"
+ },
+ "GrandTourer": {
+  "ref": "1986 Toyota Supra MK3 (A70), US",
+  "kind": "car",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "_doc": "13 Nov (user): our dials set into the car's OWN pods (survey/pods2.py), 5 mm proud, no added panel",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 20.12,
+  "panel": null,
+  "pods": [],
+  "gauges": {
+   "Speed": [
+    -10.1,
+    -10.75,
+    6.57,
+    20.12,
+    16.9
+   ],
+   "RPM": [
+    11.5,
+    -10.75,
+    6.57,
+    20.12,
+    16.9
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 230,
+   "RPM.ValueScale": 1000
+  },
+  "needle_scale": {
+   "Speed": 1.21,
+   "RPM": 1.21
+  }
+ },
+ "HightopVan": {
+  "_gen": true,
+  "ref": "1985 Chevrolet Van (G20 high-top passenger)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -12.2,
+   12.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -5.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -5.3,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    6.3,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    6.3,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "Speed.MaxValue": 140
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "ApexHatch": {
+  "_gen": true,
+  "ref": "2020 MINI John Cooper Works GP (F56 LCI)",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "KestrelHatch": {
+  "_gen": true,
+  "ref": "2017 Volkswagen Golf GTI (Mk7)",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.9,
+   16.9,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.0,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     0.0,
+     8.0,
+     5.2,
+     9.88
+    ]
+   },
+   [
+    10.0,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -10.0,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    10.0,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    5.2,
+    9.88
+   ],
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "EmberRally": {
+  "_gen": true,
+  "ref": "2016 Mercedes-AMG A45 (W176)",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.9,
+   16.9,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.0,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     0.0,
+     8.0,
+     5.2,
+     9.88
+    ]
+   },
+   [
+    10.0,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.0,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    10.0,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    5.2,
+    9.88
+   ],
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 320
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "GaleStorm": {
+  "_gen": true,
+  "ref": "2011 Subaru Impreza WRX STI hatchback (GR/GH)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 180
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "RegalCoupe": {
+  "_gen": true,
+  "ref": "2018 Bentley Continental GT W12 (3rd gen)",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 320
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "IvoryCoach": {
+  "_gen": true,
+  "ref": "2016 Rolls-Royce Wraith",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -12.2,
+   12.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -5.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -5.3,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    6.3,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    6.3,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "BlazeCoupe": {
+  "ref": "1967 Chevrolet Camaro SS 350",
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "pin": true,
+  "style": "analog",
+  "digital": false,
+  "tilt": 22,
+  "plane_x": 4.5,
+  "back": 2.6,
+  "panel": [
+   -18,
+   18,
+   -10.2,
+   6.4
+  ],
+  "mats": {
+   "panel": "DashWood",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -10.4,
+    -1.4,
+    5.7
+   ],
+   [
+    10.4,
+    -1.4,
+    5.7
+   ],
+   [
+    0,
+    3.0,
+    2.45
+   ],
+   [
+    0,
+    -3.6,
+    2.45
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.4,
+    -1.4,
+    5.55
+   ],
+   "RPM": [
+    10.4,
+    -1.4,
+    5.55
+   ],
+   "Fuel": [
+    0,
+    3.0,
+    2.3
+   ],
+   "Temp": [
+    0,
+    -3.6,
+    2.3
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 7,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 240
+  },
+  "solids": [
+   {
+    "slot": "DashWood",
+    "poly": [
+     [
+      -30.5,
+      -9.8
+     ],
+     [
+      -19.6,
+      -9.8
+     ],
+     [
+      -19.6,
+      -3.2
+     ],
+     [
+      -30.5,
+      -3.2
+     ]
+    ],
+    "x": [
+     5.4,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashWood",
+    "poly": [
+     [
+      19.6,
+      -9.8
+     ],
+     [
+      57,
+      -9.8
+     ],
+     [
+      57,
+      -3.2
+     ],
+     [
+      19.6,
+      -3.2
+     ]
+    ],
+    "x": [
+     5.4,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashWood",
+    "poly": [
+     [
+      57.5,
+      -9.8
+     ],
+     [
+      99.5,
+      -9.8
+     ],
+     [
+      99.5,
+      -3.2
+     ],
+     [
+      57.5,
+      -3.2
+     ]
+    ],
+    "x": [
+     5.4,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashWood",
+    "poly": [
+     [
+      100,
+      -9.8
+     ],
+     [
+      113,
+      -9.8
+     ],
+     [
+      113,
+      -3.2
+     ],
+     [
+      100,
+      -3.2
+     ]
+    ],
+    "x": [
+     5.4,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      -30.5,
+      -3.1
+     ],
+     [
+      -19.6,
+      -3.1
+     ],
+     [
+      -19.6,
+      -2.6
+     ],
+     [
+      -30.5,
+      -2.6
+     ]
+    ],
+    "x": [
+     5.0,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      -30.5,
+      -10.4
+     ],
+     [
+      -19.6,
+      -10.4
+     ],
+     [
+      -19.6,
+      -9.9
+     ],
+     [
+      -30.5,
+      -9.9
+     ]
+    ],
+    "x": [
+     5.0,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      19.6,
+      -3.1
+     ],
+     [
+      113,
+      -3.1
+     ],
+     [
+      113,
+      -2.6
+     ],
+     [
+      19.6,
+      -2.6
+     ]
+    ],
+    "x": [
+     5.0,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      19.6,
+      -10.4
+     ],
+     [
+      113,
+      -10.4
+     ],
+     [
+      113,
+      -9.9
+     ],
+     [
+      19.6,
+      -9.9
+     ]
+    ],
+    "x": [
+     5.0,
+     7.6
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      33.5,
+      -8.9
+     ],
+     [
+      51.5,
+      -8.9
+     ],
+     [
+      51.5,
+      -4.1
+     ],
+     [
+      33.5,
+      -4.1
+     ]
+    ],
+    "x": [
+     4.6000000000000005,
+     7.199999999999999
+    ]
+   },
+   {
+    "slot": "DashGlass",
+    "poly": [
+     [
+      38,
+      -6.3
+     ],
+     [
+      47,
+      -6.3
+     ],
+     [
+      47,
+      -4.8
+     ],
+     [
+      38,
+      -4.8
+     ]
+    ],
+    "x": [
+     4.0,
+     6.8
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     4.6000000000000005,
+     35.6,
+     -6.4
+    ],
+    "r": 1.0,
+    "len": 1.6,
+    "k": 14
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     4.6000000000000005,
+     49.4,
+     -6.4
+    ],
+    "r": 1.0,
+    "len": 1.6,
+    "k": 14
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      38.4,
+      -8.2
+     ],
+     [
+      39.8,
+      -8.2
+     ],
+     [
+      39.8,
+      -7.0
+     ],
+     [
+      38.4,
+      -7.0
+     ]
+    ],
+    "x": [
+     3.9000000000000004,
+     6.8
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      40.15,
+      -8.2
+     ],
+     [
+      41.55,
+      -8.2
+     ],
+     [
+      41.55,
+      -7.0
+     ],
+     [
+      40.15,
+      -7.0
+     ]
+    ],
+    "x": [
+     3.9000000000000004,
+     6.8
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      41.9,
+      -8.2
+     ],
+     [
+      43.3,
+      -8.2
+     ],
+     [
+      43.3,
+      -7.0
+     ],
+     [
+      41.9,
+      -7.0
+     ]
+    ],
+    "x": [
+     3.9000000000000004,
+     6.8
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      43.65,
+      -8.2
+     ],
+     [
+      45.05,
+      -8.2
+     ],
+     [
+      45.05,
+      -7.0
+     ],
+     [
+      43.65,
+      -7.0
+     ]
+    ],
+    "x": [
+     3.9000000000000004,
+     6.8
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "poly": [
+     [
+      45.4,
+      -8.2
+     ],
+     [
+      46.8,
+      -8.2
+     ],
+     [
+      46.8,
+      -7.0
+     ],
+     [
+      45.4,
+      -7.0
+     ]
+    ],
+    "x": [
+     3.9000000000000004,
+     6.8
+    ]
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     5.4,
+     78.5,
+     -4.6
+    ],
+    "r": 0.9,
+    "len": 0.9,
+    "k": 14
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     5.4,
+     24,
+     -6.5
+    ],
+    "r": 0.9,
+    "len": 1.8,
+    "k": 14
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     5.4,
+     28.5,
+     -6.5
+    ],
+    "r": 0.9,
+    "len": 1.8,
+    "k": 14
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     5.4,
+     -23.4,
+     -6.5
+    ],
+    "r": 0.9,
+    "len": 1.8,
+    "k": 14
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     5.4,
+     -27.6,
+     -6.5
+    ],
+    "r": 0.9,
+    "len": 1.8,
+    "k": 14
+   }
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -18,
+    -10.2
+   ],
+   [
+    -18,
+    -4.4
+   ],
+   [
+    -18.0,
+    1.4
+   ],
+   [
+    -17.83,
+    2.694
+   ],
+   [
+    -17.33,
+    3.9
+   ],
+   [
+    -16.536,
+    4.936
+   ],
+   [
+    -15.5,
+    5.73
+   ],
+   [
+    -14.294,
+    6.23
+   ],
+   [
+    -13.0,
+    6.4
+   ],
+   [
+    13.0,
+    6.4
+   ],
+   [
+    14.294,
+    6.23
+   ],
+   [
+    15.5,
+    5.73
+   ],
+   [
+    16.536,
+    4.936
+   ],
+   [
+    17.33,
+    3.9
+   ],
+   [
+    17.83,
+    2.694
+   ],
+   [
+    18.0,
+    1.4
+   ],
+   [
+    18,
+    -4.4
+   ],
+   [
+    18,
+    -10.2
+   ]
+  ],
+  "needle_scale": {
+   "Speed": 1.02,
+   "RPM": 1.02,
+   "Fuel": 1.0,
+   "Temp": 1.0
+  }
+ },
+ "SandCruiser": {
+  "_gen": true,
+  "ref": "1975 Chevrolet Camaro Z28 (2nd gen)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "GoldSaloon": {
+  "_gen": true,
+  "ref": "1975 Holden Torana SLR 5000 sedan (LH)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -9.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    11.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 200
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "RivetCoupe": {
+  "_gen": true,
+  "ref": "1970 Chevrolet Chevelle SS 454",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 230
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "ObsidianRay": {
+  "_gen": true,
+  "ref": "1980 Chevrolet Corvette C3",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 140
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "PlumBrawler": {
+  "_gen": true,
+  "ref": "1970 Dodge Challenger R/T 383",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "HarborBrute": {
+  "ref": "2020 supercharged V8 widebody sedan",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "red",
+  "pin": true,
+  "tilt": 14,
+  "plane_x": 18.36,
+  "back": 1.8,
+  "panel": [
+   -20.3,
+   20.3,
+   -3.049,
+   10.351
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -20.3,
+    -3.049
+   ],
+   [
+    20.3,
+    -3.049
+   ],
+   [
+    19.3,
+    4.578
+   ],
+   [
+    14.3,
+    8.908
+   ],
+   [
+    0.0,
+    10.351
+   ],
+   [
+    -14.3,
+    8.908
+   ],
+   [
+    -19.3,
+    4.578
+   ]
+  ],
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashAlu"
+  },
+  "pods": [
+   [
+    -9.4,
+    3.341,
+    4.7
+   ],
+   [
+    9.4,
+    3.341,
+    4.7
+   ],
+   {
+    "rect": [
+     0,
+     3.341,
+     6.6,
+     8.0
+    ]
+   },
+   [
+    -16.7,
+    1.074,
+    1.75
+   ],
+   [
+    16.7,
+    1.074,
+    1.75
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -9.4,
+    3.341,
+    4.55
+   ],
+   "Speed": [
+    9.4,
+    3.341,
+    4.55
+   ],
+   "Fuel": [
+    -16.7,
+    1.074,
+    1.65
+   ],
+   "Temp": [
+    16.7,
+    1.074,
+    1.65
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    3.341,
+    6.4,
+    7.8
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8,
+   "RPM.ValueScale": 1000,
+   "Speed.MaxValue": 340
+  },
+  "needle_scale": {
+   "RPM": 0.84,
+   "Speed": 0.84,
+   "Fuel": 0.72,
+   "Temp": 0.72
+  },
+  "tablet": {
+   "centre": [
+    16.092,
+    41.3,
+    -19.898
+   ],
+   "w": 19.2,
+   "h": 11.4,
+   "lean": 0.0,
+   "axes": {
+    "right": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "up": [
+     -0.093,
+     0.0,
+     0.995
+    ]
+   },
+   "margin": 0.5,
+   "depth": 1.2,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  }
+ },
+ "RidgeRunner": {
+  "_gen": true,
+  "ref": "1970 AMC Javelin AMX",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "WaspCoupe": {
+  "_gen": true,
+  "ref": "1970 Pontiac Firebird Trans Am",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "NitroCoupe": {
+  "_gen": true,
+  "ref": "1965 Ford Mustang fastback, blown custom",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -9.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    11.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "Ridgeback": {
+  "_gen": true,
+  "ref": "1969 Ford Mustang Boss 429",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "DuskFastback": {
+  "_gen": true,
+  "ref": "1967 Ford Mustang GT 289 fastback",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "FrostHunter": {
+  "_gen": true,
+  "ref": "2010 Ford Mustang GT (S197 facelift)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    12.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 230
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "SentinelGT": {
+  "_gen": true,
+  "ref": "1967 Ford Mustang Shelby GT500",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 230
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "SlateHammer": {
+  "_gen": true,
+  "ref": "1971 Plymouth GTX 440",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -9.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    11.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "MidnightAce": {
+  "_gen": true,
+  "ref": "1979 Pontiac Firebird Trans Am",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -9.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    11.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 140
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "CrimsonBolt": {
+  "ref": "2018 Dodge Challenger SRT Hellcat Widebody",
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "style": "analog_tft",
+  "digital": false,
+  "tilt": 14,
+  "plane_x": 13.0,
+  "back": 4.6,
+  "panel": [
+   -17.2,
+   17.2,
+   -5.6,
+   7.6
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashAlu"
+  },
+  "pods": [
+   [
+    -10.8,
+    1.6,
+    5.1
+   ],
+   [
+    10.8,
+    1.6,
+    5.1
+   ],
+   {
+    "rect": [
+     0,
+     4.4,
+     8.0,
+     4.8
+    ]
+   },
+   [
+    -2.35,
+    -0.6,
+    1.75
+   ],
+   [
+    2.35,
+    -0.6,
+    1.75
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -10.8,
+    1.6,
+    4.95
+   ],
+   "Speed": [
+    10.8,
+    1.6,
+    4.95
+   ],
+   "Fuel": [
+    -2.35,
+    -0.6,
+    1.65
+   ],
+   "Temp": [
+    2.35,
+    -0.6,
+    1.65
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    4.4,
+    7.8,
+    4.6
+   ]
+  },
+  "tablet": {
+   "centre": [
+    13.09,
+    41.8,
+    -7.87
+   ],
+   "w": 20.5,
+   "h": 12.4,
+   "lean": 1,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "margin": 0.7,
+   "depth": 1.6
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 340
+  },
+  "solids": [
+   {
+    "slot": "DashAlu",
+    "poly": [
+     [
+      -16.6,
+      -5.4
+     ],
+     [
+      16.6,
+      -5.4
+     ],
+     [
+      16.6,
+      -5.1
+     ],
+     [
+      -16.6,
+      -5.1
+     ]
+    ],
+    "x": [
+     11.1,
+     12
+    ]
+   }
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -17.2,
+    -5.6
+   ],
+   [
+    -17.2,
+    -1.25
+   ],
+   [
+    -17.2,
+    3.1
+   ],
+   [
+    -17.047,
+    4.265
+   ],
+   [
+    -16.597,
+    5.35
+   ],
+   [
+    -15.882,
+    6.282
+   ],
+   [
+    -14.95,
+    6.997
+   ],
+   [
+    -13.865,
+    7.447
+   ],
+   [
+    -12.7,
+    7.6
+   ],
+   [
+    12.7,
+    7.6
+   ],
+   [
+    13.865,
+    7.447
+   ],
+   [
+    14.95,
+    6.997
+   ],
+   [
+    15.882,
+    6.282
+   ],
+   [
+    16.597,
+    5.35
+   ],
+   [
+    17.047,
+    4.265
+   ],
+   [
+    17.2,
+    3.1
+   ],
+   [
+    17.2,
+    -1.25
+   ],
+   [
+    17.2,
+    -5.6
+   ]
+  ],
+  "needle_scale": {
+   "RPM": 0.91,
+   "Speed": 0.91,
+   "Fuel": 0.71,
+   "Temp": 0.71
+  }
+ },
+ "SaffronBlade": {
+  "_gen": true,
+  "ref": "2016 Chevrolet Camaro ZL1",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.9,
+   16.9,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.0,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     0.0,
+     8.0,
+     5.2,
+     9.88
+    ]
+   },
+   [
+    10.0,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.0,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    10.0,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    5.2,
+    9.88
+   ],
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 320
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "WardenPursuit": {
+  "_gen": true,
+  "ref": "2015 Ford Mustang GT (S550), pursuit build of the GT cluster",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.9,
+   16.9,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.0,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     0.0,
+     8.0,
+     5.2,
+     9.88
+    ]
+   },
+   [
+    10.0,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -10.0,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    10.0,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    5.2,
+    9.88
+   ],
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "DrakeGTS": {
+  "ref": "2016 Dodge Viper ACR",
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "style": "central_analog",
+  "digital": false,
+  "tilt": 14,
+  "plane_x": 8.784,
+  "back": 3.168,
+  "panel": [
+   -12.384,
+   12.384,
+   -3.6,
+   6.768
+  ],
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    0.0,
+    1.656,
+    4.536
+   ],
+   [
+    8.424,
+    0.864,
+    3.096
+   ],
+   [
+    -7.848,
+    3.096,
+    1.8
+   ],
+   [
+    -7.848,
+    -1.224,
+    1.8
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    1.656,
+    4.428
+   ],
+   "Speed": [
+    8.424,
+    0.864,
+    2.988
+   ],
+   "Fuel": [
+    -7.848,
+    3.096,
+    1.692
+   ],
+   "Temp": [
+    -7.848,
+    -1.224,
+    1.692
+   ]
+  },
+  "screens": {},
+  "tablet": {
+   "centre": [
+    2.13,
+    39.5,
+    -4.83
+   ],
+   "w": 18,
+   "h": 11,
+   "lean": 2,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "margin": 0.7,
+   "depth": 1.6
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 340
+  },
+  "solids": [
+   {
+    "slot": "DashAlu",
+    "poly": [
+     [
+      -11.952,
+      -3.456
+     ],
+     [
+      11.952,
+      -3.456
+     ],
+     [
+      11.952,
+      -3.24
+     ],
+     [
+      -11.952,
+      -3.24
+     ]
+    ],
+    "x": [
+     7.416,
+     8.064
+    ]
+   }
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -12.384,
+    -3.6
+   ],
+   [
+    -12.384,
+    -0.396
+   ],
+   [
+    -12.384,
+    2.808
+   ],
+   [
+    -12.249,
+    3.833
+   ],
+   [
+    -11.853,
+    4.788
+   ],
+   [
+    -11.224,
+    5.608
+   ],
+   [
+    -10.404,
+    6.237
+   ],
+   [
+    -9.449,
+    6.633
+   ],
+   [
+    -8.424,
+    6.768
+   ],
+   [
+    8.424,
+    6.768
+   ],
+   [
+    9.449,
+    6.633
+   ],
+   [
+    10.404,
+    6.237
+   ],
+   [
+    11.224,
+    5.608
+   ],
+   [
+    11.853,
+    4.788
+   ],
+   [
+    12.249,
+    3.833
+   ],
+   [
+    12.384,
+    2.808
+   ],
+   [
+    12.384,
+    -0.396
+   ],
+   [
+    12.384,
+    -3.6
+   ]
+  ],
+  "needle_scale": {
+   "RPM": 0.814,
+   "Speed": 0.547,
+   "Fuel": 0.734,
+   "Temp": 0.734
+  },
+  "_28dec": "smaller x0.72, lower, visor plate gone"
+ },
+ "EmberCoupe": {
+  "_gen": true,
+  "ref": "1971 Plymouth Barracuda 340",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -9.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    11.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "IroncrestCrew": {
+  "_gen": true,
+  "ref": "2017 Ram 1500 Crew Cab 4x4 Rebel (5.7 Hemi gas)",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.85,
+   14.05
+  ],
+  "pods": [
+   [
+    -13.45,
+    8.0,
+    4.89
+   ],
+   {
+    "rect": [
+     -4.04,
+     8.0,
+     4.89,
+     9.29
+    ]
+   },
+   [
+    3.48,
+    8.0,
+    3.01
+   ],
+   [
+    13.45,
+    8.0,
+    4.89
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -13.45,
+    8.0,
+    4.69
+   ],
+   "Fuel": [
+    3.48,
+    9.44,
+    1.32
+   ],
+   "Temp": [
+    3.48,
+    6.56,
+    1.32
+   ],
+   "Speed": [
+    13.45,
+    8.0,
+    4.69
+   ]
+  },
+  "screens": {
+   "mfd": [
+    -4.04,
+    8.0,
+    4.89,
+    9.29
+   ],
+   "upper": [
+    0.0,
+    1.11,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "RPM": 0.86,
+   "Fuel": 0.57,
+   "Temp": 0.57,
+   "Speed": 0.86
+  }
+ },
+ "DuneRunner": {
+  "_gen": true,
+  "ref": "2017 Ford F-150 Raptor SuperCab",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.83,
+   14.03
+  ],
+  "pods": [
+   {
+    "rect": [
+     -12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   },
+   [
+    0.0,
+    8.0,
+    4.87
+   ],
+   {
+    "rect": [
+     12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    -12.64,
+    8.0,
+    3.73
+   ],
+   "Speed": [
+    0.0,
+    8.0,
+    4.67
+   ],
+   "Fuel": [
+    9.88,
+    8.0,
+    2.44
+   ],
+   "Temp": [
+    15.39,
+    8.0,
+    2.44
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.13,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "RPM": 0.69,
+   "Speed": 0.86,
+   "Fuel": 1.06,
+   "Temp": 1.06
+  }
+ },
+ "SherpaSix": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "style": "analog_tft",
+  "digital": false,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 10.5,
+  "back": 12,
+  "panel": [
+   -17.2,
+   17.2,
+   -7.7,
+   6.9
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -15.6,
+    -7.7
+   ],
+   [
+    15.6,
+    -7.7
+   ],
+   [
+    17.2,
+    -3.6999999999999997
+   ],
+   [
+    17.2,
+    2.7
+   ],
+   [
+    13.4,
+    6.9
+   ],
+   [
+    -13.4,
+    6.9
+   ],
+   [
+    -17.2,
+    2.7
+   ],
+   [
+    -17.2,
+    -3.6999999999999997
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -9.4,
+    -0.3,
+    6
+   ],
+   [
+    9.4,
+    -0.3,
+    6
+   ],
+   {
+    "rect": [
+     0,
+     -0.8999999999999999,
+     5.6,
+     8.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -9.4,
+    -0.3,
+    5.8
+   ],
+   "RPM": [
+    9.4,
+    -0.3,
+    5.8
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    -0.8999999999999999,
+    5.2,
+    8.0
+   ]
+  },
+  "needle_scale": {
+   "Speed": 1.0619999999999998,
+   "RPM": 1.0619999999999998
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 280
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    11,
+    40.5,
+    2.8
+   ],
+   "w": 21,
+   "h": 11,
+   "lean": 6,
+   "margin": 0.7,
+   "depth": 1.8
+  },
+  "ref": "2013-2015 six-wheel V8 pickup",
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -17.8,
+      7.2
+     ],
+     [
+      17.8,
+      7.2
+     ],
+     [
+      17.8,
+      7.3999999999999995
+     ],
+     [
+      16.6,
+      8.6
+     ],
+     [
+      -16.6,
+      8.6
+     ],
+     [
+      -17.8,
+      7.3999999999999995
+     ]
+    ],
+    "x": [
+     5,
+     27
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      28,
+      -5.6
+     ],
+     [
+      53,
+      -5.6
+     ],
+     [
+      53,
+      -4.6000000000000005
+     ],
+     [
+      52.6,
+      -4.2
+     ],
+     [
+      28.4,
+      -4.2
+     ],
+     [
+      28,
+      -4.6000000000000005
+     ]
+    ],
+    "x": [
+     9,
+     22
+    ]
+   }
+  ]
+ },
+ "SableGTX": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "ref": "2014-2020 M4-class coupe",
+  "style": "analog_tft",
+  "digital": false,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 14.5,
+  "back": 16,
+  "panel": [
+   -17.2,
+   17.2,
+   -7.2,
+   7.6
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -15.6,
+    -7.2
+   ],
+   [
+    15.6,
+    -7.2
+   ],
+   [
+    17.2,
+    -3
+   ],
+   [
+    17.2,
+    3.4
+   ],
+   [
+    13.4,
+    7.6
+   ],
+   [
+    -13.4,
+    7.6
+   ],
+   [
+    -17.2,
+    3.4
+   ],
+   [
+    -17.2,
+    -3
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -9.2,
+    0.4,
+    6.0
+   ],
+   [
+    9.2,
+    0.4,
+    6.0
+   ],
+   {
+    "rect": [
+     0,
+     -2.0,
+     5.4,
+     6.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -9.2,
+    0.4,
+    5.8
+   ],
+   "RPM": [
+    9.2,
+    0.4,
+    5.8
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    -2.0,
+    5.0,
+    6.0
+   ]
+  },
+  "needle_scale": {
+   "Speed": 1.06,
+   "RPM": 1.06
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 330
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -17.6,
+      8.0
+     ],
+     [
+      17.6,
+      8.0
+     ],
+     [
+      17.6,
+      8.200000000000001
+     ],
+     [
+      16.400000000000002,
+      9.4
+     ],
+     [
+      -16.400000000000002,
+      9.4
+     ],
+     [
+      -17.6,
+      8.200000000000001
+     ]
+    ],
+    "x": [
+     7.0,
+     31.0
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      23.2,
+      1.0
+     ],
+     [
+      49.599999999999994,
+      1.0
+     ],
+     [
+      49.599999999999994,
+      2.1
+     ],
+     [
+      49.3,
+      2.4
+     ],
+     [
+      23.5,
+      2.4
+     ],
+     [
+      23.2,
+      2.1
+     ]
+    ],
+    "x": [
+     20,
+     26
+    ]
+   }
+  ],
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    18.5,
+    36.4,
+    7.6
+   ],
+   "w": 23.0,
+   "h": 9.4,
+   "lean": 8,
+   "margin": 0.7,
+   "depth": 1.8
+  }
+ },
+ "ShaleCoupe": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "ref": "1995 E36-type coupe",
+  "style": "analog",
+  "digital": false,
+  "tilt": 6,
+  "plane_x": 8.6,
+  "back": 5,
+  "panel": [
+   -18.4,
+   18.4,
+   -7,
+   12.9
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -18,
+    -7
+   ],
+   [
+    18,
+    -7
+   ],
+   [
+    18,
+    5.5
+   ],
+   [
+    12.4,
+    12.9
+   ],
+   [
+    -12.4,
+    12.9
+   ],
+   [
+    -18,
+    5.5
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashTrim"
+  },
+  "pods": [
+   [
+    -6.3,
+    7.3,
+    5.3
+   ],
+   [
+    6.3,
+    7.3,
+    5.3
+   ],
+   [
+    -14.1,
+    2.0,
+    2.9
+   ],
+   [
+    14.1,
+    2.0,
+    2.9
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -6.3,
+    7.3,
+    5.15
+   ],
+   "RPM": [
+    6.3,
+    7.3,
+    5.15
+   ],
+   "Fuel": [
+    -14.1,
+    2.0,
+    2.75
+   ],
+   "Temp": [
+    14.1,
+    2.0,
+    2.75
+   ]
+  },
+  "screens": {
+   "upper": [
+    0,
+    -3.4,
+    6.4,
+    1.5
+   ]
+  },
+  "needle_scale": {
+   "Speed": 0.95,
+   "RPM": 0.95,
+   "Fuel": 1.18,
+   "Temp": 1.18
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 280
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "x": [
+     5.8,
+     20.0
+    ],
+    "poly": [
+     [
+      -18.6,
+      -7
+     ],
+     [
+      -18,
+      -7
+     ],
+     [
+      -18,
+      5.5
+     ],
+     [
+      -12.4,
+      12.9
+     ],
+     [
+      12.4,
+      12.9
+     ],
+     [
+      18,
+      5.5
+     ],
+     [
+      18,
+      -7
+     ],
+     [
+      18.6,
+      -7
+     ],
+     [
+      18.6,
+      5.7
+     ],
+     [
+      12.7,
+      13.6
+     ],
+     [
+      -12.7,
+      13.6
+     ],
+     [
+      -18.6,
+      5.7
+     ]
+    ]
+   }
+  ],
+  "loc": [
+   -3,
+   0,
+   5.3
+  ]
+ },
+ "HarborSport": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "ref": "2018 F90-type saloon",
+  "style": "wide",
+  "digital": true,
+  "tilt": 0,
+  "plane_x": 13,
+  "back": 22,
+  "panel": [
+   -18.8,
+   18.8,
+   -11.6,
+   2.8
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -17.8,
+    -11.6
+   ],
+   [
+    17.8,
+    -11.6
+   ],
+   [
+    18.8,
+    -9
+   ],
+   [
+    18.8,
+    0.8
+   ],
+   [
+    16.6,
+    2.8
+   ],
+   [
+    -16.6,
+    2.8
+   ],
+   [
+    -18.8,
+    0.8
+   ],
+   [
+    -18.8,
+    -9
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashTrim"
+  },
+  "pods": [
+   {
+    "rect": [
+     0,
+     -4.3,
+     35.6,
+     12.2
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    -4.2,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    -4.2,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    0.2,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    0.2,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    -3.0,
+    3.97,
+    7.6
+   ],
+   "upper": [
+    0,
+    -10.9,
+    6.4,
+    1.2
+   ]
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 330
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -19.6,
+      3.1
+     ],
+     [
+      19.6,
+      3.1
+     ],
+     [
+      19.6,
+      3.2
+     ],
+     [
+      18.400000000000002,
+      4.4
+     ],
+     [
+      -18.400000000000002,
+      4.4
+     ],
+     [
+      -19.6,
+      3.2
+     ]
+    ],
+    "x": [
+     9,
+     24
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -19.6,
+      -10
+     ],
+     [
+      -19.1,
+      -10
+     ],
+     [
+      -19.1,
+      2.5999999999999996
+     ],
+     [
+      -19.3,
+      2.8
+     ],
+     [
+      -19.400000000000002,
+      2.8
+     ],
+     [
+      -19.6,
+      2.5999999999999996
+     ]
+    ],
+    "x": [
+     9.5,
+     30
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      19.1,
+      -10
+     ],
+     [
+      19.6,
+      -10
+     ],
+     [
+      19.6,
+      2.5999999999999996
+     ],
+     [
+      19.400000000000002,
+      2.8
+     ],
+     [
+      19.3,
+      2.8
+     ],
+     [
+      19.1,
+      2.5999999999999996
+     ]
+    ],
+    "x": [
+     9.5,
+     30
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      30,
+      -7
+     ],
+     [
+      41,
+      -7
+     ],
+     [
+      41,
+      -1.7999999999999998
+     ],
+     [
+      39.8,
+      -0.6
+     ],
+     [
+      31.2,
+      -0.6
+     ],
+     [
+      30,
+      -1.7999999999999998
+     ]
+    ],
+    "x": [
+     20,
+     24
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      23.2,
+      -1.6
+     ],
+     [
+      47.8,
+      -1.6
+     ],
+     [
+      47.8,
+      8.6
+     ],
+     [
+      47.4,
+      9.0
+     ],
+     [
+      23.599999999999998,
+      9.0
+     ],
+     [
+      23.2,
+      8.6
+     ]
+    ],
+    "x": [
+     19.7,
+     20.6
+    ]
+   }
+  ],
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    18,
+    35.5,
+    3.6
+   ],
+   "w": 24,
+   "h": 9.8,
+   "lean": 6,
+   "margin": 0.7,
+   "depth": 1.6
+  }
+ },
+ "KestrelSport": {
+  "_gen": true,
+  "ref": "1987 Mercedes-Benz 190E 2.5-16 Evo",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -12.6,
+    8.0,
+    4.2
+   ],
+   [
+    -1.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Fuel": [
+    -12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    -12.6,
+    5.98,
+    1.85
+   ],
+   "Speed": [
+    -1.0,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    11.6,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Fuel": 0.8,
+   "Temp": 0.8,
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "SolarGT": {
+  "_gen": true,
+  "ref": "1999 Nissan Silvia S15 Spec-R (JDM)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    4.2
+   ],
+   [
+    0.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    4.0
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 180
+  },
+  "needle_scale": {
+   "Speed": 0.74,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "FrostCoupe": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "style": "analog_tft",
+  "digital": false,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 11.5,
+  "back": 12,
+  "panel": [
+   -17.2,
+   17.2,
+   -10.4,
+   4.2
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -15.6,
+    -10.4
+   ],
+   [
+    15.6,
+    -10.4
+   ],
+   [
+    17.2,
+    -6.4
+   ],
+   [
+    17.2,
+    0
+   ],
+   [
+    13.4,
+    4.2
+   ],
+   [
+    -13.4,
+    4.2
+   ],
+   [
+    -17.2,
+    0
+   ],
+   [
+    -17.2,
+    -6.4
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -9.4,
+    -3,
+    6
+   ],
+   [
+    9.4,
+    -3,
+    6
+   ],
+   {
+    "rect": [
+     0,
+     -3.6,
+     5.6,
+     8.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -9.4,
+    -3,
+    5.8
+   ],
+   "RPM": [
+    9.4,
+    -3,
+    5.8
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    -3.6,
+    5.2,
+    8.0
+   ]
+  },
+  "needle_scale": {
+   "Speed": 1.0619999999999998,
+   "RPM": 1.0619999999999998
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 320
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    12.5,
+    36.5,
+    1.2
+   ],
+   "w": 20,
+   "h": 11,
+   "lean": 6,
+   "margin": 0.7,
+   "depth": 1.8
+  },
+  "ref": "2016-2018 V8 coupe"
+ },
+ "RidgeRally": {
+  "_gen": true,
+  "ref": "2006 Subaru Impreza WRX STI (GD), Japanese spec",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    0.0,
+    8.0,
+    3.2
+   ],
+   [
+    10.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    0.0,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    0.0,
+    6.46,
+    1.41
+   ],
+   "RPM": [
+    10.6,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "Fuel": 0.61,
+   "Temp": 0.61,
+   "RPM": 0.92
+  }
+ },
+ "SummitTurbo": {
+  "_gen": true,
+  "ref": "2015 Subaru WRX (VA), base/Premium 2.0 or 2.5 turbo trim",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.85,
+   14.05
+  ],
+  "pods": [
+   [
+    -13.45,
+    8.0,
+    4.89
+   ],
+   {
+    "rect": [
+     -4.04,
+     8.0,
+     4.89,
+     9.29
+    ]
+   },
+   [
+    5.36,
+    8.0,
+    4.89
+   ],
+   [
+    15.33,
+    8.0,
+    3.01
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -13.45,
+    8.0,
+    4.69
+   ],
+   "Speed": [
+    5.36,
+    8.0,
+    4.69
+   ],
+   "Fuel": [
+    15.33,
+    9.44,
+    1.32
+   ],
+   "Temp": [
+    15.33,
+    6.56,
+    1.32
+   ]
+  },
+  "screens": {
+   "mfd": [
+    -4.04,
+    8.0,
+    4.89,
+    9.29
+   ],
+   "upper": [
+    0.0,
+    1.11,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.86,
+   "Speed": 0.86,
+   "Fuel": 0.57,
+   "Temp": 0.57
+  }
+ },
+ "OnyxRacer": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "ref": "2004 E46-type coupe",
+  "style": "analog",
+  "digital": false,
+  "tilt": -6,
+  "plane_x": 7.5,
+  "back": 13,
+  "panel": [
+   -18.4,
+   18.4,
+   -9.4,
+   4.6
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -18.4,
+    -9.4
+   ],
+   [
+    18.4,
+    -9.4
+   ],
+   [
+    18.7,
+    -5
+   ],
+   [
+    18.7,
+    4.8
+   ],
+   [
+    -18.7,
+    4.8
+   ],
+   [
+    -18.7,
+    -5
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashAlu"
+  },
+  "pods": [
+   [
+    -6.3,
+    -1.4,
+    5.3
+   ],
+   [
+    6.3,
+    -1.4,
+    5.3
+   ],
+   [
+    -14.4,
+    -4.6,
+    2.9
+   ],
+   [
+    14.4,
+    -4.6,
+    2.9
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -6.3,
+    -1.4,
+    5.15
+   ],
+   "RPM": [
+    6.3,
+    -1.4,
+    5.15
+   ],
+   "Fuel": [
+    -14.4,
+    -4.6,
+    2.75
+   ],
+   "Temp": [
+    14.4,
+    -4.6,
+    2.75
+   ]
+  },
+  "screens": {
+   "upper": [
+    0,
+    -8.2,
+    6.4,
+    1.5
+   ]
+  },
+  "needle_scale": {
+   "Speed": 0.95,
+   "RPM": 0.95,
+   "Fuel": 1.18,
+   "Temp": 1.18
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 300
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -19.2,
+      4.9
+     ],
+     [
+      19.2,
+      4.9
+     ],
+     [
+      19.2,
+      5.0
+     ],
+     [
+      18.0,
+      6.2
+     ],
+     [
+      -18.0,
+      6.2
+     ],
+     [
+      -19.2,
+      5.0
+     ]
+    ],
+    "x": [
+     5.0,
+     14
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -19.2,
+      -9.4
+     ],
+     [
+      -18.7,
+      -9.4
+     ],
+     [
+      -18.7,
+      4.3999999999999995
+     ],
+     [
+      -18.9,
+      4.6
+     ],
+     [
+      -19.0,
+      4.6
+     ],
+     [
+      -19.2,
+      4.3999999999999995
+     ]
+    ],
+    "x": [
+     5,
+     14
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      18.7,
+      -9.4
+     ],
+     [
+      19.2,
+      -9.4
+     ],
+     [
+      19.2,
+      4.3999999999999995
+     ],
+     [
+      19.0,
+      4.6
+     ],
+     [
+      18.9,
+      4.6
+     ],
+     [
+      18.7,
+      4.3999999999999995
+     ]
+    ],
+    "x": [
+     5,
+     14
+    ]
+   }
+  ],
+  "loc": [
+   0.5,
+   0,
+   9.3
+  ]
+ },
+ "ToraSport": {
+  "_gen": true,
+  "ref": "2006 Mitsubishi Lancer Evolution VIII (CT9A)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    12.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 280
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "AkitaSport": {
+  "_gen": true,
+  "ref": "2011 Mitsubishi Lancer Evolution X (CZ4A)",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.9,
+   16.9,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.0,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     0.0,
+     8.0,
+     5.2,
+     9.88
+    ]
+   },
+   [
+    10.0,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.0,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    10.0,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    5.2,
+    9.88
+   ],
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 280
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "VermilionRally": {
+  "_gen": true,
+  "ref": "2006 Mitsubishi Lancer Evolution IX (CT9A), GSR",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    12.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 280
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "KaijuTurbo": {
+  "_gen": true,
+  "ref": "1999 Nissan Skyline GT-R V-spec (BNR34)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    4.2
+   ],
+   [
+    0.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    4.0
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 180
+  },
+  "needle_scale": {
+   "Speed": 0.74,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "NimbusGT": {
+  "_gen": true,
+  "ref": "2013 Toyota GT 86 (ZN6), Japanese-market spec",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -12.2,
+   12.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -5.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -5.3,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    6.3,
+    8.0,
+    4.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.74
+  }
+ },
+ "GullSport": {
+  "_gen": true,
+  "ref": "1981 DeLorean DMC-12",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -9.6,
+    8.0,
+    5.2
+   ],
+   [
+    2.0,
+    8.0,
+    4.2
+   ],
+   [
+    11.6,
+    8.0,
+    3.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    2.0,
+    8.0,
+    4.0
+   ],
+   "Fuel": [
+    11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    11.6,
+    6.46,
+    1.41
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 140
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.74,
+   "Fuel": 0.61,
+   "Temp": 0.61
+  }
+ },
+ "FlareRotary": {
+  "_gen": true,
+  "ref": "1993 Mazda RX-7 (FD3S), base",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    4.2
+   ],
+   [
+    0.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    4.0
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 10.0,
+   "Speed.MaxValue": 180
+  },
+  "needle_scale": {
+   "Speed": 0.74,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "JadeSport": {
+  "_gen": true,
+  "ref": "2005 Nissan 350Z (Z33), US market",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -13.2,
+   13.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -6.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -6.3,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    6.3,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "CrimsonRotor": {
+  "_gen": true,
+  "ref": "1999 Mazda RX-7 (FD3S) Spirit R Type A, JDM",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -17.5,
+   17.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    4.2
+   ],
+   [
+    0.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    4.0
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    11.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 10.0,
+   "Speed.MaxValue": 180
+  },
+  "needle_scale": {
+   "Speed": 0.74,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "NightSprint": {
+  "_gen": true,
+  "ref": "1986 Mercedes-Benz 190E 2.3-16 (W201)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -12.6,
+    8.0,
+    4.2
+   ],
+   [
+    -1.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Fuel": [
+    -12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    -12.6,
+    5.98,
+    1.85
+   ],
+   "Speed": [
+    -1.0,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    11.6,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Fuel": 0.8,
+   "Temp": 0.8,
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "CinderCoupe": {
+  "_gen": true,
+  "ref": "2021+ BMW M4 Competition coupe (G82)",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 320
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Stiletto": {
+  "_gen": true,
+  "ref": "2018+ Aston Martin DBS Superleggera",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "AuroraGT": {
+  "_gen": true,
+  "ref": "2016-2018 Audi R8 V10 Plus (Gen 2)",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "red",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "QuasarHybrid": {
+  "_gen": true,
+  "ref": "2014-2017 BMW i8 plug-in hybrid",
+  "kind": "car",
+  "style": "ev",
+  "digital": true,
+  "mfd_widget": "ev",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -13.7,
+   13.7,
+   0.8,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     24.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {},
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    23.04,
+    11.52
+   ]
+  },
+  "cfg": {},
+  "needle_scale": {}
+ },
+ "CycloneST": {
+  "_gen": true,
+  "ref": "Zenvo ST1 (2019-2021), V8 hypercar",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -13.2,
+   13.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -6.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -6.3,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    6.3,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 360
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "OnyxApex": {
+  "_gen": true,
+  "ref": "2018 Bugatti Divo (W16 hypercar)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.83,
+   14.03
+  ],
+  "pods": [
+   {
+    "rect": [
+     -12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   },
+   [
+    0.0,
+    8.0,
+    4.87
+   ],
+   {
+    "rect": [
+     12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    -12.64,
+    8.0,
+    3.73
+   ],
+   "Speed": [
+    0.0,
+    8.0,
+    4.67
+   ],
+   "Fuel": [
+    9.88,
+    8.0,
+    2.44
+   ],
+   "Temp": [
+    15.39,
+    8.0,
+    2.44
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.13,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 500
+  },
+  "needle_scale": {
+   "RPM": 0.69,
+   "Speed": 0.86,
+   "Fuel": 1.06,
+   "Temp": 1.06
+  }
+ },
+ "VesperGT": {
+  "_gen": true,
+  "ref": "1992 Bugatti EB110 (GT/SS)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -12.6,
+    8.0,
+    4.2
+   ],
+   [
+    -1.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Fuel": [
+    -12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    -12.6,
+    5.98,
+    1.85
+   ],
+   "RPM": [
+    -1.0,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    11.6,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "Fuel": 0.8,
+   "Temp": 0.8,
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "CrimsonStrike": {
+  "ref": "2014 Chevrolet Corvette C7 Stingray (US, Z51 trim not required)",
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "style": "central",
+  "digital": true,
+  "tilt": 14,
+  "plane_x": 13.3,
+  "back": 4.4,
+  "panel": [
+   -17.4,
+   17.4,
+   -4.6,
+   9.2
+  ],
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashAlu"
+  },
+  "pods": [
+   {
+    "rect": [
+     0,
+     2.2,
+     31.4,
+     11.6
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0,
+    2.2,
+    5.5
+   ],
+   "Fuel": [
+    -10.9,
+    5.0,
+    2.2
+   ],
+   "Temp": [
+    -10.9,
+    -0.6,
+    2.2
+   ]
+  },
+  "screens": {
+   "mfd": [
+    10.9,
+    2.2,
+    7.6,
+    8.8
+   ]
+  },
+  "tablet": {
+   "centre": [
+    10.45,
+    42.8,
+    -9.66
+   ],
+   "w": 19,
+   "h": 11.4,
+   "lean": 2,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "margin": 0.7,
+   "depth": 1.6
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "solids": [
+   {
+    "slot": "DashAlu",
+    "poly": [
+     [
+      -16.8,
+      -4.4
+     ],
+     [
+      16.8,
+      -4.4
+     ],
+     [
+      16.8,
+      -4.1
+     ],
+     [
+      -16.8,
+      -4.1
+     ]
+    ],
+    "x": [
+     11.4,
+     12.2
+    ]
+   }
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -17.4,
+    -4.6
+   ],
+   [
+    -17.4,
+    -0.2
+   ],
+   [
+    -17.4,
+    4.2
+   ],
+   [
+    -17.23,
+    5.494
+   ],
+   [
+    -16.73,
+    6.7
+   ],
+   [
+    -15.936,
+    7.736
+   ],
+   [
+    -14.9,
+    8.53
+   ],
+   [
+    -13.694,
+    9.03
+   ],
+   [
+    -12.4,
+    9.2
+   ],
+   [
+    12.4,
+    9.2
+   ],
+   [
+    13.694,
+    9.03
+   ],
+   [
+    14.9,
+    8.53
+   ],
+   [
+    15.936,
+    7.736
+   ],
+   [
+    16.73,
+    6.7
+   ],
+   [
+    17.23,
+    5.494
+   ],
+   [
+    17.4,
+    4.2
+   ],
+   [
+    17.4,
+    -0.2
+   ],
+   [
+    17.4,
+    -4.6
+   ]
+  ],
+  "needle_scale": {
+   "RPM": 1.01,
+   "Fuel": 0.95,
+   "Temp": 0.95
+  }
+ },
+ "ShadowWedge": {
+  "_gen": true,
+  "ref": "1972 De Tomaso Pantera (L)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "ScarletRush": {
+  "_gen": true,
+  "ref": "1980 Ferrari 308 GTB (US market)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 280
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "VelocityR": {
+  "_gen": true,
+  "ref": "1987 Ferrari F40",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -12.6,
+    8.0,
+    4.2
+   ],
+   [
+    -1.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Fuel": [
+    -12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    -12.6,
+    5.98,
+    1.85
+   ],
+   "RPM": [
+    -1.0,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    11.6,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 10.0,
+   "Speed.MaxValue": 360
+  },
+  "needle_scale": {
+   "Fuel": 0.8,
+   "Temp": 0.8,
+   "RPM": 0.92,
+   "Speed": 0.92
+  }
+ },
+ "SolarFlare": {
+  "_gen": true,
+  "ref": "2019 Ferrari 488 Pista",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.83,
+   14.03
+  ],
+  "pods": [
+   {
+    "rect": [
+     -12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   },
+   [
+    0.0,
+    8.0,
+    4.87
+   ],
+   {
+    "rect": [
+     12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -12.64,
+    8.0,
+    3.73
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    4.67
+   ],
+   "Fuel": [
+    9.88,
+    8.0,
+    2.44
+   ],
+   "Temp": [
+    15.39,
+    8.0,
+    2.44
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.13,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 10.0,
+   "Speed.MaxValue": 340
+  },
+  "needle_scale": {
+   "Speed": 0.69,
+   "RPM": 0.86,
+   "Fuel": 1.06,
+   "Temp": 1.06
+  }
+ },
+ "MonarchGT": {
+  "_gen": true,
+  "ref": "2007 Ferrari 599 GTB Fiorano (Italian market)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 10.0,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "PhoenixX": {
+  "_gen": true,
+  "ref": "2003 Ferrari Enzo",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.39,
+   19.39,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -13.49,
+    8.0,
+    4.2
+   ],
+   [
+    -1.89,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     11.6,
+     8.0,
+     12.18,
+     8.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Fuel": [
+    -13.49,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    -13.49,
+    5.98,
+    1.85
+   ],
+   "RPM": [
+    -1.89,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    11.6,
+    8.0,
+    4.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 10.0,
+   "Speed.MaxValue": 400
+  },
+  "needle_scale": {
+   "Fuel": 0.8,
+   "Temp": 0.8,
+   "RPM": 0.92,
+   "Speed": 0.74
+  }
+ },
+ "TsunamiGT": {
+  "_gen": true,
+  "ref": "2011 Nissan GT-R R35 (Japanese market)",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.59,
+   13.79
+  ],
+  "pods": [
+   [
+    -13.71,
+    8.0,
+    4.66
+   ],
+   {
+    "rect": [
+     -4.75,
+     8.0,
+     4.66,
+     8.85
+    ]
+   },
+   [
+    4.21,
+    8.0,
+    4.66
+   ],
+   [
+    14.61,
+    8.0,
+    3.76
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -13.71,
+    8.0,
+    4.46
+   ],
+   "Speed": [
+    4.21,
+    8.0,
+    4.46
+   ],
+   "Fuel": [
+    14.61,
+    9.81,
+    1.66
+   ],
+   "Temp": [
+    14.61,
+    6.19,
+    1.66
+   ]
+  },
+  "screens": {
+   "mfd": [
+    -4.75,
+    8.0,
+    4.66,
+    8.85
+   ],
+   "upper": [
+    0.0,
+    1.34,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 340
+  },
+  "needle_scale": {
+   "RPM": 0.82,
+   "Speed": 0.82,
+   "Fuel": 0.72,
+   "Temp": 0.72
+  }
+ },
+ "CobaltBlade": {
+  "ref": "2005 Ford GT",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": 10.608,
+  "panel": [
+   -14.04,
+   46.02,
+   -7.488,
+   5.46
+  ],
+  "pods": [
+   [
+    -5.694,
+    -1.872,
+    4.602
+   ],
+   [
+    5.538,
+    -1.872,
+    4.602
+   ],
+   [
+    19.968,
+    0.156,
+    3.042
+   ],
+   [
+    27.768,
+    0.156,
+    3.042
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -5.694,
+    -1.872,
+    4.446
+   ],
+   "Speed": [
+    5.538,
+    -1.872,
+    4.446
+   ],
+   "Fuel": [
+    19.968,
+    0.156,
+    2.886
+   ],
+   "Temp": [
+    27.768,
+    0.156,
+    2.886
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "RPM": 0.819,
+   "Speed": 0.819,
+   "Fuel": 1.248,
+   "Temp": 1.248
+  },
+  "pin": true,
+  "tilt": 0,
+  "back": 9.75,
+  "panel_shape": "polygon",
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashAlu"
+  },
+  "panel_poly": [
+   [
+    -12.48,
+    -7.488
+   ],
+   [
+    12.48,
+    -7.488
+   ],
+   [
+    15.21,
+    -3.588
+   ],
+   [
+    46.02,
+    -3.588
+   ],
+   [
+    46.02,
+    3.9
+   ],
+   [
+    15.21,
+    3.9
+   ],
+   [
+    12.09,
+    5.46
+   ],
+   [
+    -12.09,
+    5.46
+   ],
+   [
+    -14.04,
+    3.12
+   ],
+   [
+    -14.04,
+    -5.46
+   ]
+  ],
+  "solids": [
+   {
+    "slot": "DashAlu",
+    "at": [
+     9.36,
+     33.696,
+     0.312
+    ],
+    "r": 1.482,
+    "len": 0.624,
+    "k": 18
+   },
+   {
+    "slot": "DashBrass",
+    "at": [
+     8.736,
+     33.696,
+     0.312
+    ],
+    "r": 1.014,
+    "len": 0.624,
+    "k": 16
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     9.36,
+     37.908,
+     0.312
+    ],
+    "r": 0.351,
+    "len": 1.872,
+    "k": 8
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     9.36,
+     40.404,
+     0.312
+    ],
+    "r": 0.351,
+    "len": 1.872,
+    "k": 8
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     9.36,
+     42.9,
+     0.312
+    ],
+    "r": 0.351,
+    "len": 1.872,
+    "k": 8
+   },
+   {
+    "slot": "DashAlu",
+    "at": [
+     9.36,
+     37.908,
+     0.312
+    ],
+    "r": 0.858,
+    "len": 0.39,
+    "k": 6
+   },
+   {
+    "slot": "DashAlu",
+    "at": [
+     9.36,
+     40.404,
+     0.312
+    ],
+    "r": 0.858,
+    "len": 0.39,
+    "k": 6
+   },
+   {
+    "slot": "DashAlu",
+    "at": [
+     9.36,
+     42.9,
+     0.312
+    ],
+    "r": 0.858,
+    "len": 0.39,
+    "k": 6
+   }
+  ],
+  "_28dec": "smaller x0.78, lower, visor plate gone"
+ },
+ "AzureEdge": {
+  "ref": "2017 Ford GT",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": 10.88,
+  "panel": [
+   -12.0,
+   12.0,
+   -4.48,
+   5.6
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     0.64,
+     21.28,
+     8.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    0.64,
+    3.8
+   ],
+   "Fuel": [
+    -7.68,
+    2.48,
+    1.64
+   ],
+   "Temp": [
+    -7.68,
+    -1.28,
+    1.64
+   ]
+  },
+  "screens": {
+   "mfd": [
+    7.52,
+    0.64,
+    5.28,
+    6.72
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.696,
+   "Fuel": 0.72,
+   "Temp": 0.72
+  },
+  "pin": true,
+  "tilt": 0,
+  "back": 10.0,
+  "panel_shape": "rounded",
+  "panel_corner": 1.28,
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashTrim"
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -10.8,
+      -11.2
+     ],
+     [
+      10.8,
+      -11.2
+     ],
+     [
+      10.8,
+      -4.88
+     ],
+     [
+      -10.8,
+      -4.88
+     ]
+    ],
+    "x": [
+     12.4,
+     20.8
+    ]
+   },
+   {
+    "slot": "DashAlu",
+    "poly": [
+     [
+      -11.2,
+      -4.16
+     ],
+     [
+      11.2,
+      -4.16
+     ],
+     [
+      11.2,
+      -3.76
+     ],
+     [
+      -11.2,
+      -3.76
+     ]
+    ],
+    "x": [
+     9.36,
+     10.08
+    ]
+   }
+  ],
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    7.1,
+    31.4,
+    -7.5
+   ],
+   "w": 12.5,
+   "h": 6.7,
+   "lean": 40,
+   "margin": 0.7,
+   "depth": 3.0
+  },
+  "_28dec": "smaller x0.8, lower, visor plate gone"
+ },
+ "GoldHornet": {
+  "_gen": true,
+  "ref": "2019 Hennessey Venom F5",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "RedlineCoupe": {
+  "_gen": true,
+  "ref": "2020 Jaguar F-Type SVR coupe",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 320
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Nightshade": {
+  "_gen": true,
+  "ref": "2020 Koenigsegg Jesko",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "GlacierGT": {
+  "_gen": true,
+  "ref": "2020 Koenigsegg Gemera",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "StealthBlaze": {
+  "_gen": true,
+  "ref": "2010 Lamborghini Sesto Elemento",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "StormHawk": {
+  "_gen": true,
+  "ref": "2012 Lamborghini Aventador LP700-4 (coupe)",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "Razorback": {
+  "_gen": true,
+  "ref": "1985 Lamborghini Countach 5000 QV",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 300
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "GaleStrike": {
+  "_gen": true,
+  "ref": "2017 Lamborghini Huracan Performante",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "NightEmber": {
+  "_gen": true,
+  "ref": "2006 Lamborghini Murcielago LP640",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -13.2,
+   13.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -6.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -6.3,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    6.3,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "Obsidian": {
+  "_gen": true,
+  "ref": "2016 Lamborghini Centenario (coupe)",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "MossFury": {
+  "_gen": true,
+  "ref": "2024 Lamborghini Revuelto (LB744)",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "SunriseGT": {
+  "_gen": true,
+  "ref": "1995 Lamborghini Diablo VT",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "plane_x": -0.6,
+  "panel": [
+   -13.2,
+   13.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -6.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -6.3,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    6.3,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 340
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "CoralSpear": {
+  "_gen": true,
+  "ref": "2018 McLaren 720S",
+  "kind": "car",
+  "style": "central",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.7,
+   16.7,
+   -2.0,
+   15.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     30.0,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    8.0,
+    5.4
+   ],
+   "Fuel": [
+    -9.9,
+    10.4,
+    1.68
+   ],
+   "Temp": [
+    -9.9,
+    5.6,
+    1.68
+   ]
+  },
+  "screens": {
+   "mfd": [
+    9.9,
+    8.0,
+    4.56,
+    9.12
+   ],
+   "upper": [
+    0.0,
+    0.0,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.99,
+   "Fuel": 0.73,
+   "Temp": 0.73
+  }
+ },
+ "Ghostline": {
+  "_gen": true,
+  "ref": "1994 McLaren F1",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.5,
+   16.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    3.2
+   ],
+   [
+    -1.0,
+    8.0,
+    5.2
+   ],
+   [
+    10.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Fuel": [
+    -11.6,
+    9.54,
+    1.41
+   ],
+   "Temp": [
+    -11.6,
+    6.46,
+    1.41
+   ],
+   "RPM": [
+    -1.0,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    10.6,
+    8.0,
+    4.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 390
+  },
+  "needle_scale": {
+   "Fuel": 0.61,
+   "Temp": 0.61,
+   "RPM": 0.92,
+   "Speed": 0.74
+  }
+ },
+ "EmeraldRush": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "style": "analog_tft",
+  "digital": false,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 9.5,
+  "back": 12,
+  "panel": [
+   -17.2,
+   17.2,
+   -9.4,
+   5.2
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -15.6,
+    -9.4
+   ],
+   [
+    15.6,
+    -9.4
+   ],
+   [
+    17.2,
+    -5.4
+   ],
+   [
+    17.2,
+    1
+   ],
+   [
+    13.4,
+    5.2
+   ],
+   [
+    -13.4,
+    5.2
+   ],
+   [
+    -17.2,
+    1
+   ],
+   [
+    -17.2,
+    -5.4
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashChrome"
+  },
+  "pods": [
+   [
+    -9.4,
+    -2,
+    6
+   ],
+   [
+    9.4,
+    -2,
+    6
+   ],
+   {
+    "rect": [
+     0,
+     -2.6,
+     5.6,
+     8.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -9.4,
+    -2,
+    5.8
+   ],
+   "RPM": [
+    9.4,
+    -2,
+    5.8
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    -2.6,
+    5.2,
+    8.0
+   ]
+  },
+  "needle_scale": {
+   "Speed": 1.0619999999999998,
+   "RPM": 1.0619999999999998
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 360
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    13,
+    41.2,
+    -1.8
+   ],
+   "w": 21.5,
+   "h": 11.5,
+   "lean": 6,
+   "margin": 0.7,
+   "depth": 1.8
+  },
+  "ref": "2017-2019 V8 GT"
+ },
+ "EmberRacer": {
+  "_gen": true,
+  "ref": "Gumpert Apollo (mid-engine kit supercar, 2005-2012)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -13.2,
+   13.2,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -6.3,
+    8.0,
+    5.2
+   ],
+   [
+    6.3,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -6.3,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    6.3,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 360
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "Abyssal": {
+  "_gen": true,
+  "ref": "2012 Pagani Huayra",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -16.9,
+   16.9,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -10.0,
+    8.0,
+    5.2
+   ],
+   {
+    "rect": [
+     0.0,
+     8.0,
+     5.2,
+     9.88
+    ]
+   },
+   [
+    10.0,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -10.0,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    10.0,
+    8.0,
+    5.0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.0,
+    5.2,
+    9.88
+   ],
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 400
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92
+  }
+ },
+ "NightfallRS": {
+  "_gen": true,
+  "ref": "2020 Porsche 911 Turbo S (992.1)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.83,
+   14.03
+  ],
+  "pods": [
+   {
+    "rect": [
+     -12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   },
+   [
+    0.0,
+    8.0,
+    4.87
+   ],
+   {
+    "rect": [
+     12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -12.64,
+    8.0,
+    3.73
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    4.67
+   ],
+   "Fuel": [
+    9.88,
+    8.0,
+    2.44
+   ],
+   "Temp": [
+    15.39,
+    8.0,
+    2.44
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.13,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "Speed": 0.69,
+   "RPM": 0.86,
+   "Fuel": 1.06,
+   "Temp": 1.06
+  }
+ },
+ "QuartzHawk": {
+  "_gen": true,
+  "ref": "2014 Porsche 918 Spyder",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.83,
+   14.03
+  ],
+  "pods": [
+   {
+    "rect": [
+     -12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   },
+   [
+    0.0,
+    8.0,
+    4.87
+   ],
+   {
+    "rect": [
+     12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -12.64,
+    8.0,
+    3.73
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    4.67
+   ],
+   "Fuel": [
+    9.88,
+    8.0,
+    2.44
+   ],
+   "Temp": [
+    15.39,
+    8.0,
+    2.44
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.13,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 360
+  },
+  "needle_scale": {
+   "Speed": 0.69,
+   "RPM": 0.86,
+   "Fuel": 1.06,
+   "Temp": 1.06
+  }
+ },
+ "Verdant": {
+  "_gen": true,
+  "ref": "1995 Porsche 911 (993) Turbo widebody",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.21,
+   13.41
+  ],
+  "pods": [
+   [
+    -14.92,
+    8.0,
+    3.5
+   ],
+   [
+    -5.25,
+    8.0,
+    4.33
+   ],
+   [
+    5.25,
+    8.0,
+    4.33
+   ],
+   [
+    14.92,
+    8.0,
+    3.5
+   ]
+  ],
+  "gauges": {
+   "Temp": [
+    -14.92,
+    8.0,
+    3.3
+   ],
+   "Speed": [
+    -5.25,
+    8.0,
+    4.13
+   ],
+   "RPM": [
+    5.25,
+    8.0,
+    4.13
+   ],
+   "Fuel": [
+    14.92,
+    8.0,
+    3.3
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.67,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 300
+  },
+  "needle_scale": {
+   "Temp": 1.43,
+   "Speed": 0.76,
+   "RPM": 0.76,
+   "Fuel": 1.43
+  }
+ },
+ "StaticBolt": {
+  "kind": "car",
+  "mfd_widget": "ev",
+  "backlight": "white",
+  "style": "ev",
+  "digital": true,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 0.5,
+  "back": 1.6,
+  "panel": [
+   25.299999999999997,
+   52.3,
+   -8.6,
+   8.4
+  ],
+  "panel_shape": "rounded",
+  "panel_corner": 1.0,
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashGlass"
+  },
+  "pods": [
+   {
+    "rect": [
+     38.8,
+     -0.1,
+     26.2,
+     16.2
+    ]
+   }
+  ],
+  "gauges": {},
+  "cfg": {},
+  "needle_scale": {},
+  "screens": {
+   "mfd": [
+    31.599999999999998,
+    4.45,
+    11,
+    5.5
+   ]
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": false,
+   "centre": [
+    -1.1,
+    44.2,
+    -0.1
+   ],
+   "w": 14.6,
+   "h": 9.125,
+   "axes": {
+    "right": [
+     0,
+     1,
+     0
+    ],
+    "up": [
+     0,
+     0,
+     1
+    ]
+   },
+   "margin": 0.4,
+   "depth": 1.2
+  },
+  "ref": "2020 three-motor roadster"
+ },
+ "CragCoupe": {
+  "_gen": true,
+  "ref": "2020 Porsche Cayenne Turbo Coupe (pre-2024 facelift)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.83,
+   14.03
+  ],
+  "pods": [
+   {
+    "rect": [
+     -12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   },
+   [
+    0.0,
+    8.0,
+    4.87
+   ],
+   {
+    "rect": [
+     12.64,
+     8.0,
+     11.41,
+     7.87
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -12.64,
+    8.0,
+    3.73
+   ],
+   "RPM": [
+    0.0,
+    8.0,
+    4.67
+   ],
+   "Fuel": [
+    9.88,
+    8.0,
+    2.44
+   ],
+   "Temp": [
+    15.39,
+    8.0,
+    2.44
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.13,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 300
+  },
+  "needle_scale": {
+   "Speed": 0.69,
+   "RPM": 0.86,
+   "Fuel": 1.06,
+   "Temp": 1.06
+  }
+ },
+ "LakesideXL": {
+  "_gen": true,
+  "ref": "2019 BMW X7 xDrive40i (G07), 12.3-inch Live Cockpit digital display",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Peakline": {
+  "_gen": true,
+  "ref": "2021 Cadillac Escalade (CK1, 5th gen), 14.2-inch curved OLED cluster",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 230
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Highland": {
+  "_gen": true,
+  "ref": "Toyota Land Cruiser 200 (J200, 2008-2021, UZJ200/VDJ200)",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.59,
+   13.79
+  ],
+  "pods": [
+   [
+    -13.71,
+    8.0,
+    4.66
+   ],
+   {
+    "rect": [
+     -4.75,
+     8.0,
+     4.66,
+     8.85
+    ]
+   },
+   [
+    4.21,
+    8.0,
+    4.66
+   ],
+   [
+    14.61,
+    8.0,
+    3.76
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -13.71,
+    8.0,
+    4.46
+   ],
+   "Speed": [
+    4.21,
+    8.0,
+    4.46
+   ],
+   "Fuel": [
+    14.61,
+    9.81,
+    1.66
+   ],
+   "Temp": [
+    14.61,
+    6.19,
+    1.66
+   ]
+  },
+  "screens": {
+   "mfd": [
+    -4.75,
+    8.0,
+    4.66,
+    8.85
+   ],
+   "upper": [
+    0.0,
+    1.34,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 6.0,
+   "Speed.MaxValue": 200
+  },
+  "needle_scale": {
+   "RPM": 0.82,
+   "Speed": 0.82,
+   "Fuel": 0.72,
+   "Temp": 0.72
+  }
+ },
+ "IronMule": {
+  "_gen": true,
+  "ref": "2021 Dodge Durango SRT (WD, 6.4L HEMI SRT; Hellcat variant 6.2L supercharged)",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "red",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 290
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Bastion": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "white",
+  "style": "tft",
+  "digital": false,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 17,
+  "back": 10,
+  "panel": [
+   -16.5,
+   16.5,
+   -5.199999999999999,
+   8.4
+  ],
+  "panel_shape": "rounded",
+  "panel_corner": 1.2,
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashGlass"
+  },
+  "pods": [
+   {
+    "rect": [
+     0,
+     1.6,
+     31,
+     12.0
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.23,
+    1.9000000000000001,
+    5.304
+   ],
+   "RPM": [
+    10.23,
+    1.9000000000000001,
+    5.304
+   ],
+   "Fuel": [
+    -3.1,
+    -2.48,
+    1.2
+   ],
+   "Temp": [
+    3.1,
+    -2.48,
+    1.2
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0,
+    3.0,
+    6.2,
+    6.8
+   ]
+  },
+  "needle_scale": {
+   "Speed": 0.9927999999999999,
+   "RPM": 0.9927999999999999,
+   "Fuel": 0.5,
+   "Temp": 0.5
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 7,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 260
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "centre": [
+    15.4,
+    45,
+    1.6
+   ],
+   "w": 31,
+   "h": 12.0,
+   "axes": {
+    "right": [
+     0,
+     1,
+     0
+    ],
+    "up": [
+     0,
+     0,
+     1
+    ]
+   },
+   "margin": 0.8,
+   "depth": 1.5
+  },
+  "ref": "2019-on boxy V8 off-roader",
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -17.8,
+      8.9
+     ],
+     [
+      62.5,
+      8.9
+     ],
+     [
+      62.5,
+      9.799999999999999
+     ],
+     [
+      62.1,
+      10.2
+     ],
+     [
+      -17.400000000000002,
+      10.2
+     ],
+     [
+      -17.8,
+      9.799999999999999
+     ]
+    ],
+    "x": [
+     13.8,
+     34
+    ]
+   },
+   {
+    "slot": "DashAlu",
+    "poly": [
+     [
+      -17.8,
+      -6.3
+     ],
+     [
+      62.5,
+      -6.3
+     ],
+     [
+      62.5,
+      -5.6000000000000005
+     ],
+     [
+      62.3,
+      -5.4
+     ],
+     [
+      -17.6,
+      -5.4
+     ],
+     [
+      -17.8,
+      -5.6000000000000005
+     ]
+    ],
+    "x": [
+     14.6,
+     28
+    ]
+   }
+  ]
+ },
+ "Thornback": {
+  "_gen": true,
+  "ref": "2019 Lamborghini Urus (first generation), 12.3-inch digital cluster",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 350
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Trailhawk": {
+  "_gen": true,
+  "ref": "2019 Range Rover Sport SVR (L494), analog dials around a central TFT",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Bigwood": {
+  "_gen": true,
+  "ref": "2021 Chevrolet Tahoe (fifth generation), digital instrument cluster",
+  "kind": "car",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   -2.2,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ],
+   "upper": [
+    0.0,
+    -0.2,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "WardenGT": {
+  "_gen": true,
+  "ref": "2015 Ford Mustang GT (S550), analog cluster with message centre",
+  "kind": "car",
+  "style": "analog_tft",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -20.0,
+   20.0,
+   -0.59,
+   13.79
+  ],
+  "pods": [
+   [
+    -13.71,
+    8.0,
+    4.66
+   ],
+   {
+    "rect": [
+     -4.75,
+     8.0,
+     4.66,
+     8.85
+    ]
+   },
+   [
+    4.21,
+    8.0,
+    4.66
+   ],
+   [
+    14.61,
+    8.0,
+    3.76
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -13.71,
+    8.0,
+    4.46
+   ],
+   "Speed": [
+    4.21,
+    8.0,
+    4.46
+   ],
+   "Fuel": [
+    14.61,
+    9.81,
+    1.66
+   ],
+   "Temp": [
+    14.61,
+    6.19,
+    1.66
+   ]
+  },
+  "screens": {
+   "mfd": [
+    -4.75,
+    8.0,
+    4.66,
+    8.85
+   ],
+   "upper": [
+    0.0,
+    1.34,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "RPM": 0.82,
+   "Speed": 0.82,
+   "Fuel": 0.72,
+   "Temp": 0.72
+  }
+ },
+ "ApexGT3": {
+  "ref": "BMW M4 GT3 (2021+ GT3 touring car, GT3 class)",
+  "kind": "race",
+  "style": "race",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 18.5,
+  "pods": [],
+  "gauges": {
+   "RPM": {
+    "c": [
+     18.733,
+     -0.385,
+     2.243
+    ],
+    "r": 5.1,
+    "right": [
+     0.0734,
+     0.9973,
+     -0.0
+    ],
+    "up": [
+     -0.0034,
+     0.0002,
+     1.0
+    ]
+   },
+   "Fuel": {
+    "c": [
+     18.168,
+     -8.114,
+     1.093
+    ],
+    "r": 2.2,
+    "right": [
+     0.0734,
+     0.9973,
+     -0.0
+    ],
+    "up": [
+     -0.0034,
+     0.0002,
+     1.0
+    ]
+   },
+   "Temp": {
+    "c": [
+     19.306,
+     7.344,
+     1.093
+    ],
+    "r": 2.2,
+    "right": [
+     0.0734,
+     0.9973,
+     -0.0
+    ],
+    "up": [
+     -0.0034,
+     0.0002,
+     1.0
+    ]
+   }
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.94,
+   "Fuel": 0.96,
+   "Temp": 0.96
+  },
+  "tablet": {
+   "centre": [
+    -11.65,
+    44.51,
+    -18.93
+   ],
+   "w": 13.8,
+   "h": 8.6,
+   "lean": 0.0,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "axes": {
+    "right": [
+     -0.358,
+     0.933,
+     0.011
+    ],
+    "up": [
+     0.23,
+     0.078,
+     0.971
+    ]
+   },
+   "margin": 0.55,
+   "depth": 2.0
+  },
+  "fills": [
+   {
+    "poly": [
+     [
+      20.51,
+      10.25,
+      3.96
+     ],
+     [
+      20.18,
+      5.96,
+      8.25
+     ],
+     [
+      19.24,
+      -6.89,
+      8.23
+     ],
+     [
+      18.94,
+      -11.17,
+      3.93
+     ],
+     [
+      18.96,
+      -11.16,
+      -3.51
+     ],
+     [
+      20.54,
+      10.26,
+      -3.48
+     ]
+    ],
+    "n": [
+     -0.9973,
+     0.0734,
+     -0.0034
+    ],
+    "off": 0.5,
+    "inset": 0.1
+   }
+  ]
+ },
+ "GravelStorm": {
+  "ref": "Toyota GR Yaris Rally1 (WRC Rally1 class, 2022+)",
+  "kind": "race",
+  "style": "race",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 12.8,
+  "panel": null,
+  "pods": [],
+  "gauges": {
+   "RPM": {
+    "c": [
+     11.7,
+     0.0,
+     3.7
+    ],
+    "r": 5.5,
+    "right": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "up": [
+     0.2386,
+     -0.0001,
+     0.9711
+    ]
+   },
+   "Fuel": {
+    "c": [
+     11.567,
+     -7.771,
+     3.166
+    ],
+    "r": 2.1,
+    "right": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "up": [
+     0.2386,
+     -0.0001,
+     0.9711
+    ]
+   },
+   "Temp": {
+    "c": [
+     11.567,
+     7.771,
+     3.166
+    ],
+    "r": 2.1,
+    "right": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "up": [
+     0.2386,
+     -0.0001,
+     0.9711
+    ]
+   }
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 1.01,
+   "Fuel": 0.92,
+   "Temp": 0.92
+  },
+  "tablet": {
+   "centre": [
+    2.57,
+    50.38,
+    -20.21
+   ],
+   "w": 15.0,
+   "h": 9.4,
+   "lean": 0.0,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "axes": {
+    "right": [
+     -0.362,
+     0.932,
+     0.011
+    ],
+    "up": [
+     0.23,
+     0.078,
+     0.971
+    ]
+   },
+   "margin": 0.6,
+   "depth": 2.0
+  },
+  "fills": [
+   {
+    "poly": [
+     [
+      13.105,
+      13.149,
+      5.22
+     ],
+     [
+      14.218,
+      8.475,
+      9.756
+     ],
+     [
+      14.211,
+      -5.553,
+      9.727
+     ],
+     [
+      13.091,
+      -10.225,
+      5.182
+     ],
+     [
+      11.16,
+      -10.213,
+      -2.684
+     ],
+     [
+      11.173,
+      13.171,
+      -2.646
+     ]
+    ],
+    "n": [
+     -0.9711,
+     -0.0,
+     0.2386
+    ],
+    "off": 0.5,
+    "inset": 0.1,
+    "depth": 4
+   }
+  ],
+  "_28dec": "dials square to the driver's eye (14 deg up, 4 deg to him), clear of the wheel hub"
+ },
+ "LumenLMP": {
+  "ref": "Oreca 07 Gibson (LMP2 class, Le Mans prototype)",
+  "kind": "race",
+  "style": "race",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "tilt": 0,
+  "plane_x": 37.5,
+  "back": 7.5,
+  "panel": [
+   -18.7,
+   16.0,
+   -19.8,
+   8.2
+  ],
+  "pods": [
+   {
+    "rect": [
+     0,
+     -0.8,
+     25.6,
+     10.4
+    ]
+   },
+   {
+    "rect": [
+     0,
+     -12.8,
+     15.0,
+     7.5
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0,
+    -0.8,
+    4.95
+   ],
+   "Fuel": [
+    -8.9,
+    -0.8,
+    2.3
+   ],
+   "Temp": [
+    8.9,
+    -0.8,
+    2.3
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    -12.8,
+    14.4,
+    7.2
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 10,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "RPM": 0.91,
+   "Fuel": 1.0,
+   "Temp": 1.0
+  },
+  "tablet": {
+   "centre": [
+    19.99,
+    47.53,
+    -14.22
+   ],
+   "w": 12.9,
+   "h": 8.06,
+   "lean": 0.0,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true,
+   "axes": {
+    "right": [
+     -0.364,
+     0.931,
+     0.004
+    ],
+    "up": [
+     0.2366,
+     0.0913,
+     0.9668
+    ]
+   },
+   "margin": 0.55,
+   "depth": 2.0
+  },
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashTrim"
+  }
+ },
+ "VortexFormula": {
+  "ref": "Modern Formula 1 car (2022+ ground-effect generation, single seater)",
+  "kind": "race",
+  "style": "race",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -11.6,
+   11.6,
+   0.4,
+   12.9
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     7.6,
+     20.6,
+     8.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0.0,
+    7.6,
+    3.85
+   ],
+   "Fuel": [
+    -7.4,
+    7.6,
+    2.0
+   ],
+   "Temp": [
+    7.4,
+    7.6,
+    2.0
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    1.5,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 15,
+   "RPM.TextStep": 2,
+   "RPM.LineStep": 1
+  },
+  "needle_scale": {
+   "RPM": 0.71,
+   "Fuel": 0.87,
+   "Temp": 0.87
+  },
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashTrim"
+  },
+  "pin": true,
+  "tilt": 8,
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -9.4,
+    0.4
+   ],
+   [
+    9.4,
+    0.4
+   ],
+   [
+    11.6,
+    3.0
+   ],
+   [
+    11.6,
+    11.0
+   ],
+   [
+    9.7,
+    12.9
+   ],
+   [
+    -9.7,
+    12.9
+   ],
+   [
+    -11.6,
+    11.0
+   ],
+   [
+    -11.6,
+    3.0
+   ]
+  ]
+ },
+ "OvalKing": {
+  "ref": "NASCAR Cup Series Next Gen stock car (Chevrolet Camaro ZL1 body)",
+  "kind": "race",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 40.0,
+  "panel": [
+   -17.5,
+   17.5,
+   -28.5,
+   -9.5
+  ],
+  "pods": [
+   [
+    0,
+    -18.0,
+    6.6
+   ],
+   [
+    -11.9,
+    -17.2,
+    4.1
+   ],
+   [
+    11.2,
+    -14.0,
+    3.1
+   ],
+   [
+    11.2,
+    -21.8,
+    3.1
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    0,
+    -18.0,
+    6.4
+   ],
+   "Speed": [
+    -11.9,
+    -17.2,
+    3.95
+   ],
+   "Fuel": [
+    11.2,
+    -14.0,
+    2.95
+   ],
+   "Temp": [
+    11.2,
+    -21.8,
+    2.95
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 10,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 320
+  },
+  "needle_scale": {
+   "RPM": 1.17,
+   "Speed": 0.72,
+   "Temp": 1.28,
+   "Fuel": 1.28
+  },
+  "back": 2.2,
+  "panel_shape": "rounded",
+  "panel_corner": 1.6,
+  "mats": {
+   "panel": "DashAlu",
+   "bezel": "DashChrome"
+  },
+  "tablet": null,
+  "solids": [
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     -16.4,
+     -27.4
+    ],
+    "r": 0.35,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     -16.4,
+     -10.6
+    ],
+    "r": 0.35,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     16.4,
+     -27.4
+    ],
+    "r": 0.35,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     16.4,
+     -10.6
+    ],
+    "r": 0.35,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashTrim",
+    "at": [
+     38.4,
+     -13.8,
+     -25.6
+    ],
+    "r": 0.75,
+    "len": 0.5,
+    "k": 6
+   },
+   {
+    "slot": "DashTrim",
+    "at": [
+     38.4,
+     -11.6,
+     -25.6
+    ],
+    "r": 0.75,
+    "len": 0.5,
+    "k": 6
+   },
+   {
+    "slot": "DashTrim",
+    "at": [
+     38.4,
+     -9.4,
+     -25.6
+    ],
+    "r": 0.75,
+    "len": 0.5,
+    "k": 6
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     -13.8,
+     -25.6
+    ],
+    "r": 0.28,
+    "len": 2.0,
+    "k": 6
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     -11.6,
+     -25.6
+    ],
+    "r": 0.28,
+    "len": 2.0,
+    "k": 6
+   },
+   {
+    "slot": "DashChrome",
+    "at": [
+     38.4,
+     -9.4,
+     -25.6
+    ],
+    "r": 0.28,
+    "len": 2.0,
+    "k": 6
+   }
+  ]
+ },
+ "SprintKart": {
+  "ref": "125cc Rotax-class racing kart with driver",
+  "kind": "race",
+  "style": "race",
+  "digital": true,
+  "mfd_widget": "car",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -7.4,
+   7.4,
+   1.9,
+   11.1
+  ],
+  "pods": [
+   {
+    "rect": [
+     0,
+     6.5,
+     13.0,
+     7.0
+    ]
+   }
+  ],
+  "gauges": {
+   "RPM": [
+    0,
+    6.5,
+    3.3
+   ],
+   "Fuel": [
+    -4.95,
+    6.5,
+    1.35
+   ],
+   "Temp": [
+    4.95,
+    6.5,
+    1.35
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 13,
+   "RPM.TextStep": 2,
+   "RPM.LineStep": 1
+  },
+  "needle_scale": {
+   "RPM": 0.61,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  },
+  "dz": -6,
+  "pin": true,
+  "tilt": 32,
+  "back": 1.4,
+  "panel_shape": "rounded",
+  "panel_corner": 1.3,
+  "mats": {
+   "panel": "DashCarbon",
+   "bezel": "DashTrim"
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -1.6,
+      -3.5
+     ],
+     [
+      1.6,
+      -3.5
+     ],
+     [
+      1.6,
+      2.1
+     ],
+     [
+      -1.6,
+      2.1
+     ]
+    ],
+    "x": [
+     -1.4,
+     0.6
+    ]
+   }
+  ]
+ },
+ "Brooklands30": {
+  "ref": "1930 Bentley 4 1/2 Litre Blower (vintage racer)",
+  "kind": "race",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 9.5,
+  "panel": [
+   -17.5,
+   17.5,
+   -10.5,
+   6.0
+  ],
+  "pods": [
+   [
+    -9.2,
+    -3.4,
+    5.0
+   ],
+   [
+    9.2,
+    -3.4,
+    5.0
+   ],
+   [
+    0,
+    2.1,
+    2.5
+   ],
+   [
+    0,
+    -5.6,
+    2.5
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -9.2,
+    -3.4,
+    4.85
+   ],
+   "RPM": [
+    9.2,
+    -3.4,
+    4.85
+   ],
+   "Fuel": [
+    0,
+    2.1,
+    2.35
+   ],
+   "Temp": [
+    0,
+    -5.6,
+    2.35
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "RPM.ValueScale": 1000,
+   "Speed.MaxValue": 260
+  },
+  "needle_scale": {
+   "Speed": 0.89,
+   "RPM": 0.89,
+   "Fuel": 1.02,
+   "Temp": 1.02
+  },
+  "back": 1.6,
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -17.5,
+    -10.5
+   ],
+   [
+    17.5,
+    -10.5
+   ],
+   [
+    17.5,
+    -4.0
+   ],
+   [
+    14.5,
+    1.2
+   ],
+   [
+    9.0,
+    4.6
+   ],
+   [
+    3.0,
+    6.0
+   ],
+   [
+    -3.0,
+    6.0
+   ],
+   [
+    -9.0,
+    4.6
+   ],
+   [
+    -14.5,
+    1.2
+   ],
+   [
+    -17.5,
+    -4.0
+   ]
+  ],
+  "mats": {
+   "panel": "DashTurned",
+   "bezel": "DashBrass"
+  },
+  "solids": [
+   {
+    "slot": "DashBrass",
+    "at": [
+     7.9,
+     -16.3,
+     -9.4
+    ],
+    "r": 0.4,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashBrass",
+    "at": [
+     7.9,
+     16.3,
+     -9.4
+    ],
+    "r": 0.4,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashBrass",
+    "at": [
+     7.9,
+     -15.6,
+     -2.2
+    ],
+    "r": 0.4,
+    "len": 0.25,
+    "k": 8
+   },
+   {
+    "slot": "DashBrass",
+    "at": [
+     7.9,
+     15.6,
+     -2.2
+    ],
+    "r": 0.4,
+    "len": 0.25,
+    "k": 8
+   }
+  ]
+ },
+ "ZenkiTourer": {
+  "kind": "car",
+  "mfd_widget": "car",
+  "backlight": "orange",
+  "ref": "1996 JZX100-type saloon",
+  "style": "analog",
+  "digital": false,
+  "tilt": 0,
+  "plane_x": 7.5,
+  "back": 9,
+  "panel": [
+   -18.4,
+   18.4,
+   -9.4,
+   4.6
+  ],
+  "panel_shape": "polygon",
+  "panel_poly": [
+   [
+    -17.0,
+    -9.4
+   ],
+   [
+    17.0,
+    -9.4
+   ],
+   [
+    18.4,
+    -5
+   ],
+   [
+    18.4,
+    0.4
+   ],
+   [
+    14.6,
+    4.6
+   ],
+   [
+    -14.6,
+    4.6
+   ],
+   [
+    -18.4,
+    0.4
+   ],
+   [
+    -18.4,
+    -5
+   ]
+  ],
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashTrim"
+  },
+  "pods": [
+   [
+    -6.3,
+    -1.4,
+    5.3
+   ],
+   [
+    6.3,
+    -1.4,
+    5.3
+   ],
+   [
+    -14.4,
+    -4.6,
+    2.9
+   ],
+   [
+    14.4,
+    -4.6,
+    2.9
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    6.3,
+    -1.4,
+    5.15
+   ],
+   "RPM": [
+    -6.3,
+    -1.4,
+    5.15
+   ],
+   "Fuel": [
+    -14.4,
+    -4.6,
+    2.75
+   ],
+   "Temp": [
+    14.4,
+    -4.6,
+    2.75
+   ]
+  },
+  "screens": {},
+  "needle_scale": {
+   "Speed": 0.95,
+   "RPM": 0.95,
+   "Fuel": 1.18,
+   "Temp": 1.18
+  },
+  "cfg": {
+   "RPM.MaxValue": 9.0,
+   "Speed.MaxValue": 260
+  },
+  "solids": [
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -19.2,
+      4.9
+     ],
+     [
+      19.2,
+      4.9
+     ],
+     [
+      19.2,
+      5.0
+     ],
+     [
+      18.0,
+      6.2
+     ],
+     [
+      -18.0,
+      6.2
+     ],
+     [
+      -19.2,
+      5.0
+     ]
+    ],
+    "x": [
+     5.0,
+     10
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      -19.2,
+      -8
+     ],
+     [
+      -18.7,
+      -8
+     ],
+     [
+      -18.7,
+      4.3999999999999995
+     ],
+     [
+      -18.9,
+      4.6
+     ],
+     [
+      -19.0,
+      4.6
+     ],
+     [
+      -19.2,
+      4.3999999999999995
+     ]
+    ],
+    "x": [
+     5,
+     10
+    ]
+   },
+   {
+    "slot": "DashTrim",
+    "poly": [
+     [
+      18.7,
+      -8
+     ],
+     [
+      19.2,
+      -8
+     ],
+     [
+      19.2,
+      4.3999999999999995
+     ],
+     [
+      19.0,
+      4.6
+     ],
+     [
+      18.9,
+      4.6
+     ],
+     [
+      18.7,
+      4.3999999999999995
+     ]
+    ],
+    "x": [
+     5,
+     10
+    ]
+   }
+  ]
+ },
+ "SpectreRS": {
+  "ref": "2015 Koenigsegg One:1 (1360 hp, mid-engine twin-turbo 5.0 V8)",
+  "kind": "car",
+  "style": "pods",
+  "digital": false,
+  "mfd_widget": "car",
+  "_doc": "13 Nov (user): our dials set into the car's OWN pods, 5 mm proud, no added panel",
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 12.8,
+  "panel": null,
+  "pods": [],
+  "gauges": {
+   "Speed": [
+    -4.5,
+    -0.9,
+    3.29,
+    12.8,
+    0
+   ],
+   "RPM": [
+    2.5,
+    -0.9,
+    3.29,
+    12.8,
+    0
+   ],
+   "Fuel": [
+    39.4,
+    -23.45,
+    3.6,
+    1.72,
+    17.5
+   ]
+  },
+  "screens": {},
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 9,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5
+  },
+  "needle_scale": {
+   "Speed": 0.61,
+   "RPM": 0.61,
+   "Fuel": 1.57
+  }
+ },
+ "SteelWedge": {
+  "kind": "car",
+  "mfd_widget": "ev",
+  "backlight": "white",
+  "style": "ev",
+  "digital": true,
+  "pin": true,
+  "tilt": 0,
+  "plane_x": 14.0,
+  "back": 1.6,
+  "panel": [
+   26.85,
+   71.35,
+   -16.05,
+   3.45
+  ],
+  "panel_shape": "rounded",
+  "panel_corner": 1.0,
+  "mats": {
+   "panel": "DashTrim",
+   "bezel": "DashGlass"
+  },
+  "pods": [
+   {
+    "rect": [
+     49.1,
+     -6.3,
+     43.7,
+     18.7
+    ]
+   }
+  ],
+  "gauges": {},
+  "cfg": {},
+  "needle_scale": {},
+  "screens": {
+   "mfd": [
+    35.4,
+    -1.6249999999999998,
+    15.5,
+    7.75
+   ]
+  },
+  "tablet": {
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": false,
+   "centre": [
+    12.4,
+    57.8,
+    -6.3
+   ],
+   "w": 25.5,
+   "h": 15.9375,
+   "axes": {
+    "right": [
+     0,
+     1,
+     0
+    ],
+    "up": [
+     0,
+     0,
+     1
+    ]
+   },
+   "margin": 0.4,
+   "depth": 1.2
+  },
+  "ref": "2024 tri-motor steel pickup"
+ },
+ "HornetSpeedster": {
+  "_gen": true,
+  "ref": "2000 Opel Speedster / Vauxhall VX220 Turbo (2.0 turbo, mid-engine)",
+  "kind": "car",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "car",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.2,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "upper": [
+    0.0,
+    0.8,
+    6.4,
+    1.6
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 8.0,
+   "Speed.MaxValue": 280
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "HighlinerSleeper": {
+  "_gen": true,
+  "ref": "1980s American 3-axle cab-over sleeper semi (Kenworth K100 / Freightliner class)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 30.0,
+   "Speed.MaxValue": 160
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "HaulmasterCX": {
+  "_gen": true,
+  "ref": "European cab-over 6x4 semi tractor (Assetsville Truck_01)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 30.0,
+   "Speed.MaxValue": 120
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "LonghaulSleeper": {
+  "_gen": true,
+  "ref": "1990s American long-nose 6x4 sleeper semi (Peterbilt / Kenworth class)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 30.0,
+   "Speed.MaxValue": 160
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "MetroBoxVan": {
+  "_gen": true,
+  "ref": "Medium-duty 4x2 box truck (Assetsville TruckBox_01)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 40.0,
+   "Speed.MaxValue": 120
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "RollbackFlatbed": {
+  "_gen": true,
+  "ref": "Medium-duty 4x2 rollback flatbed tow truck (Assetsville FlatbedTruck_01)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 40.0,
+   "Speed.MaxValue": 120
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "QuarryDumper": {
+  "_gen": true,
+  "ref": "Medium-duty 6x4 dump truck (Assetsville Dumper_Truck_01)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 30.0,
+   "Speed.MaxValue": 120
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "StationPumper": {
+  "_gen": true,
+  "ref": "Town fire engine, 4x2 pumper (Polygon Town Firetruck_01, US-style)",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "backlight": "amber",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   -1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    1.0,
+    8.0,
+    5.2
+   ],
+   [
+    12.6,
+    8.0,
+    4.2
+   ]
+  ],
+  "gauges": {
+   "Speed": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "RPM": [
+    1.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    12.6,
+    10.02,
+    1.85
+   ],
+   "Temp": [
+    12.6,
+    5.98,
+    1.85
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    0.6,
+    12.0,
+    2.0
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 30.0,
+   "Speed.MaxValue": 160
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  }
+ },
+ "PitlaneHauler": {
+  "_gen": true,
+  "ref": "Race-team 4x2 show tractor, no fifth wheel (Pro Racer Truck_01)",
+  "kind": "truck",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "truck",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   0.6,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "PitlaneTractor": {
+  "_gen": true,
+  "ref": "Race-team 6x2 hauling tractor with fifth wheel (Pro Racer Truck_01H)",
+  "kind": "truck",
+  "style": "wide",
+  "digital": true,
+  "mfd_widget": "truck",
+  "backlight": "white",
+  "plane_x": -0.6,
+  "panel": [
+   -19.7,
+   19.7,
+   0.6,
+   15.4
+  ],
+  "pods": [
+   {
+    "rect": [
+     0.0,
+     8.0,
+     36.0,
+     12.4
+    ]
+   }
+  ],
+  "gauges": {
+   "Speed": [
+    -10.8,
+    8.0,
+    5.21
+   ],
+   "RPM": [
+    10.8,
+    8.0,
+    5.21
+   ],
+   "Fuel": [
+    -3.96,
+    4.28,
+    1.36
+   ],
+   "Temp": [
+    3.96,
+    4.28,
+    1.36
+   ]
+  },
+  "screens": {
+   "mfd": [
+    0.0,
+    8.99,
+    3.97,
+    7.94
+   ]
+  },
+  "cfg": {
+   "RPM.ValueScale": 1000,
+   "RPM.MaxValue": 8,
+   "RPM.TextStep": 1,
+   "RPM.LineStep": 0.5,
+   "Speed.MaxValue": 190
+  },
+  "needle_scale": {
+   "Speed": 0.96,
+   "RPM": 0.96,
+   "Fuel": 0.59,
+   "Temp": 0.59
+  }
+ },
+ "Tugboat": {
+  "ref": "tug helm (round 10, user: tablets 'RPM, dashboard, power, minimap, GPS, like the Cybertruck'); pinned to SM_Tugboat_Hull socket DC_Dash = the wheelhouse ledge face (277.2, 0, 482.9) where round 9's static tablets sat | round 11b (user: connect the two black trays, tilt, dash + GPS in it): the trays are gone (tug_panels boxes); one console on the front wall just under the glass, y +-108, hinged at (274.5, 433) cm, leaning 24 deg toward the driver's eye (~190, 523); gauges in front of the driver, GPS beside | round 11c (user: the console sat 'inside the glass'): 10 cm toward the driver (hinge x -12.7), its top 12 cm clear of the glass; the wedge reaches back into the wall | round 11e (user: 'still in the glass ... way below'): a free-standing helm console on the floor, its instrument face 35-55 cm in front of the glass, leaning 51 deg toward the driver's eye; body black down to the wheelhouse floor and back to the wall",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "tilt": {
+   "hinge": [
+    -40.0,
+    -10.0
+   ],
+   "deg": 15.0,
+   "wedge": {
+    "y": [
+     -94.5,
+     94.5
+    ],
+    "poly": [
+     [
+      -39.2,
+      -10.6
+     ],
+     [
+      -31.5,
+      18.4
+     ],
+     [
+      -8.0,
+      18.4
+     ],
+     [
+      -8.0,
+      -75.4
+     ],
+     [
+      -39.2,
+      -75.4
+     ]
+    ],
+    "slot": "DashTrim",
+    "uv": [
+     0.5,
+     0.5
+    ]
+   },
+   "component": true
+  },
+  "plane_x": -38.4,
+  "back": 2.0,
+  "panel": [
+   -95.0,
+   95.0,
+   -10.0,
+   20.0
+  ],
+  "pods": [],
+  "gauges": {
+   "RPM": [
+    -59.0,
+    8.5,
+    5.6,
+    -40.3,
+    0
+   ],
+   "Speed": [
+    -43.0,
+    8.5,
+    5.6,
+    -40.3,
+    0
+   ],
+   "Fuel": [
+    -62.0,
+    -1.7999999999999972,
+    2.2,
+    -40.3,
+    0
+   ],
+   "Temp": [
+    -55.0,
+    -1.7999999999999972,
+    2.2,
+    -40.3,
+    0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    -42.5,
+    -1.7999999999999972,
+    11.0,
+    2.75
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 25.0,
+   "Speed.MaxValue": 60
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "tablet": {
+   "centre": [
+    -41.6,
+    -12.0,
+    5.000000000000007
+   ],
+   "w": 34.0,
+   "h": 21.0,
+   "lean": 0,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  },
+  "_r11_proud": "14 Nov (user: the gauges and needles 'colliding with the rest of the dashboard ... should be raised so they're much more obvious'): no recessed pods; dial faces 3 mm proud of the panel face, screens on the face",
+  "_r11e": "14 Nov (user): the whole console 30 cm up (its own height) so the driver need not look down; the indicator strip half as tall"
+ },
+ "ContainerShip": {
+  "ref": "ship bridge console (round 10): socket DC_Dash on SM_ContainerShip_Hull at the console face (-5340.5, 0, 1925) where round 9's static tablets sat | round 11 (user: 'tilted towards the player and blending with the boat ... pixel perfect'): a console-wide instrument face hinged on the console's front-top edge (socket-relative x 0, z 27 = -5340.5, 1952) and leaning 37.2 deg so its top meets the window-sill corner (23.5, 58); a wedge in the hull's own console texel fills under it; driver eye raised to ~2055, the face points at it",
+  "kind": "truck",
+  "style": "analog",
+  "digital": false,
+  "mfd_widget": "truck",
+  "tilt": {
+   "hinge": [
+    0.0,
+    57.0
+   ],
+   "deg": 15.0,
+   "wedge": {
+    "y": [
+     -76.5,
+     76.5
+    ],
+    "poly": [
+     [
+      1.0,
+      26.0
+     ],
+     [
+      1.0,
+      56.5
+     ],
+     [
+      8.5,
+      85.5
+     ],
+     [
+      23.9,
+      85.5
+     ],
+     [
+      23.9,
+      26.0
+     ]
+    ],
+    "slot": "Mat_Polygon_StreetRacer_Boat_02",
+    "uv": [
+     0.0906,
+     0.0352
+    ]
+   },
+   "component": true
+  },
+  "plane_x": 1.6,
+  "back": 2.0,
+  "panel": [
+   -76.0,
+   76.0,
+   57.0,
+   95.9
+  ],
+  "pods": [],
+  "gauges": {
+   "RPM": [
+    22.0,
+    82.7,
+    10.4,
+    -0.3,
+    0
+   ],
+   "Speed": [
+    55.0,
+    82.7,
+    10.4,
+    -0.3,
+    0
+   ],
+   "Fuel": [
+    16.0,
+    63.7,
+    3.9,
+    -0.3,
+    0
+   ],
+   "Temp": [
+    28.0,
+    63.7,
+    3.9,
+    -0.3,
+    0
+   ]
+  },
+  "screens": {
+   "mfd": [
+    54.0,
+    63.7,
+    23.0,
+    4.2
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 25.0,
+   "Speed.MaxValue": 60
+  },
+  "needle_scale": {
+   "Speed": 0.92,
+   "RPM": 0.92,
+   "Fuel": 0.8,
+   "Temp": 0.8
+  },
+  "tablet": {
+   "centre": [
+    -1.6,
+    -40.0,
+    76.45
+   ],
+   "w": 56.0,
+   "h": 35.0,
+   "lean": 0,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  },
+  "_r11_proud": "14 Nov (user: the gauges and needles 'colliding with the rest of the dashboard ... should be raised so they're much more obvious'): no recessed pods; dial faces 3 mm proud of the panel face, screens on the face",
+  "_r11e": "14 Nov (user): raised by its own height once more (30 cm); the wedge becomes a riser from the console top"
+ },
+ "TenderBoat": {
+  "_r2": "19 Nov 2026 (user): on the console's front panel where the pack's two dials were (hull socket DC_Dash), upright",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8,
+    5.2
+   ],
+   [
+    0,
+    8,
+    5.2
+   ],
+   [
+    11.6,
+    8,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    8,
+    5
+   ],
+   "Speed": [
+    0,
+    8,
+    5
+   ],
+   "Fuel": [
+    11.6,
+    10.5,
+    2.3
+   ],
+   "Temp": [
+    11.6,
+    5.5,
+    2.3
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  },
+  "ref": "19 Nov 2026 (user: own dashboard on the small boats): Biceps' three-pod binnacle, in the boat's own SteeringWheel frame (hull socket at the cut-out wheel's hub)",
+  "screens": {}
+ },
+ "SpeedBoat": {
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   1.6,
+   14.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    8.0,
+    5.2
+   ],
+   [
+    0.0,
+    8.0,
+    5.2
+   ],
+   [
+    11.6,
+    8.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    8.0,
+    5.0
+   ],
+   "Speed": [
+    0.0,
+    8.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    10.5,
+    2.3
+   ],
+   "Temp": [
+    11.6,
+    5.5,
+    2.3
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  },
+  "ref": "19 Nov 2026 (user: own dashboard on the small boats): Biceps' three-pod binnacle, in the boat's own SteeringWheel frame (hull socket at the cut-out wheel's hub)",
+  "back": 12.0,
+  "_r2": "19 Nov 2026 (user): deeper box (back 12) so the binnacle reads as part of the dash; 10 cm lower"
+ },
+ "FishingBoat": {
+  "_r47": "20 Nov 2026 (user: a minimap on the dash, which sits higher): the nav tablet beside the dials on the window side",
+  "_r48": "20 Nov 2026 (user: the minimap right above the wheel, the dials above that, inside the cabin): on its own DC_Dash socket on the console top (270, 59, 163.7); tablet standing on the top leaning 25 deg back, dials 18 cm higher at the windscreen base",
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   19.6,
+   32.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    26,
+    5.2
+   ],
+   [
+    0,
+    26,
+    5.2
+   ],
+   [
+    11.6,
+    26,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    26,
+    5
+   ],
+   "Speed": [
+    0,
+    26,
+    5
+   ],
+   "Fuel": [
+    11.6,
+    28.5,
+    2.3
+   ],
+   "Temp": [
+    11.6,
+    23.5,
+    2.3
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  },
+  "ref": "19 Nov 2026 (user: the fishing boat has no dashboard): Biceps' three-pod binnacle in the boat's SteeringWheel frame (right-hand helm)",
+  "tablet": {
+   "centre": [
+    -8,
+    0,
+    8.5
+   ],
+   "w": 26,
+   "h": 17,
+   "lean": 25,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  },
+  "screens": {},
+  "panel_shape": "rounded"
+ },
+ "Submarine": {
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   15.6,
+   28.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    22.0,
+    5.2
+   ],
+   [
+    0.0,
+    22.0,
+    5.2
+   ],
+   [
+    11.6,
+    22.0,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    22.0,
+    5.0
+   ],
+   "Speed": [
+    0.0,
+    22.0,
+    5.0
+   ],
+   "Fuel": [
+    11.6,
+    24.5,
+    2.3
+   ],
+   "Temp": [
+    11.6,
+    19.5,
+    2.3
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  },
+  "ref": "20 Nov 2026 (user: the submarine's dashboard with a minimap): the fishing boat's binnacle + nav tablet, on the console's DC_Dash socket",
+  "tablet": {
+   "centre": [
+    -8.0,
+    0.0,
+    9.0
+   ],
+   "w": 30.0,
+   "h": 18.0,
+   "lean": 30,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  },
+  "_low": "20 Nov 2026 (user: gauges lower, joined to the minimap tablet): panel, pods and gauges 4 cm down, the panel's foot on the tablet's top edge"
+ },
+ "SuperYacht": {
+  "plane_x": -0.6,
+  "panel": [
+   -18.5,
+   18.5,
+   19.6,
+   32.4
+  ],
+  "pods": [
+   [
+    -11.6,
+    26,
+    5.2
+   ],
+   [
+    0,
+    26,
+    5.2
+   ],
+   [
+    11.6,
+    26,
+    5.2
+   ]
+  ],
+  "gauges": {
+   "RPM": [
+    -11.6,
+    26,
+    5
+   ],
+   "Speed": [
+    0,
+    26,
+    5
+   ],
+   "Fuel": [
+    11.6,
+    28.5,
+    2.3
+   ],
+   "Temp": [
+    11.6,
+    23.5,
+    2.3
+   ]
+  },
+  "cfg": {
+   "RPM.MaxValue": 7,
+   "Speed.MaxValue": 240
+  },
+  "needle_scale": {
+   "RPM": 0.92,
+   "Speed": 0.92
+  },
+  "ref": "1 Dec 2026 round 20 (user: the superyacht gets its OWN dash, to align in the Workbench): the fishing boat's binnacle + nav tablet, in the yacht's SteeringWheel frame",
+  "tablet": {
+   "centre": [
+    -8,
+    0,
+    8.5
+   ],
+   "w": 26,
+   "h": 17,
+   "lean": 25,
+   "widget": "/Game/DC/UI/W_DC_NavTablet.W_DC_NavTablet_C",
+   "size": [
+    1024,
+    640
+   ],
+   "housing": true
+  },
+  "screens": {},
+  "panel_shape": "rounded"
+ }
+}

@@ -29,7 +29,7 @@ NEED = ["DC/BoaterTown/Fishing/" + n for n in (
     "SM_BT_AnchorWinchS", "SM_BT_AnchorWinchM", "SM_BT_AnchorWinchL", "SM_BT_AnchorS", "SM_BT_AnchorM", "SM_BT_AnchorL",
     "SM_BT_DiveCompressor", "SM_BT_DeckControl", "T_BT_AnchorSIcon", "T_BT_AnchorMIcon", "T_BT_AnchorLIcon",
     "T_BT_DiveCompressorIcon", "T_BT_DeckControlIcon")] + \
-    ["DataAsset/Items/Items_BoaterTown", "DC/BoaterTown/CarSearchlt/BTLamp02"]
+    ["DataAsset/Items/Items_BoaterTown", "DC/BoaterTown/CarSearchlt/BTLamp02", "DC/BoaterTown/CarSearchlt/BTPoliceLightRed", "DC/BoaterTown/CarSearchlt/BTPoliceLightBlu"]
 import fish_items
 if fish_items.RADAR_ON: NEED += ["DC/BoaterTown/DeckGear/" + n for n in ("BP_BT_Radar", "SM_BT_RadarUnit", "T_BT_RadarIcon")]   # 26 Dec
 NEED += ["DC/BoaterTown/Radar/" + n for n in ("BP_BT_WeatherRadar", "SM_BT_WeatherRadar", "T_BT_WeatherRadarIcon", "T_WX_Atlas", "T_WX_Map", "T_WX_Waves")]   # 29 Dec (dc_work/weather_radar)

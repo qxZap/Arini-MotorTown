@@ -1031,7 +1031,7 @@ def _tablets():
     """cars whose dash is pinned to the body's DC_Dash socket: the tablet cars, and car_dash.json "pin" entries
     (dials set into the car's own pods, given in body space; 13 Nov 2026)"""
     p = os.path.join(SCRATCH, "dash_facts", "tablet.json")
-    pins = {k for k, v in (json.load(open(CAR_DASH)) if os.path.exists(CAR_DASH) else {}).items() if isinstance(v, dict) and v.get("pin")}
+    pins = {k for k, v in (json.load(open(CAR_DASH)) if os.path.exists(CAR_DASH) else {}).items() if isinstance(v, dict) and (v.get("pin") or v.get("tablet"))}          # a tablet pins the dash too (apply_car_dash): without the socket Harbor Sport's whole dash hung at the car's origin
     return {k for k in (json.load(open(p)) if os.path.exists(p) else {}) if not k.startswith("_")} | pins
 
 

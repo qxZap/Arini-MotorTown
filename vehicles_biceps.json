@@ -639,6 +639,13 @@
               "BlinkerLight_02_GEN_VARIABLE",
               "--vec",
               "RelativeLocation=277:-69.8:46.6"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=4:0:5"
             ]
           ]
         },
@@ -651,10 +658,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_150"
           }
         }
@@ -2579,6 +2586,16 @@
               "RelativeLocation=-0.1:0:0,TargetOffset=0:0:100"
             ]
           ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46"
+          }
         }
       ],
       "_physics": "full-size American rear-drive sedan",
@@ -3266,6 +3283,10 @@
           "parts": {
             "Attachment0": "DefaultAttachment",
             "Attachment1": "DefaultAttachment",
+            "Attachment2": "DefaultAttachment",
+            "Attachment3": "DefaultAttachment",
+            "Attachment4": "DefaultAttachment",
+            "Attachment5": "DefaultAttachment",
             "BrakePad0": "BrakePad_Small_02",
             "BrakePad1": "BrakePad_Small_02",
             "BrakePad2": "BrakePad_Small_02",
@@ -3339,6 +3360,122 @@
               0,
               -4,
               0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "_r3": 1
+        },
+        {
+          "slot": "EMTVehiclePartSlot::Attachment2",
+          "int64s": [
+            0,
+            8
+          ],
+          "strings": [
+            "Attachment_BT_PoliceLightRed",
+            "None"
+          ],
+          "vectors": [
+            [
+              85,
+              -40,
+              160
+            ],
+            [
+              0,
+              -10,
+              -30
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "_r3": 1
+        },
+        {
+          "slot": "EMTVehiclePartSlot::Attachment3",
+          "int64s": [
+            0,
+            8
+          ],
+          "strings": [
+            "Attachment_BT_PoliceLightBlue",
+            "None"
+          ],
+          "vectors": [
+            [
+              85,
+              40,
+              160
+            ],
+            [
+              0,
+              -10,
+              30
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "_r3": 1
+        },
+        {
+          "slot": "EMTVehiclePartSlot::Attachment4",
+          "int64s": [
+            0,
+            8
+          ],
+          "strings": [
+            "Attachment_BT_PoliceLightRed",
+            "None"
+          ],
+          "vectors": [
+            [
+              -165,
+              -40,
+              160
+            ],
+            [
+              0,
+              -10,
+              -150
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "_r3": 1
+        },
+        {
+          "slot": "EMTVehiclePartSlot::Attachment5",
+          "int64s": [
+            0,
+            8
+          ],
+          "strings": [
+            "Attachment_BT_PoliceLightBlue",
+            "None"
+          ],
+          "vectors": [
+            [
+              -165,
+              40,
+              160
+            ],
+            [
+              0,
+              -10,
+              150
             ],
             [
               1,
@@ -4487,7 +4624,7 @@
               "--object",
               "DashboardMesh=/Game/DC/Vehicles/SunRoadster/SM_SunRoadster_Dash",
               "--rotator",
-              "DashboardMeshRotation=0:0:0"
+              "DashboardMeshRotation=-8:0:0"
             ],
             [
               "vehicle-gauges",
@@ -4507,9 +4644,23 @@
               "--keep",
               "Fuel,RPM,Speed,Temp",
               "--needle-scale",
-              "Speed=0.98,RPM=0.98,Fuel=1.3,Temp=1.3",
+              "Speed=0.95,RPM=0.95,Fuel=1.25,Temp=1.25",
               "--float",
               "RPM.MaxValue=6.0,Speed.MaxValue=200"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=0:0:0"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--fname",
+              "DashboardAttachSocketName=DC_Dash"
             ]
           ]
         },
@@ -4517,6 +4668,7 @@
           "type": "row_parts",
           "parts": {
             "Bonnet": "SunRoadster_Bonnet_P1",
+            "Roof": "SunRoadster_Roof_P1",
             "Wheel0": "ZapAssetsville_001",
             "Wheel1": "ZapAssetsville_001",
             "Wheel2": "ZapAssetsville_001",
@@ -4763,10 +4915,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_46",
+            "Tire1": "PerformanceTire_46",
+            "Tire2": "PerformanceTire_46",
+            "Tire3": "PerformanceTire_46",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -11831,10 +11983,10 @@
           "type": "row_parts",
           "_r3": 1,
           "parts": {
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15"
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25"
           }
         }
       ],
@@ -14163,10 +14315,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_150"
           }
         }
@@ -20636,7 +20788,7 @@
               "--export",
               "Dashboard",
               "--vec",
-              "DashboardMeshLocation=12.12:0:9.81",
+              "DashboardMeshLocation=9.6:0:7.8",
               "--rotator",
               "DashboardMeshRotation=-14:0:0"
             ],
@@ -24137,10 +24289,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -24944,10 +25096,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -27770,10 +27922,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -29689,10 +29841,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -33608,10 +33760,10 @@
           "type": "row_parts",
           "_r3": 1,
           "parts": {
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15"
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25"
           }
         }
       ],
@@ -38278,10 +38430,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -57784,7 +57936,7 @@
               "--mass",
               "1921",
               "--com",
-              "33.8:0:-37.7"
+              "33.8:0:-56"
             ],
             [
               "set-component-props",
@@ -58107,6 +58259,10 @@
           "type": "row_parts",
           "_r3": 1,
           "parts": {
+            "Tire0": "PerformanceTire_15",
+            "Tire1": "PerformanceTire_15",
+            "Tire2": "PerformanceTire_15",
+            "Tire3": "PerformanceTire_15",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -64815,6 +64971,16 @@
               "RelativeLocation=16.2:0:0,TargetOffset=0:0:82"
             ]
           ]
+        },
+        {
+          "type": "row_parts",
+          "_r3": 1,
+          "parts": {
+            "Tire0": "DragTire",
+            "Tire1": "DragTire",
+            "Tire2": "DragTire",
+            "Tire3": "DragTire"
+          }
         }
       ],
       "_physics": "1930s vintage racer",
@@ -65617,10 +65783,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }
@@ -66830,7 +66996,7 @@
               "--mass",
               "2360",
               "--com",
-              "24.4:0:-36.9"
+              "24.4:0:-43.5"
             ],
             [
               "set-component-props",
@@ -67177,6 +67343,10 @@
           "type": "row_parts",
           "_r3": 1,
           "parts": {
+            "Tire0": "PerformanceTire_15",
+            "Tire1": "PerformanceTire_15",
+            "Tire2": "PerformanceTire_15",
+            "Tire3": "PerformanceTire_15",
             "BrakePower": "BrakePower_200"
           }
         }
