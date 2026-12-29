@@ -110,6 +110,11 @@ if RADAR_ON:
 # 29 Dec 2026 (user): the Weather Radar, an outside unit whose window is the weather map (dc_work/weather_radar, mt_loader/plugins/radar_host.hpp)
 WX, WXD = "Attachment_BT_WeatherRadar", "/Game/DC/BoaterTown/Radar"
 ITEMS += [(WX, "Weather Radar", f"{WXD}/BP_BT_WeatherRadar", 14000, 14.0, (0.5, 2.0), f"{WXD}/T_BT_WeatherRadarIcon", ANY_VEHICLE)]
+# 29 Dec 2026 (user): the Map Screen, the game's own map with the vehicle you use on it (dc_work/map_screen, mt_loader/plugins/map_page.hpp)
+MS, MSD = "Attachment_BT_MapScreen", "/Game/DC/BoaterTown/MapScreen"
+sys.path.append(ROOT); import mt_paths
+MAP_ON = os.path.exists(os.path.join(str(mt_paths.COOKED_CONTENT), "DC", "BoaterTown", "MapScreen", "SM_BT_MapScreen.uasset"))      # on by itself once its meshes are cooked (map_screen/build_pak.sh), so a build before that ships no empty item
+if MAP_ON: ITEMS += [(MS, "Map Screen", f"{MSD}/BP_BT_MapScreen", 6500, 3.0, (0.5, 2.0), f"{MSD}/T_BT_MapScreenIcon", ANY_VEHICLE)]
 
 
 # 23 Dec 2026 (user: the small and the big crane showed the same preview -- every row carried the vanilla crate): each item
@@ -120,7 +125,7 @@ PREVIEW = {KEY: ("/Game/DC/BoaterTown/Fishing/SM_BT_NetCranePreview", 0.3),
            # the deck gear: its own mesh, shrunk to ~1 m in the hand
            "Attachment_BT_AnchorS": (f"{GEAR}/SM_BT_AnchorWinchS", 1.0), "Attachment_BT_AnchorM": (f"{GEAR}/SM_BT_AnchorWinchM", 0.7),
            "Attachment_BT_AnchorL": (f"{GEAR}/SM_BT_AnchorWinchL", 0.4), "Attachment_BT_DiveCompressor": (f"{GEAR}/SM_BT_DiveCompressor", 1.0),
-           "Attachment_BT_DeckControl": (f"{GEAR}/SM_BT_DeckControl", 0.8), RADAR: (f"{GEAR}/SM_BT_RadarUnit", 1.0), WX: (f"{WXD}/SM_BT_WeatherRadar", 0.9)}
+           "Attachment_BT_DeckControl": (f"{GEAR}/SM_BT_DeckControl", 0.8), RADAR: (f"{GEAR}/SM_BT_RadarUnit", 1.0), WX: (f"{WXD}/SM_BT_WeatherRadar", 0.9), MS: (f"{MSD}/SM_BT_MapScreen", 1.0)}
 
 
 # 28 Dec 2026: factory-fitted only, in no shop: the police car's pillar search lamp (dc_work/cars_hood/searchlight.py), vanilla Light_02's row with our actor

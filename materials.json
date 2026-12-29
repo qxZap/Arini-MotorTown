@@ -208,7 +208,8 @@
         "from": "/Game/DC/Seabed/M_SB_Floor",
         "folders": [
           "DC/Metropolis/Terrain2",
-          "DC/Metropolis/Airport"
+          "DC/Metropolis/Airport",
+          "DC/Metropolis/Grounds"
         ]
       },
       "_": "28 Dec 2026: Mangalia's ground (149 terrain tiles, the airport's Grass slot) is on the seabed's M_SB_Floor, which has no PhysMaterial, so grass drove like asphalt. Same look, Arini_GrassHill's physics. The street surface (M_MP_Surface) stays asphalt; the seabed keeps M_SB_Floor itself."

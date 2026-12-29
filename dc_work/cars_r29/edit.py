@@ -4,12 +4,28 @@ HERE = "D:/MTLiveMap/dc_work/cars_r29"; sys.path.insert(0, "D:/MTLiveMap/dc_work
 from mk import *
 import kit28
 TXB = json.load(open("D:/MTLiveMap/dc_work/cars_bmw/texels.json")); kit28.TX.update({c: v for c, v in TXB.items() if c not in kit28.TX})
-KIT = {"HarborSport": "LP_Veh_Sedan_05", "ZenkiTourer": "FX_Chaser_01", "SherpaSix": "LP_Veh_Pickup_03", "SteelWedge": "FX_Pickup_Cybertruck_01"}
+kit28.TX.setdefault("CrimsonStrike", kit28.TX["ShaleCoupe"])          # the same pack palette
+kit28.TX.setdefault("SableGTX", kit28.TX["ShaleCoupe"])
+KIT = {"SableGTX": "LP_Veh_Sedan_01", "OnyxRacer": "LP_Veh_Sedan_11", "SunRoadster": "SK_Cabrio_01", "ShaleCoupe": "LP_Veh_Sedan_03", "CrimsonStrike": "LP_Veh_Sports_07", "HarborSport": "LP_Veh_Sedan_05", "ZenkiTourer": "FX_Chaser_01", "SherpaSix": "LP_Veh_Pickup_03", "SteelWedge": "FX_Pickup_Cybertruck_01"}
 def op(C, part="Body"):
     f = f"D:/MTLiveMap/dc_work/factory/kit/{KIT[C]}/SM_{KIT[C]}_{part}.fbx"; b = f"{HERE}/live_before/{KIT[C]}/{os.path.basename(f)}"
     if not os.path.exists(b): os.makedirs(os.path.dirname(b), exist_ok=True); shutil.copy2(f, b)
     s = Kit(b); s.car = C; s.part = part; return s
-def out(s): s.save(f"{HERE}/kit/{KIT[s.car]}/{s.name}.fbx")
+BON = json.load(open(HERE + "/bonnets.json"))          # outl.py: these cars showed the road through the bonnet's seam (gaps.py)
+def gutter(s):
+    """a dark closed channel under the bonnet's edge, all the way round, 1.6 cm under the skins"""
+    Tb, T = TB, surf(s); L = BON[s.car]["ring"]; P = []; mid = np.array(L).mean(0)
+    for (x0, y0), (x1, y1) in zip(L, L[1:] + L[:1]): n = max(1, int(np.hypot(x1 - x0, y1 - y0) // 4)); P += [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n)]
+    C = np.array(P); R = []
+    for i, p in enumerate(C):
+        t = C[(i + 1) % len(C)] - C[i - 1]; m = np.array([-t[1], t[0]]) / np.linalg.norm(t); m *= np.sign(m @ (mid - p)) or 1; Q = [p + m * 4, p - m * (3 if s.car == "SableGTX" else 1.6)]; z = []
+        for q in Q: h = [z_at(W, *(q + d)) for W in (Tb, T) for d in ((0, 0), (1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))]; z.append([v for v in h if v and v > 60])
+        zi = min(z[0]) - 1.6; zo = min(v for v in z[1] if v > max(z[1]) - 5) - (.6 if s.car == "SableGTX" else 1.6) if z[1] else zi; R.append([(*Q[0], zi), (*Q[1], zo), (*Q[1], zo - .8), (*Q[0], zi - .8)])
+    body(s, R, "Trim", "black", ring=True); s.log.append(f"gutter {len(R)} sections")
+def only(c): return lambda: out(op(c))
+def out(s):
+    if s.part == "Body" and s.car in BON: gutter(s)
+    s.save(f"{HERE}/kit/{KIT[s.car]}/{s.name}.fbx")
 def backing(s, T, ax, sg, us, vs, reach, deep=2.0, th=.8, what="", ok=lambda *a: True):
     """a dark wall `deep` cm behind the skin over a grid: whatever crack or gap lies over it shows black plastic, not the road. ax 'x'/'y'/'z' = seen along it from side sg; us, vs = the two other axes in order; reach = (from, how far in)"""
     I = {"x": 0, "y": 1, "z": 2}[ax]; J = [i for i in range(3) if i != I]; H = np.full((len(us), len(vs)), np.nan); d = [0, 0, 0]; d[I] = -sg
@@ -94,5 +110,24 @@ def steel():
             if g.sl(f) == "BodySteel":
                 for l in f.loops: c = l.vert.co; l[g.uv2[0]].uv = ((c.y + 1) / 2, (c.z - .6) / 2 + (.4 if f.normal.x > 0 else 0))
     out(g)
+def strike():
+    s = op("CrimsonStrike"); G = [f for fs, lo, hi in s.islands() if len(fs) in (6, 12) and abs(lo[0] + 2.02) < .004 and abs(hi[0] + 2.01) < .004 for f in fs]; assert len(G) in (12, 24), len(G)
+    bmesh.ops.delete(s.bm, geom=G, context="FACES"); s.log.append("two flat black plates out of the wings"); T = surf(s)          # they closed the lamps from behind, their corners stood out through wing and boot
+    for sg in (1, -1): backing(s, T, "x", -1, [sg * y for y in np.arange(40, 77, 2.4)], list(np.arange(77, 91.5, 2.4)), (-300, -185), 3.0, what="behind the tail lamp")
+    n = 0; ref = {}
+    for f in s.bm.faces:
+        if s.sl(f) == "Body_1" and f.calc_center_median().x < 0:          # the accent stripe over the boot: a dark strip cut off straight at both ends
+            for l in f.loops: l[s.uv].uv = next(q[s.uv].uv.copy() for g in s.bm.faces if s.sl(g) == "Body_0" for q in g.loops) if not ref else ref["uv"]; ref["uv"] = l[s.uv].uv.copy()
+            f.material_index = s.slots.index("Body_0"); n += 1
+    s.log.append(f"stripe over the boot in the body colour: {n} faces"); assert n; out(s)
+def shale():
+    s = op("ShaleCoupe"); n = 0
+    for fs, lo, hi in s.islands():
+        if len(fs) in (6, 12) and abs(lo[0] - 1.562) < .003 and abs(hi[2] - .764) < .003:          # a box in the engine bay came through the bonnet
+            for v in {v for f in fs for v in f.verts}:
+                if v.co.z > .76: v.co.z -= .02; n += 1
+    assert n, "box"; s.log.append(f"box under the bonnet down: {n} points")
+    out(s)
 if __name__ == "__main__":
-    for c in A: {"HarborSport": harbor, "ZenkiTourer": zenki}[c]() if c in ("HarborSport", "ZenkiTourer") else globals()[{"SherpaSix": "sherpa", "SteelWedge": "steel"}[c]]()
+    F = {"HarborSport": harbor, "ZenkiTourer": zenki, "SherpaSix": sherpa, "SteelWedge": steel, "CrimsonStrike": strike, "ShaleCoupe": shale, **{c: only(c) for c in ("SableGTX", "OnyxRacer", "SunRoadster")}}
+    for c in A: TB = surf(Kit(BON[c]["fbx"])) if c in BON else None; F[c]()          # the bonnet first: opening a kit empties the scene

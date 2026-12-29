@@ -2,7 +2,7 @@
 
 Code: `mt_loader/plugins/explore_sync_core.hpp` (rules and messages, no engine), `explore_sync.hpp` (the plugin's side), test `explore_sync_test.cpp`
 (`mt_loader/build_sync_test.bat`: host and two guests on a net that loses, doubles and delays lines; a late joiner; wrong keys; another version).
-Channel `EXPL` version 1 over `bt_net.hpp`, proven between two PCs on 28 Dec. `explore.ini [Sync] Disabled=1` = every PC for itself.
+Channel `EXPL` version 2 (29 Dec: first cave gone, mine power as marks "000".."111"; another version = every PC for itself; version 1 was the two-PC test) over `bt_net.hpp`, proven between two PCs on 28 Dec. `explore.ini [Sync] Disabled=1` = every PC for itself.
 
 ## What 28 Dec showed
 

@@ -1015,6 +1015,15 @@ def main():
                 elif status == "missing":
                     _missing_assets.append(rel_path)
 
+            # A marker's Blueprint clone may be given a mesh of ours (29 Dec 2026, the police doors): no row names it, so ship it here.
+            _reg = _BP_REGISTRY.get(entry.get("asset_key")) or {}
+            for own in re.findall(r"=/Game/(DC/[\w/]+)", json.dumps([_reg.get("actor_edits"), _reg.get("component_edits")])):
+                if own not in copied_paths:
+                    copied_paths.add(own)
+                    st = copy_asset_to_mod(own, script_dir)
+                    if st in ("unset", "missing"):
+                        (_unset_assets if st == "unset" else _missing_assets).append(own)
+
             # Scene-export coords from ue.py are editor-local — apply the
             # global OFFSETs to get world coords. Hand-authored entries can
             # opt out via "world_coords": true (then X/Y/Z/Pitch/Roll/Yaw

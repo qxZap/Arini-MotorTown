@@ -2,7 +2,7 @@
               python host.py server  starts the test server D:/MTTestServer_BT without a password, 2 players, a name nobody knows; its files stay as they are
               python host.py stop    ends what of the two is running"""
 import os, random, re, subprocess, sys
-W = r"D:\MTLiveMap\dc_work"; SYNC = r"D:\MTLiveMap\mt_loader\out_synctest5\mt_plugin_SyncTest.dll"; T = "D:/MTTestServer_BT/start.py"; HERE = os.path.dirname(os.path.abspath(__file__))
+W = r"D:\MTLiveMap\dc_work"; SYNC = r"D:\MTLiveMap\mt_loader\out_synctest6\mt_plugin_SyncTest.dll"; T = "D:/MTTestServer_BT/start.py"; HERE = os.path.dirname(os.path.abspath(__file__))
 what = sys.argv[1] if len(sys.argv) > 1 else ""
 def server(cmd):
     s = open(T, encoding="utf8").read(); s, a = re.subn(r"Password='[^']*'", "Password=''", s, count=1); s, b = re.subn(r"ServerName='[^']*'", f"ServerName='BT rig {random.randrange(10**6):06}'", s, count=1); s, c = re.subn(r"MaxPlayers=\d+", "MaxPlayers=2", s, count=1); assert (a, b, c) == (1, 1, 1), "start.py has changed"

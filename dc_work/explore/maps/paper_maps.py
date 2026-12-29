@@ -24,7 +24,7 @@ def sites():
         for c in s.encode(): h = (h ^ c) * 16777619 & 0xffffffff
         h ^= h >> 16; h = h * 0x85ebca6b & 0xffffffff; h ^= h >> 13; h = h * 0xc2b2ae35 & 0xffffffff; return h ^ h >> 16
     for m in re.finditer(r'\{"(mine\d+)", %s, %s, %s' % (n, n, n), rd("pool.inc")[rd("pool.inc").index("kDoor[]"):]): h = hsh(m[1]); a, d = (h & 1023) * 6.2831853 / 1024, 9000 + (h >> 10 & 1023) * 9.8; x, y, z = map(float, m.groups()[1:]); o[m[1]] = [x, y, z, x + d * math.cos(a), y + d * math.sin(a)]
-    q = rd("layout.inc"); c = [float(v) for v in re.findall(r"-?[\d.]+", re.search(r"kCircle\[3\] = \{(.*?)\}", rd("quest.inc"))[1])]; g = lambda k: float(re.search(k + r" = (-?[\d.]+)", q)[1]); o["cave"] = [g("kSiteX"), g("kSiteY"), 0., c[0], c[1]]; return o
+    q = rd("layout.inc"); c = [float(v) for v in re.findall(r"-?[\d.]+", re.search(r"kCircle\[3\] = \{(.*?)\}", rd("quest.inc"))[1])]; g = lambda k: float(re.search(k + r" = (-?[\d.]+)", q)[1]); return o   # (the first cave is gone, 29 Dec)
 B = json.load(open(R + "/worldmap_bounds.json")); UU = B["uu_per_px"]
 @functools.lru_cache(None)
 def world():

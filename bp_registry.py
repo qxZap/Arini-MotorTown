@@ -482,9 +482,10 @@ REGISTRY: dict[str, dict] = {
         "bp_path": "/Game/Objects/Doors/Base_OutDoor", "bp_class": "Base_OutDoor_C", "source_umap": CELLS_DIR / "557RSSZ41XBF6F6250XAIJPBS.umap",
         "source_actor": "bars_01_door3_UAID_2CF05D790A1C983002_1553037041", "preload_bp": GAME_CONTENT / "Objects/Doors/Base_OutDoor.uasset",
         "inject_into_main": True,
-        "actor_edits": {"object": f"DoorMesh={_POL}SM_Bld_Door_{n:02d}", "bool": f"bOpenClockwise={int(w == 'CW')}"},
-        "component_edits": {"LeftDoor": {"object": f"StaticMesh={_POL}SM_Bld_Door_{n:02d}"}}}
-       for n in range(1, 7) for w in ("CW", "CCW")},
+        "actor_edits": {"object": f"DoorMesh={m}", "bool": f"bOpenClockwise={int(w == 'CW')}"},
+        "component_edits": {"LeftDoor": {"object": f"StaticMesh={m}"}}}
+       # the glazed ones (29 Dec 2026) are our own leaf with its glass in it and one solid box over all of it, so F finds it anywhere: dc_work/police/door_leaves.py
+       for n in range(1, 7) for w in ("CW", "CCW") for m in (f"/Game/DC/Police/SM_POL_Door_{n:02d}" if n in (1, 2, 3, 6) else f"{_POL}SM_Bld_Door_{n:02d}",)},
     # Police uniform shop (28 Dec 2026, user), in the station's locker room: the game's own police uniform vendor, sells Costume_Police_01/02 at the
     # game's prices. Its marker's origin is the capsule's centre, 86 cm over the floor, front +X. Leave out of a build: MTMI_DROP_KEYS=PolShop_
     "PolShop_Uniform": {
@@ -978,7 +979,7 @@ def _load_treasure():
         return
     for it in _json.loads(p.read_text(encoding="utf-8"))["items"]:
         e = dict(REGISTRY["TreasureSpawner"])
-        lo, hi = {"junk": (120, 300), "common": (600, 1200), "uncommon": (900, 1800), "rare": (3600, 7200), "legendary": (1800, 3600)}[it["rarity"]]   # 22 Nov 2026: by price -- a 1M jackpot must not respawn every 10 min (was 2-5 / 4-10 min light / heavy)
+        lo, hi = {"junk": (120, 300), "common": (600, 1200), "uncommon": (900, 1800), "rare": (3600, 7200), "legendary": (1800, 3600), "unique": (3600, 7200)}[it["rarity"]]   # 22 Nov 2026: by price -- a 1M jackpot must not respawn every 10 min (was 2-5 / 4-10 min light / heavy)
         e["actor_edits"] = {"fname": f"Configs.0.CargoKey=Treasure{it['id']}",
                             "float": f"Configs.0.SpawnCooltimeSecondsMin={lo},Configs.0.SpawnCooltimeSecondsMax={hi}"}
         REGISTRY[f"Treasure_{it['id']}"] = e

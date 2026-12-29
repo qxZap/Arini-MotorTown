@@ -20,16 +20,16 @@ def add(G):
     [throat(D, gx, sd, 1.5 * CY, 11.8 * np.cos(np.arcsin((z + 1.2) / 12)), CZ + z) for gx, z, sd in GA]; r = np.random.default_rng(3); DARK = (.13, .14, .14)
     [D.box((gx + e * r.uniform(2.6, 3.4), sd * (12.1 + r.uniform(0, .5)), CZ + z + r.uniform(-1, 4)), (1.6, .1, 2.6), (HULL, RUST)[i % 2], G["rot"](r.uniform(-35, 35), r.uniform(-25, 25), r.uniform(-30, 30))) for gx, z, sd in GA for i in range(8) for e in (-1, 1)]
     z0, z1 = Z[5] + 2.66, CZ + RO + .35   # the shaft from the hatch down to the stairs of the topmost room
-    for hx in HA: [D.box((hx + e * 2.12, 0, (z0 + z1) / 2), (.2, 2.1, z1 - z0), DARK) for e in (-1, 1)]; [D.box((hx, e * 1.02, (z0 + z1) / 2), (4.04, .3, z1 - z0), DARK) for e in (-1, 1)]; [D.beam((hx + 1.98, -.4, q), (hx + 1.98, .4, q), .05, STEEL) for q in np.arange(z0 + .3, z1, .4)]; D.box((hx - 3.3, 0, z1 + .9), (.25, 2.1, 2.3), RUST, G["rot"](0, -20))
+    for hx in HA: [D.box((hx + e * 2.12, 0, (z0 + z1) / 2), (.2, 2.1, z1 - z0), DARK) for e in (-1, 1)]; [D.box((hx, e * 1.02, (z0 + z1) / 2), (4.04, .3, z1 - z0), DARK) for e in (-1, 1)]; D.box((hx - 3.3, 0, z1 + .74), (.25, 2.1, 2.3), RUST, G["rot"](0, -20))
     sub.S = H   # sail, planes, screws, hatches: sub.py's
     c = [P(x, y * (1 - abs((x - 33) / 13) ** 3 * .75), z) for x in np.linspace(22, 44, 9) for y in (-2.1, 2.1) for z in (RO - 1.2, RO + 8.5)]; H.hull(np.array(c), HULL)
     for x in (31, 34, 37): H.tube([P(x, 0, RO + 8), P(x + (x - 34) * .3, .4, RO + 13 - abs(x - 34))], .28, STEEL, 8)
     H.box(P(32, 0, RO + 6), (4, 17, .5), HULL, G["rot"](0, 0, 4)); H.box(P(-74, 0, 0), (8, 26, .8), HULL); H.box(P(-74, 0, 6.5), (7, .9, 13), HULL)
     H.tube([P(-86.3, 0, 0), P(-85.7, 0, 0)], 1.95, HULL, 24)
     for y in (-5.5, 5.5): H.tube([P(-66, y, -1), P(-84, y, -1)], .8, HULL, 10); [H.box(P(-84.4, y + 2.1 * np.cos(a), -1 + 2.1 * np.sin(a)), (.18, 3.6, 1.1), (.66, .50, .22), np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]) @ G["rot"](24)) for a in np.arange(5) * 2 * np.pi / 5]
-    for x in 46 + np.arange(6) * 5.4:
+    for x in 46 + np.arange(5) * 5.4:
         if min(abs(x - hx) for hx in HA) > 4.3: [H.tube([P(x, y, 11.3), P(x, y, 11.62)], 1.7, STEEL, 16) for y in (-2.8, 2.8)]
     for _ in range(60): x, y = r.uniform(-14, 6), r.uniform(-14, 14); D.box((x, y, .1), r.uniform(.3, 2.6, 3) * [1, 1, .3], (HULL, RUST, STEEL)[r.integers(3)], G["rot"](*r.uniform(-60, 60, 3)))   # torn plates in the break
-    for i in range(16): a = r.uniform(0, 6.28); y0, z_ = RI * np.cos(a), RI * np.sin(a); s, q = ((7.6, -1), (-15.6, 1))[i % 2]; D.tube([P(s, y0, z_), P(s + q * r.uniform(1.6, 4), y0 * .9, z_ - 1), P(s + q * r.uniform(2, 6), y0 * .85, z_ - 2.4)], .06, (.1, .1, .1), 6) if abs(y0) > 2.4 else None
+    for i in range(16): a = r.uniform(0, 6.28); y0, z_ = RI * np.cos(a), RI * np.sin(a); s, q = ((7.95, -1), (-15.95, 1))[i % 2]; D.tube([P(s, y0, z_), P(s + q * r.uniform(1.6, 4), y0 * .9, z_ - 1), P(s + q * r.uniform(2, 6), y0 * .85, z_ - 2.4)], .06, (.1, .1, .1), 6) if abs(y0) > 2.4 else None
     hall("SilentHall", 4, 2, "engine", 0)
     return site(id="submarine", name="Silent", at=sub.GAME, z=-322.813, yaw=35, cfg=dict(x0=X0, nx=NX, z=Z, wet=6, w=w, leg=60, pockets=.12, least=6, apart=3, ways=WAYS, always=0, open=5, hall=(2, 3, 1, 4, 1, 3)), hall="SilentHall", kit="S", parts=["Hull", "Deck"], foot=(-5, 26, 1.2), view=(-20, 62, 34), DT=CZ + RO, L=176)

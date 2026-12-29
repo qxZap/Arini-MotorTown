@@ -198,4 +198,5 @@ if __name__ == "__main__":
         for bp, chain, label in KINDS: crane(out, td, bp, chain, label, base_scale=BIG_SCALE if bp == "BP_BT_NetCraneBig" else 1.0)
         for bp, chain, label in GEAR_KINDS: crane(out, td, bp, chain, label, folder=GEAR)
         radar(out, td); radar(out, td, "BP_BT_WeatherRadar", "SM_BT_WeatherRadar", "/Game/DC/BoaterTown/Radar")
+        if __import__("fish_items").MAP_ON: radar(out, td, "BP_BT_MapScreen", "SM_BT_MapScreen", "/Game/DC/BoaterTown/MapScreen")
         sacks(out, td)

@@ -4,7 +4,7 @@ sites2/ghostship.py's (same function); here it is 16 voyages, each built from th
 import os, sys, json, glob; import numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H + "/..", H + "/../sites2", H + "/../sites"]; REPO = os.path.abspath(H + "/../../.."); W = H + "/work"
 from kit2 import *
-from walkcheck import Walk
+from walkcheck import Walk; import heap29
 # 28 Dec 2026: 0.8 m between the end of a stair's opening and a door right behind it is no way through: that door is a wall, and a room it was the only way into
 # is not there (no floor, no loot, walls all round). A layout that would lose more than three rooms, or a stair, is not used.
 CLOSE = """    [E.pop(e(up, (up[0], up[1] + 1, up[2])), None) for *_, up in ST]

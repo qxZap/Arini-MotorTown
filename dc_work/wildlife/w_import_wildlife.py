@@ -43,9 +43,23 @@ def task(fbx, name, ui):
     return [str(p) for p in t.get_editor_property("imported_object_paths")]
 
 
+COATS = ("Chestnut", "Black", "Grey", "Palomino", "Pinto")   # models.COATS: the horse's other colours, on the horse's own skeleton
+
+
+def dress(sk):
+    """M_WL_Animal on every slot. A NEW SkeletalMaterial per slot: editing the structs of get_editor_property's list did not stick (25 Dec: slot None in game)"""
+    old = sk.get_editor_property("materials")
+    sk.set_editor_property("materials", [unreal.SkeletalMaterial(material_interface=mat, material_slot_name=o.get_editor_property("material_slot_name")) for o in old])
+    got = [m.get_editor_property("material_interface") for m in sk.get_editor_property("materials")]
+    assert got and all(g == mat for g in got), (sk.get_name(), got)
+    lib.save_loaded_asset(sk)
+
+
 mat = material()
+for c in COATS:   # before their skeleton goes
+    if lib.does_asset_exist(f"{DEST}/SK_WL_Horse_{c}"): assert lib.delete_asset(f"{DEST}/SK_WL_Horse_{c}"), c
 for n, (L, H) in SPECIES.items():
-    for k in [f"SK_WL_{n}", f"SK_WL_{n}_Skeleton", f"SK_WL_{n}_PhysicsAsset"] + [f"A_WL_{n}_{a}" for a in ("Walk", "Run", "Idle")]:
+    for k in [f"A_WL_{n}_{a}" for a in ("Walk", "Run", "Idle")] + [f"SK_WL_{n}", f"SK_WL_{n}_PhysicsAsset", f"SK_WL_{n}_Skeleton"]:   # skeleton last: an animation without one cannot be opened
         if lib.does_asset_exist(f"{DEST}/{k}"): assert lib.delete_asset(f"{DEST}/{k}"), k   # a reimport keeps its old skeleton
     ui = unreal.FbxImportUI(); ui.import_mesh = True; ui.import_as_skeletal = True; ui.import_animations = False
     ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH; ui.import_materials = False; ui.import_textures = False
@@ -59,13 +73,7 @@ for n, (L, H) in SPECIES.items():
     assert sk, n
     skel = sk.get_editor_property("skeleton")
     assert skel and skel.get_name() == f"SK_WL_{n}_Skeleton", (n, skel)   # one skeleton per species
-    # a NEW SkeletalMaterial per slot: editing the structs of get_editor_property's list did not stick (25 Dec: slot None in game)
-    old = sk.get_editor_property("materials")
-    sk.set_editor_property("materials", [unreal.SkeletalMaterial(material_interface=mat, material_slot_name=o.get_editor_property("material_slot_name"))
-                                         for o in old])
-    got = [m.get_editor_property("material_interface") for m in sk.get_editor_property("materials")]
-    assert got and all(g == mat for g in got), (n, got)
-    lib.save_loaded_asset(sk)
+    dress(sk)
     b = sk.get_bounds(); e = b.box_extent; o = b.origin
     # length along X (+ head/tail beyond the body), height = top of the head/antlers; loose bounds, catches a 100x error
     assert 0.8 * L * 100 < 2 * e.x < 3.0 * L * 100 and 0.8 * H * 100 < o.z + e.z < 2.5 * H * 100, (n, e, o)
@@ -87,6 +95,10 @@ for n, (L, H) in SPECIES.items():
         T = seq.get_play_length()
         assert 0.3 < T < 3.5, (n, a, T)   # animals.py: walk/run 0.4-1.3 s, idle 3 s
         print(f"WILDLIFE {n} {a}: {T:.2f} s")
+    for c in COATS if n == "Horse" else ():
+        ui.skeleton = skel; task(f"SK_WL_Horse_{c}.fbx", f"SK_WL_Horse_{c}", ui)
+        sc = unreal.load_asset(f"{DEST}/SK_WL_Horse_{c}"); assert sc and sc.get_editor_property("skeleton") == skel, c
+        dress(sc)
     print(f"WILDLIFE {n}: mesh {2 * e.x:.0f} x {2 * e.y:.0f} cm, top {o.z + e.z:.0f} cm, skeleton {skel.get_name()}")
 left = sorted(str(p) for p in lib.list_assets(DEST, recursive=True))
 print("WILDLIFE assets:", len(left)); [print("  ", p) for p in left]

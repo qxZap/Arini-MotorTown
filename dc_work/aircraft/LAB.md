@@ -301,3 +301,13 @@ Install: `bash dc_work/install_air14.sh`, or `... jeju` (same pak plus the freig
 - What stands where the ramp comes down is put on it first. Loading also takes what lies anywhere on the ramp (it was 6 m round the foot, up to 3 m high).
 - shortcut: another vehicle's chassis still passes the ramp (its wheels do not); the side door of the folded hold itself is not solid, the pad behind it is.
 - Check: `air27/rampbox.py` (must say bad 0) -> `air27/out/ramp_table.csv`.
+
+## air27 (29 Dec 2026): review of the helicopter (`mt_loader/out_air27`, plugin only, holds air26, untested in game)
+- **"Stopped in the air near Jeju airport" and "gear does nothing" were one bug:** `groundBelow` starts 2 m above the origin, inside the hold, and met the freight. Any loaded aircraft read ~0 m above ground: gear locked, planes on
+  "ground" rules, and at 02:59:22 the helicopter (83 km/h, 160 m up, tilted, lift x up.z 0.89 g) was "landed", which cuts lift. Now cargo is never ground, nor a vehicle / person above our wheels (`aboard`); landed also needs
+  < 43 km/h over ground, and it ends as soon as the ground is > 1.5 m away and it moves up or down.
+- Side lights: thin spots (9 deg, 7 m, 5 cd) out and 25 deg down, red and green in turn (1.6 s, `sideBeat`), always on, also parked. No light on top (light and Glow_Beacon) on any of our aircraft.
+  **The lit glass itself stays steady until a pak build:** `air27/w_nav_alt.py` (ue_worker) -> cook `M_Air_LitNav`, `M_Air_HaloNav` -> build_lab. Same clock, checked.
+- Head lamps set in memory (`dim`): 4 + 1 (helper) a lamp on low, + 8 on high, never past 120 m. Were 12 + 5, + 25, 300 m. Vanilla car: 10 + 5.
+- Cabin light: 6 cd at night, up to ~200 by day (was 20 / 2,500); reach 1.75 m helicopter, 1.1 m light plane, 2.5 m big planes. New ini key `CabinCandela`; `CabinLight` is no longer read. Check: `air27/cabinlight.py`.
+- Fuel is ours (`burnFuel`): litres a minute at full power, helicopter 40, light plane 6, big planes 320 (`FuelPerMinute` in the aircraft's section), a fifth at idle, whatever engine is fitted. `thirst` is gone.

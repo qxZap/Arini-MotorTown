@@ -33,7 +33,8 @@ NEED = ["DC/BoaterTown/Fishing/" + n for n in (
 import fish_items
 if fish_items.RADAR_ON: NEED += ["DC/BoaterTown/DeckGear/" + n for n in ("BP_BT_Radar", "SM_BT_RadarUnit", "T_BT_RadarIcon")]   # 26 Dec
 NEED += ["DC/BoaterTown/Radar/" + n for n in ("BP_BT_WeatherRadar", "SM_BT_WeatherRadar", "T_BT_WeatherRadarIcon", "T_WX_Atlas", "T_WX_Map", "T_WX_Waves")]   # 29 Dec (dc_work/weather_radar)
-FOLDERS = ("Fishing", "DeckGear", "Radar")
+if fish_items.MAP_ON: NEED += ["DC/BoaterTown/MapScreen/" + n for n in ("BP_BT_MapScreen", "SM_BT_MapScreen", "M_BT_MapFace", "T_BT_MapScreenIcon", "T_MS_Kinds", "T_MS_Map")]   # 29 Dec (dc_work/map_screen)
+FOLDERS = ("Fishing", "DeckGear", "Radar") + (("MapScreen",) if fish_items.MAP_ON else ())
 
 
 def copy():

@@ -1,7 +1,7 @@
 """blender -b -P view.py -- out.png Car '{"loc":[x,y,z],"pitch":p,"yaw":w,"wheel_dz":dz,"zoom":deg}' : the driver's eye with the dials AND their needles where the game puts them (dash at socket DC_Dash + DashboardMeshLocation/Rotation, needle pivot = Niddle_ socket)."""
 import sys; sys.path.insert(0,"D:/MTLiveMap/dc_work/cars_m5"); A=sys.argv[sys.argv.index("--")+1:]; sys.argv=[sys.argv[0],"--","x"]; exec(open("D:/MTLiveMap/dc_work/cars_m5/look5.py").read())
 out,c=A[:2]; o=json.loads(open(A[2]).read()) if len(A)>2 else {}; s=state(c); dash=o.get("dash",s["dash"]); s["dash"]="none"; G=json.load(open(o.get("spec",H+"/car_dash.json"),encoding="utf-8"))[c]["gauges"] if c in json.load(open(H+"/car_dash.json")) else {}
-V,T,W,_=build(c,s); st=[float(q) for q in s["st"]["centre"]]; loc=o.get("loc",s["loc"]); p,y=o.get("pitch",s["rot"][0]),o.get("yaw",0)
+DJ=json.load(open("D:/MTLiveMap/dc_work/car_dash.json",encoding="utf-8")).get(c,{}); G={n:({"c":[DJ["plane_x"],g[0],g[1]],"r":g[2],"right":[0,1,0],"up":[0,0,1]} if isinstance(g,list) else g) for n,g in (G or DJ.get("gauges",{})).items()}; V,T,W,_=build(c,s); st=[float(q) for q in s["st"]["centre"]]; loc=o.get("loc",s["loc"]); p,y=o.get("pitch",s["rot"][0]),o.get("yaw",0)
 R=Matrix.Rotation(-math.radians(y),4,"Z")@Matrix.Rotation(-math.radians(p),4,"Y"); M=Matrix.Translation(U([st[i]+loc[i] for i in range(3)]))@R
 P,t,S_,_=tris(dash); k=.01 if max(abs(q) for a in P for q in a)>3 else 1; D=[M@(a*k) for a in P]; X=tris(s["wheel"]); N=[]
 for n,g in G.items():

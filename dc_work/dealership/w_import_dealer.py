@@ -49,7 +49,7 @@ def instance(slot, parent):
     if parent != PRINT: mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(*v["c"], 1))
     mel.set_material_instance_scalar_parameter_value(mi, "Roughness", v["r"])
     mel.set_material_instance_scalar_parameter_value(mi, "Metallic", v["m"])
-    if parent == PRINT: mel.set_material_instance_texture_parameter_value(mi, "Print", TEX); assert mel.get_material_instance_texture_parameter_value(mi, "Print") == TEX   # the setter returns False even when it worked
+    if parent == PRINT: mel.set_material_instance_texture_parameter_value(mi, "Print", TEX[slot]); assert mel.get_material_instance_texture_parameter_value(mi, "Print") == TEX[slot]   # the setter returns False even when it worked
     if v["a"] < 1: mel.set_material_instance_scalar_parameter_value(mi, "Opacity", v["a"])
     else: mel.set_material_instance_scalar_parameter_value(mi, "Emissive", .35 if parent == PRINT else v["e"])
     lib.save_loaded_asset(mi, False)
@@ -57,15 +57,17 @@ def instance(slot, parent):
 
 
 unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX false")
-tk = unreal.AssetImportTask(); tk.filename = "D:/MTLiveMap/dc_work/dealership/out/" + INFO["prints"] + ".png"; tk.destination_path = DM; tk.destination_name = INFO["prints"]
-tk.automated = True; tk.replace_existing = True; tk.save = True
-at.import_asset_tasks([tk]); TEX = unreal.load_asset(DM + "/" + INFO["prints"]); assert TEX
-FLAT, GLASS, PRINT = material("M_DLR_Flat", False), material("M_DLR_Glass", True), material("M_DLR_Print", False, unreal.load_asset(DM + "/T_DLR_Prints") or TEX)
+TEX = {}                                                     # one picture per board (29 Dec 2026): slot M_BT_Print_<board> -> T_DLR_P_<ID>_<board>
+for slot in [q for q in MATS if q.startswith("M_BT_Print_")]:
+    n = f"T_DLR_P_{ID}_{slot[11:]}"; tk = unreal.AssetImportTask(); tk.filename = f"D:/MTLiveMap/dc_work/dealership/out/prints/{n}.png"; tk.destination_path = DM; tk.destination_name = n
+    tk.automated = True; tk.replace_existing = True; tk.save = True; at.import_asset_tasks([tk]); TEX[slot] = unreal.load_asset(DM + "/" + n); assert TEX[slot], n
+assert TEX, "no pictures in dealer.json"
+FLAT, GLASS, PRINT = material("M_DLR_Flat", False), material("M_DLR_Glass", True), material("M_DLR_Print", False, next(iter(TEX.values())))
 [lib.save_loaded_asset(q, False) for q in (FLAT, GLASS, PRINT)]
 sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 
 
-def pick(slot): return instance(slot, PRINT if slot == "M_BT_Print" else GLASS if MATS[slot]["a"] < 1 else FLAT)
+def pick(slot): return instance(slot, PRINT if slot in TEX else GLASS if MATS[slot]["a"] < 1 else FLAT)
 
 
 def fbx(file, dest, name):

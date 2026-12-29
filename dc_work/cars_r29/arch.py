@@ -12,6 +12,7 @@ def ray(T, o, d):
     a, e1, e2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; h = np.cross(d, e2); D = (e1 * h).sum(1); D[abs(D) < 1e-9] = 1e-9; s = o - a; u = (s * h).sum(1) / D; q = np.cross(s, e1); v = q @ d / D; t = (e2 * q).sum(1) / D
     t = t[(u >= 0) & (v >= 0) & (u + v <= 1) & (t > .5)]; return t.min() if len(t) else 999.
 bad = 0
+if __name__ != "__main__": CARS = []
 for c, e in CARS:
     T, S, W = load(c, e); L = {}
     for m in e["modifications"]:
@@ -37,4 +38,4 @@ for c, e in CARS:
                     a = np.radians(st); q = P_ - [x, y, z0 + up]; X = q[:, 0] * np.cos(a) + q[:, 1] * np.sin(a); Y = -q[:, 0] * np.sin(a) + q[:, 1] * np.cos(a); R_ = np.hypot(X, q[:, 2])
                     m = (abs(Y) < B / 2 - 1) & (R_ > D * .3); dep = np.minimum(D / 2 - R_[m], B / 2 - abs(Y[m])); out.append(f"{max(0, dep.max()) if m.any() else 0:.1f}")
             print(f"{c:12s} {key} {tag:6s} adj {adj:+} deep at rest/+4/+8 x steer {'0,15,30,-30' if n == 0 else '0'}: {' '.join(out)}")
-print("lights blocked:", bad)
+if __name__ == "__main__": print("lights blocked:", bad)

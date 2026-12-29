@@ -94,16 +94,16 @@ for h in HALL:
         q = place(.5, .95, .8)
         if q: p = c + R @ np.array([*q, 0]); z = ground(p, k, 1.5, 3); put(k, "Mushrooms", (*p[:2], z), rng.uniform(0, 360), rng.uniform(1.5, 2.6)); light(k, (*p[:2], z + 1.6), 1.5, 2)
     for a, b in ((-.45, 0), (.45, 0), (0, .55), (0, -.55)): light(k, c + R @ np.array([a * sx, b * sy, min(9., h["h"] * .6)]), 6., 0)
-# side rooms; hooks reach 2 m, so every shaft has ledges a body can jump (gen.py's)
+# side rooms; a 12 m shaft DOWN keeps ledges a body can jump (gen.py's): whoever drops in without a hook gets out again. Up to a side room: hooks only (29 Dec, user: far too many ladders)
 import gen; from types import SimpleNamespace; STEPS = []
 for q in SIDE:
     for i_, s_ in enumerate(q["pieces"]):
         if s_[0] != "shaft": continue
-        c = np.array(s_[1]); aw = lambda w: (lambda e: np.arctan2(e[1], e[0]))((np.array(w[2]) if np.linalg.norm(np.array(w[2])[:2] - c[:2]) > .5 else np.array(w[1])) - c); back, on = aw(q["pieces"][i_ - 1]), aw(q["pieces"][i_ + 1]); up = s_[3] >= 0; z0, z1 = (c[2], c[2] + 6) if up else (c[2] - 12, c[2]); o = SimpleNamespace(put=lambda n, p, yaw, k=q["sec"]: put(k, n, p, yaw), steps=[]); gen.Mine.ledges(o, c, s_[2], z0, z1, [back if up else on], on if up else back); STEPS += o.steps
+        c = np.array(s_[1]); aw = lambda w: (lambda e: np.arctan2(e[1], e[0]))((np.array(w[2]) if np.linalg.norm(np.array(w[2])[:2] - c[:2]) > .5 else np.array(w[1])) - c); back, on = aw(q["pieces"][i_ - 1]), aw(q["pieces"][i_ + 1]); up = s_[3] >= 0; z0, z1 = (c[2], c[2] + 6) if up else (c[2] - 12, c[2]); o = SimpleNamespace(put=lambda n, p, yaw, k=q["sec"]: put(k, n, p, yaw), steps=[]); up or gen.Mine.ledges(o, c, s_[2], z0, z1, [back if up else on], on if up else back); STEPS += o.steps
 json.dump([[list(map(float, p)) for p in s_] for s_ in STEPS], open(W + "/steps.json", "w")); print("ledges in the shafts:", [len(s_) - 2 for s_ in STEPS])
 for i, q in enumerate(SIDE):
     k, c, rs, an = q["sec"], np.array(q["room"][:3]), q["room"][3], np.radians(q["back"]); u = np.array([np.cos(an), np.sin(an), 0]); v = np.array([-u[1], u[0], 0]); at = lambda a, b: (lambda p: np.array([p[0], p[1], ground(p, k, 1.6, 3)]))(c + u * a * rs + v * b * rs); wet = q["kind"].startswith("flooded")
-    if q["hide"]: HI[k].append((at(.12, 0) - ORG[k]).tolist()); put(k, "Lantern", at(.42, .42) + [0, 0, .95]); put(k, "Barrel", at(.42, .42)); light(k, at(.3, .3) + [0, 0, 1.6], 1.1, 1); put(k, ["Skeleton", "Chest", "CrateOpen", "HeapLow"][i % 4], at(.45, -.4), q["back"] + 150)
+    if q["hide"]: HI[k].append((at(.12, 0) - ORG[k]).tolist()); put(k, "Lantern", at(.42, .42) + [0, 0, .95]); put(k, "Barrel", at(.42, .42)); light(k, at(.3, .3) + [0, 0, 1.6], 1.1, 1); put(k, ["Skeleton", "Chest", "CrateOpen", "HeapLow"][i % 4], at(.45, -.4) - [0, 0, .03 * (i % 4 == 0)], q["back"] + 150)
     else: put(k, "Mushrooms", at(.3, .1), 40 * i, 1.4); light(k, at(.2, 0) + [0, 0, 1.4], 1., 2); put(k, "Boulder", at(.45, -.35), 70 * i, .8)
     for s_ in q["pieces"]:   # a rope lamp where you have to climb
         if s_[0] == "shaft": light(k, np.array(s_[1]) + [0, 0, 2.2], .8, 0); light(k, np.array(s_[1]) + [0, 0, (s_[3] if s_[3] < 0 else s_[4]) * .8], .8, 0)

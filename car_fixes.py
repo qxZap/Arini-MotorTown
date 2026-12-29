@@ -130,6 +130,8 @@ def beams(two):
     """29 Dec ("way too much range on the top"): the game widens the cone by 1.2 and the reach by 2.5 for high beam, so the light's upper edge is pitch + 1.2 x cone. Vanilla: +13 / +18 degrees; ours stood at +21..+31. Now +6, the reach forward as before"""
     a = lambda n, pitch, out, inn: P(f"{n}_GEN_VARIABLE", "--rotator", f"RelativeRotation={pitch}:0:0", "--float", f"OuterConeAngle={out},InnerConeAngle={inn}")
     return [a(f"HeadLight_{q}", *((-22, 24, 8) if two else (-18, 20, 12))) for q in ("Left", "Right")] + ([a(f"HighBeam_{q}", -6.5, 10, 5) for q in ("Left", "Right")] if two else [])
+REAR_CAM = {"CrimsonStrike": "-231:0:92", "StaticBolt": "-214:0:62"}
+REAR_SCREEN = {"StaticBolt": ("32.05:5.4:74", "1:.146:.091"), "SteelWedge": ("97.15:8.7:120.5", "1:.255:.159")}
 P = lambda comp, *a: ["set-component-props", "--export", comp, *a]
 CDO = lambda *a: ["set-component-props", "--owns", "AeroLiftCoeff", *a]
 vec = lambda q: ":".join(f"{round(x, 2):g}" for x in q)
@@ -251,6 +253,10 @@ def apply(cfg):
             ops.append(P("LandingGear_GEN_VARIABLE", "--enum", "DoorMoveType=EMTDoorMoveType::Slide", "--vec", "SlidingVector=0:0:1,RelativeLocation=0:0:0,RelativeScale3D=1:1:1", "--float", "SlidingMaxDistance=55,SlidingSpeed=10,DoorMaxAngleDegree=0"))
             ops += [P(f"Wheel{n}" + ("_GEN_VARIABLE" if n > 3 else ""), "--float", f"SpringK={400000 if n in (2, 3) else 200000},SpringLength=5.4,SpringBoundDamping={4000 if n in (2, 3) else 2000},SpringReboundDamping={26000 if n in (2, 3) else 13000}") for n in range(6)]
         if car == "GravelStorm": ops.append(P("SteeringWheel", "--vec", "RelativeLocation=0:0:-3"))      # its hub hid the lower half of the middle dial (view.py)
+        if car == "ShaleCoupe": ops.append(P("SteeringWheel", "--vec", "RelativeLocation=0:0:-6"))      # the same, its dials came 7 cm nearer (car_dash.json)
+        # rear camera (cams.py: nothing in front of it, no bumper or wing) and its picture on the tablet as it is since 28 Dec (scr.py: the old place was inside the new one)
+        if car in REAR_CAM: ops.append(P("QX_RearCam_GEN_VARIABLE", "--vec", "RelativeLocation=" + REAR_CAM[car]))
+        if car in REAR_SCREEN: ops.append(P("QX_RearCamScreen_GEN_VARIABLE", "--vec", "RelativeLocation=%s,RelativeScale3D=%s" % REAR_SCREEN[car], "--rotator", "RelativeRotation=0:0:0"))
         if car == "SedanPolice":        # the pillar lamps are factory-fitted search lamps (dc_work/cars_hood/searchlight.py) set to "with high beam"; NukePolice's siren list
             # no MTVehicleEmergencyLight (28 Dec 2026, read from the 0.7.21 exe): a car that carries one has its whole bar switched on and off together, half a second each; without one (Zydro_Police, Police,
             # PoliceInterceptor1) the lamps' own material flashes red against blue. Six of them here were why the bar did not follow the vanilla pattern

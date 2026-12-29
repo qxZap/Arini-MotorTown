@@ -63,13 +63,18 @@ def star(R, r=None, n=5, a0=90):
     return [((R if k % 2 == 0 else r) * math.cos(math.radians(a0 + 180 * k / n)), (R if k % 2 == 0 else r) * math.sin(math.radians(a0 + 180 * k / n))) for k in range(2 * n)]
 PB = json.load(open(os.path.join(HERE, "out", "prints.json")))
 def PRINT(name, w, h, M, t=.02):
-    """a flat printed board: closed box, its front face mapped to the atlas, the other faces to a dark texel of it"""
-    o = reg(box(nm("print"), C["print"], (-w / 2, -h / 2, -t / 2), (w / 2, h / 2, t / 2))); uv = o.data.uv_layers.new(name="UVMap"); x0, y0, x1, y1 = [v / 2048 for v in PB[name]]
+    """a flat printed board: closed box, its front face shows its own whole picture (own texture and slot per board), the other faces are dark"""
+    if "print_" + name not in C: C["print_" + name] = picture(name)
+    o = reg(box(nm("print"), C["print_" + name], (-w / 2, -h / 2, -t / 2), (w / 2, h / 2, t / 2))); uv = o.data.uv_layers.new(name="UVMap"); o.data.materials.append(C["dark"]); front = 0
     for p in o.data.polygons:
+        p.material_index = 0 if p.normal.z > .5 else 1; front += p.normal.z > .5
         for li in p.loop_indices:
             v = o.data.vertices[o.data.loops[li].vertex_index].co
-            uv.data[li].uv = (x0 + (x1 - x0) * (v.x / w + .5), 1 - (y1 + (y0 - y1) * (v.y / h + .5))) if p.normal.z > .5 else (.02, 1 - .60)
-    o.data.transform(M); o.data.update(); return o
+            uv.data[li].uv = (v.x / w + .5, v.y / h + .5)
+    assert front in (1, 2); o.data.transform(M); o.data.update(); return o
+def picture(name):
+    m = mat("Print_" + name, (.8, .8, .8), .5); nt = m.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(HERE, "out", "prints", f"T_DLR_P_{CFG['id']}_{name}.png"))
+    nt.links.new(t.outputs[0], b.inputs["Base Color"]); nt.links.new(t.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .35; return m
 PRINTS = "T_DLR_Prints"
 def PROP(path, x, d, z, yaw, s=1.0): PROPS.append([path, x, d, z, yaw, s])
 CITY, PRO, AST = "/Game/Models/PolygonCity/Meshes/Props/", "/Game/Models/PolygonProRacer/Models/Props/", "/Game/AssetsvilleTown2/Meshes/"
@@ -84,8 +89,6 @@ def materials():
              blue=mat("Blue", (.08, .24, .58), .45), green=mat("Leaf", (.17, .40, .15), .85), green2=mat("Leaf2", (.29, .53, .20), .85), soil=mat("Soil", (.17, .11, .07), .95), rubber=mat("Rubber", (.055, .055, .06), .85),
              card=mat("Cardboard", (.66, .50, .31), .9), carpet=mat("Rug", (.42, .08, .10), .95), leather=mat("Leather", (.26, .13, .08), .5), glass=mat("Glass", (.70, .82, .86), .04, 0, alpha=.16),
              light=mat("LightPanel", (1.0, .97, .90), .4, emit=5.0), sign=mat("SignLight", (1.0, .99, .95), .4, emit=2.2), neon=mat("NeonRed", (1.0, .12, .10), .4, emit=6.0), neonb=mat("NeonBlue", (.16, .45, 1.0), .4, emit=6.0), print=mat("Print", (.8, .8, .8), .6))
-    m = C["print"]; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"); t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(HERE, "out", PRINTS + ".png"))
-    nt.links.new(t.outputs[0], b.inputs["Base Color"]); nt.links.new(t.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .35
 
 
 FRONT = ((.5, 27.55), (36.45, W - .5))                                # the two glass fronts; the entrance portal between them
@@ -783,7 +786,7 @@ def main():
     foot = [[round(min(v.co.x for v in o.data.vertices), 3), round(-max(v.co.y for v in o.data.vertices), 3), round(max(v.co.x for v in o.data.vertices), 3), round(-min(v.co.y for v in o.data.vertices), 3)] for o in objs if GROUP[o.name] == "Lot" and max(v.co.z for v in o.data.vertices) > .2 and min(v.co.z for v in o.data.vertices) < 2.0]
     mj = {}
     for m in S.MATS.values():
-        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); k = lambda q: b.inputs[q].default_value; mj[m.name] = dict(c=list(k("Base Color"))[:3], r=k("Roughness"), m=k("Metallic"), a=k("Alpha"), e=k("Emission Strength") if m.name != "M_BT_Print" else 0.0)
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); k = lambda q: b.inputs[q].default_value; mj[m.name] = dict(c=list(k("Base Color"))[:3], r=k("Roughness"), m=k("Metallic"), a=k("Alpha"), e=k("Emission Strength") if not m.name.startswith("M_BT_Print") else 0.0)
     info = dict(id=CFG["id"], prints=PRINTS, mats=mj, props=PROPS, lamps=LAMPS, paths=paths, lot_footprints=foot, size=[W, D], floor=F, disc_top=F + .022, stalls=stalls, meshes={})
     if "--check" not in ARGS:
         for g in ("Building", "Interior", "Lot"):

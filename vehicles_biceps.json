@@ -24613,7 +24613,7 @@
               "--object",
               "DashboardMesh=/Game/DC/Vehicles/ShaleCoupe/SM_ShaleCoupe_Dash",
               "--rotator",
-              "DashboardMeshRotation=0:0:0"
+              "DashboardMeshRotation=-6:0:0"
             ],
             [
               "vehicle-gauges",
@@ -24647,6 +24647,13 @@
               "Speed=0.95,RPM=0.95,Fuel=1.18,Temp=1.18",
               "--float",
               "RPM.MaxValue=8.0,Speed.MaxValue=280"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "Dashboard",
+              "--vec",
+              "DashboardMeshLocation=-3:0:5.3"
             ]
           ]
         },
@@ -24925,6 +24932,13 @@
               "CameraSpringArm",
               "--vec",
               "RelativeLocation=-9.8:0:0,TargetOffset=0:0:100"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "SteeringWheel",
+              "--vec",
+              "RelativeLocation=0:0:-6"
             ]
           ]
         },
@@ -38252,6 +38266,13 @@
               "CameraSpringArm",
               "--vec",
               "RelativeLocation=1.7:0:0,TargetOffset=0:0:89"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "QX_RearCam_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-231:0:92"
             ]
           ]
         },
@@ -54415,6 +54436,22 @@
               "CameraSpringArm",
               "--vec",
               "RelativeLocation=-0.4:0:0,TargetOffset=0:0:80"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "QX_RearCam_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=-214:0:62"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "QX_RearCamScreen_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=32.05:5.4:74,RelativeScale3D=1:.146:.091",
+              "--rotator",
+              "RelativeRotation=0:0:0"
             ]
           ]
         },
@@ -67131,6 +67168,15 @@
               "CameraSpringArm",
               "--vec",
               "RelativeLocation=0:0:0,TargetOffset=0:0:100"
+            ],
+            [
+              "set-component-props",
+              "--export",
+              "QX_RearCamScreen_GEN_VARIABLE",
+              "--vec",
+              "RelativeLocation=97.15:8.7:120.5,RelativeScale3D=1:.255:.159",
+              "--rotator",
+              "RelativeRotation=0:0:0"
             ]
           ]
         },

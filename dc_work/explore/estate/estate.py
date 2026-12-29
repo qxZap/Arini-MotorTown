@@ -3,7 +3,7 @@
 stair tower and well shaft, and the hill with its two holes.   python sites.py first; python estate.py [check] -> work/out_*.npz, mt_loader/plugins/explore_estate.inc"""
 import os, sys, json, glob; import numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H + "/..", H + "/../sites2", H + "/../sites"]; REPO = os.path.abspath(H + "/../../.."); W = H + "/work"; os.makedirs(W, exist_ok=True)
-from kit2 import *; import shapely as sh; from shapely.geometry import Polygon; from find_mines import xf
+from kit2 import *; import shapely as sh; from shapely.geometry import Polygon; from find_mines import xf; import heap29
 H = os.path.dirname(os.path.abspath(__file__)); W = H + "/work"   # (kit2 has its own H)
 BRICK, STONE, WOOD, DARK, RUST, IRON, FLAG_, EARTH, CLOTH = (.34, .19, .14), (.33, .31, .28), (.30, .19, .12), (.10, .09, .08), (.40, .23, .14), (.13, .13, .14), (.27, .25, .23), (.22, .17, .12), (.42, .36, .28)
 C, SPRING, CROWN, TOP, FL = 5., 2.6, 4.4, 4.75, 3.5; NX, NY = 14, 11; SITES = json.load(open(H + "/work/sites.json")); WELL = [(1, 5), (12, 4), (1, 3), (12, 6)]   # the well's vault of each estate
@@ -50,11 +50,11 @@ for _ in range(80): z = S.rng.uniform(0, 1) ** 1.5 * 1.6; s = S.rng.choice([-1, 
 def cask(S, x, y, z, r, l):   # lying along x
     q = np.linspace(-l / 2, l / 2, 7); S.tube([(x + a, y, z) for a in q], [r * (1 - .17 * (2 * a / l) ** 2) for a in q], WOOD, 16); [S.tube([(x + a - .035, y, z), (x + a + .035, y, z)], r * (1 - .17 * (2 * a / l) ** 2) + .012, IRON, 16) for a in (-.36 * l, -.15 * l, .15 * l, .36 * l)]; S.tube([(x + l / 2 - .01, y, z - r * .5), (x + l / 2 + .1, y, z - r * .5)], .03, (.5, .38, .15), 6)
 # things that stand against a wall: the wall is at x = 0, they reach out to +x, the middle is at y = 0
-S = sc("Casks"); [cask(S, .82, y, .62, .5, 1.1) for y in (-1.15, 0, 1.15)]; [cask(S, .82, y, 1.48, .5, 1.1) for y in (-.58, .58)]; [S.box((x, 0, .09), (.14, 3.6, .18), DARK) for x in (.5, 1.15)]
+S = sc("Casks"); [cask(S, .82, y, .62, .5, 1.1) for y in (-1.15, 0, 1.15)]; [cask(S, .82, y, 1.42, .5, 1.1) for y in (-.58, .58)]; [S.box((x, 0, .09), (.14, 3.6, .18), DARK) for x in (.5, 1.15)]
 S = sc("Tun"); cask(S, 1.15, 0, 1.33, 1.2, 1.7); [S.box((x, 0, .13), (.24, 2.2, .26), DARK) for x in (.62, 1.68)]
 S = sc("Crates"); [S.box((x, y, z), (.72, .8, .5), WOOD, rot(a)) for x, y, z, a in ((.7, -.6, .25, 4), (.75, .5, .25, -7), (.68, -.1, .76, 12))]; [S.box((x, y, z + .255), (.74, .06, .02), DARK, rot(a)) for x, y, z, a in ((.7, -.6, .25, 4), (.75, .5, .25, -7), (.68, -.1, .76, 12))]
 S = sc("Table"); S.box((.85, 0, .74), (.9, 1.7, .07), WOOD); [S.box((.85 + a * .35, b * .7, .35), (.09, .09, .70), WOOD) for a in (-1, 1) for b in (-1, 1)]; S.tube([(.8, .5, .78), (.8, .5, .79), (.8, .5, .8), (.8, .5, .93)], [.09, .09, .03, .028], (.8, .76, .62), 8); S.tube([(.8, .5, .935), (.8, .5, .96), (.8, .5, .99)], [.008, .013, .003], (1, .62, .25), 6, k=1); [S.tube([(1.0, y, .775), (1.0, y, .95), (1.0, y, 1.0), (1.0, y, 1.07)], [.04, .04, .015, .014], (.06, .12, .07), 7) for y in (-.3, -.45)]; S.box((.75, -.1, .785), (.3, .22, .015), CLOTH, rot(15)); S.box((1.55, .1, .24), (.36, .4, .06), WOOD); [S.box((1.55 + a * .13, .1 + b * .15, .11), (.05, .05, .21), WOOD) for a in (-1, 1) for b in (-1, 1)]
-S = sc("Wheel"); S.box((.10, 0, 1.2), (.2, .5, 1.5), STONE); S.tube([(.18, 0, 1.25), (.42, 0, 1.25)], .05, IRON, 8); q = np.linspace(0, 2 * np.pi, 17); S.tube([(.40, .42 * np.cos(a), 1.25 + .42 * np.sin(a)) for a in q], .028, RUST, 6); [S.tube([(.40, 0, 1.25), (.40, .42 * np.cos(a), 1.25 + .42 * np.sin(a))], .02, RUST, 6) for a in np.arange(0, 6.2, 1.047)]; [S.tube([(.12 + .02 * (i % 2), .16, 2.0 + .1 * i), (.12 + .02 * (i % 2), .16, 2.09 + .1 * i)], .022, IRON, 6) for i in range(22)]
+S = sc("Wheel"); S.box((.10, 0, 1.2), (.2, .5, 1.5), STONE); S.tube([(.18, 0, 1.25), (.42, 0, 1.25)], .05, IRON, 8); q = np.linspace(0, 2 * np.pi, 17); S.tube([(.40, .42 * np.cos(a), 1.25 + .42 * np.sin(a)) for a in q], .028, RUST, 6); [S.tube([(.40, 0, 1.25), (.40, .42 * np.cos(a), 1.25 + .42 * np.sin(a))], .02, RUST, 6) for a in np.arange(0, 6.2, 1.047)]; [S.tube([(.12 + .02 * (i % 2), .16, 1.93 + .1 * i), (.12 + .02 * (i % 2), .16, 2.02 + .1 * i)], .022, IRON, 6) for i in range(26)]
 S = sc("Rubble", col=False); S.heap((0, 0, 0), .8, .7, .2, BRICK, 16, (.05, .15))
 # ---- one estate: the ruin over the ground, the tower and the well under it, the hill ----
 HM = json.load(open(W + "/hills.json")); ROW = {}
@@ -64,14 +64,21 @@ def grounded(s):
     r = ROW[s["hill"]]; q = HM[r["asset_key"]]["secs"][0]; T = xf(r, np.array(q["v"]))[np.array(q["t"]).reshape(-1, 3)] - np.array(s["p"]); T = T @ rot(s["yaw"]); m = (T[:, :, 0].min(1) < 60) & (T[:, :, 0].max(1) > -60) & (T[:, :, 1].min(1) < 75) & (T[:, :, 1].max(1) > -50); T = T[m]; M = np.linalg.pinv(np.concatenate([T[:, :, :2], np.ones((len(T), 3, 1))], 2)); P = np.einsum("nij,nj->ni", M, T[:, :, 2]); I = np.linalg.pinv(np.concatenate([T[:, :, :2], np.ones((len(T), 3, 1))], 2).transpose(0, 2, 1))
     def z(x, y): w = I @ np.array([x, y, 1.]); k = (w > -1e-6).all(1); return float((P[k] @ np.array([x, y, 1.])).max()) if k.any() else -99.
     return z
+def standing_only(S, L):   # L: a wall's stones as (column, from, to, the pieces it is made of): what hangs on nothing (over a window, its neighbours lower) is not there
+    ok = {i for i, q in enumerate(L) if q[4]}; Q = list(ok)
+    for i in Q: [(ok.add(j), Q.append(j)) for j, q in enumerate(L) if j not in ok and abs(q[0] - L[i][0]) <= 1 and min(q[2], L[i][2]) - max(q[1], L[i][1]) > (.1 if q[0] != L[i][0] else -.01)]
+    for i, q in enumerate(L):
+        if i not in ok:
+            for n in range(*q[3]): S.t[n], S.c[n], S.k[n] = S.t[n][:0], S.c[n][:0], S.k[n][:0]; S.g[n] = S.g[n][:0]
 def ruin(S, a, b, h, z, holes=(), th=.55, col=STONE, wave=0., low=.5):   # a burnt wall; z = where its foot stands, a number or the ground's function
-    a, b = np.array(a, float), np.array(b, float); l = np.linalg.norm(b - a); m = max(1, int(l / .9)); dd = (b - a) / l; yw = np.degrees(np.arctan2(dd[1], dd[0]))
+    a, b = np.array(a, float), np.array(b, float); l = np.linalg.norm(b - a); m = max(1, int(l / .9)); dd = (b - a) / l; yw = np.degrees(np.arctan2(dd[1], dd[0])); L = []
     for i in range(m):
         u = (i + .5) * l / m; p = a + dd * u; f = z if np.isscalar(z) else min(z(*(p + dd * q)) for q in (-.5, .5)) - .5; g0 = z if np.isscalar(z) else z(*p); top = max(low, h * (.66 + .30 * np.sin(u * .27 + wave * 2.1) + .12 * np.sin(u * .9 + wave))) + S.rng.uniform(-.2, .2); lo = f
         for _, _, z0, z1 in [q for q in holes if q[0] < u < q[1]]:
-            if g0 + z0 - lo > .05: blocks(S, p, lo, g0 + z0, l / m, th, col, yw)
+            if g0 + z0 - lo > .05: n0 = len(S.t); blocks(S, p, lo, g0 + z0, l / m, th, col, yw); L.append((i, lo, g0 + z0, (n0, len(S.t)), lo == f))
             lo = g0 + z1
-        if g0 + top - lo > .2: blocks(S, p, lo, g0 + top, l / m, th, col, yw)
+        if g0 + top - lo > .2: n0 = len(S.t); blocks(S, p, lo, g0 + top, l / m, th, col, yw); L.append((i, lo, g0 + top, (n0, len(S.t)), lo == f))
+    standing_only(S, L)
 def blocks(S, p, z0, z1, l, th, col, yw):   # one column of a wall, stone on stone
     n = max(1, round((z1 - z0) / .52)); h = (z1 - z0) / n
     for i in range(n): S.box((*p, z0 + (i + .5) * h), (l, th + S.rng.uniform(0, .05), h), np.array(col) * S.rng.uniform(.80, 1.18), rot(yw), jit=.015)
@@ -92,14 +99,14 @@ def estate(k, s):
     # the house: outer walls, two cross walls, chimneys, what fell down
     q = k * 1.7; ruin(S, (-18, -9), (18, -9), 8.0, 0, win(4, 9, 27, 32) + [(16.6, 19.4, 0, 3.1)], wave=q); ruin(S, (18, -9), (18, 14), 6.5, 0, win(5, 12, 18), wave=q + 1); ruin(S, (18, 14), (-18, 14), 7.5, 0, win(5, 11, 25, 31) + [(17, 19, 0, 2.6)], wave=q + 2); ruin(S, (-18, 14), (-18, -9), 5.5, 0, win(6, 15), wave=q + 3)
     [ruin(S, (x, -8.6), (x, 13.6), 4.6, 0, [(12.2, 14.4, 0, 2.5)], .4, BRICK, q + x) for x in (-9.2, 9.2)]; [S.box((x, 13.0, hh / 2), (2.3, 1.3, hh), BRICK) for x, hh in ((-13.5, 9 + 2.2 * np.sin(q)), (13.5, 7.5 - 2 * np.sin(q)))]; [S.box((x, 12.25, .6), (1.3, .3, 1.2), DARK) for x in (-13.5, 13.5)]
-    [S.beam((x, -8.4, 3.5), (x + r.uniform(-2, 2), r.uniform(0, 12), r.uniform(.2, 3.2)), .28, DARK) for x in (-16.5, -14.5, -12, 11, 12.7, 15.2, 16.6)]; [S.heap((x, yy, 0), rr, rr * .8, rr * .35, STONE, 34, (.15, .5)) for x, yy, rr in ((-14, 2.5, 2.6), (13.5, 6, 2.4), (-5.5, 11, 1.8), (6, -6, 1.5))]
+    [S.beam((x, -8.8, 3.5), (x + r.uniform(-2, 2), r.uniform(0, 12), .12), .28, DARK) for x in (-16.5, -14.5, -12, 11, 12.7, 15.2, 16.6)]; [S.heap((x, yy, 0), rr, rr * .8, rr * .35, STONE, 34, (.15, .5)) for x, yy, rr in ((-14, 2.5, 2.6), (13.5, 6, 2.4), (-5.5, 11, 1.8), (6, -6, 1.5))]
     # round the stairs down: a low wall on three sides, open towards the back of the hall
     [S.box((*p, .52), d, STONE) for p, d in (((-2.68, 0), (.32, 5.7, 1.04)), ((2.68, 0), (.32, 5.7, 1.04)), ((0, -2.68), (5.04, .32, 1.04)))]; [S.box((x, 2.9, 1.0), (.5, .5, 2.0), STONE) for x in (-2.68, 2.68)]; [S.rock((x, 2.9, 2.15), .28, STONE) for x in (-2.68, 2.68)]
     # the garden wall on the ground as it lies, a gate, the well
     GX, G0, G1 = 34., -30., 44.; gate = (GX - 2.2, GX + 2.2, -.6, 9.); ruin(S, (-GX, G0), (GX, G0), 2.5, z, [gate], .6, wave=q, low=.35); ruin(S, (GX, G0), (GX, G1), 2.3, z, (), .6, wave=q + 4, low=.35); ruin(S, (GX, G1), (-GX, G1), 2.3, z, (), .6, wave=q + 5, low=.35); ruin(S, (-GX, G1), (-GX, G0), 2.4, z, (), .6, wave=q + 6, low=.35)
     for x in (-2.8, 2.8): f = z(x, G0); S.box((x, G0, f + 1.4), (1.1, 1.1, 4.2), STONE); S.rock((x, G0, f + 3.75), .55, STONE)
     gz = max(z(w[0] + 1.6 * np.cos(a), w[1] + 1.6 * np.sin(a)) for a in np.arange(0, 6.3, .5)); lo_ = min(z(w[0] + 1.8 * np.cos(a), w[1] + 1.8 * np.sin(a)) for a in np.arange(0, 6.3, .5)); R_ = lambda S, z0, z1, col=STONE: [S.box((w[0] + 1.42 * np.cos(a), w[1] + 1.42 * np.sin(a), (z0 + z1) / 2 + .013 * (j % 4 + (j == 12))), (.42, .70 + .004 * (j % 2), z1 - z0), col, rot(np.degrees(a))) for j, a in enumerate(np.arange(0, 6.28, .4833))]
-    R_(S, lo_ - .8, gz + .85); [S.beam((w[0] + o * 1.45, w[1], gz + .7), (w[0] + o * 1.45, w[1], gz + 2.9), .18, DARK) for o in (-1, 1)]; S.beam((w[0] - 1.7, w[1], gz + 2.85), (w[0] + 1.7, w[1], gz + 2.85), .2, DARK); S.tube([(w[0] - .5, w[1], gz + 2.62), (w[0] + .5, w[1], gz + 2.62)], .1, WOOD, 8)
+    R_(S, lo_ - .8, gz + .85); [S.beam((w[0] + o * 1.45, w[1], gz + .7), (w[0] + o * 1.45, w[1], gz + 2.9), .18, DARK) for o in (-1, 1)]; S.beam((w[0] - 1.7, w[1], gz + 2.85), (w[0] + 1.7, w[1], gz + 2.85), .2, DARK); S.tube([(w[0] - .5, w[1], gz + 2.67), (w[0] + .5, w[1], gz + 2.67)], .1, WOOD, 8)
     # the tower: one turn = 3.5 m; the side towards the cellar (+y) of each turn is level, the other three rise
     D = sc(f"Shaft{k}"); # walls at 2.3, the core 0.7 m half: flights 1.6 m wide
     for f in range(n + 1):

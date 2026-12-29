@@ -13,6 +13,7 @@ MARGIN = 150000.0                                    # cm of sea round the islan
 
 LAND, BEACH, EDGE = (138, 131, 138), (176, 166, 140), (96, 92, 98)
 PARK, LAKE, PATH = (96, 118, 74), (40, 82, 120), (170, 160, 135)
+S_BUILT = (1, 11, 15)                                              # car parks with a building on them now (the two dealers, the police station): grass, no lot
 ROAD = {"boulevard": (222, 220, 214), "ring": (222, 220, 214), "arterial": (214, 212, 206), "local": (196, 194, 190),
         "spur": (190, 188, 184), "link": None}
 BLD = {"Tomis": (98, 104, 118), "Palazu": (112, 106, 106), "Market": (118, 104, 96), "Ovidiu": (124, 112, 108),
@@ -155,8 +156,8 @@ def paint(canvas, to_px, uu_px):
     for c in L["civic"]:
         if c.get("yard"):
             poly([tuple(p) for p in c["yard"]], YARD)
-    for p in L["parking"]:
-        poly([tuple(q) for q in p["poly"]], YARD)
+    for i, p in enumerate(L["parking"]):
+        poly([tuple(q) for q in p["poly"]], PARK if i in S_BUILT else YARD)
     for path in pk["paths"]:                                         # park paths, 4 m
         dr.line([P(u, v) for u, v in path], fill=PATH + (255,), width=max(1, int(round(4 * m_px))), joint="curve")
     import drape                                                     # 24 Dec 2026 (user): the lake boardwalk, deck span, 3.6 m

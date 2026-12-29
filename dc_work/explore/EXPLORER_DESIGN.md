@@ -343,5 +343,15 @@ The first (sealed) set is `lab/round4`; its sources are `lab/src_round4`. Everyt
 
 - Shared places, ropes, hooks and parachutes: `SYNC_PLAN.md`. A new place with things that move gives `sum`, `marks`, `set` (explore_reg.hpp) and calls `sites::use()` on F.
 - Another player's body: capsule 32 wide while crouched or hanging (the engine only replicates the height), gravity off while he hangs or flies. The log line "hanging players' bodies here" measures what is left.
-- Hook reach 4 m (`climb.ini [Winch] Reach=400`; an old ini with 200 still wins).
+- Hook reach 4 m (`climb.ini [Winch] Reach=400`; since 29 Dec counted from the stretched hand, and an old ini's 200 is read as 400).
 - The plugin's player controller is `btnet::localController()`, asked every tick: a host's PC holds every player's.
+
+## round6: the user's review of mines and caves (29 Dec 2026, `mt_loader/build_review29.sh` -> `out_review29`, not yet played)
+
+- **First cave gone** (a tunnel runs there). `sites::placeOf` skips its number, so its codes go to the next place and every other code leads where it led. `explore.ini [General] FirstCave=1` = back.
+- **Mines are dark** (`Place::dark`). Three things to mend, F held 2.5 s: generator near the door, then two switch boxes at 1/3 and 2/3 of the depth (they spark and click once the generator runs).
+  Each lights its third of the lamps; all three = the whole mine. Shared through the marks "000".."111". Meshes and sounds are vanilla's; nothing to cook.
+- **Light going in and out:** written once a frame after the game's own camera update, glides with 0.6 s; inside, the eye's darkest AND brightest both sit at `InsideExposure`, so it has nothing to hunt for.
+- **Nothing floats:** `rock_pack.py` takes the floor and wall that SHIP (`work/review29/floors.py`, `walls.py`); `contact_rock.py`, `contact_tun.py` = the ray scan, run them after any change to rock or props.
+- **Ladders:** none in the drawn mines. Tunnels: only the 12 m shafts down keep their ledges (whoever drops in must get out); up to a side room it takes hooks.
+- `explore.ini [Pool] OldInsides=1` / `Disabled=1` (the old insides) are dark too, but still have their ladders and were not scanned.

@@ -16,13 +16,13 @@ A 0 do JUMPTO -327638,-19533,-22050,-88;SLEEP 6;TGT Boat_Trawler|500;MARK;PC Ser
 A 20 click 967 744
 A 22 do PC ServerTeleportVehicle|Vehicle:o=mark,AbsoluteLocation:v=-520300 34000 -22300;SLEEP 8;TOMARK;WHERE tgt
 B 0 do JUMPTO -520300,31000,-22300,90
-A 40 do LEAVE;SLEEP 2;TOMARK;BESIDE -12.9,2.4,3.3,0
+A 40 do LEAVE;SLEEP 2;TOMARK;BESIDE -12.9,2.4,3.3,217
 B 48 do TGT Boat_Trawler|2000;BESIDE -9,2.4,4.5,180
 AB 60 pic
 AB 62 shot deck
 
 [3] Net out and in, boat at rest | A works the panel at the Deck Control Unit, B watches from the deck
-A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,217
 B 0 do TGT Boat_Trawler|500;BESIDE -9,2.4,4.5,180
 A 6 key F
 A 9 shot panel
@@ -37,7 +37,7 @@ A 77 key ESC
 
 [4] Fishing and the catch | the driver needs about 2 min at ~9 km/h; A works the panel, B drives
 B 0 do LEAVE;TGT Boat_Trawler|500;PC ServerEnterVehicleBySeatName|Vehicle:o=tgt,SeatName:s=DriverSeat;SLEEP 3;WHERE
-A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,217
 B 6 say engine off? hold E 3 seconds: rig.py do "key E 3"
 A 8 key F
 A 10 click 1186 265
@@ -50,7 +50,7 @@ AB 202 do TGT FreshFish|60;TGT Cargo|40
 A 206 key ESC
 
 [5] Anchor | needs an anchor on the boat: bought at the boat shop and fitted, or [Anchor] AnyBoatTest=1 in boats.ini on BOTH PCs before the start
-A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,217
 B 0 do TGT Boat_Trawler|500;BESIDE -9,2.4,4.5,180
 A 6 key F
 A 9 shot panel
@@ -61,13 +61,13 @@ A 82 say Raise anchor
 AB 110 pic
 
 [6] The guest joins while the net is out | HOST is A: does this, then the guest starts his game and joins; B's lines begin when he stands in the world
-A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+A 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,217
 A 5 key F
 A 8 click 1186 265
 A 35 key ESC
 A 36 pic
 A 37 say now tell the guest: join
-B 0 do JUMPTO -520300,33500,-22200,90;SLEEP 10;TGT Boat_Trawler|2000;BESIDE -12.9,2.4,3.3,0
+B 0 do JUMPTO -520300,33500,-22200,90;SLEEP 10;TGT Boat_Trawler|2000;BESIDE -12.9,2.4,3.3,217
 B 20 pic
 B 21 key F
 B 24 shot panel_after_join
@@ -76,7 +76,7 @@ B 50 pic
 
 [7] Owner only | A must OWN the boat (a rented one may refuse). B tries the crane and must be told no; then A opens it to everybody and B tries again
 A 0 do TGT Boat_Trawler|500;PC ServerSetOwnerVehicleSetting|Vehicle:o=tgt,Setting:i=512 ## bLocked 0, DriveAllowedPlayers 2 = owner only
-B 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,0
+B 0 do TGT Boat_Trawler|500;BESIDE -12.9,2.4,3.3,217
 B 6 key F
 B 9 click 1188 376 ## Extend arm
 B 11 shot refused
