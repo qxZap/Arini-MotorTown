@@ -32,3 +32,8 @@ FLASHLIGHT: "does not do anything in caves" -> explore_torch.hpp 900 / 2500 cd u
 3. `build_lab.py` (aircraft, no Dasa helicopter bay any more).
 4. `map_screen/build_pak.sh items` + `weather_radar/build_pak.sh items` again: both carry the item table, which got the police light rows after their picture refresh.
 5. merge2.py, install with shop DLLs, publish.
+
+## 29 Dec, 12:20 (user)
+- "Hosted player session is not the same with dedicated server. There is still mp tests you gotta do" -> audit + test server + plan: dc_work/tests/DEDICATED_1229.md (helper). Both kinds of session must pass before release.
+- Winches as real ropes, no rubber band (own plugin RealRope, all vehicles; helper).
+- Harbor Sport "too grippy" -> KM425 (tyre.sh patches the running build).
