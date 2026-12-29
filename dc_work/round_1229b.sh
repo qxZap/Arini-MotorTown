@@ -9,12 +9,14 @@ t() { echo "[$(date +%H:%M)] $*"; }
 tasklist | grep -qiE "MTBPInjector.exe|UnrealEditor.exe" && { echo busy; exit 1; }; [ -e "$C/Paks/AircraftLab_1_P.pak" ] && { echo "a lab pak is installed"; exit 1; }
 (set -C; echo "main | round 1229b" > dc_work/BUILD_LOCK) || exit 1
 trap 'rm -f "$C/Paks/AircraftLab_1_P.pak" dc_work/BUILD_LOCK static_meshes_parts/mp_AircraftBays_00000.jsonl' EXIT
+if [ "$1" != island ]; then      # island = the aircraft pak and the boats are staged already
 t aircraft lab; jobs_; tools/repak.exe list $A | sort > $L/lab_old.txt; cp -n $A $A.bak_2026-12-29b
 python dc_work/aircraft/build_lab.py > $L/lab.log 2>&1 || { echo "LAB FAILED"; tail -8 $L/lab.log; exit 1; }
 tools/repak.exe list $A | sort > $L/lab_new.txt; diff $L/lab_old.txt $L/lab_new.txt; diff $L/lab_old.txt $L/lab_new.txt | grep "^[<>]" | grep -v 0MGM0D && { echo "LAB LOST OR GAINED OTHER FILES"; exit 1; }
 t boats
 cp dc_work/update_1222/build_boats_0721.sh ./_bb0721.sh && BOATS_NO_DEPLOY=1 bash _bb0721.sh > $L/boats.log 2>&1; R=$?; rm -f _bb0721.sh
 echo "boats exit $R"; grep -aE "STOP|FAIL|rejected|STAGED" $L/boats.log | cut -c1-200 | head -12; [ $R = 0 ] && grep -aqE "^STAGED|staged only" $L/boats.log || { echo "BOATS NOT STAGED"; tail -5 $L/boats.log; exit 1; }
+fi
 cp $A "$C/Paks/" || exit 1        # the aircraft rows resolve only while their pak is installed; the trap takes it out again
 cp dc_work/aircraft/mp_AircraftBays_00000.jsonl static_meshes_parts/
 t island; jobs_

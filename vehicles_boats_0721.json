@@ -80092,10 +80092,10 @@
             "BrakePad2": "BrakePad_Small_02",
             "BrakePad3": "BrakePad_Small_02",
             "CoolantRadiator": "SmallRadiator_110",
-            "Tire0": "PerformanceTire_15",
-            "Tire1": "PerformanceTire_15",
-            "Tire2": "PerformanceTire_15",
-            "Tire3": "PerformanceTire_15",
+            "Tire0": "PerformanceTire_25",
+            "Tire1": "PerformanceTire_25",
+            "Tire2": "PerformanceTire_25",
+            "Tire3": "PerformanceTire_25",
             "BrakePower": "BrakePower_200"
           }
         }

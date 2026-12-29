@@ -116,8 +116,8 @@ STRONG = ("Biceps", "LumenLMP", "VortexFormula", "OvalKing", "BlazeCoupe", "Crim
 # factory tyres (29 Dec b, the user's list): track cars KM2-10 (DragTire), super cars and the heavy fast ones KM2-15, sports cars KM4-25 (PerformanceTire_25; all three are More Tuning's, copied into
 # our own table by biceps_parts.py), ordinary cars vanilla's KM2-45 (PerformanceTire_46). Trucks, 6x6, rally car and kart keep their own. Tip check: dc_work/cars_hood/tyres.py
 TYRE = {**{c: "DragTire" for c in ("VortexFormula", "LumenLMP", "OvalKing", "ApexGT3", "Brooklands30")},
-        **{c: "PerformanceTire_15" for c in ("HarborSport", "HarborBrute", "CrimsonBolt", "DrakeGTS", "AzureEdge", "CobaltBlade", "Exotic", "StaticBolt", "EmeraldRush", "Bastion", "SteelWedge", "KestrelSport", "QuasarHybrid")},
-        **{c: "PerformanceTire_25" for c in ("Biceps", "BlazeCoupe", "CrimsonStrike", "SableGTX", "ShaleCoupe", "OnyxRacer", "ZenkiTourer", "FrostCoupe", "NightSprint", "EmberRally")},
+        **{c: "PerformanceTire_15" for c in ("HarborBrute", "CrimsonBolt", "DrakeGTS", "AzureEdge", "CobaltBlade", "Exotic", "StaticBolt", "EmeraldRush", "Bastion", "SteelWedge", "KestrelSport", "QuasarHybrid")},
+        **{c: "PerformanceTire_25" for c in ("Biceps", "HarborSport", "BlazeCoupe", "CrimsonStrike", "SableGTX", "ShaleCoupe", "OnyxRacer", "ZenkiTourer", "FrostCoupe", "NightSprint", "EmberRally")},
         **{c: "PerformanceTire_46" for c in ("SunRoadster", "Sedan", "SedanPolice")}}
 BRAKE = {"BlazeCoupe": 150, "Biceps": 150, "SedanPolice": 150, "GravelStorm": 150, "SprintKart": 130, "Bastion": 200, "SherpaSix": 200, "SteelWedge": 200, "StaticBolt": 200, "EmeraldRush": 200, "FrostCoupe": 200}      # the rest of STRONG 200
 NAMES = {"Biceps": "Cheverell Biceps", "CrimsonBolt": "Dodson Crimson Bolt", "BlazeCoupe": "Cheverell Blaze Coupe", "CrimsonStrike": "Cheverell Crimson Strike", "DrakeGTS": "Dodson Drake GTS",

@@ -84,7 +84,7 @@ echo "(0.7.21 migration run: boat_points_from_editor.py skipped, it writes the i
 # parts the game would reject (wrong slot, keys, gates, slot query): check_boat_parts.py, 19 Nov 2026
 python check_boat_parts.py --pak-dir ./$PAK | grep -E "^FAIL|rejected"
 python -X utf8 dc_work/suits/suits.py --stage || { echo "STOP: dive suits not staged, nothing packed"; exit 1; }   # 23 Dec: the suit meshes must ship
-python -X utf8 dc_work/standalone/standalone.py ./$PAK Arini_P || { echo "STOP: Boater Town needs something only another mod ships (list above), nothing packed"; exit 1; }   # 27 Dec 2026: the mod stands alone
+python -X utf8 dc_work/standalone/standalone.py ./$PAK Arini_P dc_work/aircraft/AircraftLab_1_P || { echo "STOP: Boater Town needs something only another mod ships (list above), nothing packed"; exit 1; }   # 27 Dec 2026: the mod stands alone
 tools/repak.exe pack ./$PAK 2>&1 | tail -1
 if tasklist | grep -qi "MotorTown-Win64-Shipping"; then echo "GAME RUNNING - staged only: $PAK.pak"
 elif [ "$BOATS_NO_DEPLOY" = "1" ]; then echo "STAGED (BOATS_NO_DEPLOY): $PAK.pak"
