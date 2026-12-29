@@ -148,7 +148,7 @@ def menu():
 def world(t0, secs=420):
     f = newest("PerfLab"); until("the world", lambda: "IN_WORLD" in text(f), secs); time.sleep(20); shot("world"); print(lab("WHERE")[-200:])
 def join(a):
-    assert re.fullmatch(r"(steam\.\d{17}|[\d.]+):\d+(\?\S+)?", a), "address like steam.<17 digits>:7879"; put("sync_step.cmd", "JOIN " + a); time.sleep(40); shot("joining"); print("a question about different game data? the OK button is at 880 716"); world(time.time())
+    assert re.fullmatch(r"(steam\.\d{17}|[\d.]+):\d+(\?\S+)?", a), "address like steam.<17 digits>:7879"; lab_ = r"D:\MTLiveMap\dc_work\perf\eve"; assert not os.path.isdir(lab_) or '"loadtest": true' in text(os.path.join(lab_, "state.json")), "loadtest is not chosen yet: joining now would take the user's own character (29 Dec, 13:44)"; put("sync_step.cmd", "JOIN " + a); time.sleep(40); shot("joining"); print("a question about different game data? the OK button is at 880 716"); world(time.time())
 def listed(name, pw=None):
     click(210, 349); time.sleep(8); click(330, 233); time.sleep(1); typed(name); time.sleep(1); tap(["ENTER"]); time.sleep(4); shot("list"); click(275, 335); time.sleep(1); click(754, 815); time.sleep(6); shot("connect")
     if pw: typed(pw); time.sleep(.5); tap(["ENTER"])

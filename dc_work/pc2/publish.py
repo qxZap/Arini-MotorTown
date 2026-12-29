@@ -1,4 +1,4 @@
-"""Freeze the installed test set for the second PC: python publish.py -> game/ + manifest.json (same file list as zip_mptest.py, SyncTest 5)."""
+"""Freeze the installed test set for the second PC: python publish.py -> game/ + manifest.json (same file list as zip_mptest.py, SyncTest 6)."""
 import hashlib, json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bridge as B
 src = open(r"D:\MTLiveMap\dc_work\zip_mptest.py", encoding="utf8").read(); cut = src.index("print(len(files) + len(text)"); g = {}; exec(compile(src[:cut], "zip_mptest", "exec"), g)
@@ -13,7 +13,7 @@ def add(rel, s=None, data=None):
     k = f"{os.path.getsize(p)}|{os.stat(p).st_mtime_ns}"; o = old.get(rel)
     man.append(dict(path=rel, size=os.path.getsize(p), sha=o["sha"] if o and o.get("k") == k else B.sha(p), k=k))
 for s, d in g["files"]:
-    if d.startswith(top) and not any(t in d for t in TEST): add(d[len(top):], s.replace("out_synctest2", "out_synctest5"))
+    if d.startswith(top) and not any(t in d for t in TEST): add(d[len(top):], s.replace("out_synctest2", "out_synctest6"))
 for d, t in g["text"].items():
     if d.startswith(top): add(d[len(top):], data=t.replace("AnyBoatTest=1", "AnyBoatTest=0").encode("utf8"))
 add("MotorTown/Binaries/Win64/plugins/mt_plugin_PerfLab.dll", r"D:\MTLiveMap\mt_loader\out_cells\mt_plugin_PerfLab.dll")      # the rig on PC 2 drives the game through it
