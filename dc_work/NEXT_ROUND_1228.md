@@ -192,3 +192,9 @@ bp_registry: rarity 'unique' got a respawn time (it stopped every build).
 29 Dec cars review 3 (a1a6), in the same night.sh: ShaleCoupe dash 7 cm nearer + wheel 6 cm lower + bonnet spot + seam; seam closed on SableGTX OnyxRacer ZenkiTourer HarborSport SunRoadster too (cars_r29/gaps.py); CrimsonStrike plates + stripe off; rear cameras checked with every bumper/wing (cams.py), screens on the new tablets (scr.py); every worn wheel silver. Pictures: Downloads/BT_cars29c_*.png
 29 Dec, ShaleCoupe dials (a1a6): `bash dc_work/cars_r29/dash_go.sh` (game closed, DASH READY) then merge2.py EXTRA "DC/Vehicles/ShaleCoupe/SM_ShaleCoupe_Dash" WITH its .ubulk; no boats build. Picture Downloads/BT_shale_dash_calibrated.png
 29 Dec 08:0x OWNED HELICOPTER 0.1-1 fps: our run-time ramp box stood 11.4 km off when the world loaded with the player far away (relative place computed from two world positions, parts not moved yet). Fixed in AircraftLab air30 (22e54cba): re-placed, distance checked, solid only then. RULE: a run-time shape on a vehicle needs its distance to the hull read back before it gets collision. attachment_cargo.hpp (peer's) has the same pattern, told them. Other cars with hidden needles (check photos): Biceps, Sun Roadster, Harbor Sport, Drake GTS; steering wheel offsets in car_fixes do nothing.
+
+## Dials behind the steering wheel (seen in game 29 Dec 08:24, NOT fixed yet)
+- Drake GTS: rim covers the rev counter 2-6 and the speedometer 90-200. Raise the dash dials like the Shale Coupe (cars_r29/dash_go.sh). Shot: dc_work/pc2/rig/shots/082356_drake_c1.png
+- Biceps: rev counter 1-4 and half the fuel gauge behind the rim, smaller. Shot 082435_biceps_c2.png
+- Harbor Sport: not judged yet, engine was off.
+- Helicopter ramp cargo with air31: not tested, needs a real cargo (trash bags have no body for vehicles).
